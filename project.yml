@@ -1,0 +1,56 @@
+name: Moneta
+options:
+  bundleIdPrefix: com.moneta
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Moneta:
+    type: application
+    platform: iOS
+    sources: [Moneta]
+    info:
+      path: Moneta/Info.plist
+      properties:
+        CFBundleDisplayName: Moneta
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+  MonetaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [MonetaTests]
+    dependencies:
+      - target: Moneta
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+  MonetaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [MonetaUITests]
+    dependencies:
+      - target: Moneta
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Moneta:
+    build:
+      targets:
+        Moneta: all
+    test:
+      targets: [MonetaTests, MonetaUITests]
