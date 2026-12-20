@@ -1,0 +1,6 @@
+/// Every screen that can be pushed on a tab's stack. Typed, so a typo is a compile
+/// error and deep links can be added later in one place.
+enum Route: Hashable {
+    case loadingSample
+    case errorSample
+}
