@@ -1,0 +1,30 @@
+# Private planning notes: never published
+Moneta-Plan/
+
+# macOS
+.DS_Store
+
+# Xcode
+*.xcodeproj/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/*/.build/
+
+# Secrets and local config
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+Secrets.xcconfig
