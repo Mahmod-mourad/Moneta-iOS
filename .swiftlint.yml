@@ -1,0 +1,74 @@
+# Moneta SwiftLint config. Limits come from ~/.claude/standards/architecture.md.
+# Validated with swiftlint 0.65.1 on the module 0 skeleton: 0 violations, no rejected keys.
+# unused_import is an analyzer rule: it only runs with `swiftlint analyze`, not `lint`.
+
+included:
+  - Packages
+  - Moneta
+  - MonetaTests
+  - MonetaUITests
+
+excluded:
+  - "**/.build"
+  - "**/DerivedData"
+  - "**/*.generated.swift"
+
+# File length is checked by .claude/hooks/check-size.sh (counts non-blank, non-comment lines
+# exactly as the standard defines it; SwiftLint's rule counts blank lines too).
+disabled_rules:
+  - file_length
+
+opt_in_rules:
+  - force_unwrapping
+  - empty_count
+  - explicit_init
+  - first_where
+  - sorted_first_last
+  - unneeded_parentheses_in_closure_argument
+  - discouraged_optional_boolean
+  - fatal_error_message
+  - implicitly_unwrapped_optional
+
+analyzer_rules:
+  - unused_import
+
+function_body_length:
+  warning: 40
+  error: 40
+
+cyclomatic_complexity:
+  warning: 10
+  error: 10
+  ignores_case_statements: false
+
+function_parameter_count:
+  warning: 4
+  error: 6
+
+nesting:
+  type_level:
+    warning: 2
+  function_level:
+    warning: 3
+
+type_body_length:
+  warning: 200
+  error: 250
+
+line_length:
+  warning: 120
+  error: 160
+  ignores_comments: true
+  ignores_urls: true
+
+identifier_name:
+  min_length: 2
+
+# Tests may be long and use force-unwrapping through #require instead.
+custom_rules:
+  no_print:
+    name: "No print in production code"
+    regex: '^\s*(print|debugPrint|dump|NSLog)\('
+    match_kinds: []
+    message: "Use os.Logger. Never log tokens, account ids or PII."
+    severity: error
