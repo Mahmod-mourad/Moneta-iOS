@@ -1,0 +1,61 @@
+import DesignSystem
+import SwiftUI
+
+struct SettingsView: View {
+    let viewModel: SettingsViewModel
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.md) {
+                Text("settings.language.title", bundle: .module)
+                    .font(DSFont.headline)
+                    .foregroundStyle(DSColor.textPrimary)
+                DSCard {
+                    VStack(spacing: 0) {
+                        ForEach(AppLanguage.allCases, id: \.self) { language in
+                            LanguageRow(language: language, isSelected: viewModel.language == language) {
+                                viewModel.select(language)
+                            }
+                            if language != AppLanguage.allCases.last { Divider() }
+                        }
+                    }
+                }
+                Text("settings.language.footer", bundle: .module)
+                    .font(DSFont.caption)
+                    .foregroundStyle(DSColor.textSecondary)
+            }
+            .padding(DSSpacing.md)
+        }
+        .background(DSColor.background)
+    }
+}
+
+private struct LanguageRow: View {
+    let language: AppLanguage
+    let isSelected: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            HStack {
+                name.font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark").foregroundStyle(DSColor.accent)
+                }
+            }
+            .frame(minHeight: DSTarget.minimum)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var name: Text {
+        switch language {
+        case .system: Text("settings.language.system", bundle: .module)
+        case .english: Text(verbatim: "English")
+        case .arabic: Text(verbatim: "العربية")
+        }
+    }
+}
