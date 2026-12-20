@@ -13,7 +13,7 @@ struct RootTabView: View {
                 Tab(value: tab) {
                     NavigationStack(path: router.path(for: tab)) {
                         content(for: tab)
-                            .navigationTitle(tab.title)
+                            .navigationTitle(tab.title(locale: settings.locale))
                             .navigationDestination(for: Route.self, destination: destination)
                     }
                 } label: {
@@ -23,7 +23,6 @@ struct RootTabView: View {
         }
         .environment(\.locale, settings.locale)
         .environment(\.layoutDirection, settings.layoutDirection)
-        .id(settings.locale.identifier)
     }
 
     @ViewBuilder

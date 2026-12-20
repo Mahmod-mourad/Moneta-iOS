@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import Moneta
@@ -28,5 +29,14 @@ struct AppRouterTests {
 
     @Test func thereAreFourTabsInOrder() {
         #expect(AppTab.allCases == [.home, .transactions, .transfer, .settings])
+    }
+
+    @Test func titlesFollowTheChosenLanguage() {
+        let arabic = Locale(identifier: "ar")
+        let english = Locale(identifier: "en")
+        #expect(AppTab.home.title(locale: arabic) == "الرئيسية")
+        #expect(AppTab.settings.title(locale: arabic) == "الإعدادات")
+        #expect(AppTab.home.title(locale: english) == "Home")
+        #expect(AppTab.transfer.title(locale: english) == "Transfer")
     }
 }

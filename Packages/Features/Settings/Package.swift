@@ -9,13 +9,12 @@ let package = Package(
         .library(name: "Settings", targets: ["Settings"])
     ],
     dependencies: [
-        .package(path: "../../Core"),
         .package(path: "../../DesignSystem")
     ],
     targets: [
         .target(
             name: "Settings",
-            dependencies: ["Core", "DesignSystem"],
+            dependencies: ["DesignSystem"],
             resources: [.process("Resources")]
         ),
         .testTarget(name: "SettingsTests", dependencies: ["Settings"])

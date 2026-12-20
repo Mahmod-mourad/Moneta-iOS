@@ -6,6 +6,7 @@ public enum DSButtonKind: Sendable {
 }
 
 /// Primary and secondary button. Shows a spinner and ignores taps while loading.
+/// Callers should also apply `.disabled(isLoading)` so VoiceOver cannot activate it.
 public struct DSButtonStyle: ButtonStyle {
     private let kind: DSButtonKind
     private let isLoading: Bool
@@ -18,7 +19,9 @@ public struct DSButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: DSSpacing.sm) {
-            if isLoading { ProgressView() }
+            if isLoading {
+                ProgressView().accessibilityLabel(Text("ds.loading.default", bundle: .module))
+            }
             configuration.label
         }
         .font(DSFont.headline)

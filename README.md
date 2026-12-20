@@ -11,3 +11,11 @@ A full README with architecture, screenshots and setup instructions will be adde
 - [001 Feature-first modularization](docs/adr/001-feature-first-modularization.md)
 - [002 Dependency injection by hand](docs/adr/002-dependency-injection.md)
 - [003 In-app language switch](docs/adr/003-in-app-language-switch.md)
+
+## Known limitations
+
+- All screens are placeholders with sample data. Buttons such as "Send money", "Cancel" and "Add transaction" do nothing yet.
+- Tested on iOS 27 simulators only. The deployment target is iOS 26, which has not been run.
+- Landscape is enabled but its layouts have not been checked.
+- Keyboards, system alerts and share sheets keep the device language when the in-app language is changed.
+

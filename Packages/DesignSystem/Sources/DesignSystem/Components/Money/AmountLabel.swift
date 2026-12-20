@@ -15,6 +15,5 @@ public struct AmountLabel: View {
         Text(money.formatted(locale: locale))
             .font(DSFont.amount)
             .foregroundStyle(money.isNegative ? DSColor.danger : DSColor.textPrimary)
-            .accessibilityLabel(Text(money.formatted(locale: locale)))
     }
 }

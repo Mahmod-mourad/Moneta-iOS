@@ -41,7 +41,9 @@ private struct LanguageRow: View {
                 name.font(DSFont.body).foregroundStyle(DSColor.textPrimary)
                 Spacer()
                 if isSelected {
-                    Image(systemName: "checkmark").foregroundStyle(DSColor.accent)
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(DSColor.accent)
+                        .accessibilityHidden(true)
                 }
             }
             .frame(minHeight: DSTarget.minimum)

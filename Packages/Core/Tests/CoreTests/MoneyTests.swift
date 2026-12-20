@@ -27,6 +27,11 @@ struct MoneyTests {
         #expect(money.isNegative)
     }
 
+    @Test func displayRoundsToTheCurrencyDecimals() {
+        #expect(Money(amount: dec("0.126"), currency: .usd).formatted(locale: enUS) == "$0.13")
+        #expect(Money(amount: dec("0.124"), currency: .usd).formatted(locale: enUS) == "$0.12")
+    }
+
     @Test func largeValueKeepsPrecision() {
         let money = Money(amount: dec("123456789.99"), currency: .usd)
         #expect(money.formatted(locale: enUS) == "$123,456,789.99")

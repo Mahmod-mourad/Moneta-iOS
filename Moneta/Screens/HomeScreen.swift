@@ -19,11 +19,16 @@ struct HomeScreen: View {
                             .font(DSFont.caption)
                             .foregroundStyle(DSColor.textSecondary)
                         AmountLabel(sampleBalance)
+                        Text("home.spent.title")
+                            .font(DSFont.caption)
+                            .foregroundStyle(DSColor.textSecondary)
+                            .padding(.top, DSSpacing.xs)
                         AmountLabel(sampleSpent)
                         Text("common.sampleData")
                             .font(DSFont.caption)
                             .foregroundStyle(DSColor.textSecondary)
                     }
+                    .accessibilityElement(children: .combine)
                 }
                 Button { onShow(.loadingSample) } label: { Text("home.showLoading") }
                     .buttonStyle(.ds(.secondary))

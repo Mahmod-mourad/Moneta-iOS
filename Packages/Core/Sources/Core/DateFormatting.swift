@@ -7,7 +7,7 @@ public enum DateFormatting {
         style: Date.FormatStyle.DateStyle = .abbreviated,
         locale: Locale,
         calendar: Calendar = Calendar(identifier: .gregorian),
-        timeZone: TimeZone = .current
+        timeZone: TimeZone
     ) -> String {
         let format = Date.FormatStyle(
             date: style,

@@ -15,23 +15,26 @@ public struct EmptyStateView: View {
     }
 
     public var body: some View {
-        VStack(spacing: DSSpacing.md) {
-            Image(systemName: systemImage)
-                .font(.largeTitle)
-                .foregroundStyle(DSColor.textSecondary)
-                .accessibilityHidden(true)
-            title.font(DSFont.title).foregroundStyle(DSColor.textPrimary)
-            message
-                .font(DSFont.body)
-                .foregroundStyle(DSColor.textSecondary)
-                .multilineTextAlignment(.center)
-            if let action {
-                Button(action: action.handler) { action.title }
-                    .buttonStyle(.ds(.primary))
-                    .padding(.top, DSSpacing.sm)
+        StateLayout {
+            VStack(spacing: DSSpacing.md) {
+                Image(systemName: systemImage)
+                    .font(.largeTitle)
+                    .foregroundStyle(DSColor.textSecondary)
+                    .accessibilityHidden(true)
+                title
+                    .font(DSFont.title)
+                    .foregroundStyle(DSColor.textPrimary)
+                    .multilineTextAlignment(.center)
+                message
+                    .font(DSFont.body)
+                    .foregroundStyle(DSColor.textSecondary)
+                    .multilineTextAlignment(.center)
+                if let action {
+                    Button(action: action.handler) { action.title }
+                        .buttonStyle(.ds(.primary))
+                        .padding(.top, DSSpacing.sm)
+                }
             }
         }
-        .padding(DSSpacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

@@ -6,12 +6,20 @@ import Testing
 @MainActor
 struct AppEnvironmentTests {
     @Test func uiTestingArgumentUsesAnIsolatedStore() {
-        let environment = AppEnvironment.make(arguments: ["-uiTesting"])
-        #expect(environment.router.selectedTab == .home)
+        let key = "moneta.tests.isolation.\(UUID().uuidString)"
+        let isolated = AppEnvironment.defaults(for: ["-uiTesting"])
+        isolated.set("written-by-ui-test", forKey: key)
+        defer { isolated.removeObject(forKey: key) }
+
+        #expect(UserDefaults.standard.string(forKey: key) == nil)
     }
 
-    @Test func normalLaunchBuildsTheGraph() {
-        let environment = AppEnvironment.make(arguments: [])
+    @Test func normalLaunchUsesTheRealStore() {
+        #expect(AppEnvironment.defaults(for: []) === UserDefaults.standard)
+    }
+
+    @Test func buildsTheObjectGraph() {
+        let environment = AppEnvironment.make(arguments: ["-uiTesting"])
         #expect(environment.router.selectedTab == .home)
     }
 }

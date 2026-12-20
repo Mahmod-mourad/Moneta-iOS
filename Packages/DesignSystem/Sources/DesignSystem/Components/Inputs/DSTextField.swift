@@ -26,12 +26,10 @@ public struct DSTextField: View {
                 .background(DSColor.surface, in: shape)
                 .overlay(shape.stroke(error == nil ? DSColor.border : DSColor.danger, lineWidth: error == nil ? 1 : 2))
                 .accessibilityLabel(title)
-                .accessibilityValue(error ?? Text(verbatim: ""))
             if let error {
                 Label { error } icon: { Image(systemName: "exclamationmark.circle.fill") }
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.danger)
-                    .accessibilityHidden(true)
             }
         }
     }
