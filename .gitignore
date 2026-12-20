@@ -28,3 +28,8 @@ Packages/*/.build/
 *.p12
 *.mobileprovision
 Secrets.xcconfig
+
+# Private Claude workflow: never published
+CLAUDE.md
+.claude/
+.mcp.json
