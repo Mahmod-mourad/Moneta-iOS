@@ -1,0 +1,40 @@
+# Moneta domain glossary
+
+The words this project uses, and what each one means here. Use these names in code, tests and docs. If a word changes meaning, change it here first.
+
+## Money and banking
+
+**Money**
+An amount plus its currency, for example 12.50 EUR. The amount is always a `Decimal`, never a `Double`. Two `Money` values in different currencies are never added.
+
+**Currency**
+One of EUR, USD, EGP, AED, SAR (ISO 4217 code). Decides the symbol and the number of decimals when a `Money` is shown.
+
+**Account**
+A place where money is held, such as "Main account" or "Savings". Has a currency and a balance. Mock data only.
+
+**Transaction**
+One movement of money on one `Account`, with an amount (positive in, negative out), a `Category`, a date and a description. A transaction is a record of something that happened, so it is never edited, only corrected by a new one.
+
+**Transfer**
+Moving money from one `Account` to another, or to a recipient. Produces two `Transaction`s, one out and one in. Needs the person's explicit confirmation.
+
+**Budget**
+A spending limit for one `Category` over a period (for example 200 EUR for Groceries in December). Compared with the sum of that category's `Transaction`s.
+
+**Category**
+A label that groups transactions (Groceries, Rent, Salary). One transaction has one category.
+
+## Code structure
+
+**Feature**
+One user-facing capability (Settings, later Accounts, Transfers, Budgets), built as one Swift Package with `Presentation/`, `Service/`, `Domain/` and `Data/` folders and a single public facade. See ADR 001.
+
+**Use case**
+One thing a person can do, written as one small type with one `execute` method ("load language", "change language", later "create transfer"). Holds the rules; views and view models only call it.
+
+**Facade**
+The only public type of a feature. Everything else in the package is internal.
+
+**Composition root**
+The one place (`AppEnvironment`) that creates the objects and connects them. See ADR 002.
