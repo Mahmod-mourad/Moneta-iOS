@@ -1,0 +1,13 @@
+import CoreGraphics
+
+/// Corner radius scale.
+public enum DSRadius {
+    public static let sm: CGFloat = 8
+    public static let md: CGFloat = 12
+    public static let lg: CGFloat = 20
+}
+
+/// Minimum touch target, from Apple's Human Interface Guidelines.
+public enum DSTarget {
+    public static let minimum: CGFloat = 44
+}
