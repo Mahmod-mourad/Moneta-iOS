@@ -40,7 +40,8 @@ final class AppEnvironment {
         // Without a folder the data is kept in memory, and the app still works.
         let folder = try? storage.directory(for: user.id)
         let session = UserSession(
-            user: user, folder: folder, client: auth.apiClient, connectivity: connectivity
+            user: user, folder: folder, client: auth.apiClient, connectivity: connectivity,
+            deviceOwner: auth.makeDeviceOwnerCheck()
         )
         self.session = session
         return session

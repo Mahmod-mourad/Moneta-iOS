@@ -39,7 +39,7 @@ struct RootTabView: View {
             )
         case .transactions:
             session.transactions.makeList { router.push(.transaction($0), on: .transactions) }
-        case .transfer: TransferScreen()
+        case .transfer: session.transfers.makeFlow()
         case .settings: settings.makeView { auth.makeAccountSection() }
         }
     }

@@ -20,6 +20,8 @@
         case ownerFailsAfterSetup
         /// Turning the lock on passes the owner check. Later the check is not available.
         case ownerUnavailableAfterSetup
+        /// Every owner check passes, so a transfer can be confirmed more than once.
+        case ownerAlwaysPasses
         /// Every owner check fails.
         case ownerAlwaysFails
         /// The device has no passcode.

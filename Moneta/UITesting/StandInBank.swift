@@ -14,6 +14,7 @@
         private let isEmpty: Bool
         /// `-standInDown` is a bank that cannot be reached from the first request.
         private let alwaysDown: Bool
+        private let transfers: StandInTransfers
         private let accountRequests = Mutex(0)
         private let isDown = Mutex(false)
 
@@ -21,18 +22,22 @@
             goesDown = arguments.contains("-standInDownAfterFirstLoad")
             isEmpty = arguments.contains("-standInEmpty")
             alwaysDown = arguments.contains("-standInDown")
+            transfers = StandInTransfers(arguments: arguments)
             let seconds = arguments.firstIndex(of: "-standInDelay")
                 .flatMap { arguments.indices.contains($0 + 1) ? Double(arguments[$0 + 1]) : nil }
             delay = .seconds(seconds ?? 0)
         }
 
-        private static let accounts = """
-        {"items":[
-        {"id":"acc_main","name":"Main Account","type":"current","currency":"EUR","balance":"4820.35"},
-        {"id":"acc_travel","name":"Travel Card","type":"travel","currency":"USD","balance":"1294.80"},
-        {"id":"acc_savings","name":"Savings","type":"savings","currency":"AED","balance":"21500.00"}
-        ]}
-        """
+        private var accounts: String {
+            """
+            {"items":[
+            {"id":"acc_main","name":"Main Account","type":"current","currency":"EUR",
+            "balance":"\(transfers.mainBalance)"},
+            {"id":"acc_travel","name":"Travel Card","type":"travel","currency":"USD","balance":"1294.80"},
+            {"id":"acc_savings","name":"Savings","type":"savings","currency":"AED","balance":"21500.00"}
+            ]}
+            """
+        }
 
         func send(_ request: URLRequest) async throws -> HTTPResponse {
             let path = request.url?.path ?? ""
@@ -44,8 +49,9 @@
                 }
                 if isDown.withLock({ $0 }) { throw URLError(.cannotConnectToHost) }
             }
+            if transfers.handles(path) { return try transfers.respond(to: request) }
             if path == "/accounts", isEmpty { return HTTPResponse(status: 200, data: Data(#"{"items":[]}"#.utf8)) }
-            if path == "/accounts" { return HTTPResponse(status: 200, data: Data(Self.accounts.utf8)) }
+            if path == "/accounts" { return HTTPResponse(status: 200, data: Data(accounts.utf8)) }
             guard path.hasSuffix("/transactions"), let url = request.url else { return HTTPResponse(status: 404) }
             return StandInFeed.page(for: url)
         }

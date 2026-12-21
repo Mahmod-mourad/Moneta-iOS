@@ -24,6 +24,7 @@
                 return count
             }
             switch scenario {
+            case .ownerAlwaysPasses: return .success
             case .ownerAlwaysFails: return .failure(.failed)
             case .ownerFailsAfterSetup: return number == 1 ? .success : .failure(.failed)
             case .ownerUnavailableAfterSetup: return number == 1 ? .success : .failure(.unavailable)

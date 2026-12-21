@@ -23,6 +23,8 @@ packages:
     path: Packages/Features/Accounts
   Transactions:
     path: Packages/Features/Transactions
+  Transfers:
+    path: Packages/Features/Transfers
   MonetaNetworking:
     path: Packages/MonetaNetworking
 targets:
@@ -38,6 +40,7 @@ targets:
       - package: Accounts
       - package: MonetaNetworking
       - package: Transactions
+      - package: Transfers
     info:
       path: Moneta/Info.plist
       properties:

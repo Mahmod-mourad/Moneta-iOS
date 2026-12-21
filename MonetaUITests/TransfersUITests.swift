@@ -1,0 +1,221 @@
+import XCTest
+
+/// The transfer flow against the stand-in bank. Each test picks how the bank behaves with
+/// `-standInTransfer <mode>` (see `StandInTransfers`), so every failure can be forced.
+@MainActor
+final class TransfersUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    // MARK: Helpers
+
+    private func launch(mode: String = "ok", scenario: String = "ownerAlwaysPasses") -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-uiTestingScenario", scenario, "-standInTransfer", mode
+        ]
+        app.launch()
+        signIn(app)
+        return app
+    }
+
+    private func text(_ app: XCUIApplication, _ content: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", content)).firstMatch
+    }
+
+    private func openTransfer(_ app: XCUIApplication, tab: String = "Transfer") {
+        XCTAssertTrue(text(app, "Main Account").waitForExistence(timeout: 10) || tab != "Transfer")
+        app.tabBars.buttons[tab].tap()
+    }
+
+    /// Fills the form with the valid IBAN from the registry and reaches the review.
+    private func fillAndReview(
+        _ app: XCUIApplication,
+        amount: String = "100.00",
+        iban: String = "DE89370400440532013000"
+    ) {
+        let fields = app.textFields
+        XCTAssertTrue(fields.element(boundBy: 0).waitForExistence(timeout: 10), "No transfer form")
+        for (index, value) in [amount, "Alex Example", iban, "Rent"].enumerated() {
+            let field = fields.element(boundBy: index)
+            field.tap()
+            field.typeText(value)
+        }
+        app.buttons["transfer.review"].tap()
+    }
+
+    private func confirm(_ app: XCUIApplication) {
+        let button = app.buttons["transfer.confirm"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "No review screen")
+        button.tap()
+    }
+
+    private func homeBalance(_ app: XCUIApplication, contains amount: String, timeout: TimeInterval = 15) -> Bool {
+        app.tabBars.buttons["Home"].tap()
+        return text(app, amount).waitForExistence(timeout: timeout)
+    }
+
+    // MARK: Happy path
+
+    func testATransferGoesThroughAndBalancesUpdate() {
+        let app = launch()
+        openTransfer(app)
+        fillAndReview(app)
+        XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10))
+        XCTAssertTrue(text(app, "€100.00").exists, "The review does not show the amount")
+        XCTAssertTrue(text(app, "Alex Example").exists)
+        shot("04-review-en-light")
+        confirm(app)
+        XCTAssertTrue(text(app, "being processed").waitForExistence(timeout: 10), "No pending state")
+        shot("04-pending-en-light")
+        XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 20), "It never completed")
+        shot("04-completed-en-light")
+        XCTAssertTrue(homeBalance(app, contains: "4,720.35"), "Home still shows the old balance")
+        app.tabBars.buttons["Transactions"].tap()
+        XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 10))
+    }
+
+    func testTappingConfirmManyTimesSendsOneTransfer() {
+        let app = launch()
+        openTransfer(app)
+        fillAndReview(app)
+        let button = app.buttons["transfer.confirm"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        let center = button.frame
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        for _ in 0 ..< 6 {
+            origin.withOffset(CGVector(dx: center.midX, dy: center.midY)).tap()
+        }
+        XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 25))
+        XCTAssertTrue(homeBalance(app, contains: "4,720.35"), "The money left more than once")
+        XCTAssertFalse(text(app, "4,620.35").exists)
+    }
+
+    // MARK: The form
+
+    func testABadIBANIsCaughtOnThePhone() {
+        let app = launch()
+        openTransfer(app)
+        fillAndReview(app, iban: "DE89370400440532013001")
+        XCTAssertTrue(text(app, "This IBAN is not valid").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["transfer.confirm"].exists, "It went on with a wrong checksum")
+        shot("04-form-error-en-light")
+    }
+
+    // MARK: Forced failures
+
+    func testInsufficientFundsKeepsTheFormToBeFixed() {
+        let app = launch(mode: "insufficient")
+        openTransfer(app)
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "balance is too low").waitForExistence(timeout: 10))
+        shot("04-insufficient-en-light")
+        app.buttons["transfer.backToEdit"].tap()
+        XCTAssertEqual(app.textFields.element(boundBy: 1).value as? String, "Alex Example", "The form lost its fields")
+    }
+
+    func testTheBankSaysTheIBANIsInvalid() {
+        let app = launch(mode: "invalidIBAN")
+        openTransfer(app)
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "bank says this IBAN is not valid").waitForExistence(timeout: 10))
+    }
+
+    func testOverTheLimit() {
+        let app = launch(mode: "limit")
+        openTransfer(app)
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "over the transfer limit").waitForExistence(timeout: 10))
+    }
+
+    func testAChangedBalanceAsksToConfirmAgain() {
+        let app = launch(mode: "conflictOnce")
+        openTransfer(app)
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "balance changed").waitForExistence(timeout: 10), "No conflict notice")
+        shot("04-conflict-en-light")
+        XCTAssertTrue(app.buttons["transfer.confirm"].exists, "It did not wait for a new confirmation")
+        confirm(app)
+        XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 25))
+    }
+
+    func testALostAnswerNeverCreatesASecondTransfer() {
+        let app = launch(mode: "lostResponseOnce")
+        openTransfer(app)
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 30), "It never settled")
+        XCTAssertTrue(homeBalance(app, contains: "4,720.35"), "The balance did not move exactly once")
+        XCTAssertFalse(text(app, "4,620.35").exists)
+    }
+
+    func testWhenNobodyKnowsTheOutcomeTheFormIsLocked() {
+        let app = launch(mode: "unknownForever")
+        openTransfer(app)
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "cannot confirm this transfer").waitForExistence(timeout: 20))
+        shot("04-unknown-en-light")
+        app.buttons["transfer.checkStatus"].tap()
+        XCTAssertTrue(text(app, "Could not reach the bank").waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["transfer.new"].exists, "It offered a new transfer while this one is unknown")
+    }
+
+    func testADeclinedTransferGivesTheMoneyBack() {
+        let app = launch(mode: "declined")
+        openTransfer(app)
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "declined this transfer").waitForExistence(timeout: 25))
+        shot("04-declined-en-light")
+        XCTAssertTrue(homeBalance(app, contains: "4,820.35"), "The money did not come back")
+    }
+
+    func testNoPasscodeMeansNoTransfer() {
+        let app = launch(scenario: "noPasscode")
+        openTransfer(app)
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "need a device passcode").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["transfer.confirm"].exists, "It left the review without a passcode")
+    }
+
+    func testFaceIDThatFailsSendsNothing() {
+        let app = launch(scenario: "ownerAlwaysFails")
+        openTransfer(app)
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "did not recognise you").waitForExistence(timeout: 10))
+        XCTAssertTrue(homeBalance(app, contains: "4,820.35"))
+    }
+
+    // MARK: Arabic
+
+    func testTheFlowInArabic() {
+        // Signs in with the English keyboard, then switches the language as a person would.
+        let app = launch()
+        app.tabBars.buttons["Settings"].tap()
+        app.buttons["العربية"].tap()
+        app.tabBars.buttons.element(boundBy: 2).tap()
+        let fields = app.textFields
+        XCTAssertTrue(fields.element(boundBy: 0).waitForExistence(timeout: 10))
+        shot("04-form-ar")
+        for (index, value) in ["100.00", "Alex Example", "DE89370400440532013000", "Rent"].enumerated() {
+            let field = fields.element(boundBy: index)
+            field.tap()
+            field.typeText(value)
+        }
+        app.buttons["transfer.review"].tap()
+        XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10))
+        shot("04-review-ar")
+        app.buttons["transfer.confirm"].tap()
+        XCTAssertTrue(app.buttons["transfer.new"].waitForExistence(timeout: 25))
+        shot("04-result-ar")
+    }
+}
