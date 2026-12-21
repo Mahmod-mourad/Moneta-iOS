@@ -1,7 +1,7 @@
-@testable import Auth
 import Core
 import Foundation
 import MonetaNetworking
+@testable import NetworkingBridge
 import Testing
 
 struct APIErrorMappingTests {

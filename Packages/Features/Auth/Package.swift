@@ -11,12 +11,13 @@ let package = Package(
     dependencies: [
         .package(path: "../../Core"),
         .package(path: "../../DesignSystem"),
-        .package(path: "../../MonetaNetworking")
+        .package(path: "../../MonetaNetworking"),
+        .package(path: "../../NetworkingBridge")
     ],
     targets: [
         .target(
             name: "Auth",
-            dependencies: ["Core", "DesignSystem", "MonetaNetworking"],
+            dependencies: ["Core", "DesignSystem", "MonetaNetworking", "NetworkingBridge"],
             resources: [.process("Resources")]
         ),
         .testTarget(name: "AuthTests", dependencies: ["Auth", "Core", "MonetaNetworking"])

@@ -15,6 +15,12 @@ final class AppRouter {
         )
     }
 
+    /// Back to the start, for the next person who signs in.
+    func reset() {
+        selectedTab = .home
+        paths = [:]
+    }
+
     func push(_ route: Route, on tab: AppTab) {
         paths[tab, default: []].append(route)
     }

@@ -25,6 +25,21 @@ A spending limit for one `Category` over a period (for example 200 EUR for Groce
 **Category**
 A label that groups transactions (Groceries, Rent, Salary). One transaction has one category.
 
+**Base currency**
+The currency the total on Home is shown in: EUR. Balances are converted with fixed demo rates.
+
+**Feed**
+The combined transaction list of all accounts, newest first, with no holes.
+
+**Window**
+How far back one account's saved history reaches, plus the server's cursor for the next older page.
+
+**Horizon**
+The time before which the feed shows nothing, because some account is not loaded that far yet.
+
+**Backfill**
+Loading all older pages so that a filter or a sort sees the whole history.
+
 ## Sign-in and security
 
 **Session**

@@ -1,0 +1,183 @@
+import Core
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class TransactionsViewModel {
+    private(set) var feed: FeedSnapshot? { didSet { rebuild() } }
+    /// What the list shows, kept so that scrolling never filters again.
+    private(set) var rows: [Transaction] = []
+    var filter = TransactionFilter() { didSet { rebuild() } }
+    private(set) var isLoadingHistory = false
+    private(set) var historyFailed = false
+    private(set) var isOnline = true
+    /// Set when the last load of the list failed. Saved rows stay on screen.
+    private(set) var failure: AppError?
+    private(set) var isLoadingMore = false
+    private(set) var moreFailed = false
+    /// Nil when the person is not searching.
+    private(set) var search: SearchResult? { didSet { rebuild() } }
+    private(set) var searchFailure: AppError?
+    private(set) var isSearching = false
+    var query = "" { didSet { rebuild() } }
+    private(set) var accounts: [FeedAccount] = []
+
+    private let loadFeed: LoadTransactionsUseCase
+    private let loadMore: LoadMoreTransactionsUseCase
+    private let loadHistory: LoadHistoryUseCase
+    private let connectivity: any ConnectivityMonitoring
+    private let calendar: Calendar
+    private let searchRows: SearchTransactionsUseCase
+    private let debounce: @Sendable () async throws -> Void
+    private var generation = 0
+
+    init(
+        loadFeed: LoadTransactionsUseCase,
+        loadMore: LoadMoreTransactionsUseCase,
+        searchRows: SearchTransactionsUseCase,
+        loadHistory: LoadHistoryUseCase,
+        connectivity: any ConnectivityMonitoring,
+        calendar: Calendar = .current,
+        debounce: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .milliseconds(300)) }
+    ) {
+        self.loadFeed = loadFeed
+        self.loadMore = loadMore
+        self.searchRows = searchRows
+        self.loadHistory = loadHistory
+        self.connectivity = connectivity
+        self.calendar = calendar
+        self.debounce = debounce
+    }
+
+    var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// The oldest time the list reaches, while there is more on the server.
+    var coveredSince: Date? { feed?.hasMore == true ? feed?.rows.last?.bookedAt : nil }
+
+    var notices: [TransactionNotice] {
+        var notices: [TransactionNotice] = []
+        if !isOnline { notices.append(.offline) }
+        if filter.isActive, let since = coveredSince {
+            if isLoadingHistory {
+                notices.append(.loadingHistory(since: since))
+            } else if historyFailed {
+                notices.append(.historyFailed(since: since))
+            }
+        }
+        if trimmedQuery.isEmpty {
+            if failure != nil, isOnline { notices.append(.savedData) }
+        } else if search?.truncated == true {
+            notices.append(.searchNewest)
+        } else if search?.savedOnly == true {
+            notices.append(.searchSaved)
+        }
+        return notices
+    }
+
+    var footer: TransactionFooter? {
+        if isLoadingMore { return .loading }
+        return moreFailed && trimmedQuery.isEmpty ? .retry : nil
+    }
+
+    private func rebuild() {
+        let base = (trimmedQuery.isEmpty ? feed?.rows : search?.rows) ?? []
+        rows = filter.apply(to: base, calendar: calendar)
+    }
+
+    func load() async {
+        generation += 1
+        let current = generation
+        if let latest = try? await loadFeed.accounts() { accounts = latest }
+        do {
+            for try await next in loadFeed.execute() where current == generation {
+                feed = next
+            }
+            if current == generation, !Task.isCancelled { (failure, moreFailed) = (nil, false) }
+        } catch is CancellationError {
+            return
+        } catch {
+            if current == generation { failure = error as? AppError ?? .unknown }
+        }
+    }
+
+    /// Called as the end of the list comes near. Safe to call many times.
+    func loadOlder(retrying: Bool = false) async {
+        // After a failure only the button asks again, not every row that comes into view.
+        guard retrying || !moreFailed,
+              trimmedQuery.isEmpty,
+              !filter.isActive,
+              feed?.hasMore == true,
+              !isLoadingMore
+        else { return }
+        isLoadingMore = true
+        defer { isLoadingMore = false }
+        let current = generation
+        do {
+            let next = try await loadMore.execute()
+            if current == generation { (feed, moreFailed) = (next, false) }
+        } catch is CancellationError {
+            return
+        } catch {
+            moreFailed = true
+        }
+    }
+
+    /// Run in a task keyed by the filter and by whether a list exists. Loads older pages only when
+    /// the filter could be wrong without them.
+    func completeHistory() async {
+        historyFailed = false
+        guard feed?.hasMore == true, let oldest = feed?.rows.last?.bookedAt,
+              filter.needsHistory(before: oldest, calendar: calendar)
+        else { return }
+        isLoadingHistory = true
+        defer { isLoadingHistory = false }
+        do {
+            for try await next in loadHistory.execute() { feed = next }
+        } catch is CancellationError {
+            return
+        } catch {
+            historyFailed = true
+        }
+    }
+
+    /// Loads again when the network comes back. Runs until its task is cancelled.
+    func watchConnectivity() async {
+        for await online in connectivity.updates() {
+            let cameBack = online && !isOnline
+            isOnline = online
+            if cameBack {
+                await load()
+                await runSearch()
+            }
+        }
+    }
+
+    /// Run in a task keyed by the query, so a newer query cancels this one.
+    func runSearch() async {
+        let text = trimmedQuery
+        searchFailure = nil
+        guard !text.isEmpty else {
+            (search, isSearching) = (nil, false)
+            return
+        }
+        isSearching = true
+        do {
+            try await debounce()
+            let result = try await searchRows.execute(text)
+            // A late answer to an older query must not replace a newer one.
+            guard !Task.isCancelled, text == trimmedQuery else { return }
+            (search, isSearching) = (result, false)
+        } catch is CancellationError {
+            return
+        } catch {
+            guard text == trimmedQuery else { return }
+            (search, isSearching) = (nil, false)
+            searchFailure = error as? AppError ?? .unknown
+        }
+    }
+
+    func accountName(_ id: String) -> String? {
+        accounts.first { $0.id == id }?.name
+    }
+}

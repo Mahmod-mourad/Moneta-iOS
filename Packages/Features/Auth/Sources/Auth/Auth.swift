@@ -35,6 +35,11 @@ public struct AuthConfiguration: Sendable {
     }
 }
 
+/// Who is signed in, as much as other parts of the app need to know.
+public struct SessionUser: Hashable, Sendable {
+    public let id: String
+}
+
 /// The public entry point of the Auth feature: sign-in, the saved session, and the profile.
 /// Everything else in the package is internal. The app never sees a token or a session state.
 @MainActor
@@ -43,6 +48,10 @@ public final class AuthModule {
     private let login: LoginViewModel
     private let account: AccountSectionViewModel
     private let lock: AppLockViewModel
+    private let logoutObserver = LogoutObserver()
+
+    /// Sends requests with the signed-in session: it adds the token and refreshes it.
+    public let apiClient: APIClient
 
     public init(configuration: AuthConfiguration) {
         var client = APIClientConfiguration(baseURL: configuration.baseURL)
@@ -60,6 +69,7 @@ public final class AuthModule {
         let login = LoginViewModel(login: LoginUseCase(repository: repository)) { profile in
             session.signedIn(profile)
         }
+        apiClient = repository.sessionClient
         self.session = session
         self.login = login
         let setting = KeychainAppLockRepository(keychain: configuration.keychain)
@@ -72,15 +82,22 @@ public final class AuthModule {
             loadSetting: LoadAppLockSettingUseCase(repository: setting, authenticator: owner),
             setLock: SetAppLockUseCase(repository: setting, authenticator: owner),
             logout: LogoutUseCase(repository: repository)
-        ) {
+        ) { [logoutObserver] in
             session.loggedOut()
             login.reset()
+            logoutObserver.handler?()
         }
+    }
+
+    /// Called after the person chose to log out, so their saved data can be removed. A session the
+    /// server ended does not call it.
+    public func onLogout(_ handler: @escaping @MainActor () -> Void) {
+        logoutObserver.handler = handler
     }
 
     /// Wraps the app. Shows a spinner while the saved session is checked, the sign-in screen
     /// when signed out, the lock screen while the app is locked, and otherwise `content`.
-    public func makeGate(@ViewBuilder content: @escaping () -> some View) -> some View {
+    public func makeGate(@ViewBuilder content: @escaping (SessionUser) -> some View) -> some View {
         SessionGateView(session: session, login: login, lock: lock, account: account, content: content)
     }
 
@@ -99,4 +116,10 @@ public final class AuthModule {
     public func refreshProfile() async {
         await session.refreshProfile()
     }
+}
+
+/// Holds the app's handler. A separate object so the closure above can be built before `self`.
+@MainActor
+private final class LogoutObserver {
+    var handler: (@MainActor () -> Void)?
 }

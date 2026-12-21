@@ -40,9 +40,12 @@
 
         private let scenario: UITestingScenario
         private let profileRequests = Mutex(0)
+        /// Answers every path that is not about signing in.
+        private let rest: (any HTTPTransport)?
 
-        init(scenario: UITestingScenario = .standard) {
+        init(scenario: UITestingScenario = .standard, rest: (any HTTPTransport)? = nil) {
             self.scenario = scenario
+            self.rest = rest
         }
 
         func send(_ request: URLRequest) async throws -> HTTPResponse {
@@ -51,7 +54,7 @@
             case ("POST", "/auth/refresh"): refresh()
             case ("POST", "/auth/logout"): HTTPResponse(status: 204)
             case ("GET", "/me"): profile(request)
-            default: HTTPResponse(status: 404)
+            default: try await rest?.send(request) ?? HTTPResponse(status: 404)
             }
         }
 
@@ -92,7 +95,11 @@
 
     public extension AuthConfiguration {
         /// For UI tests: an in-memory Keychain and a stand-in server that accepts `demo@moneta.test`.
-        static func uiTesting(_ scenario: UITestingScenario = .standard) -> AuthConfiguration {
+        /// `rest` answers the other features' requests.
+        static func uiTesting(
+            _ scenario: UITestingScenario = .standard,
+            rest: (any HTTPTransport)? = nil
+        ) -> AuthConfiguration {
             let keychain = UITestingKeychain(scenario: scenario)
             if scenario == .serverDownAtLaunch {
                 // A failure here only means the UI test finds the sign-in screen and fails there.
@@ -102,7 +109,7 @@
             return AuthConfiguration(
                 baseURL: URL(filePath: "/"),
                 keychain: keychain,
-                transport: UITestingTransport(scenario: scenario),
+                transport: UITestingTransport(scenario: scenario, rest: rest),
                 deviceOwner: UITestingDeviceOwner(scenario: scenario)
             )
         }

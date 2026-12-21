@@ -12,8 +12,41 @@ A native iOS personal-finance app in the style of a European digital bank, built
 - Offline, timeout, server error and an ended session each have their own message and a way forward.
 - App lock with Face ID, Touch ID or passcode after 30 seconds in the background, and a cover over the app switcher.
 - English and Arabic (right to left), switchable inside the app.
+- Home: accounts with their balances and a total in EUR, converted with fixed demo rates.
+- Transactions: grouped by day, paged by cursor, cached with SwiftData, with search, filters, sorting and details.
+- Saved accounts and transactions show first and are refreshed in the background. They are removed when you log out. After an expired session they stay on the device until the next sign-in.
+- The long list is a UIKit `UICollectionView` inside SwiftUI. An IBAN checksum validator is written in Objective-C (not used on a screen yet).
 
-The Home balances and the Transactions and Transfer tabs are still sample placeholders.
+The Transfer tab is still a placeholder.
+
+| Home | Transactions | Details |
+|---|---|---|
+| ![Home](docs/screenshots/03-home-en-light.png) | ![Transactions](docs/screenshots/03-transactions-en-light.png) | ![Details](docs/screenshots/03-transaction-detail-en-light.png) |
+
+| Filters | No match | Home (Arabic) |
+|---|---|---|
+| ![Filters](docs/screenshots/03-filter-sheet-en-light.png) | ![No match](docs/screenshots/03-filter-none-en-light.png) | ![Home in Arabic](docs/screenshots/03-home-ar.png) |
+
+| Loading | Empty | First load failed |
+|---|---|---|
+| ![Loading](docs/screenshots/03-transactions-loading-en-light.png) | ![Empty](docs/screenshots/03-home-empty-en-light.png) | ![Error](docs/screenshots/03-home-error-en-light.png) |
+
+| Offline, Transactions | Offline, Home | Server unreachable |
+|---|---|---|
+| ![Offline](docs/screenshots/03-transactions-offline-en-light.png) | ![Offline Home](docs/screenshots/03-home-offline-en-light.png) | ![Unreachable](docs/screenshots/03-transactions-unreachable-en-light.png) |
+
+The screenshots come from the UI tests, which run against a built-in stand-in server, so rows like "Shop 1" are generated. The sample-state buttons at the bottom of Home are leftovers from module 1. The offline shots use a stand-in connectivity signal, so they show how the screens react to it, not the system network monitor itself.
+
+### Scrolling 10,000 rows
+
+iPhone 18 Pro simulator (iOS 27.2), Debug build, `ScrollPerformanceUITests`: 10,000 generated rows already loaded, four fast swipes, five iterations each. Not measured on a device. Frame hitches were not measured.
+
+| Metric | UIKit list | SwiftUI `List` |
+|---|---|---|
+| Peak memory | 97 MB | 124 MB |
+| CPU time | 3.52 s | 3.61 s |
+
+Memory is the difference, about a fifth less. The CPU time gap is within run-to-run noise.
 
 | Sign in | Home | Session ended |
 |---|---|---|
@@ -37,9 +70,12 @@ The failing states of the app lock and Log out are in `docs/screenshots/` too (`
 
 | Package | What it holds |
 |---|---|
-| `Packages/Core` | Money, typed errors, Keychain wrapper, logger |
+| `Packages/Core` | Money, IBAN (with a small Objective-C target), typed errors, Keychain wrapper, logger |
 | `Packages/DesignSystem` | Tokens and components |
 | `Packages/MonetaNetworking` | API client, retry, token store actor. No dependencies |
+| `Packages/NetworkingBridge` | Turns networking errors into app errors |
+| `Packages/Features/Accounts` | Accounts and the total |
+| `Packages/Features/Transactions` | Transaction list, search, filters, details |
 | `Packages/Features/Auth` | Sign-in, session, app lock |
 | `Packages/Features/Settings` | Language |
 
@@ -64,6 +100,12 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - [005 Token refresh with an actor](docs/adr/005-token-refresh-with-an-actor.md)
 - [006 Keychain storage choices](docs/adr/006-keychain-storage-choices.md)
 - [007 App lock lives in Auth](docs/adr/007-app-lock-lives-in-auth.md)
+- [008 Money conversion and demo rates](docs/adr/008-money-conversion-and-demo-rates.md)
+- [009 Cache-first transaction feed](docs/adr/009-cache-first-transaction-feed.md)
+- [010 Search cancellation with tasks](docs/adr/010-search-cancellation-with-tasks.md)
+- [011 UIKit transaction list](docs/adr/011-uikit-transaction-list.md)
+- [012 Objective-C IBAN validator](docs/adr/012-objective-c-iban-validator.md)
+- [013 Error mapping and session client](docs/adr/013-networking-bridge-and-session-client.md)
 
 ## Known limitations
 
@@ -75,4 +117,8 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - There is no real server. A release build points at a placeholder HTTPS address and still carries the local-network exception used in development.
 - Landscape is enabled but only the lock screen has been checked in it.
 - System prompts, keyboards and alerts keep the device language when the in-app language is changed.
+- Search shows the newest matches only (up to 50 per account), and says so.
+- A filter or a sort may first download the whole history.
+- Exchange rates are fixed demo values.
+- Offline banners and new error banners are not announced to VoiceOver.
 - No CI yet.

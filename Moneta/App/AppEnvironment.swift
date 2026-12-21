@@ -1,7 +1,9 @@
+import Accounts
 import Auth
 import Core
 import Foundation
 import Settings
+import Transactions
 
 /// The composition root: the one place that builds the app's objects and hands them
 /// down. Plain constructor injection, no framework (see ADR 002).
@@ -10,11 +12,54 @@ final class AppEnvironment {
     let router: AppRouter
     let settings: SettingsModule
     let auth: AuthModule
+    private let storage: UserStorage
+    private let connectivity: any ConnectivityMonitoring
+    /// Built for the signed-in person, and dropped when they log out.
+    private var session: UserSession?
 
-    init(router: AppRouter, settings: SettingsModule, auth: AuthModule) {
+    init(
+        router: AppRouter, settings: SettingsModule, auth: AuthModule, storage: UserStorage,
+        connectivity: any ConnectivityMonitoring = NetworkPathConnectivity()
+    ) {
+        self.connectivity = connectivity
         self.router = router
         self.settings = settings
         self.auth = auth
+        self.storage = storage
+        auth.onLogout { [weak self] in self?.removeSavedData() }
+    }
+
+    /// The features that hold `user`'s data. Anyone else's saved data is removed first.
+    func session(for user: SessionUser) -> UserSession {
+        if let session, session.user == user { return session }
+        do {
+            try storage.removeAll(except: user.id)
+        } catch {
+            AppLogger.make(category: "app").error("Another person's saved data could not be removed")
+        }
+        // Without a folder the data is kept in memory, and the app still works.
+        let folder = try? storage.directory(for: user.id)
+        let session = UserSession(
+            user: user, folder: folder, client: auth.apiClient, connectivity: connectivity
+        )
+        self.session = session
+        return session
+    }
+
+    /// A chosen log out leaves nothing behind. An expired session keeps the cache.
+    private func removeSavedData() {
+        let leaving = session
+        session = nil
+        router.reset()
+        Task { [weak self, storage] in
+            await leaving?.erase()
+            do {
+                // Read after the wait: someone may have signed in meanwhile.
+                try storage.removeAll(except: self?.session?.user.id)
+            } catch {
+                AppLogger.make(category: "app").error("Saved data could not be removed at log out")
+            }
+        }
     }
 
     /// The real environment. UI tests pass `-uiTesting` and get an isolated store, so
@@ -24,8 +69,23 @@ final class AppEnvironment {
         return AppEnvironment(
             router: AppRouter(),
             settings: SettingsModule(defaults: defaults),
-            auth: AuthModule(configuration: authConfiguration(for: arguments))
+            auth: AuthModule(configuration: authConfiguration(for: arguments)),
+            storage: storage(for: arguments),
+            connectivity: connectivity(for: arguments)
         )
+    }
+
+    private static func connectivity(for arguments: [String]) -> any ConnectivityMonitoring {
+        #if DEBUG
+            if let stand = StandInConnectivity(arguments: arguments) { return stand }
+        #endif
+        return NetworkPathConnectivity()
+    }
+
+    /// `-uiTesting` gets a fresh temporary folder.
+    static func storage(for arguments: [String]) -> UserStorage {
+        guard arguments.contains("-uiTesting") else { return UserStorage() }
+        return UserStorage(root: URL.temporaryDirectory.appending(path: "uitesting-\(UUID().uuidString)"))
     }
 
     /// `-uiTesting` in a debug build gets a stand-in server and an in-memory Keychain, so UI tests
@@ -35,7 +95,9 @@ final class AppEnvironment {
         info: [String: Any] = Bundle.main.infoDictionary ?? [:]
     ) -> AuthConfiguration {
         #if DEBUG
-            if arguments.contains("-uiTesting") { return .uiTesting(uiTestingScenario(from: arguments)) }
+            if arguments.contains("-uiTesting") {
+                return .uiTesting(uiTestingScenario(from: arguments), rest: StandInBank())
+            }
         #endif
         #if DEBUG
             let allowsPlainHTTP = true

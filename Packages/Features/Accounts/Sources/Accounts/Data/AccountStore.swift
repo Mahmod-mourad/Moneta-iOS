@@ -1,0 +1,90 @@
+import Core
+import Foundation
+import SwiftData
+
+@Model
+final class AccountRecord {
+    #Unique<AccountRecord>([\.id])
+
+    var id: String
+    var name: String
+    var kind: String
+    /// Cents, so that the stored value is exact.
+    var balanceMinor: Int64
+    var currencyCode: String
+    var position: Int
+
+    init(account: Account, balanceMinor: Int64, position: Int) {
+        id = account.id
+        name = account.name
+        kind = account.kind.rawValue
+        self.balanceMinor = balanceMinor
+        currencyCode = account.balance.currency.rawValue
+        self.position = position
+    }
+
+    var account: Account? {
+        guard let currency = Currency(rawValue: currencyCode) else { return nil }
+        return Account(
+            id: id,
+            name: name,
+            kind: AccountKind(rawValue: kind) ?? .other,
+            balance: Money(minorUnits: balanceMinor, currency: currency)
+        )
+    }
+}
+
+/// One row, so that "the server has no accounts" differs from "never asked".
+@Model
+final class AccountsSyncRecord {
+    var updatedAt: Date
+    var isComplete: Bool = true
+
+    init(updatedAt: Date, isComplete: Bool) {
+        self.updatedAt = updatedAt
+        self.isComplete = isComplete
+    }
+}
+
+enum AccountsSchemaV1: VersionedSchema {
+    static let versionIdentifier = Schema.Version(1, 0, 0)
+    static var models: [any PersistentModel.Type] { [AccountRecord.self, AccountsSyncRecord.self] }
+}
+
+enum AccountsMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] { [AccountsSchemaV1.self] }
+    static var stages: [MigrationStage] { [] }
+}
+
+/// The only code that touches the saved accounts. Records never leave this actor.
+@ModelActor
+actor AccountStore {
+    func snapshot() throws -> AccountsSnapshot? {
+        guard let sync = try modelContext.fetch(FetchDescriptor<AccountsSyncRecord>()).first else { return nil }
+        let records = try modelContext.fetch(FetchDescriptor<AccountRecord>(sortBy: [SortDescriptor(\.position)]))
+        return AccountsSnapshot(
+            accounts: records.compactMap(\.account), updatedAt: sync.updatedAt, isComplete: sync.isComplete
+        )
+    }
+
+    /// The server's list replaces the saved one, so a closed account disappears.
+    func replace(with snapshot: AccountsSnapshot) throws {
+        try removeEverything()
+        for (position, account) in snapshot.accounts.enumerated() {
+            guard let minor = account.balance.minorUnits else { continue }
+            modelContext.insert(AccountRecord(account: account, balanceMinor: minor, position: position))
+        }
+        modelContext.insert(AccountsSyncRecord(updatedAt: snapshot.updatedAt, isComplete: snapshot.isComplete))
+        try modelContext.save()
+    }
+
+    func erase() throws {
+        try removeEverything()
+        try modelContext.save()
+    }
+
+    private func removeEverything() throws {
+        for record in try modelContext.fetch(FetchDescriptor<AccountRecord>()) { modelContext.delete(record) }
+        for record in try modelContext.fetch(FetchDescriptor<AccountsSyncRecord>()) { modelContext.delete(record) }
+    }
+}
