@@ -20,6 +20,14 @@ public final class APIClient: Sendable {
         if let subsystem = configuration.logSubsystem {
             chain = LoggingHandler(next: chain, logger: Logger(subsystem: subsystem, category: "network"))
         }
+        if configuration.retryPolicy.maxAttempts > 1 {
+            chain = RetryHandler(
+                next: chain,
+                policy: configuration.retryPolicy,
+                sleep: configuration.sleep,
+                random: configuration.random
+            )
+        }
         handler = chain
     }
 

@@ -49,6 +49,7 @@ struct LoggingHandlerTests {
         let subsystem = "com.moneta.tests.\(UUID().uuidString)"
         var configuration = try APIClientConfiguration(baseURL: #require(URL(string: "http://localhost:3000")))
         configuration.logSubsystem = subsystem
+        configuration.retryPolicy = .none
         let transport = FakeTransport([.failure(URLError(.timedOut))])
         let client = APIClient(configuration: configuration, transport: transport)
 

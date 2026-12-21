@@ -33,7 +33,7 @@ enum ResponseValidator {
     }
 
     /// `Retry-After` as whole seconds. The date form is not supported and reads as no hint.
-    private static func retryAfter(in response: HTTPResponse) -> Duration? {
+    static func retryAfter(in response: HTTPResponse) -> Duration? {
         guard let raw = response.header("retry-after")?.trimmingCharacters(in: .whitespaces),
               !raw.isEmpty,
               raw.utf8.allSatisfy({ $0 >= UInt8(ascii: "0") && $0 <= UInt8(ascii: "9") }),

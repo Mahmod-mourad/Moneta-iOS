@@ -16,6 +16,8 @@ struct APIClientTests {
     ) throws -> (APIClient, FakeTransport) {
         var configuration = try APIClientConfiguration(baseURL: #require(URL(string: "http://localhost:3000")))
         configuration.requestTimeout = timeout
+        // These tests are about mapping one answer. Retrying is tested in RetryHandlerTests.
+        configuration.retryPolicy = .none
         let transport = FakeTransport(replies)
         return (APIClient(configuration: configuration, transport: transport), transport)
     }
