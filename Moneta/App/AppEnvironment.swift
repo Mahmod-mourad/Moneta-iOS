@@ -32,7 +32,11 @@ final class AppEnvironment {
     /// The features that hold `user`'s data. Anyone else's saved data is removed first.
     func session(for user: SessionUser) -> UserSession {
         if let session, session.user == user { return session }
-        try? storage.removeAll(except: user.id)
+        do {
+            try storage.removeAll(except: user.id)
+        } catch {
+            AppLogger.make(category: "app").error("Another person's saved data could not be removed")
+        }
         // Without a folder the data is kept in memory, and the app still works.
         let folder = try? storage.directory(for: user.id)
         let session = UserSession(
