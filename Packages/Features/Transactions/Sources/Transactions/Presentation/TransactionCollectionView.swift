@@ -16,6 +16,7 @@ struct TransactionCollectionView: UIViewRepresentable {
     func makeUIView(context: Context) -> UICollectionView {
         var layout = UICollectionLayoutListConfiguration(appearance: .plain)
         layout.headerMode = content.sections.first?.day == nil ? .none : .supplementary
+        layout.backgroundColor = .clear
         let view = UICollectionView(
             frame: .zero, collectionViewLayout: UICollectionViewCompositionalLayout.list(using: layout)
         )

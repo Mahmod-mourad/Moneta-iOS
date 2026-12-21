@@ -13,16 +13,11 @@ final class ArabicScreensUITests: XCTestCase {
     }
 
     func testHomeListAndFiltersInArabic() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(ar)", "-AppleLocale", "ar_EG"]
-        app.launch()
-        let email = app.textFields.firstMatch
-        XCTAssertTrue(email.waitForExistence(timeout: 10))
-        email.tap()
-        email.typeText("demo@moneta.test")
-        app.secureTextFields.firstMatch.tap()
-        app.secureTextFields.firstMatch.typeText("moneta-demo-pass")
-        app.buttons["تسجيل الدخول"].tap()
+        // Signs in with the English keyboard, then switches the language as a person would.
+        let app = launchSignedIn()
+        app.tabBars.buttons["Settings"].tap()
+        app.buttons["العربية"].tap()
+        app.tabBars.buttons["الرئيسية"].tap()
         XCTAssertTrue(element(app, containing: "إجمالي الرصيد").waitForExistence(timeout: 10))
         shot("03-home-ar")
         app.tabBars.buttons["المعاملات"].tap()

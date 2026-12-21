@@ -63,6 +63,7 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
     private static func layout(grouped: Bool) -> UICollectionViewLayout {
         var configuration = UICollectionLayoutListConfiguration(appearance: .plain)
         configuration.headerMode = grouped ? .supplementary : .none
+        configuration.backgroundColor = .clear
         return UICollectionViewCompositionalLayout.list(using: configuration)
     }
 
@@ -92,6 +93,7 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
                 .environment(\.locale, locale)
                 .environment(\.layoutDirection, direction)
         }
+        cell.backgroundConfiguration = .clear()
         cell.accessibilityTraits = .button
     }
 

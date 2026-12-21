@@ -29,6 +29,7 @@ struct TransactionList: View {
             TransactionListFooter(viewModel: viewModel)
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
         .refreshable { await viewModel.load() }
     }
 
