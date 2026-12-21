@@ -50,7 +50,8 @@
             guard body?["email"] == Self.email, body?["password"] == Self.password else {
                 return HTTPResponse(status: 401)
             }
-            profileRequests.withLock { $0 = 0 }
+            // The server that was down at launch stays up after it has recovered.
+            if scenario != .serverDownAtLaunch { profileRequests.withLock { $0 = 0 } }
             return pair()
         }
 

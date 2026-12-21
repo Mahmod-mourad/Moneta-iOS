@@ -60,4 +60,19 @@ final class FailureStateUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Layla Hassan"].exists, "The old profile should stay")
         shot("16-refresh-failed")
     }
+
+    /// Retrying may never work, so the launch error screen needs another way out.
+    @MainActor
+    func testLoggingOutFromTheLaunchErrorReturnsToSignIn() {
+        let app = launchStub(scenario: "serverDownAtLaunch")
+        XCTAssertTrue(app.buttons["Try again"].waitForExistence(timeout: 20))
+        shot("17-retry-with-logout")
+
+        app.buttons["Log out"].tap()
+        XCTAssertTrue(app.staticTexts["Log out of Moneta?"].waitForExistence(timeout: 5), "No confirmation")
+        app.buttons.matching(identifier: "Log out").allElementsBoundByIndex.last?.tap()
+
+        XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 10), "Did not return to sign-in")
+        XCTAssertFalse(app.staticTexts["Your session ended. Sign in again."].exists)
+    }
 }

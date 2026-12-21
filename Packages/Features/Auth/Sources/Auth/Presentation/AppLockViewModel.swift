@@ -64,7 +64,7 @@ final class AppLockViewModel {
         case .inactive:
             break
         }
-        isCovered = activity != .active && isSignedIn && evaluate.isEnforced()
+        isCovered = activity != .active && isSignedIn
     }
 
     /// Signed out: there is nothing to lock.

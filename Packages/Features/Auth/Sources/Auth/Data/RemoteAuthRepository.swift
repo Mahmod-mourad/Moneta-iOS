@@ -10,8 +10,15 @@ final class RemoteAuthRepository: AuthRepository {
     private let plainClient: APIClient
     private let sessionClient: APIClient
     private let store: TokenStore
+    private let onPersistenceFailure: @Sendable () -> Void
 
-    init(configuration: APIClientConfiguration, transport: any HTTPTransport, keychain: any KeychainStoring) {
+    init(
+        configuration: APIClientConfiguration,
+        transport: any HTTPTransport,
+        keychain: any KeychainStoring,
+        onPersistenceFailure: @escaping @Sendable () -> Void = RemoteAuthRepository.logPersistenceFailure
+    ) {
+        self.onPersistenceFailure = onPersistenceFailure
         let plain = APIClient(configuration: configuration, transport: transport)
         let store = TokenStore(persistence: KeychainTokenPersistence(keychain: keychain)) { refreshToken in
             // The raw `APIError` is thrown on purpose: the store reads it to tell "the server
@@ -59,10 +66,15 @@ final class RemoteAuthRepository: AuthRepository {
 
     func sessionExpirations() -> AsyncStream<Void> {
         let events = store.events
+        let report = onPersistenceFailure
         return AsyncStream { continuation in
             let forwarding = Task {
-                for await event in events where event == .expired {
-                    continuation.yield()
+                for await event in events {
+                    switch event {
+                    case .expired: continuation.yield()
+                    // Not a sign-out, but the likely cause of one at the next launch.
+                    case .persistenceFailed: report()
+                    }
                 }
                 continuation.finish()
             }
@@ -71,6 +83,11 @@ final class RemoteAuthRepository: AuthRepository {
     }
 
     // MARK: Private
+
+    /// No token and no error detail: only that it happened.
+    private static func logPersistenceFailure() {
+        AppLogger.make(category: "auth").error("The Keychain could not save or clear the session")
+    }
 
     private func fetchProfile() async throws -> UserProfile {
         let dto = try await sessionClient.send(AuthEndpoints.me())

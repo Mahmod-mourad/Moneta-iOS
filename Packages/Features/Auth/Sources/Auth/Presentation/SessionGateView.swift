@@ -43,6 +43,10 @@ struct SessionGateView<Content: View>: View {
                 message: AuthMessage(failure).text,
                 onRetry: { Task { await session.restore() } }
             )
+            .safeAreaInset(edge: .bottom) {
+                // Retrying may never work, for example when the server refuses this account.
+                LogoutButton(viewModel: account).padding(DSSpacing.md)
+            }
             .background(DSColor.background)
         } else {
             LoadingView(message: Text("auth.restoring", bundle: .module))

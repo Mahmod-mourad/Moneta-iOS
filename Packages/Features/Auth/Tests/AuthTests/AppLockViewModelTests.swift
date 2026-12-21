@@ -132,13 +132,16 @@ struct AppLockViewModelTests {
         #expect(!model.isCovered)
     }
 
-    @Test func doesNotCoverWithTheLockOffOrWhenSignedOut() {
-        let off = make(lock: FakeAppLockRepository(enabled: false))
-        off.activityChanged(to: .inactive, isSignedIn: true)
-        #expect(!off.isCovered)
-        let signedOut = make()
-        signedOut.activityChanged(to: .inactive, isSignedIn: false)
-        #expect(!signedOut.isCovered)
+    @Test func coversEvenWithTheLockOff() {
+        let model = make(lock: FakeAppLockRepository(enabled: false))
+        model.activityChanged(to: .inactive, isSignedIn: true)
+        #expect(model.isCovered)
+    }
+
+    @Test func doesNotCoverTheSignInScreen() {
+        let model = make()
+        model.activityChanged(to: .inactive, isSignedIn: false)
+        #expect(!model.isCovered)
     }
 
     // MARK: Unlocking
