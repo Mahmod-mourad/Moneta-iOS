@@ -35,13 +35,22 @@ final class AppEnvironment {
         info: [String: Any] = Bundle.main.infoDictionary ?? [:]
     ) -> AuthConfiguration {
         #if DEBUG
-            if arguments.contains("-uiTesting") { return .uiTesting() }
+            if arguments.contains("-uiTesting") { return .uiTesting(uiTestingScenario(from: arguments)) }
         #endif
         guard let baseURL = apiBaseURL(from: info) else {
             preconditionFailure("MonetaAPIBaseURL in Info.plist is missing or is not a URL")
         }
         return AuthConfiguration(baseURL: baseURL, keychain: SystemKeychain(service: "com.moneta.app.session"))
     }
+
+    #if DEBUG
+        /// The name after `-uiTestingScenario`. Anything missing or unknown is the normal server.
+        static func uiTestingScenario(from arguments: [String]) -> UITestingScenario {
+            guard let flag = arguments.firstIndex(of: "-uiTestingScenario"),
+                  arguments.indices.contains(flag + 1) else { return .standard }
+            return UITestingScenario(rawValue: arguments[flag + 1]) ?? .standard
+        }
+    #endif
 
     static func apiBaseURL(from info: [String: Any]) -> URL? {
         (info["MonetaAPIBaseURL"] as? String).flatMap { URL(string: $0) }

@@ -12,7 +12,6 @@ import XCTest
 /// one test does not leak into the next.
 final class MockAPIFlowTests: XCTestCase {
     private let server = URL(string: "http://localhost:3000")!
-    private var screenshotFolder: String? { ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] }
 
     override func setUpWithError() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["MOCK_API"] == "1", "Needs the mock API: set MOCK_API=1")
@@ -30,33 +29,11 @@ final class MockAPIFlowTests: XCTestCase {
     }
 
     @MainActor
-    private func signIn(_ app: XCUIApplication, password: String = "moneta-demo-pass") {
-        let email = app.textFields["Email"]
-        XCTAssertTrue(email.waitForExistence(timeout: 10), "No sign-in screen")
-        // After a failed attempt the app keeps the email and clears only the password.
-        if (email.value as? String) != "demo@moneta.test" {
-            email.tap()
-            email.typeText("demo@moneta.test")
-        }
-        let field = app.secureTextFields["Password"]
-        field.tap()
-        field.typeText(password)
-        app.buttons["Sign in"].tap()
-    }
-
-    @MainActor
     private func signInToHome() -> XCUIApplication {
         let app = launch()
         signIn(app)
         XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 10), "Did not reach Home")
         return app
-    }
-
-    @MainActor
-    private func pullToRefresh(_ app: XCUIApplication) {
-        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
-        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 1)
     }
 
     /// Calls one of the mock's `/debug` endpoints.
@@ -73,17 +50,6 @@ final class MockAPIFlowTests: XCTestCase {
             (response as? HTTPURLResponse).map { (200 ... 299).contains($0.statusCode) } ?? false,
             "\(method) \(path)"
         )
-    }
-
-    @MainActor
-    private func shot(_ name: String) {
-        let screenshot = XCUIScreen.main.screenshot()
-        let attachment = XCTAttachment(screenshot: screenshot)
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
-        guard let folder = screenshotFolder else { return }
-        try? screenshot.pngRepresentation.write(to: URL(fileURLWithPath: folder).appending(path: "\(name).png"))
     }
 
     // MARK: Scenarios

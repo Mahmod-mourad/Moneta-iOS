@@ -1,3 +1,4 @@
+import Auth
 import Foundation
 @testable import Moneta
 import Testing
@@ -34,5 +35,16 @@ struct AppEnvironmentTests {
 
     @Test func theBundledInfoPlistHasAServerAddress() {
         #expect(AppEnvironment.apiBaseURL(from: Bundle.main.infoDictionary ?? [:]) != nil)
+    }
+
+    @Test(arguments: [
+        (arguments: ["-uiTesting"], scenario: UITestingScenario.standard),
+        (arguments: ["-uiTestingScenario", "serverDownAtLaunch"], scenario: .serverDownAtLaunch),
+        (arguments: ["-uiTestingScenario", "sessionEndsOnRefresh"], scenario: .sessionEndsOnRefresh),
+        (arguments: ["-uiTestingScenario", "nonsense"], scenario: .standard),
+        (arguments: ["-uiTestingScenario"], scenario: .standard)
+    ])
+    func readsTheUITestingScenario(arguments: [String], scenario: UITestingScenario) {
+        #expect(AppEnvironment.uiTestingScenario(from: arguments) == scenario)
     }
 }

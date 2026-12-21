@@ -1,46 +1,6 @@
 import XCTest
 
 final class MonetaUITests: XCTestCase {
-    /// The stand-in server in debug builds accepts this account (see `UITestingTransport`).
-    private let email = "demo@moneta.test"
-    private let password = "moneta-demo-pass"
-
-    @MainActor
-    private func launch() -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
-        return app
-    }
-
-    /// Types the demo account into the sign-in screen and taps the button.
-    @MainActor
-    private func signIn(_ app: XCUIApplication) {
-        let emailField = app.textFields["Email"]
-        XCTAssertTrue(emailField.waitForExistence(timeout: 10), "No sign-in screen")
-        emailField.tap()
-        emailField.typeText(email)
-        let passwordField = app.secureTextFields["Password"]
-        passwordField.tap()
-        passwordField.typeText(password)
-        app.buttons["Sign in"].tap()
-    }
-
-    /// Saves a picture of the screen when `SCREENSHOT_DIR` is set (`TEST_RUNNER_SCREENSHOT_DIR`).
-    @MainActor
-    private func shot(_ name: String) {
-        guard let folder = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else { return }
-        let png = XCUIScreen.main.screenshot().pngRepresentation
-        try? png.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
-    }
-
-    @MainActor
-    private func launchSignedIn() -> XCUIApplication {
-        let app = launch()
-        signIn(app)
-        return app
-    }
-
     @MainActor
     func testSigningInShowsTheProfileOnHome() {
         let app = launchSignedIn()
