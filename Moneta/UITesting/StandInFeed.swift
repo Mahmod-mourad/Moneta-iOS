@@ -4,7 +4,13 @@
 
     /// 120 transactions on the main account, one per hour, so there is something to page and search.
     enum StandInFeed {
-        private static let count = 120
+        /// `-standInRows 10000` gives the scroll measurement a long history.
+        private static let count: Int = {
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let flag = arguments.firstIndex(of: "-standInRows"), arguments.indices.contains(flag + 1)
+            else { return 120 }
+            return Int(arguments[flag + 1]) ?? 120
+        }()
 
         static func page(for url: URL) -> HTTPResponse {
             let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []

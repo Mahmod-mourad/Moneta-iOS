@@ -37,9 +37,22 @@ struct TransactionsView: View {
             .task(id: viewModel.trimmedQuery) { await viewModel.runSearch() }
     }
 
+    /// The baseline the UIKit list is measured against (ADR 011). Debug builds only.
+    private static var usesSwiftUIList: Bool {
+        #if DEBUG
+            ProcessInfo.processInfo.arguments.contains("-swiftUIList")
+        #else
+            false
+        #endif
+    }
+
     @ViewBuilder private var content: some View {
         if !viewModel.rows.isEmpty {
-            TransactionList(viewModel: viewModel, onSelect: onSelect)
+            if Self.usesSwiftUIList {
+                TransactionList(viewModel: viewModel, onSelect: onSelect)
+            } else {
+                CollectionTransactionList(viewModel: viewModel, onSelect: onSelect)
+            }
         } else if viewModel.filter.isActive, viewModel.feed != nil {
             noFilterMatches
         } else if viewModel.trimmedQuery.isEmpty {
