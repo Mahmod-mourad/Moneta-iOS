@@ -7,6 +7,7 @@ struct TransactionCollectionView: UIViewRepresentable {
     let content: CollectionContent
     let onSelect: (String) -> Void
     let onNearEnd: () -> Void
+    let onRetry: () -> Void
     let onRefresh: () async -> Void
 
     func makeCoordinator() -> TransactionCollectionCoordinator {
@@ -14,13 +15,13 @@ struct TransactionCollectionView: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> UICollectionView {
-        var layout = UICollectionLayoutListConfiguration(appearance: .plain)
-        layout.headerMode = content.sections.first?.day == nil ? .none : .supplementary
-        layout.backgroundColor = .clear
-        let view = UICollectionView(
-            frame: .zero, collectionViewLayout: UICollectionViewCompositionalLayout.list(using: layout)
-        )
-        context.coordinator.attach(to: view)
+        let coordinator = context.coordinator
+        let layout = UICollectionViewCompositionalLayout { index, environment in
+            MainActor.assumeIsolated { coordinator.layoutSection(index, environment: environment) }
+        }
+        let view = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        view.backgroundColor = .clear
+        coordinator.attach(to: view)
         return view
     }
 
@@ -29,10 +30,7 @@ struct TransactionCollectionView: UIViewRepresentable {
         view.semanticContentAttribute = isRightToLeft ? .forceRightToLeft : .forceLeftToRight
         context.coordinator.parent = self
         context.coordinator.show(
-            content,
-            locale: context.environment.locale,
-            direction: context.environment.layoutDirection,
-            in: view
+            content, locale: context.environment.locale, direction: context.environment.layoutDirection
         )
     }
 }

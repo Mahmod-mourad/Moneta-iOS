@@ -13,7 +13,7 @@ struct TransactionList: View {
         // Paging starts a few rows before the end, so scrolling does not stop to wait.
         let trigger = rows.dropLast(10).last?.id ?? rows.last?.id
         List {
-            TransactionNotices(viewModel: viewModel)
+            ForEach(viewModel.notices, id: \.self) { NoticeBanner(notice: $0) }
             if viewModel.filter.sort.isByAmount {
                 // Ordered by size, days would repeat all over the list.
                 ForEach(rows) { line($0, trigger: trigger) }
@@ -26,7 +26,9 @@ struct TransactionList: View {
                     }
                 }
             }
-            TransactionListFooter(viewModel: viewModel)
+            if let footer = viewModel.footer {
+                TransactionFooterView(footer: footer) { Task { await viewModel.loadOlder(retrying: true) } }
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

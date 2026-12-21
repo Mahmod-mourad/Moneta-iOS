@@ -4,7 +4,7 @@ import UIKit
 /// Owns the data source and reports taps, scrolling near the end and pulls to refresh.
 @MainActor
 final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate {
-    typealias DataSource = UICollectionViewDiffableDataSource<Date, String>
+    typealias DataSource = UICollectionViewDiffableDataSource<CollectionContent.SectionID, String>
 
     var parent: TransactionCollectionView
     private var dataSource: DataSource?
@@ -27,34 +27,40 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
         dataSource = makeDataSource(for: view)
     }
 
-    func show(_ next: CollectionContent, locale: Locale, direction: LayoutDirection, in view: UICollectionView) {
+    func show(_ next: CollectionContent, locale: Locale, direction: LayoutDirection) {
         let restyled = locale != self.locale || direction != self.direction
         guard next != content || restyled else { return }
+        // Rows that changed, and every notice and footer, which are drawn from state outside the row.
+        let kept = Set(content.sections.flatMap(\.ids))
         let changed = next.sections.flatMap(\.ids).filter { id in
-            content.rows[id] != nil && (restyled || content.rows[id] != next.rows[id])
+            kept.contains(id) && (next.rows[id] == nil || content.rows[id] != next.rows[id])
         }
-        let grouped = next.sections.first?.day != nil
-        let wasGrouped = content.sections.first?.day != nil
         (content, self.locale, self.direction) = (next, locale, direction)
-        if grouped != wasGrouped { view.collectionViewLayout = Self.layout(grouped: grouped) }
-        var snapshot = NSDiffableDataSourceSnapshot<Date, String>()
+        var snapshot = NSDiffableDataSourceSnapshot<CollectionContent.SectionID, String>()
         for section in next.sections {
-            let key = section.day ?? .distantPast
-            snapshot.appendSections([key])
-            snapshot.appendItems(section.ids, toSection: key)
+            snapshot.appendSections([section.id])
+            snapshot.appendItems(section.ids, toSection: section.id)
         }
-        if !restyled { snapshot.reconfigureItems(changed) }
         // Headers are only rebuilt by a reload, and they must follow a language change.
         if restyled {
             dataSource?.applySnapshotUsingReloadData(snapshot)
         } else {
+            snapshot.reconfigureItems(changed)
             dataSource?.apply(snapshot, animatingDifferences: false)
         }
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
-        if let id = dataSource?.itemIdentifier(for: indexPath) { parent.onSelect(id) }
+        guard let id = dataSource?.itemIdentifier(for: indexPath), content.rows[id] != nil else { return }
+        parent.onSelect(id)
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        shouldSelectItemAt indexPath: IndexPath
+    ) -> Bool {
+        dataSource?.itemIdentifier(for: indexPath).map { content.rows[$0] != nil } ?? false
     }
 
     func collectionView(
@@ -65,11 +71,15 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
         if let id = dataSource?.itemIdentifier(for: indexPath), content.isNearEnd(id) { parent.onNearEnd() }
     }
 
-    private static func layout(grouped: Bool) -> UICollectionViewLayout {
+    func layoutSection(_ index: Int, environment: any NSCollectionLayoutEnvironment) -> NSCollectionLayoutSection {
         var configuration = UICollectionLayoutListConfiguration(appearance: .plain)
-        configuration.headerMode = grouped ? .supplementary : .none
         configuration.backgroundColor = .clear
-        return UICollectionViewCompositionalLayout.list(using: configuration)
+        configuration.showsSeparators = dataSource?.sectionIdentifier(for: index).map { id in
+            if case .notices = id { return false }
+            return id != .footer
+        } ?? true
+        if case .day = dataSource?.sectionIdentifier(for: index) { configuration.headerMode = .supplementary }
+        return NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
     }
 
     private func makeDataSource(for view: UICollectionView) -> DataSource {
@@ -91,19 +101,30 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
     }
 
     private func configure(_ cell: UICollectionViewListCell, id: String) {
-        guard let row = content.rows[id] else { return }
         // A hosted view does not inherit the SwiftUI environment of the screen.
-        cell.contentConfiguration = UIHostingConfiguration {
-            TransactionRow(transaction: row)
-                .environment(\.locale, locale)
-                .environment(\.layoutDirection, direction)
-        }
+        let (locale, direction) = (locale, direction)
         cell.backgroundConfiguration = .clear()
-        cell.accessibilityTraits = .button
+        if let row = content.rows[id] {
+            cell.contentConfiguration = UIHostingConfiguration {
+                TransactionRow(transaction: row).environment(\.locale, locale).environment(\.layoutDirection, direction)
+            }
+            cell.accessibilityTraits = .button
+        } else if let notice = content.notices[id] {
+            cell.contentConfiguration = UIHostingConfiguration {
+                NoticeBanner(notice: notice).environment(\.locale, locale).environment(\.layoutDirection, direction)
+            }
+        } else if let footer = content.footer {
+            let retry = parent.onRetry
+            cell.contentConfiguration = UIHostingConfiguration {
+                TransactionFooterView(footer: footer, onRetry: retry)
+                    .environment(\.locale, locale)
+                    .environment(\.layoutDirection, direction)
+            }
+        }
     }
 
     private func configure(_ header: UICollectionViewListCell, section: Int) {
-        guard content.sections.indices.contains(section), let day = content.sections[section].day else { return }
+        guard case let .day(day) = dataSource?.sectionIdentifier(for: section) else { return }
         var configuration = header.defaultContentConfiguration()
         configuration.text = day.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
         header.contentConfiguration = configuration

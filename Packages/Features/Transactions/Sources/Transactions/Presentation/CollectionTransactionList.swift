@@ -1,7 +1,6 @@
-import DesignSystem
 import SwiftUI
 
-/// The UIKit list with the same notices and footer as the SwiftUI one.
+/// The UIKit list. Notices and the footer are rows of the same scroll view, as in the SwiftUI one.
 struct CollectionTransactionList: View {
     let viewModel: TransactionsViewModel
     let onSelect: (String) -> Void
@@ -10,24 +9,17 @@ struct CollectionTransactionList: View {
     var body: some View {
         TransactionCollectionView(
             content: CollectionContent(
-                viewModel.rows, groupedByDay: !viewModel.filter.sort.isByAmount, calendar: calendar
+                viewModel.rows,
+                groupedByDay: !viewModel.filter.sort.isByAmount,
+                notices: viewModel.notices,
+                footer: viewModel.footer,
+                calendar: calendar
             ),
             onSelect: onSelect,
             onNearEnd: { Task { await viewModel.loadOlder() } },
+            onRetry: { Task { await viewModel.loadOlder(retrying: true) } },
             onRefresh: { await viewModel.load() }
         )
         .ignoresSafeArea(.container)
-        .safeAreaInset(edge: .top) {
-            VStack(spacing: 0) { TransactionNotices(viewModel: viewModel) }
-                .padding(.horizontal)
-                .frame(maxWidth: .infinity)
-                .background(DSColor.background)
-        }
-        .safeAreaInset(edge: .bottom) {
-            TransactionListFooter(viewModel: viewModel)
-                .padding(.horizontal)
-                .frame(maxWidth: .infinity)
-                .background(DSColor.background)
-        }
     }
 }

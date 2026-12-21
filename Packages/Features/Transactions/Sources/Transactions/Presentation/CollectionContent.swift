@@ -1,32 +1,56 @@
 import Foundation
 
-/// What the collection view shows: the sections in order and the rows by id.
+/// What the collection view shows, top to bottom: notices, the rows, then the footer.
 struct CollectionContent: Equatable {
+    enum SectionID: Hashable {
+        case notices
+        /// Rows of one day, with a header.
+        case day(Date)
+        /// Rows without a header.
+        case flat
+        case footer
+    }
+
     struct Section: Hashable {
-        /// Nil when the rows are not grouped by day.
-        let day: Date?
+        let id: SectionID
         let ids: [String]
     }
 
+    static let footerID = "footer"
+
     let sections: [Section]
     let rows: [String: Transaction]
+    let notices: [String: TransactionNotice]
+    let footer: TransactionFooter?
 
-    static let empty = CollectionContent(sections: [], rows: [:])
+    static let empty = CollectionContent([], groupedByDay: false, notices: [], footer: nil, calendar: .current)
 
-    init(sections: [Section], rows: [String: Transaction]) {
+    init(
+        _ transactions: [Transaction],
+        groupedByDay: Bool,
+        notices: [TransactionNotice],
+        footer: TransactionFooter?,
+        calendar: Calendar
+    ) {
+        var sections: [Section] = []
+        let noticeIDs = notices.map { "notice:\($0)" }
+        if !notices.isEmpty { sections.append(Section(id: .notices, ids: noticeIDs)) }
+        if groupedByDay {
+            sections += DayGroup.grouping(transactions, calendar: calendar).map {
+                Section(id: .day($0.day), ids: $0.rows.map(\.id))
+            }
+        } else if !transactions.isEmpty {
+            sections.append(Section(id: .flat, ids: transactions.map(\.id)))
+        }
+        if footer != nil { sections.append(Section(id: .footer, ids: [Self.footerID])) }
         self.sections = sections
-        self.rows = rows
-    }
-
-    init(_ transactions: [Transaction], groupedByDay: Bool, calendar: Calendar) {
-        sections = groupedByDay
-            ? DayGroup.grouping(transactions, calendar: calendar).map { Section(day: $0.day, ids: $0.rows.map(\.id)) }
-            : [Section(day: nil, ids: transactions.map(\.id))]
+        self.footer = footer
         rows = Dictionary(transactions.map { ($0.id, $0) }) { first, _ in first }
+        self.notices = Dictionary(zip(noticeIDs, notices)) { first, _ in first }
     }
 
     /// The last rows: showing one of them asks for older ones.
     func isNearEnd(_ id: String) -> Bool {
-        sections.last?.ids.suffix(10).contains(id) == true
+        sections.last { $0.id != .footer }?.ids.suffix(10).contains(id) == true
     }
 }

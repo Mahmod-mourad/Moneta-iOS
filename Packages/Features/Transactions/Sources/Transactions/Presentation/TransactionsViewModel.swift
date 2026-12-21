@@ -55,6 +55,31 @@ final class TransactionsViewModel {
     /// The oldest time the list reaches, while there is more on the server.
     var coveredSince: Date? { feed?.hasMore == true ? feed?.rows.last?.bookedAt : nil }
 
+    var notices: [TransactionNotice] {
+        var notices: [TransactionNotice] = []
+        if !isOnline { notices.append(.offline) }
+        if filter.isActive, let since = coveredSince {
+            if isLoadingHistory {
+                notices.append(.loadingHistory(since: since))
+            } else if historyFailed {
+                notices.append(.historyFailed(since: since))
+            }
+        }
+        if trimmedQuery.isEmpty {
+            if failure != nil, isOnline { notices.append(.savedData) }
+        } else if search?.truncated == true {
+            notices.append(.searchNewest)
+        } else if search?.savedOnly == true {
+            notices.append(.searchSaved)
+        }
+        return notices
+    }
+
+    var footer: TransactionFooter? {
+        if isLoadingMore { return .loading }
+        return moreFailed && trimmedQuery.isEmpty ? .retry : nil
+    }
+
     private func rebuild() {
         let base = (trimmedQuery.isEmpty ? feed?.rows : search?.rows) ?? []
         rows = filter.apply(to: base, calendar: calendar)
