@@ -48,4 +48,16 @@ final class FailureStateUITests: XCTestCase {
         app.buttons["Try again"].tap()
         XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 10), "Retry did not recover")
     }
+
+    @MainActor
+    func testARefreshThatFailsSaysSoAndKeepsTheProfile() {
+        let app = launchSignedIn(scenario: "serverFailsOnRefresh")
+        XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 10))
+
+        pullToRefresh(app)
+
+        XCTAssertTrue(app.staticTexts["The server is having trouble. Try again later."].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Layla Hassan"].exists, "The old profile should stay")
+        shot("16-refresh-failed")
+    }
 }

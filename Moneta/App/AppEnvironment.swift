@@ -37,8 +37,13 @@ final class AppEnvironment {
         #if DEBUG
             if arguments.contains("-uiTesting") { return .uiTesting(uiTestingScenario(from: arguments)) }
         #endif
-        guard let baseURL = apiBaseURL(from: info) else {
-            preconditionFailure("MonetaAPIBaseURL in Info.plist is missing or is not a URL")
+        #if DEBUG
+            let allowsPlainHTTP = true
+        #else
+            let allowsPlainHTTP = false
+        #endif
+        guard let baseURL = apiBaseURL(from: info, allowsPlainHTTP: allowsPlainHTTP) else {
+            preconditionFailure("MonetaAPIBaseURL in Info.plist is missing, or is not HTTPS in a release build")
         }
         return AuthConfiguration(baseURL: baseURL, keychain: SystemKeychain(service: "com.moneta.app.session"))
     }
@@ -52,8 +57,12 @@ final class AppEnvironment {
         }
     #endif
 
-    static func apiBaseURL(from info: [String: Any]) -> URL? {
-        (info["MonetaAPIBaseURL"] as? String).flatMap { URL(string: $0) }
+    /// Passwords and tokens go to this address, so only a debug build, which talks to the mock
+    /// API on this Mac, may use one without HTTPS.
+    static func apiBaseURL(from info: [String: Any], allowsPlainHTTP: Bool) -> URL? {
+        guard let url = (info["MonetaAPIBaseURL"] as? String).flatMap({ URL(string: $0) }),
+              allowsPlainHTTP || url.scheme == "https" else { return nil }
+        return url
     }
 
     /// `-uiTesting` gets a fresh private suite; anything else gets the real store.

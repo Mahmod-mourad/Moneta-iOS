@@ -145,4 +145,35 @@ final class MonetaUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10), "Signing in again did not open the app")
         XCTAssertFalse(app.staticTexts["Moneta is locked"].exists)
     }
+
+    /// Both ways out of the lock screen must stay reachable with the largest text, sideways.
+    @MainActor
+    func testTheLockScreenScrollsWithTheLargestTextInLandscape() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+        ]
+        app.launch()
+        signIn(app)
+        openSettings(app)
+        let lock = app.switches.firstMatch
+        for _ in 0 ..< 6 where !lock.isHittable { app.swipeUp() }
+        lock.tap()
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 31)
+        app.activate()
+        XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        Thread.sleep(forTimeInterval: 2)
+        let logout = app.buttons["Log out"]
+        for _ in 0 ..< 6 where !logout.isHittable { app.swipeUp() }
+        XCTAssertTrue(logout.isHittable, "Log out cannot be reached")
+        shot("16-lock-large-text")
+    }
 }

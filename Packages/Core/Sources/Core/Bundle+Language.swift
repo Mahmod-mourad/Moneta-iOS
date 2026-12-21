@@ -1,9 +1,9 @@
 import Foundation
 
-extension Bundle {
+public extension Bundle {
     /// The sub-bundle that holds the strings for `locale`'s language, or `self` when the
-    /// app has no translation for it. Needed for UIKit-owned text (navigation titles),
-    /// which does not follow the SwiftUI environment locale.
+    /// bundle has no translation for it. Needed for text that does not follow the SwiftUI
+    /// environment locale: navigation titles, system prompts and announcements.
     func localizedBundle(for locale: Locale) -> Bundle {
         guard let code = locale.language.languageCode?.identifier,
               let path = path(forResource: code, ofType: "lproj"),

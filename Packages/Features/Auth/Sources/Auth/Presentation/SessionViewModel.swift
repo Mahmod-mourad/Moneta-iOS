@@ -9,6 +9,8 @@ final class SessionViewModel {
     private(set) var state: SessionState = .restoring
     /// Set when the launch check could not finish, for example offline. The saved session is kept.
     private(set) var restoreFailure: AppError?
+    /// Set when pull to refresh failed. What is on screen is then the older profile.
+    private(set) var refreshFailure: AppError?
 
     private let restoreSession: RestoreSessionUseCase
     private let observeExpiry: ObserveSessionExpiryUseCase
@@ -32,6 +34,7 @@ final class SessionViewModel {
         await restore()
         for await _ in expirations {
             state = state.applying(.expired)
+            refreshFailure = nil
         }
     }
 
@@ -55,16 +58,18 @@ final class SessionViewModel {
     /// The person chose to log out. The session is already gone from this device.
     func loggedOut() {
         state = state.applying(.loggedOut)
+        refreshFailure = nil
     }
 
-    /// Loads the profile again. Offline keeps what is on screen. A session the server ended
-    /// sends the person to sign-in.
+    /// Loads the profile again. A failure keeps what is on screen and is remembered, so the screen
+    /// can say it is old. A session the server ended sends the person to sign-in.
     func refreshProfile() async {
         guard let result = try? await loadProfile.execute() else { return }
+        refreshFailure = nil
         switch result {
         case let .success(profile): state = state.applying(.signedIn(profile))
         case .failure(.sessionExpired): state = state.applying(.expired)
-        case .failure: return
+        case let .failure(error): refreshFailure = error
         }
     }
 }

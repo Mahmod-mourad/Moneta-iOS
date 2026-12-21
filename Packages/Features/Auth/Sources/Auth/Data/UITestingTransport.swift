@@ -11,6 +11,8 @@
         /// The first profile after a sign-in loads. After that the access token is rejected and
         /// so is the refresh, which is how a server ends a session.
         case sessionEndsOnRefresh
+        /// The first profile after a sign-in loads. Every later one gets 500.
+        case serverFailsOnRefresh
         /// A session is already saved and the server answers the first profile requests with 500,
         /// as many as the retry policy sends. The next one, after "Try again", works.
         case serverDownAtLaunch
@@ -64,6 +66,7 @@
                 return count
             }
             if scenario == .sessionEndsOnRefresh, number > 1 { return HTTPResponse(status: 401) }
+            if scenario == .serverFailsOnRefresh, number > 1 { return HTTPResponse(status: 500) }
             if scenario == .serverDownAtLaunch, number <= RetryPolicy().maxAttempts { return HTTPResponse(status: 500) }
             let json = """
             {"id":"u_1001","email":"\(Self.email)","displayName":"Layla Hassan","memberSince":"2023-03-14"}

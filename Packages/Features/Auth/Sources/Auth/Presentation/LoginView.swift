@@ -7,6 +7,7 @@ struct LoginView: View {
     @Bindable var viewModel: LoginViewModel
     let showsSessionEnded: Bool
     @AccessibilityFocusState private var failureFocused: Bool
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ScrollView {
@@ -41,6 +42,12 @@ struct LoginView: View {
         .onChange(of: viewModel.failure) { _, failure in
             // Move VoiceOver to the message, so a failure is heard and not only seen.
             if failure != nil { failureFocused = true }
+        }
+        .onChange(of: viewModel.fieldError) { _, error in
+            // The message appears under a field, away from the button, so say it.
+            guard let error else { return }
+            let message = AuthStrings.string(AuthMessage(error).key, locale: locale)
+            AccessibilityNotification.Announcement(message).post()
         }
     }
 

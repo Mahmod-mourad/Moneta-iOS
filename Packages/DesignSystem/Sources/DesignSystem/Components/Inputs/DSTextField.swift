@@ -41,6 +41,7 @@ public struct DSTextField: View {
                     .autocorrectionDisabled(!kind.autocorrects)
                     .focused($isFocused)
                     .accessibilityLabel(title)
+                    .accessibilityHint(error ?? Text(verbatim: ""))
                 if kind.canRevealText { revealButton }
             }
             .frame(minHeight: DSTarget.minimum)

@@ -9,9 +9,27 @@ struct LockView: View {
     /// For Log out: the way out for someone who cannot pass the check.
     let account: AccountSectionViewModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.locale) private var locale
     @AccessibilityFocusState private var noticeFocused: Bool
 
     var body: some View {
+        // Scrolls only when it does not fit (large text, landscape): both ways out stay reachable.
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(DSColor.background)
+        // The prompt can only open while the app is active.
+        .task(id: scenePhase == .active) {
+            if scenePhase == .active { await viewModel.promptOnce(reason: reason) }
+        }
+        .onChange(of: viewModel.notice) { _, notice in
+            if notice != nil { noticeFocused = true }
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: DSSpacing.lg) {
             LockIcon()
             Text("auth.lock.title", bundle: .module)
@@ -33,19 +51,11 @@ struct LockView: View {
             LogoutButton(viewModel: account)
         }
         .padding(DSSpacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(DSColor.background)
-        // The prompt can only open while the app is active.
-        .task(id: scenePhase == .active) {
-            if scenePhase == .active { await viewModel.promptOnce(reason: reason) }
-        }
-        .onChange(of: viewModel.notice) { _, notice in
-            if notice != nil { noticeFocused = true }
-        }
+        .frame(maxWidth: .infinity)
     }
 
     private var reason: String {
-        String(localized: "auth.lock.reason", bundle: .module)
+        AuthStrings.string("auth.lock.reason", locale: locale)
     }
 }
 

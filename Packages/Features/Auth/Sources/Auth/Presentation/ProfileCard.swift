@@ -38,11 +38,29 @@ struct ProfileCard: View {
     }
 }
 
-/// Reads the signed-in profile from the session and hands it to ``ProfileCard``.
+/// Reads the signed-in profile from the session and hands it to ``ProfileCard``, with a message
+/// under it when the last refresh failed.
 struct ProfileCardHost: View {
     let session: SessionViewModel
+    @Environment(\.locale) private var locale
 
     var body: some View {
-        ProfileCard(profile: session.state.profile)
+        VStack(alignment: .leading, spacing: DSSpacing.sm) {
+            ProfileCard(profile: session.state.profile)
+            if let failure = session.refreshFailure {
+                Label {
+                    AuthMessage(failure).text
+                } icon: {
+                    Image(systemName: "exclamationmark.circle.fill")
+                }
+                .font(DSFont.caption)
+                .foregroundStyle(DSColor.danger)
+            }
+        }
+        .onChange(of: session.refreshFailure) { _, failure in
+            guard let failure else { return }
+            let message = AuthStrings.string(AuthMessage(failure).key, locale: locale)
+            AccessibilityNotification.Announcement(message).post()
+        }
     }
 }

@@ -12,6 +12,7 @@ struct AccountSectionView: View {
     ]
 
     let viewModel: AccountSectionViewModel
+    @Environment(\.locale) private var locale
     @AccessibilityFocusState private var noticeFocused: Bool
 
     var body: some View {
@@ -61,7 +62,7 @@ struct AccountSectionView: View {
         Binding(
             get: { viewModel.setting?.isEnabled ?? false },
             set: { enabled in
-                let reason = String(localized: "auth.account.appLock.reason", bundle: .module)
+                let reason = AuthStrings.string("auth.account.appLock.reason", locale: locale)
                 Task { await viewModel.setLock(enabled: enabled, reason: reason) }
             }
         )

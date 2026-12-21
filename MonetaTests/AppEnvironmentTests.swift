@@ -25,16 +25,16 @@ struct AppEnvironmentTests {
 
     @Test func readsTheServerAddressFromTheInfoPlist() {
         let info: [String: Any] = ["MonetaAPIBaseURL": "http://localhost:3000"]
-        #expect(AppEnvironment.apiBaseURL(from: info)?.absoluteString == "http://localhost:3000")
+        #expect(AppEnvironment.apiBaseURL(from: info, allowsPlainHTTP: true)?.absoluteString == "http://localhost:3000")
     }
 
     @Test func aMissingServerAddressIsNil() {
-        #expect(AppEnvironment.apiBaseURL(from: [:]) == nil)
-        #expect(AppEnvironment.apiBaseURL(from: ["MonetaAPIBaseURL": 42]) == nil)
+        #expect(AppEnvironment.apiBaseURL(from: [:], allowsPlainHTTP: true) == nil)
+        #expect(AppEnvironment.apiBaseURL(from: ["MonetaAPIBaseURL": 42], allowsPlainHTTP: true) == nil)
     }
 
     @Test func theBundledInfoPlistHasAServerAddress() {
-        #expect(AppEnvironment.apiBaseURL(from: Bundle.main.infoDictionary ?? [:]) != nil)
+        #expect(AppEnvironment.apiBaseURL(from: Bundle.main.infoDictionary ?? [:], allowsPlainHTTP: true) != nil)
     }
 
     @Test(arguments: [
@@ -46,5 +46,16 @@ struct AppEnvironmentTests {
     ])
     func readsTheUITestingScenario(arguments: [String], scenario: UITestingScenario) {
         #expect(AppEnvironment.uiTestingScenario(from: arguments) == scenario)
+    }
+
+    @Test(arguments: [
+        (address: "https://api.example.com", allowsPlainHTTP: false, accepted: true),
+        (address: "http://localhost:3000", allowsPlainHTTP: false, accepted: false),
+        (address: "localhost:3000", allowsPlainHTTP: false, accepted: false),
+        (address: "http://localhost:3000", allowsPlainHTTP: true, accepted: true)
+    ])
+    func aReleaseBuildTakesOnlyHTTPS(address: String, allowsPlainHTTP: Bool, accepted: Bool) {
+        let url = AppEnvironment.apiBaseURL(from: ["MonetaAPIBaseURL": address], allowsPlainHTTP: allowsPlainHTTP)
+        #expect((url != nil) == accepted)
     }
 }
