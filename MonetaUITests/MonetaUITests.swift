@@ -54,6 +54,7 @@ final class MonetaUITests: XCTestCase {
         // The confirmation asks first: nothing happens until the person agrees.
         XCTAssertTrue(app.staticTexts["Log out of Moneta?"].waitForExistence(timeout: 5), "No confirmation")
         XCTAssertFalse(app.textFields["Email"].exists, "Logged out before the person agreed")
+        shot("18-logout-confirmation")
         let confirm = app.buttons.matching(identifier: "Log out").allElementsBoundByIndex.last
         XCTAssertNotNil(confirm)
         confirm?.tap()

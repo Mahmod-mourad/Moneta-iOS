@@ -23,6 +23,14 @@ The Home balances and the Transactions and Transfer tabs are still sample placeh
 |---|---|---|
 | ![Refresh failed](docs/screenshots/02-refresh-failed.png) | ![Locked](docs/screenshots/02-locked.png) | ![Settings in Arabic](docs/screenshots/02-settings-ar.png) |
 
+| Signing in | Restoring a session | Sign-in (Arabic, dark) |
+|---|---|---|
+| ![Signing in](docs/screenshots/02-signing-in.png) | ![Checking the session](docs/screenshots/02-restoring.png) | ![Sign-in in Arabic, dark](docs/screenshots/02-signin-ar-dark.png) |
+
+| Invalid email | Log out confirmation |
+|---|---|
+| ![Invalid email](docs/screenshots/02-invalid-email.png) | ![Log out confirmation](docs/screenshots/02-logout-confirmation.png) |
+
 ## Structure
 
 | Package | What it holds |

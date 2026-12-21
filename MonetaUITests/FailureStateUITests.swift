@@ -75,4 +75,19 @@ final class FailureStateUITests: XCTestCase {
         XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 10), "Did not return to sign-in")
         XCTAssertFalse(app.staticTexts["Your session ended. Sign in again."].exists)
     }
+
+    @MainActor
+    func testAnEmailThatIsNotOneIsRejectedUnderTheField() {
+        let app = launchStub()
+        let email = app.textFields["Email"]
+        XCTAssertTrue(email.waitForExistence(timeout: 10))
+        email.tap()
+        email.typeText("not-an-email")
+        app.secureTextFields["Password"].tap()
+        app.secureTextFields["Password"].typeText("x")
+        app.buttons["Sign in"].tap()
+
+        XCTAssertTrue(app.staticTexts["Enter a valid email address."].waitForExistence(timeout: 5))
+        shot("18-invalid-email")
+    }
 }
