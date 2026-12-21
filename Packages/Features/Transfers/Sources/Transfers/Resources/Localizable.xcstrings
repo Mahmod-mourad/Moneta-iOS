@@ -1,0 +1,12 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "transfers.placeholder" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transfer" } },
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحويل" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

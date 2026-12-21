@@ -1,0 +1,22 @@
+# 014 — Transfer state machine
+
+Date: 2026-12-22
+Status: Accepted
+
+## Context
+A transfer moves money, so the screen must never reach a state the rules forbid: sending without a confirmation, confirming a price the person did not see, or changing a finished transfer. The flow has many states (draft, awaiting Face ID, submitting, pending, completed, failed, cancelled) and several failure paths.
+
+## Decision
+- One enum, `TransferState`, whose cases carry only the data that state may hold. One function, `applying(_ event:)`, returns the next state or throws `IllegalTransition`. Each state has its own small function, so the legal moves read as a table and anything not listed is refused.
+- An eighth state, `outcomeUnknown`, exists for the moment after a request was sent and nobody knows if the server got it (ADR 016). The prompt lists seven.
+- One rule is enforced by the compiler: `ConfirmedTransfer` has a `fileprivate` initializer, and only the `ownerConfirmed` transition (same file) can make one. The code that sends a transfer accepts nothing else, so a send without a confirmation does not compile.
+- A confirmation names the quote id. If the person edited a field while the Face ID prompt was open, the state is already `draft`, and the late confirmation is refused.
+- The tests run every state against every event (170 pairs) against a hand-written table of the 26 legal moves.
+
+## Alternatives considered
+- **Full typestate** (one struct per state, `consuming` methods, `~Copyable`). Rejected: illegal moves become compile errors, but the view model still needs one value to observe, `~Copyable` values fit badly in `@Observable`, and "every illegal transition" can no longer be tested at run time.
+- **Booleans on the view model** (`isSubmitting`, `isConfirmed`). Rejected: the combinations that must never exist (confirmed and editing) can be written down.
+
+## Consequences
+- Easier: the table of moves is one screen long and tested exhaustively; the dangerous one is a compile error.
+- Harder: most moves are checked at run time, not by the compiler, and the view model must handle an `IllegalTransition` (it treats it as "the screen changed, do nothing").

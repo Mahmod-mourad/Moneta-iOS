@@ -1,0 +1,52 @@
+import Foundation
+
+struct QuoteRequestDTO: Encodable, Sendable {
+    let fromAccountId: String
+    let amount: String
+    let currency: String
+}
+
+struct QuoteDTO: Decodable, Sendable {
+    let id: String
+    let fromAccountId: String
+    let amount: String
+    let currency: String
+    let rate: String?
+    let fee: String
+    let debitAmount: String
+    let debitCurrency: String
+    let expiresAt: Date
+}
+
+struct RecipientDTO: Codable, Sendable {
+    let name: String
+    let iban: String
+}
+
+struct TransferRequestDTO: Encodable, Sendable {
+    let quoteId: String
+    let fromAccountId: String
+    let amount: String
+    let currency: String
+    let recipient: RecipientDTO
+    let reference: String
+}
+
+struct TransferDTO: Decodable, Sendable {
+    let id: String
+    let status: String
+    let amount: String
+    let currency: String
+    let debitAmount: String
+    let debitCurrency: String
+    let fee: String
+    let rate: String?
+    let recipient: RecipientDTO
+    let reference: String
+    let createdAt: Date
+    let updatedAt: Date
+}
+
+struct TransferListDTO: Decodable, Sendable {
+    let items: [TransferDTO]
+}

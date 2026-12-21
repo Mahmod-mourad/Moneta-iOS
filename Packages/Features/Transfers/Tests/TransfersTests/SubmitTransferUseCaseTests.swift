@@ -1,0 +1,78 @@
+import Core
+import Testing
+@testable import Transfers
+
+struct SubmitTransferUseCaseTests {
+    let repository = FakeTransfersRepository()
+    var useCase: SubmitTransferUseCase { SubmitTransferUseCase(repository: repository) }
+
+    @Test func anAcceptedTransferIsReturned() async {
+        repository.set { $0.submits = [.success(receipt())] }
+        #expect(await useCase.execute(confirmed()) == .accepted(receipt()))
+        #expect(repository.snapshot.lookedUpKeys.isEmpty)
+    }
+
+    @Test(arguments: [
+        (TransferError.rejected(.insufficientFunds), SubmitOutcome.rejected(.insufficientFunds)),
+        (.conflict(quoteExpired: false), .conflict(quoteExpired: false)),
+        (.conflict(quoteExpired: true), .conflict(quoteExpired: true)),
+        (.notSent(.sessionExpired), .notSent(.sessionExpired))
+    ])
+    func aDefiniteAnswerIsNotLookedUp(error: TransferError, expected: SubmitOutcome) async {
+        repository.set { $0.submits = [.failure(error)] }
+        #expect(await useCase.execute(confirmed()) == expected)
+        #expect(repository.snapshot.lookedUpKeys.isEmpty)
+        #expect(repository.snapshot.submittedKeys.count == 1)
+    }
+
+    @Test func aTimeoutThenAFoundTransferIsAdoptedWithoutSendingAgain() async {
+        repository.set {
+            $0.submits = [.failure(.unknownOutcome)]
+            $0.lookups = [.success(receipt())]
+        }
+        #expect(await useCase.execute(confirmed()) == .accepted(receipt()))
+        #expect(repository.snapshot.submittedKeys == [key.value])
+        #expect(repository.snapshot.lookedUpKeys == [key.value])
+    }
+
+    @Test func aTimeoutThenNothingOnTheServerSendsTheSameRequestAgainWithTheSameKey() async {
+        repository.set {
+            $0.submits = [.failure(.unknownOutcome), .success(receipt())]
+            $0.lookups = [.success(nil)]
+        }
+        #expect(await useCase.execute(confirmed()) == .accepted(receipt()))
+        #expect(repository.snapshot.submittedKeys == [key.value, key.value])
+    }
+
+    @Test func aTimeoutAndALookupThatAlsoFailsStaysUnknownAndDoesNotResend() async {
+        repository.set {
+            $0.submits = [.failure(.unknownOutcome)]
+            $0.lookups = [.failure(.unknownOutcome)]
+        }
+        #expect(await useCase.execute(confirmed()) == .unknown)
+        #expect(repository.snapshot.submittedKeys.count == 1)
+    }
+
+    @Test func aResendThatIsAlsoLostStaysUnknown() async {
+        repository.set {
+            $0.submits = [.failure(.unknownOutcome), .failure(.unknownOutcome)]
+            $0.lookups = [.success(nil)]
+        }
+        #expect(await useCase.execute(confirmed()) == .unknown)
+        #expect(repository.snapshot.submittedKeys == [key.value, key.value])
+    }
+
+    @Test func checkingStatusLaterFindsATransferThatWasCreatedMeanwhile() async {
+        repository.set { $0.lookups = [.success(receipt("trf_00009", .completed))] }
+        #expect(await useCase.resolve(confirmed()) == .accepted(receipt("trf_00009", .completed)))
+        #expect(repository.snapshot.submittedKeys.isEmpty)
+    }
+
+    @Test func aRejectionOnTheResendIsReported() async {
+        repository.set {
+            $0.submits = [.failure(.unknownOutcome), .failure(.rejected(.limitExceeded))]
+            $0.lookups = [.success(nil)]
+        }
+        #expect(await useCase.execute(confirmed()) == .rejected(.limitExceeded))
+    }
+}
