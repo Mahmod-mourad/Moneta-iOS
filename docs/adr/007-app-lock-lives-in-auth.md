@@ -1,0 +1,40 @@
+# 007 — Keep the biometric app lock inside the Auth feature, with a passcode fallback
+
+Date: 2026-12-21
+Status: Accepted
+
+## Context
+The module needs a lock that appears when the app has been in the background too long, opens with Face ID or Touch ID, falls back to the passcode, and can be switched on in Settings. Several things pull in different directions:
+
+- The lock only makes sense for a signed-in user, so it depends on the session state.
+- Settings is its own feature. Features may only talk to each other through facades (ADR 001).
+- Read from `LAContext.h` (iPhoneOS 27.2 SDK): `LAPolicyDeviceOwnerAuthentication` (iOS 9+) uses biometrics and lets the user enter the device passcode; `LAPolicyDeviceOwnerAuthenticationWithBiometrics` does not offer a passcode, and biometrics lock after 5 failed attempts.
+- `scenePhase` also becomes `.inactive` while the Face ID sheet or Control Center is showing, not only when the app really leaves the screen.
+
+## Decision
+- The lock lives in the Auth package. `SessionGateView` already switches on the session state, so it also owns the lock overlay and reads `scenePhase`. The app target only calls `auth.makeGate { RootTabView(...) }` and never forwards scene changes.
+- Use `LAPolicyDeviceOwnerAuthentication`, so a failed or unavailable biometric still has the passcode. If the device has no passcode, the toggle is disabled with an explanation.
+- **Lock only on `.background`.** `.inactive` never locks (it fires during the Face ID sheet and would cause a re-lock loop). The time spent in the background is measured with `ContinuousClock`, which is monotonic, so changing the device clock cannot skip the lock. The pure rule is `AppLockPolicy.shouldLock(enabled:elapsedInBackground:)` with a fixed timeout of 30 seconds, and a cold launch with a session starts locked.
+- Show a privacy cover on `.inactive` and `.background` while the lock is on, so the app-switcher snapshot does not show balances.
+- A fresh `LAContext` is created for every call, inside a nonisolated async function. `LAContext` is not `Sendable`, and reusing one across attempts gives stale results.
+- Settings gets a generic `@ViewBuilder` slot (`SettingsModule.makeView(accountSection:)`). The app fills it with `auth.makeAccountSection()`, which holds the toggle and "Log out". Settings never imports Auth.
+- Enabling the lock requires one successful device-owner check first, so a user cannot switch on a lock they cannot open. The flag is stored in the Keychain (ADR 006).
+
+## Alternatives considered
+- **A separate `Features/AppLock` package.** Rejected: it needs the session state, so the app root would have to combine two state machines (session and lock), which is business logic in the composition root. Auth's gate already switches on the state in one place.
+- **Settings owns the "lock enabled" flag.** Rejected: the rule "enable only after a successful check, and only when a passcode exists" would be split across two features. Settings would also have to know about LocalAuthentication.
+- **`LAPolicyDeviceOwnerAuthenticationWithBiometrics` only.** Rejected: no passcode path, so a worn-out sensor or a biometric lockout leaves the user stuck outside their own app.
+- **Lock on `.inactive`.** Rejected: re-locks while the Face ID sheet is on screen. It would also lock on every notification pull-down.
+- **Wall-clock time (`Date`).** Rejected: moving the device clock backward keeps the app unlocked forever.
+- **User-selectable timeout (Immediately, 1 min, 5 min).** Rejected for now: it is not in the module's scope and adds a setting, a picker and more states to test. The fixed value is one constant to change later.
+
+## Consequences
+- Easier: login, restore, expiry, lock and the privacy cover are one deep module behind one call. The app never sees tokens or session states. The lock rule is a pure function with boundary tests (29 s no lock, 30 s lock).
+- Harder: Auth grows. Keep `SessionGateView` and the lock view model small, and split at a seam before a file passes 250 lines.
+- Manual check in module 2: to see the lock, leave the app in the background for more than 30 seconds.
+- Honest limit: this is a privacy gate on the screen, not encryption of data. The tokens stay readable by the app after first unlock (ADR 006).
+- Not verified: Face ID in the Xcode 27.2 simulator. There is no `Simulator.app`, only `DeviceHub.app`, and `simctl` has no biometrics command. Finding a way to enrol and match Face ID is the first thing to do in the app-lock step, and the result is recorded in `PROGRESS.md`. The behaviour of `scenePhase` during the Face ID sheet is read from documentation and also still to be seen on screen.
+- Not resolved: the Face ID prompt text follows the device language, not the in-app language (it is system UI; see ADR 003's limits).
+
+## Interview answer (60 seconds)
+I built the app lock inside the Auth feature because the lock only exists for a signed-in session, and the gate that already switches on the session is the natural place for it. I use device-owner authentication so there is always a passcode fallback, I lock only when the app really goes to the background, and I time it with a monotonic clock so changing the phone's clock does not help. Settings stays independent: it exposes a slot and the app puts Auth's toggle in it. I'm explicit that this protects the screen, not the stored tokens.

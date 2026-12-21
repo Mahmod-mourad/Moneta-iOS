@@ -11,6 +11,10 @@ A full README with architecture, screenshots and setup instructions will be adde
 - [001 Feature-first modularization](docs/adr/001-feature-first-modularization.md)
 - [002 Dependency injection by hand](docs/adr/002-dependency-injection.md)
 - [003 In-app language switch](docs/adr/003-in-app-language-switch.md)
+- [004 Networking in its own package](docs/adr/004-networking-as-its-own-package.md)
+- [005 Token refresh with an actor](docs/adr/005-token-refresh-with-an-actor.md)
+- [006 Keychain storage choices](docs/adr/006-keychain-storage-choices.md)
+- [007 App lock lives in Auth](docs/adr/007-app-lock-lives-in-auth.md)
 
 ## Known limitations
 
