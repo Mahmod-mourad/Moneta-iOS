@@ -32,15 +32,9 @@ struct CachedTransactionsRepository: TransactionsRepository {
     func refresh(accountIDs: [String]) async throws -> FeedSnapshot {
         let store = try await openStore()
         let pages = try await firstPages(accountIDs: accountIDs, search: nil)
-        let windows = try await store.windows()
+        try await store.keepOnly(accountIDs: Set(accountIDs))
         for (accountID, page) in pages {
-            let change = Feed.refreshing(
-                accountID: accountID,
-                window: windows.first { $0.accountID == accountID },
-                saved: try await store.rows(accountID: accountID),
-                with: page
-            )
-            try await store.apply(change, rows: page.items)
+            try await store.refresh(accountID: accountID, with: page)
         }
         return await cached()
     }
@@ -48,33 +42,34 @@ struct CachedTransactionsRepository: TransactionsRepository {
     func loadMore() async throws -> FeedSnapshot {
         let store = try await openStore()
         for window in Feed.windowsToPage(try await store.windows()) {
-            let next = TransactionsEndpoints.page(accountID: window.accountID, cursor: window.nextCursor)
-            let page = try await fetch(next)
-            try await store.apply(Feed.appending(page, to: window), rows: page.items)
+            try await appendOlderPage(to: window, in: store, limit: TransactionsEndpoints.pageSize)
         }
         return await cached()
     }
 
     func backfill() async throws -> Bool {
         let store = try await openStore()
-        var hasMore = false
         for window in try await store.windows() where !window.reachedEnd {
-            let endpoint = TransactionsEndpoints.page(
-                accountID: window.accountID, cursor: window.nextCursor, limit: TransactionsEndpoints.largestPage
-            )
-            let page = try await fetch(endpoint)
-            try await store.apply(Feed.appending(page, to: window), rows: page.items)
-            hasMore = hasMore || page.nextCursor != nil
+            try await appendOlderPage(to: window, in: store, limit: TransactionsEndpoints.largestPage)
         }
-        return hasMore
+        return try await store.windows().contains { !$0.reachedEnd }
     }
 
-    func search(_ text: String, accountIDs: [String]) async throws -> [Transaction] {
-        let pages = try await firstPages(accountIDs: accountIDs, search: text)
-        let found = pages.flatMap(\.page.items).sorted(by: Transaction.newestFirst)
-        // Kept so that a found row can be opened, also offline.
-        try? await store.value?.save(found)
-        return found
+    /// Answers with the first page of each account. Where one account has more, the merged list is
+    /// cut there, so that it has no hole. Found rows are not saved: they would look like the feed.
+    func search(_ text: String, accountIDs: [String]) async throws -> SearchResult {
+        let pages = try await firstPages(accountIDs: accountIDs, search: text).map(\.page)
+        let cuts = pages.filter { $0.nextCursor != nil }.compactMap { $0.items.last?.bookedAt }
+        let limit = cuts.max() ?? .distantPast
+        let found = pages.flatMap(\.items).filter { $0.bookedAt >= limit }.sorted(by: Transaction.newestFirst)
+        return SearchResult(rows: found, savedOnly: false, truncated: !cuts.isEmpty)
+    }
+
+    private func appendOlderPage(to window: FeedWindow, in store: TransactionStore, limit: Int) async throws {
+        guard let cursor = window.nextCursor else { return }
+        let endpoint = TransactionsEndpoints.page(accountID: window.accountID, cursor: cursor, limit: limit)
+        let page = try await fetch(endpoint)
+        try await store.append(page, accountID: window.accountID, after: cursor)
     }
 
     func erase() async {

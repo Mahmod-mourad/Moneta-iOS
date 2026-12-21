@@ -43,8 +43,13 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
             snapshot.appendSections([key])
             snapshot.appendItems(section.ids, toSection: key)
         }
-        snapshot.reconfigureItems(changed)
-        dataSource?.apply(snapshot, animatingDifferences: false)
+        if !restyled { snapshot.reconfigureItems(changed) }
+        // Headers are only rebuilt by a reload, and they must follow a language change.
+        if restyled {
+            dataSource?.applySnapshotUsingReloadData(snapshot)
+        } else {
+            dataSource?.apply(snapshot, animatingDifferences: false)
+        }
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {

@@ -1,3 +1,4 @@
+import Core
 import SwiftUI
 
 struct DateRangeSection: View {
@@ -35,10 +36,20 @@ struct DateRangeSection: View {
 
 struct CategorySection: View {
     @Binding var selection: Set<String>
+    @Environment(\.locale) private var locale
+
+    /// In the order of the names the person reads.
+    private var categories: [String] {
+        let strings = Bundle.module.localizedBundle(for: locale)
+        let name = { (category: String) in
+            strings.localizedString(forKey: "category." + category.lowercased(), value: nil, table: nil)
+        }
+        return CategoryStyle.known.sorted { name($0).compare(name($1), locale: locale) == .orderedAscending }
+    }
 
     var body: some View {
         Section {
-            ForEach(CategoryStyle.known, id: \.self) { category in
+            ForEach(categories, id: \.self) { category in
                 let chosen = selection.contains(category)
                 Button {
                     selection.formSymmetricDifference([category])

@@ -16,6 +16,11 @@ struct TransactionNotices: View {
                     message: Text("transactions.notice.saved", bundle: .module)
                 )
             }
+        } else if viewModel.search?.truncated == true {
+            StatusBanner(
+                systemImage: "ellipsis.circle",
+                message: Text("transactions.notice.searchNewest", bundle: .module)
+            )
         } else if viewModel.search?.savedOnly == true {
             StatusBanner(
                 systemImage: "wifi.slash",
@@ -55,7 +60,7 @@ struct TransactionListFooter: View {
         if viewModel.isLoadingMore {
             ProgressView().frame(maxWidth: .infinity)
         } else if viewModel.moreFailed, viewModel.trimmedQuery.isEmpty {
-            Button { Task { await viewModel.loadOlder() } } label: {
+            Button { Task { await viewModel.loadOlder(retrying: true) } } label: {
                 Text("transactions.more.retry", bundle: .module)
             }
             .buttonStyle(.ds(.secondary))

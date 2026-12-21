@@ -211,13 +211,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Merchant, description or category"
+            "value": "Merchant or description"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "التاجر أو الوصف أو الفئة"
+            "value": "التاجر أو الوصف"
           }
         }
       }
@@ -966,6 +966,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "أنت غير متصل. نعرض البيانات المحفوظة."
+          }
+        }
+      }
+    },
+    "transactions.notice.searchNewest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing the newest matches only"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نعرض أحدث النتائج فقط"
           }
         }
       }

@@ -19,5 +19,5 @@ protocol TransactionsRepository: Sendable {
     /// It does not read the list back, so that a long history stays cheap to load.
     func backfill() async throws -> Bool
     /// Asks the server, newest first. It answers with the first page of each account.
-    func search(_ text: String, accountIDs: [String]) async throws -> [Transaction]
+    func search(_ text: String, accountIDs: [String]) async throws -> SearchResult
 }

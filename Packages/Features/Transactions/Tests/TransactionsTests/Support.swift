@@ -22,6 +22,8 @@ final class FakeBank: HTTPTransport {
         var rows: [String: [Int]] = [:]
         var failure: URLError.Code?
         var requests: [String] = []
+        var holdsCursorRequests = false
+        var held: CheckedContinuation<Void, Never>?
     }
 
     private let state = Mutex(State())
@@ -41,6 +43,30 @@ final class FakeBank: HTTPTransport {
     }
 
     var requests: [String] { state.withLock { $0.requests } }
+
+    /// The next request for an older page waits for `release()`. Its answer is made first, so it
+    /// describes the history as it was when the request was sent.
+    func holdNextOlderPage() {
+        state.withLock { $0.holdsCursorRequests = true }
+    }
+
+    var isHolding: Bool { state.withLock { $0.held != nil } }
+
+    func release() {
+        state.withLock { $0.held.take() }?.resume()
+    }
+
+    private func waitIfHeld(_ isOlderPage: Bool) async {
+        guard isOlderPage else { return }
+        await withCheckedContinuation { continuation in
+            let held = state.withLock { state in
+                guard state.holdsCursorRequests else { return false }
+                (state.holdsCursorRequests, state.held) = (false, continuation)
+                return true
+            }
+            if !held { continuation.resume() }
+        }
+    }
 
     var client: APIClient {
         var configuration = APIClientConfiguration(baseURL: URL(filePath: "/"))
@@ -70,6 +96,7 @@ final class FakeBank: HTTPTransport {
             """
         }
         let body = "{\"items\":[\(json.joined(separator: ","))],\"nextCursor\":\(next)}"
+        await waitIfHeld(cursor != nil)
         return HTTPResponse(status: 200, data: Data(body.utf8))
     }
 }

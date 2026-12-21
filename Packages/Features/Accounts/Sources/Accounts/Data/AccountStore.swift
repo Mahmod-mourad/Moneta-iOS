@@ -38,9 +38,11 @@ final class AccountRecord {
 @Model
 final class AccountsSyncRecord {
     var updatedAt: Date
+    var isComplete: Bool = true
 
-    init(updatedAt: Date) {
+    init(updatedAt: Date, isComplete: Bool) {
         self.updatedAt = updatedAt
+        self.isComplete = isComplete
     }
 }
 
@@ -60,7 +62,9 @@ actor AccountStore {
     func snapshot() throws -> AccountsSnapshot? {
         guard let sync = try modelContext.fetch(FetchDescriptor<AccountsSyncRecord>()).first else { return nil }
         let records = try modelContext.fetch(FetchDescriptor<AccountRecord>(sortBy: [SortDescriptor(\.position)]))
-        return AccountsSnapshot(accounts: records.compactMap(\.account), updatedAt: sync.updatedAt)
+        return AccountsSnapshot(
+            accounts: records.compactMap(\.account), updatedAt: sync.updatedAt, isComplete: sync.isComplete
+        )
     }
 
     /// The server's list replaces the saved one, so a closed account disappears.
@@ -70,7 +74,7 @@ actor AccountStore {
             guard let minor = account.balance.minorUnits else { continue }
             modelContext.insert(AccountRecord(account: account, balanceMinor: minor, position: position))
         }
-        modelContext.insert(AccountsSyncRecord(updatedAt: snapshot.updatedAt))
+        modelContext.insert(AccountsSyncRecord(updatedAt: snapshot.updatedAt, isComplete: snapshot.isComplete))
         try modelContext.save()
     }
 

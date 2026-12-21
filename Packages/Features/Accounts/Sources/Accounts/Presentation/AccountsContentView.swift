@@ -26,7 +26,7 @@ struct AccountsContentView: View {
         } else if viewModel.failure != nil {
             ErrorStateView(
                 title: Text("accounts.error.title", bundle: .module),
-                message: Text(viewModel.notice?.message ?? "accounts.notice.failed", bundle: .module),
+                message: Text("accounts.error.message", bundle: .module),
                 onRetry: { Task { await viewModel.load() } }
             )
             .frame(minHeight: 320)

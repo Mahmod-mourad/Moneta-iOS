@@ -62,6 +62,7 @@ struct CachedAccountsRepositoryTests {
         let fresh = try await repository().refresh()
         #expect(fresh.accounts.map(\.id) == ["z"])
         #expect(fresh.accounts[0].kind == .other)
+        #expect(!fresh.isComplete)
     }
 
     @Test func theSavedAccountsSurviveARestartAndCanBeErased() async throws {

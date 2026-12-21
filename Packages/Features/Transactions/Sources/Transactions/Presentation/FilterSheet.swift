@@ -65,20 +65,10 @@ struct FilterSheet: View {
 
     private var amounts: some View {
         Section {
-            amountField("transactions.filter.minimum", value: $draft.minimum)
-            amountField("transactions.filter.maximum", value: $draft.maximum)
+            AmountField(label: "transactions.filter.minimum", value: $draft.minimum)
+            AmountField(label: "transactions.filter.maximum", value: $draft.maximum)
         } header: {
             Text("transactions.filter.amount", bundle: .module)
-        }
-    }
-
-    private func amountField(_ label: LocalizedStringKey, value: Binding<Decimal?>) -> some View {
-        LabeledContent {
-            TextField(value: value, format: .number) { Text(label, bundle: .module) }
-                .keyboardType(.decimalPad)
-                .multilineTextAlignment(.trailing)
-        } label: {
-            Text(label, bundle: .module)
         }
     }
 }

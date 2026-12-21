@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// The UIKit list with the same notices and footer as the SwiftUI one.
@@ -17,8 +18,16 @@ struct CollectionTransactionList: View {
         )
         .ignoresSafeArea(.container)
         .safeAreaInset(edge: .top) {
-            VStack(spacing: 0) { TransactionNotices(viewModel: viewModel) }.padding(.horizontal)
+            VStack(spacing: 0) { TransactionNotices(viewModel: viewModel) }
+                .padding(.horizontal)
+                .frame(maxWidth: .infinity)
+                .background(DSColor.background)
         }
-        .safeAreaInset(edge: .bottom) { TransactionListFooter(viewModel: viewModel).padding(.horizontal) }
+        .safeAreaInset(edge: .bottom) {
+            TransactionListFooter(viewModel: viewModel)
+                .padding(.horizontal)
+                .frame(maxWidth: .infinity)
+                .background(DSColor.background)
+        }
     }
 }

@@ -45,14 +45,15 @@ private final class ScriptedRepository: TransactionsRepository {
         return false
     }
 
-    func search(_ text: String, accountIDs: [String]) async throws -> [Transaction] {
+    func search(_ text: String, accountIDs: [String]) async throws -> SearchResult {
         if let failure = state.withLock({ $0.failure }) { throw failure }
-        return await withCheckedContinuation { continuation in
+        let rows = await withCheckedContinuation { continuation in
             state.withLock {
                 $0.searched.append(text)
                 $0.waiting[text] = continuation
             }
         }
+        return SearchResult(rows: rows, savedOnly: false)
     }
 
     func answer(_ text: String, with rows: [Transaction]) {
@@ -105,6 +106,8 @@ struct TransactionsViewModelTests {
         #expect(viewModel.rows.count == 1)
         repository.fail(nil)
         await viewModel.loadOlder()
+        #expect(repository.loadMoreCalls == 1)
+        await viewModel.loadOlder(retrying: true)
         #expect(!viewModel.moreFailed)
     }
 

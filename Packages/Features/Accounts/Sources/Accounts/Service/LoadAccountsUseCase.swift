@@ -34,7 +34,9 @@ struct LoadAccountsUseCase: Sendable {
     private static func overview(_ snapshot: AccountsSnapshot) -> AccountsOverview {
         AccountsOverview(
             accounts: snapshot.accounts,
-            total: PortfolioTotal.of(snapshot.accounts, in: DemoExchangeRates.base, rates: DemoExchangeRates.toBase),
+            total: snapshot.isComplete
+                ? PortfolioTotal.of(snapshot.accounts, in: DemoExchangeRates.base, rates: DemoExchangeRates.toBase)
+                : nil,
             updatedAt: snapshot.updatedAt
         )
     }

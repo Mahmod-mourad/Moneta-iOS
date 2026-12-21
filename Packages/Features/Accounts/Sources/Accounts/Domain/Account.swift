@@ -19,4 +19,6 @@ struct Account: Identifiable, Equatable, Sendable {
 struct AccountsSnapshot: Equatable, Sendable {
     let accounts: [Account]
     let updatedAt: Date
+    /// False when the server sent an account this app cannot read.
+    var isComplete = true
 }

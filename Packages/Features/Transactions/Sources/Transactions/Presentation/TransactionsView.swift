@@ -31,7 +31,9 @@ struct TransactionsView: View {
             }
             .task { await viewModel.load() }
             .task { await viewModel.watchConnectivity() }
-            .task(id: HistoryRequest(filter: viewModel.filter, hasList: viewModel.feed != nil)) {
+            .task(id: HistoryRequest(
+                filter: viewModel.filter, hasMore: viewModel.feed?.hasMore == true, isOnline: viewModel.isOnline
+            )) {
                 await viewModel.completeHistory()
             }
             .task(id: viewModel.trimmedQuery) { await viewModel.runSearch() }
@@ -53,7 +55,7 @@ struct TransactionsView: View {
             } else {
                 CollectionTransactionList(viewModel: viewModel, onSelect: onSelect)
             }
-        } else if viewModel.filter.isActive, viewModel.feed != nil {
+        } else if viewModel.filter.isActive, viewModel.feed != nil, viewModel.trimmedQuery.isEmpty {
             noFilterMatches
         } else if viewModel.trimmedQuery.isEmpty {
             emptyFeed
@@ -116,8 +118,10 @@ struct TransactionsView: View {
     }
 }
 
-/// The history is checked again when the filter changes or the first list arrives.
+/// The history is checked again when the filter changes, when older rows appear on the server
+/// and when the network comes back.
 private struct HistoryRequest: Equatable {
     let filter: TransactionFilter
-    let hasList: Bool
+    let hasMore: Bool
+    let isOnline: Bool
 }

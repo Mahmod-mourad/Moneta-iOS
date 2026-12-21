@@ -71,11 +71,59 @@ struct CachedTransactionsRepositoryTests {
         #expect(bank.requests.last?.contains("limit=100") == true)
     }
 
+    @Test func aSlowOlderPageCannotLeaveAHoleAfterARefresh() async throws {
+        bank.set([10, 9, 8, 7, 6, 5], for: "a")
+        let repository = repository()
+        _ = try await repository.refresh(accountIDs: ["a"])
+        bank.holdNextOlderPage()
+        let older = Task { try await repository.loadMore() }
+        while !bank.isHolding { await Task.yield() }
+        // More than a page of new rows arrived, so the refresh starts the list again.
+        let newer = [20, 19, 18, 17, 16, 15, 14]
+        bank.set(newer + [10, 9, 8, 7, 6, 5], for: "a")
+        _ = try await repository.refresh(accountIDs: ["a"])
+        bank.release()
+        _ = try await older.value
+        var snapshot = await repository.cached()
+        while snapshot.hasMore { snapshot = try await repository.loadMore() }
+        #expect(minutes(snapshot) == newer + [10, 9, 8, 7, 6, 5])
+    }
+
+    @Test func rowsFoundBySearchDoNotHideAGap() async throws {
+        bank.set([3, 2, 1], for: "a")
+        let repository = repository()
+        _ = try await repository.refresh(accountIDs: ["a"])
+        bank.set([20, 19, 18, 17, 16, 15, 3, 2, 1], for: "a")
+        _ = try await repository.search("Row", accountIDs: ["a"])
+        var snapshot = try await repository.refresh(accountIDs: ["a"])
+        while snapshot.hasMore { snapshot = try await repository.loadMore() }
+        #expect(minutes(snapshot) == [20, 19, 18, 17, 16, 15, 3, 2, 1])
+    }
+
+    @Test func aSearchWithMoreOnTheServerIsCutWhereItWouldHaveHoles() async throws {
+        bank.set([100, 90, 80, 70], for: "a")
+        bank.set([85, 10], for: "b")
+        let found = try await repository().search("Row", accountIDs: ["a", "b"])
+        #expect(found.truncated)
+        #expect(found.rows.map(\.id) == ["a-100", "a-90", "b-85", "a-80"])
+    }
+
+    @Test func aClosedAccountIsForgotten() async throws {
+        bank.set([9, 8, 7, 6], for: "a")
+        bank.set([5], for: "b")
+        let repository = repository()
+        _ = try await repository.refresh(accountIDs: ["a", "b"])
+        let after = try await repository.refresh(accountIDs: ["b"])
+        #expect(minutes(after) == [5])
+        #expect(!after.hasMore)
+    }
+
     @Test func searchSendsTheTextEncodedToEveryAccount() async throws {
         bank.set([1], for: "a")
         bank.set([2], for: "b")
         let found = try await repository().search("a&b c", accountIDs: ["a", "b"])
-        #expect(found.map(\.id) == ["b-2", "a-1"])
+        #expect(found.rows.map(\.id) == ["b-2", "a-1"])
+        #expect(!found.truncated)
         #expect(bank.requests.count == 2)
         #expect(bank.requests.allSatisfy { $0.contains("q=a%26b%20c") })
     }

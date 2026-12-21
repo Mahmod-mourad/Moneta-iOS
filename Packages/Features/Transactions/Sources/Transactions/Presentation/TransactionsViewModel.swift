@@ -77,8 +77,14 @@ final class TransactionsViewModel {
     }
 
     /// Called as the end of the list comes near. Safe to call many times.
-    func loadOlder() async {
-        guard trimmedQuery.isEmpty, !filter.isActive, feed?.hasMore == true, !isLoadingMore else { return }
+    func loadOlder(retrying: Bool = false) async {
+        // After a failure only the button asks again, not every row that comes into view.
+        guard retrying || !moreFailed,
+              trimmedQuery.isEmpty,
+              !filter.isActive,
+              feed?.hasMore == true,
+              !isLoadingMore
+        else { return }
         isLoadingMore = true
         defer { isLoadingMore = false }
         let current = generation
@@ -115,7 +121,10 @@ final class TransactionsViewModel {
         for await online in connectivity.updates() {
             let cameBack = online && !isOnline
             isOnline = online
-            if cameBack { await load() }
+            if cameBack {
+                await load()
+                await runSearch()
+            }
         }
     }
 

@@ -37,7 +37,9 @@ struct CachedAccountsRepository: AccountsRepository {
         if accounts.count < list.items.count {
             logger.error("An account was skipped: unsupported currency or unreadable balance")
         }
-        let snapshot = AccountsSnapshot(accounts: accounts, updatedAt: now())
+        let snapshot = AccountsSnapshot(
+            accounts: accounts, updatedAt: now(), isComplete: accounts.count == list.items.count
+        )
         // An answer that cannot be saved is still worth showing.
         do {
             try await store.value?.replace(with: snapshot)
