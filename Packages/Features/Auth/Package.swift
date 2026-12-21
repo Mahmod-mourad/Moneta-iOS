@@ -9,10 +9,11 @@ let package = Package(
         .library(name: "Auth", targets: ["Auth"])
     ],
     dependencies: [
-        .package(path: "../../Core")
+        .package(path: "../../Core"),
+        .package(path: "../../MonetaNetworking")
     ],
     targets: [
-        .target(name: "Auth", dependencies: ["Core"]),
-        .testTarget(name: "AuthTests", dependencies: ["Auth", "Core"])
+        .target(name: "Auth", dependencies: ["Core", "MonetaNetworking"]),
+        .testTarget(name: "AuthTests", dependencies: ["Auth", "Core", "MonetaNetworking"])
     ]
 )
