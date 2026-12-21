@@ -7,6 +7,7 @@ struct SessionGateView<Content: View>: View {
     let session: SessionViewModel
     let login: LoginViewModel
     let lock: AppLockViewModel
+    let account: AccountSectionViewModel
     let content: () -> Content
     @Environment(\.scenePhase) private var scenePhase
 
@@ -19,7 +20,7 @@ struct SessionGateView<Content: View>: View {
                 LoginView(viewModel: login, showsSessionEnded: reason == .expired)
             case .signedIn:
                 if lock.isLocked {
-                    LockView(viewModel: lock)
+                    LockView(viewModel: lock, account: account)
                 } else {
                     content()
                 }

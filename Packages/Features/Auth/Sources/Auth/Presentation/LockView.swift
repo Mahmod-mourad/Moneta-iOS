@@ -6,6 +6,8 @@ struct LockView: View {
     nonisolated static let keys = ["auth.lock.title", "auth.lock.unlock", "auth.lock.reason"]
 
     let viewModel: AppLockViewModel
+    /// For Log out: the way out for someone who cannot pass the check.
+    let account: AccountSectionViewModel
     @Environment(\.scenePhase) private var scenePhase
     @AccessibilityFocusState private var noticeFocused: Bool
 
@@ -28,6 +30,7 @@ struct LockView: View {
                 Text("auth.lock.unlock", bundle: .module)
             }
             .buttonStyle(.ds(.primary, isLoading: viewModel.isUnlocking))
+            LogoutButton(viewModel: account)
         }
         .padding(DSSpacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

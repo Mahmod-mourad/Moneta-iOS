@@ -158,4 +158,31 @@ final class MonetaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Moneta is locked"].exists)
     }
+
+    /// The way out for someone who cannot pass the owner check.
+    @MainActor
+    func testLoggingOutFromTheLockScreenAndSigningInAgainOpensTheApp() {
+        let app = launchSignedIn()
+        openSettings(app)
+        let lock = app.switches.firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 5))
+        lock.tap()
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 31)
+        app.activate()
+        XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
+        shot("14-locked-with-logout")
+
+        app.buttons["Log out"].tap()
+        XCTAssertTrue(app.staticTexts["Log out of Moneta?"].waitForExistence(timeout: 5), "No confirmation")
+        app.buttons.matching(identifier: "Log out").allElementsBoundByIndex.last?.tap()
+        XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 10), "Did not return to sign-in")
+
+        signIn(app)
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10), "Signing in again did not open the app")
+        XCTAssertFalse(app.staticTexts["Moneta is locked"].exists)
+    }
 }

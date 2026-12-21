@@ -81,7 +81,7 @@ public final class AuthModule {
     /// Wraps the app. Shows a spinner while the saved session is checked, the sign-in screen
     /// when signed out, the lock screen while the app is locked, and otherwise `content`.
     public func makeGate(@ViewBuilder content: @escaping () -> some View) -> some View {
-        SessionGateView(session: session, login: login, lock: lock, content: content)
+        SessionGateView(session: session, login: login, lock: lock, account: account, content: content)
     }
 
     /// The signed-in person's name and email. Empty until the profile is known.

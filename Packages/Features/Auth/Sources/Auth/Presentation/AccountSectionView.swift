@@ -12,7 +12,6 @@ struct AccountSectionView: View {
     ]
 
     let viewModel: AccountSectionViewModel
-    @State private var confirmingLogout = false
     @AccessibilityFocusState private var noticeFocused: Bool
 
     var body: some View {
@@ -22,9 +21,10 @@ struct AccountSectionView: View {
                 .foregroundStyle(DSColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             DSCard { lockRow }
-            if let notice = viewModel.shownLockNotice { noticeLabel(notice) }
-            logoutButton
-            if let notice = viewModel.logoutNotice { noticeLabel(notice) }
+            if let notice = viewModel.shownLockNotice {
+                AccountNoticeLabel(notice: notice).accessibilityFocused($noticeFocused)
+            }
+            LogoutButton(viewModel: viewModel)
         }
         .onAppear { viewModel.load() }
         .onChange(of: viewModel.lockNotice) { _, notice in
@@ -65,36 +65,5 @@ struct AccountSectionView: View {
                 Task { await viewModel.setLock(enabled: enabled, reason: reason) }
             }
         )
-    }
-
-    private var logoutButton: some View {
-        Button { confirmingLogout = true } label: {
-            Text("auth.account.logout", bundle: .module)
-        }
-        .buttonStyle(.ds(.secondary, isLoading: viewModel.isLoggingOut))
-        .confirmationDialog(
-            Text("auth.account.logout.confirmTitle", bundle: .module),
-            isPresented: $confirmingLogout,
-            titleVisibility: .visible
-        ) {
-            Button(role: .destructive) {
-                Task { await viewModel.logOut() }
-            } label: {
-                Text("auth.account.logout.confirm", bundle: .module)
-            }
-        } message: {
-            Text("auth.account.logout.confirmMessage", bundle: .module)
-        }
-    }
-
-    private func noticeLabel(_ notice: AccountNotice) -> some View {
-        Label {
-            Text(LocalizedStringKey(notice.key), bundle: .module)
-        } icon: {
-            Image(systemName: "exclamationmark.circle.fill")
-        }
-        .font(DSFont.caption)
-        .foregroundStyle(DSColor.danger)
-        .accessibilityFocused($noticeFocused)
     }
 }
