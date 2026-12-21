@@ -1,11 +1,49 @@
 import XCTest
 
 final class MonetaUITests: XCTestCase {
+    /// The stand-in server in debug builds accepts this account (see `UITestingTransport`).
+    private let email = "demo@moneta.test"
+    private let password = "moneta-demo-pass"
+
     @MainActor
-    func testLaunchAndSwitchTabs() {
+    private func launch() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
+        return app
+    }
+
+    /// Types the demo account into the sign-in screen and taps the button.
+    @MainActor
+    private func signIn(_ app: XCUIApplication) {
+        let emailField = app.textFields["Email"]
+        XCTAssertTrue(emailField.waitForExistence(timeout: 10), "No sign-in screen")
+        emailField.tap()
+        emailField.typeText(email)
+        let passwordField = app.secureTextFields["Password"]
+        passwordField.tap()
+        passwordField.typeText(password)
+        app.buttons["Sign in"].tap()
+    }
+
+    @MainActor
+    private func launchSignedIn() -> XCUIApplication {
+        let app = launch()
+        signIn(app)
+        return app
+    }
+
+    @MainActor
+    func testSigningInShowsTheProfileOnHome() {
+        let app = launchSignedIn()
+
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10), "Did not reach the app after signing in")
+        XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 5), "The profile is not on Home")
+    }
+
+    @MainActor
+    func testLaunchAndSwitchTabs() {
+        let app = launchSignedIn()
 
         let tabs = app.tabBars.firstMatch
         XCTAssertTrue(tabs.waitForExistence(timeout: 10))
@@ -19,9 +57,7 @@ final class MonetaUITests: XCTestCase {
 
     @MainActor
     func testSwitchingToArabicChangesTheAppWithoutRestart() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
+        let app = launchSignedIn()
 
         let tabs = app.tabBars.firstMatch
         XCTAssertTrue(tabs.waitForExistence(timeout: 10))

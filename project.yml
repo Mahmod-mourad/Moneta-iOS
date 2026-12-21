@@ -17,6 +17,8 @@ packages:
     path: Packages/DesignSystem
   Settings:
     path: Packages/Features/Settings
+  Auth:
+    path: Packages/Features/Auth
 targets:
   Moneta:
     type: application
@@ -26,12 +28,18 @@ targets:
       - package: Core
       - package: DesignSystem
       - package: Settings
+      - package: Auth
     info:
       path: Moneta/Info.plist
       properties:
         CFBundleDisplayName: Moneta
         UILaunchScreen: {}
         CFBundleLocalizations: [en, ar]
+        # The bank's server. The mock API listens here on the Mac (see Moneta-Mock-API).
+        MonetaAPIBaseURL: "http://localhost:3000"
+        # Lets the app reach a server on this Mac over plain HTTP. Every other address still needs HTTPS.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

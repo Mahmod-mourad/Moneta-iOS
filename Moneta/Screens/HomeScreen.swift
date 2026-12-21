@@ -2,9 +2,11 @@ import Core
 import DesignSystem
 import SwiftUI
 
-/// Placeholder Home. Shows the money label and buttons that open the sample states.
-/// Everything here is sample data and says so.
-struct HomeScreen: View {
+/// Placeholder Home. Shows who is signed in, the money label and buttons that open the sample
+/// states. Everything except the profile is sample data and says so.
+struct HomeScreen<ProfileCard: View>: View {
+    let profileCard: ProfileCard
+    let onRefresh: () async -> Void
     let onShow: (Route) -> Void
 
     private let sampleBalance = Money(amount: Decimal(1_248_050) / 100, currency: .egp)
@@ -13,6 +15,7 @@ struct HomeScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
+                profileCard
                 DSCard {
                     VStack(alignment: .leading, spacing: DSSpacing.xs) {
                         Text("home.balance.title")
@@ -37,9 +40,15 @@ struct HomeScreen: View {
             }
             .padding(DSSpacing.md)
         }
+        .refreshable { await onRefresh() }
         .background(DSColor.background)
     }
 }
 
-#Preview("Home: EN light") { NavigationStack { HomeScreen { _ in } }.dsPreview(.englishLight) }
-#Preview("Home: AR dark") { NavigationStack { HomeScreen { _ in } }.dsPreview(.arabicDark) }
+#Preview("Home: EN light") {
+    NavigationStack { HomeScreen(profileCard: EmptyView(), onRefresh: {}, onShow: { _ in }) }.dsPreview(.englishLight)
+}
+
+#Preview("Home: AR dark") {
+    NavigationStack { HomeScreen(profileCard: EmptyView(), onRefresh: {}, onShow: { _ in }) }.dsPreview(.arabicDark)
+}

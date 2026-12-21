@@ -1,3 +1,5 @@
+import Auth
+import Core
 import Foundation
 import Settings
 
@@ -7,17 +9,42 @@ import Settings
 final class AppEnvironment {
     let router: AppRouter
     let settings: SettingsModule
+    let auth: AuthModule
 
-    init(router: AppRouter, settings: SettingsModule) {
+    init(router: AppRouter, settings: SettingsModule, auth: AuthModule) {
         self.router = router
         self.settings = settings
+        self.auth = auth
     }
 
     /// The real environment. UI tests pass `-uiTesting` and get an isolated store, so
     /// they never read or change the language the person saved on the device.
     static func make(arguments: [String] = ProcessInfo.processInfo.arguments) -> AppEnvironment {
         let defaults = defaults(for: arguments)
-        return AppEnvironment(router: AppRouter(), settings: SettingsModule(defaults: defaults))
+        return AppEnvironment(
+            router: AppRouter(),
+            settings: SettingsModule(defaults: defaults),
+            auth: AuthModule(configuration: authConfiguration(for: arguments))
+        )
+    }
+
+    /// `-uiTesting` in a debug build gets a stand-in server and an in-memory Keychain, so UI tests
+    /// do not need the mock API and never touch the real session. Release builds ignore the flag.
+    static func authConfiguration(
+        for arguments: [String],
+        info: [String: Any] = Bundle.main.infoDictionary ?? [:]
+    ) -> AuthConfiguration {
+        #if DEBUG
+            if arguments.contains("-uiTesting") { return .uiTesting() }
+        #endif
+        guard let baseURL = apiBaseURL(from: info) else {
+            preconditionFailure("MonetaAPIBaseURL in Info.plist is missing or is not a URL")
+        }
+        return AuthConfiguration(baseURL: baseURL, keychain: SystemKeychain(service: "com.moneta.app.session"))
+    }
+
+    static func apiBaseURL(from info: [String: Any]) -> URL? {
+        (info["MonetaAPIBaseURL"] as? String).flatMap { URL(string: $0) }
     }
 
     /// `-uiTesting` gets a fresh private suite; anything else gets the real store.

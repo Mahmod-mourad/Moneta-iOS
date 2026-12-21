@@ -20,11 +20,14 @@ final class FakeAuthRepository: AuthRepository {
     }
 
     private let state: Mutex<State>
+    /// When set, `signIn` waits here until the test opens it.
+    private let signInGate: AsyncGate?
     private let expirations: AsyncStream<Void>
     private let expirationSender: AsyncStream<Void>.Continuation
 
-    init(_ script: Script = Script()) {
+    init(_ script: Script = Script(), signInGate: AsyncGate? = nil) {
         state = Mutex(State(script: script))
+        self.signInGate = signInGate
         (expirations, expirationSender) = AsyncStream.makeStream(of: Void.self)
     }
 
@@ -41,6 +44,7 @@ final class FakeAuthRepository: AuthRepository {
 
     func signIn(_ credentials: Credentials) async throws -> UserProfile {
         state.withLock { $0.credentials = credentials }
+        await signInGate?.wait()
         return try record("signIn") { $0.signIn }
     }
 

@@ -1,7 +1,6 @@
 import Foundation
-import Testing
-
 @testable import Moneta
+import Testing
 
 @MainActor
 struct AppEnvironmentTests {
@@ -21,5 +20,19 @@ struct AppEnvironmentTests {
     @Test func buildsTheObjectGraph() {
         let environment = AppEnvironment.make(arguments: ["-uiTesting"])
         #expect(environment.router.selectedTab == .home)
+    }
+
+    @Test func readsTheServerAddressFromTheInfoPlist() {
+        let info: [String: Any] = ["MonetaAPIBaseURL": "http://localhost:3000"]
+        #expect(AppEnvironment.apiBaseURL(from: info)?.absoluteString == "http://localhost:3000")
+    }
+
+    @Test func aMissingServerAddressIsNil() {
+        #expect(AppEnvironment.apiBaseURL(from: [:]) == nil)
+        #expect(AppEnvironment.apiBaseURL(from: ["MonetaAPIBaseURL": 42]) == nil)
+    }
+
+    @Test func theBundledInfoPlistHasAServerAddress() {
+        #expect(AppEnvironment.apiBaseURL(from: Bundle.main.infoDictionary ?? [:]) != nil)
     }
 }
