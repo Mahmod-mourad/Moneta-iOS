@@ -61,6 +61,43 @@ installed SDK before using it. Do not trust memory or older skills.
 
 ```bash
 xcodegen generate
-xcodebuild -project Moneta.xcodeproj -scheme Moneta -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2' build
-xcodebuild test -project Moneta.xcodeproj -scheme Moneta -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2'
+DEST='platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2'
+xcodebuild -project Moneta.xcodeproj -scheme Moneta -destination "$DEST" build
+
+# App unit tests and UI tests (the UI tests use the built-in stand-in server)
+xcodebuild test -project Moneta.xcodeproj -scheme Moneta -destination "$DEST"
+
+# Packages
+(cd Packages/Core && swift test)
+(cd Packages/MonetaNetworking && swift test)
+(cd Packages/Features/Auth && xcodebuild test -scheme Auth -destination "$DEST")
+(cd Packages/Features/Settings && xcodebuild test -scheme Settings -destination "$DEST")
+(cd Packages/DesignSystem && xcodebuild test -scheme DesignSystem -destination "$DEST")
 ```
+
+### Against the real mock API
+
+Start `Moneta-Mock-API` with `npm start`. Run one scenario at a time, each after
+`xcrun simctl uninstall booted com.moneta.app` and `xcrun simctl keychain booted reset`.
+The offline scenario needs `testSignInOnly` first and then the mock stopped.
+
+```bash
+TEST_RUNNER_MOCK_API=1 xcodebuild test -project Moneta.xcodeproj -scheme Moneta -destination "$DEST" \
+  -only-testing:MonetaUITests/MockAPIFlowTests/testSignInAndRestoreAfterRelaunch
+```
+
+### Face ID in the simulator
+
+There is no `Simulator.app` menu here. Enrol with:
+
+```bash
+xcrun simctl spawn booted notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+xcrun simctl spawn booted notifyutil -p com.apple.BiometricKit.enrollmentChanged
+```
+
+A face is shown with `notifyutil -p com.apple.BiometricKit_Sim.pearl.match` (or `nomatch`).
+
+## Findings from module 2
+
+- A hostless package test cannot use the real Keychain (`errSecMissingEntitlement`, -34018). Those tests live in `MonetaTests`.
+- On iOS 27.2 every ISO 8601 parser accepts fractional seconds, and `Date.ISO8601FormatStyle` accepts impossible dates such as 2023-02-30.
