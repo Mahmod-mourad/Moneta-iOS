@@ -87,23 +87,6 @@
         }
       }
     },
-    "home.balance.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total balance"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إجمالي الرصيد"
-          }
-        }
-      }
-    },
     "home.showLoading": {
       "extractionState": "manual",
       "localizations": {
@@ -304,23 +287,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحقق من اتصالك وحاول مرة أخرى."
-          }
-        }
-      }
-    },
-    "home.spent.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spent this month"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المصروف هذا الشهر"
           }
         }
       }

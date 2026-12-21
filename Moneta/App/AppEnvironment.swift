@@ -1,3 +1,4 @@
+import Accounts
 import Auth
 import Core
 import Foundation
@@ -10,11 +11,42 @@ final class AppEnvironment {
     let router: AppRouter
     let settings: SettingsModule
     let auth: AuthModule
+    private let storage: UserStorage
+    private let connectivity: any ConnectivityMonitoring = NetworkPathConnectivity()
+    /// Built for the signed-in person, and dropped when they log out.
+    private var session: (user: SessionUser, accounts: AccountsModule)?
 
-    init(router: AppRouter, settings: SettingsModule, auth: AuthModule) {
+    init(router: AppRouter, settings: SettingsModule, auth: AuthModule, storage: UserStorage) {
         self.router = router
         self.settings = settings
         self.auth = auth
+        self.storage = storage
+        auth.onLogout { [weak self] in self?.removeSavedData() }
+    }
+
+    /// The accounts of `user`. Anyone else's saved data is removed first.
+    func accounts(for user: SessionUser) -> AccountsModule {
+        if let session, session.user == user { return session.accounts }
+        try? storage.removeAll(except: user.id)
+        // Without a folder the accounts are kept in memory, and the app still works.
+        let url = try? storage.directory(for: user.id).appending(path: "accounts.store")
+        let accounts = AccountsModule(client: auth.apiClient, storeURL: url, connectivity: connectivity)
+        session = (user, accounts)
+        return accounts
+    }
+
+    /// A chosen log out leaves nothing behind. An expired session keeps the cache.
+    private func removeSavedData() {
+        let accounts = session?.accounts
+        session = nil
+        Task { [storage] in
+            await accounts?.erase()
+            do {
+                try storage.removeAll()
+            } catch {
+                AppLogger.make(category: "app").error("Saved data could not be removed at log out")
+            }
+        }
     }
 
     /// The real environment. UI tests pass `-uiTesting` and get an isolated store, so
@@ -24,8 +56,15 @@ final class AppEnvironment {
         return AppEnvironment(
             router: AppRouter(),
             settings: SettingsModule(defaults: defaults),
-            auth: AuthModule(configuration: authConfiguration(for: arguments))
+            auth: AuthModule(configuration: authConfiguration(for: arguments)),
+            storage: storage(for: arguments)
         )
+    }
+
+    /// `-uiTesting` gets a fresh temporary folder.
+    static func storage(for arguments: [String]) -> UserStorage {
+        guard arguments.contains("-uiTesting") else { return UserStorage() }
+        return UserStorage(root: URL.temporaryDirectory.appending(path: "uitesting-\(UUID().uuidString)"))
     }
 
     /// `-uiTesting` in a debug build gets a stand-in server and an in-memory Keychain, so UI tests
@@ -35,7 +74,9 @@ final class AppEnvironment {
         info: [String: Any] = Bundle.main.infoDictionary ?? [:]
     ) -> AuthConfiguration {
         #if DEBUG
-            if arguments.contains("-uiTesting") { return .uiTesting(uiTestingScenario(from: arguments)) }
+            if arguments.contains("-uiTesting") {
+                return .uiTesting(uiTestingScenario(from: arguments), rest: StandInBank())
+            }
         #endif
         #if DEBUG
             let allowsPlainHTTP = true
