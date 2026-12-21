@@ -5,18 +5,43 @@ import SwiftUI
 struct TransactionsView: View {
     @Bindable var viewModel: TransactionsViewModel
     let onSelect: (String) -> Void
+    @State private var isFiltering = false
 
     var body: some View {
         content
             .background(DSColor.background)
             .searchable(text: $viewModel.query, prompt: Text("transactions.search.prompt", bundle: .module))
+            .toolbar {
+                Button { isFiltering = true } label: {
+                    Label {
+                        Text("transactions.filter.title", bundle: .module)
+                    } icon: {
+                        Image(systemName: viewModel.filter.isActive
+                            ? "line.3.horizontal.decrease.circle.fill"
+                            : "line.3.horizontal.decrease.circle")
+                    }
+                }
+                .accessibilityValue(Text(
+                    viewModel.filter.isActive ? "transactions.filter.on" : "transactions.filter.off",
+                    bundle: .module
+                ))
+            }
+            .sheet(isPresented: $isFiltering) {
+                FilterSheet(accounts: viewModel.accounts, filter: viewModel.filter) { viewModel.filter = $0 }
+            }
             .task { await viewModel.load() }
+            .task { await viewModel.watchConnectivity() }
+            .task(id: HistoryRequest(filter: viewModel.filter, hasList: viewModel.feed != nil)) {
+                await viewModel.completeHistory()
+            }
             .task(id: viewModel.trimmedQuery) { await viewModel.runSearch() }
     }
 
     @ViewBuilder private var content: some View {
         if !viewModel.rows.isEmpty {
             TransactionList(viewModel: viewModel, onSelect: onSelect)
+        } else if viewModel.filter.isActive, viewModel.feed != nil {
+            noFilterMatches
         } else if viewModel.trimmedQuery.isEmpty {
             emptyFeed
         } else if viewModel.searchFailure != nil {
@@ -41,6 +66,24 @@ struct TransactionsView: View {
         }
     }
 
+    @ViewBuilder private var noFilterMatches: some View {
+        if viewModel.isLoadingHistory {
+            LoadingView(message: Text("transactions.history.loading", bundle: .module))
+        } else {
+            EmptyStateView(
+                systemImage: "line.3.horizontal.decrease.circle",
+                title: Text("transactions.filter.none", bundle: .module),
+                message: Text(
+                    viewModel.historyFailed ? "transactions.history.failed" : "transactions.filter.noneMessage",
+                    bundle: .module
+                ),
+                action: DSAction(title: Text("transactions.filter.clear", bundle: .module)) {
+                    viewModel.filter = TransactionFilter()
+                }
+            )
+        }
+    }
+
     @ViewBuilder private var emptyFeed: some View {
         if viewModel.failure != nil {
             ErrorStateView(
@@ -58,4 +101,10 @@ struct TransactionsView: View {
             LoadingView(message: Text("transactions.loading", bundle: .module))
         }
     }
+}
+
+/// The history is checked again when the filter changes or the first list arrives.
+private struct HistoryRequest: Equatable {
+    let filter: TransactionFilter
+    let hasList: Bool
 }

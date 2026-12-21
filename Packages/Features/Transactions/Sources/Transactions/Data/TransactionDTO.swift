@@ -20,9 +20,16 @@ struct TransactionPageDTO: Decodable, Sendable {
 
 enum TransactionsEndpoints {
     static let pageSize = 50
+    /// The most the server gives in one answer.
+    static let largestPage = 100
 
-    static func page(accountID: String, cursor: String? = nil, search: String? = nil) -> Endpoint<TransactionPageDTO> {
-        var query = [URLQueryItem(name: "limit", value: String(pageSize))]
+    static func page(
+        accountID: String,
+        cursor: String? = nil,
+        search: String? = nil,
+        limit: Int = pageSize
+    ) -> Endpoint<TransactionPageDTO> {
+        var query = [URLQueryItem(name: "limit", value: String(limit))]
         if let cursor { query.append(URLQueryItem(name: "cursor", value: cursor)) }
         if let search { query.append(URLQueryItem(name: "q", value: search)) }
         return .get("/accounts/\(accountID)/transactions", query: query)

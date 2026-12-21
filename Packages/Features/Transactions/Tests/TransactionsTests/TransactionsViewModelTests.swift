@@ -10,6 +10,7 @@ private final class ScriptedRepository: TransactionsRepository {
         var waiting: [String: CheckedContinuation<[Transaction], Never>] = [:]
         var searched: [String] = []
         var loadMoreCalls = 0
+        var backfillCalls = 0
         var failure: AppError?
         var saved: [Transaction] = []
     }
@@ -18,6 +19,7 @@ private final class ScriptedRepository: TransactionsRepository {
 
     var searched: [String] { state.withLock { $0.searched } }
     var loadMoreCalls: Int { state.withLock { $0.loadMoreCalls } }
+    var backfillCalls: Int { state.withLock { $0.backfillCalls } }
     func fail(_ error: AppError?, saved: [Transaction] = []) {
         state.withLock { ($0.failure, $0.saved) = (error, saved) }
     }
@@ -37,6 +39,12 @@ private final class ScriptedRepository: TransactionsRepository {
         return FeedSnapshot(rows: [row("new", at: 2), row("old", at: 1)], hasMore: false)
     }
 
+    func backfill() async throws -> Bool {
+        state.withLock { $0.backfillCalls += 1 }
+        if let failure = state.withLock({ $0.failure }) { throw failure }
+        return false
+    }
+
     func search(_ text: String, accountIDs: [String]) async throws -> [Transaction] {
         if let failure = state.withLock({ $0.failure }) { throw failure }
         return await withCheckedContinuation { continuation in
@@ -52,6 +60,10 @@ private final class ScriptedRepository: TransactionsRepository {
     }
 }
 
+private struct FixedConnectivity: ConnectivityMonitoring {
+    func updates() -> AsyncStream<Bool> { AsyncStream { $0.finish() } }
+}
+
 @MainActor
 struct TransactionsViewModelTests {
     private let repository = ScriptedRepository()
@@ -62,6 +74,8 @@ struct TransactionsViewModelTests {
             loadFeed: LoadTransactionsUseCase(repository: repository, accounts: accounts),
             loadMore: LoadMoreTransactionsUseCase(repository: repository),
             searchRows: SearchTransactionsUseCase(repository: repository, accounts: accounts),
+            loadHistory: LoadHistoryUseCase(repository: repository),
+            connectivity: FixedConnectivity(),
             debounce: debounce
         )
     }
@@ -144,6 +158,35 @@ struct TransactionsViewModelTests {
         viewModel.query = "x"
         await viewModel.runSearch()
         #expect(viewModel.searchFailure == .sessionExpired)
+    }
+
+    @Test func aFilterLoadsTheHistoryAndAPlainListDoesNot() async {
+        let viewModel = viewModel()
+        await viewModel.load()
+        await viewModel.completeHistory()
+        #expect(repository.backfillCalls == 0)
+        viewModel.filter.categories = ["Dining"]
+        await viewModel.completeHistory()
+        #expect(repository.backfillCalls == 1)
+    }
+
+    @Test func aFilterNarrowsTheRowsAndStopsScrollPaging() async {
+        let viewModel = viewModel()
+        await viewModel.load()
+        viewModel.filter.categories = ["Rent"]
+        await viewModel.loadOlder()
+        #expect(viewModel.rows.isEmpty)
+        #expect(repository.loadMoreCalls == 0)
+    }
+
+    @Test func aHistoryThatCannotBeLoadedIsReported() async {
+        let viewModel = viewModel()
+        await viewModel.load()
+        repository.fail(.offline)
+        viewModel.filter.sort = .oldest
+        await viewModel.completeHistory()
+        #expect(viewModel.historyFailed)
+        #expect(!viewModel.isLoadingHistory)
     }
 
     @Test func clearingTheQueryReturnsToTheList() async {

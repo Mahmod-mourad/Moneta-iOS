@@ -55,6 +55,20 @@ struct CachedTransactionsRepository: TransactionsRepository {
         return await cached()
     }
 
+    func backfill() async throws -> Bool {
+        let store = try await openStore()
+        var hasMore = false
+        for window in try await store.windows() where !window.reachedEnd {
+            let endpoint = TransactionsEndpoints.page(
+                accountID: window.accountID, cursor: window.nextCursor, limit: TransactionsEndpoints.largestPage
+            )
+            let page = try await fetch(endpoint)
+            try await store.apply(Feed.appending(page, to: window), rows: page.items)
+            hasMore = hasMore || page.nextCursor != nil
+        }
+        return hasMore
+    }
+
     func search(_ text: String, accountIDs: [String]) async throws -> [Transaction] {
         let pages = try await firstPages(accountIDs: accountIDs, search: text)
         let found = pages.flatMap(\.page.items).sorted(by: Transaction.newestFirst)

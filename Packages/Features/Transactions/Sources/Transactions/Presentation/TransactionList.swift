@@ -14,21 +14,28 @@ struct TransactionList: View {
         let trigger = rows.dropLast(10).last?.id ?? rows.last?.id
         List {
             TransactionNotices(viewModel: viewModel)
-            ForEach(DayGroup.grouping(rows, calendar: calendar)) { group in
-                Section {
-                    ForEach(group.rows) { row in
-                        Button { onSelect(row.id) } label: { TransactionRow(transaction: row) }
-                            .onAppear {
-                                if row.id == trigger { Task { await viewModel.loadOlder() } }
-                            }
+            if viewModel.filter.sort.isByAmount {
+                // Ordered by size, days would repeat all over the list.
+                ForEach(rows) { line($0, trigger: trigger) }
+            } else {
+                ForEach(DayGroup.grouping(rows, calendar: calendar)) { group in
+                    Section {
+                        ForEach(group.rows) { line($0, trigger: trigger) }
+                    } header: {
+                        Text(group.day.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)))
                     }
-                } header: {
-                    Text(group.day.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)))
                 }
             }
             TransactionListFooter(viewModel: viewModel)
         }
         .listStyle(.plain)
         .refreshable { await viewModel.load() }
+    }
+
+    private func line(_ row: Transaction, trigger: String?) -> some View {
+        Button { onSelect(row.id) } label: { TransactionRow(transaction: row) }
+            .onAppear {
+                if row.id == trigger { Task { await viewModel.loadOlder() } }
+            }
     }
 }

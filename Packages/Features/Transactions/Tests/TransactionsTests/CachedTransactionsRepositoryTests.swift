@@ -58,6 +58,19 @@ struct CachedTransactionsRepositoryTests {
         #expect(await reopened.cached().rows.isEmpty)
     }
 
+    @Test func theWholeHistoryLoadsInLargePages() async throws {
+        bank.set(Array(1...10), for: "a")
+        let repository = repository()
+        _ = try await repository.refresh(accountIDs: ["a"])
+        var updates: [FeedSnapshot] = []
+        let useCase = LoadHistoryUseCase(repository: repository, pagesPerUpdate: 2)
+        for try await snapshot in useCase.execute() { updates.append(snapshot) }
+        #expect(updates.last?.rows.count == 10)
+        #expect(updates.last?.hasMore == false)
+        #expect(updates.count == 2)
+        #expect(bank.requests.last?.contains("limit=100") == true)
+    }
+
     @Test func searchSendsTheTextEncodedToEveryAccount() async throws {
         bank.set([1], for: "a")
         bank.set([2], for: "b")

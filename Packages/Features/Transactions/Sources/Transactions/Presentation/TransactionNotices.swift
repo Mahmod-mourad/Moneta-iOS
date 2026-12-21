@@ -5,8 +5,12 @@ struct TransactionNotices: View {
     let viewModel: TransactionsViewModel
 
     var body: some View {
+        if !viewModel.isOnline {
+            StatusBanner(systemImage: "wifi.slash", message: Text("transactions.notice.offline", bundle: .module))
+        }
+        history
         if viewModel.trimmedQuery.isEmpty {
-            if viewModel.failure != nil {
+            if viewModel.failure != nil, viewModel.isOnline {
                 StatusBanner(
                     systemImage: "exclamationmark.icloud",
                     message: Text("transactions.notice.saved", bundle: .module)
@@ -17,6 +21,28 @@ struct TransactionNotices: View {
                 systemImage: "wifi.slash",
                 message: Text("transactions.notice.searchSaved", bundle: .module)
             )
+        }
+    }
+
+    /// How far back a filtered list reaches while older rows are missing.
+    @ViewBuilder private var history: some View {
+        if viewModel.filter.isActive, let since = viewModel.coveredSince {
+            if viewModel.isLoadingHistory {
+                StatusBanner(
+                    systemImage: "clock.arrow.circlepath",
+                    message: Text(
+                        "transactions.history.through \(since, format: .dateTime.month().year())", bundle: .module
+                    )
+                )
+            } else if viewModel.historyFailed {
+                StatusBanner(
+                    systemImage: "exclamationmark.triangle",
+                    message: Text(
+                        "transactions.history.covers \(since, format: .dateTime.day().month().year())",
+                        bundle: .module
+                    )
+                )
+            }
         }
     }
 }

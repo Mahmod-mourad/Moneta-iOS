@@ -5,20 +5,29 @@ import Observation
 @MainActor
 @Observable
 final class TransactionsViewModel {
-    private(set) var feed: FeedSnapshot?
+    private(set) var feed: FeedSnapshot? { didSet { rebuild() } }
+    /// What the list shows, kept so that scrolling never filters again.
+    private(set) var rows: [Transaction] = []
+    var filter = TransactionFilter() { didSet { rebuild() } }
+    private(set) var isLoadingHistory = false
+    private(set) var historyFailed = false
+    private(set) var isOnline = true
     /// Set when the last load of the list failed. Saved rows stay on screen.
     private(set) var failure: AppError?
     private(set) var isLoadingMore = false
     private(set) var moreFailed = false
     /// Nil when the person is not searching.
-    private(set) var search: SearchResult?
+    private(set) var search: SearchResult? { didSet { rebuild() } }
     private(set) var searchFailure: AppError?
     private(set) var isSearching = false
-    var query = ""
-    private(set) var accountNames: [String: String] = [:]
+    var query = "" { didSet { rebuild() } }
+    private(set) var accounts: [FeedAccount] = []
 
     private let loadFeed: LoadTransactionsUseCase
     private let loadMore: LoadMoreTransactionsUseCase
+    private let loadHistory: LoadHistoryUseCase
+    private let connectivity: any ConnectivityMonitoring
+    private let calendar: Calendar
     private let searchRows: SearchTransactionsUseCase
     private let debounce: @Sendable () async throws -> Void
     private var generation = 0
@@ -27,22 +36,34 @@ final class TransactionsViewModel {
         loadFeed: LoadTransactionsUseCase,
         loadMore: LoadMoreTransactionsUseCase,
         searchRows: SearchTransactionsUseCase,
+        loadHistory: LoadHistoryUseCase,
+        connectivity: any ConnectivityMonitoring,
+        calendar: Calendar = .current,
         debounce: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .milliseconds(300)) }
     ) {
         self.loadFeed = loadFeed
         self.loadMore = loadMore
         self.searchRows = searchRows
+        self.loadHistory = loadHistory
+        self.connectivity = connectivity
+        self.calendar = calendar
         self.debounce = debounce
     }
 
     var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    var rows: [Transaction] { (trimmedQuery.isEmpty ? feed?.rows : search?.rows) ?? [] }
+    /// The oldest time the list reaches, while there is more on the server.
+    var coveredSince: Date? { feed?.hasMore == true ? feed?.rows.last?.bookedAt : nil }
+
+    private func rebuild() {
+        let base = (trimmedQuery.isEmpty ? feed?.rows : search?.rows) ?? []
+        rows = filter.apply(to: base, calendar: calendar)
+    }
 
     func load() async {
         generation += 1
         let current = generation
-        accountNames = await names()
+        if let latest = try? await loadFeed.accounts() { accounts = latest }
         do {
             for try await next in loadFeed.execute() where current == generation {
                 feed = next
@@ -57,7 +78,7 @@ final class TransactionsViewModel {
 
     /// Called as the end of the list comes near. Safe to call many times.
     func loadOlder() async {
-        guard trimmedQuery.isEmpty, feed?.hasMore == true, !isLoadingMore else { return }
+        guard trimmedQuery.isEmpty, !filter.isActive, feed?.hasMore == true, !isLoadingMore else { return }
         isLoadingMore = true
         defer { isLoadingMore = false }
         let current = generation
@@ -68,6 +89,33 @@ final class TransactionsViewModel {
             return
         } catch {
             moreFailed = true
+        }
+    }
+
+    /// Run in a task keyed by the filter and by whether a list exists. Loads older pages only when
+    /// the filter could be wrong without them.
+    func completeHistory() async {
+        historyFailed = false
+        guard feed?.hasMore == true, let oldest = feed?.rows.last?.bookedAt,
+              filter.needsHistory(before: oldest, calendar: calendar)
+        else { return }
+        isLoadingHistory = true
+        defer { isLoadingHistory = false }
+        do {
+            for try await next in loadHistory.execute() { feed = next }
+        } catch is CancellationError {
+            return
+        } catch {
+            historyFailed = true
+        }
+    }
+
+    /// Loads again when the network comes back. Runs until its task is cancelled.
+    func watchConnectivity() async {
+        for await online in connectivity.updates() {
+            let cameBack = online && !isOnline
+            isOnline = online
+            if cameBack { await load() }
         }
     }
 
@@ -95,8 +143,7 @@ final class TransactionsViewModel {
         }
     }
 
-    private func names() async -> [String: String] {
-        guard let accounts = try? await loadFeed.accounts() else { return accountNames }
-        return Dictionary(accounts.map { ($0.id, $0.name) }) { first, _ in first }
+    func accountName(_ id: String) -> String? {
+        accounts.first { $0.id == id }?.name
     }
 }

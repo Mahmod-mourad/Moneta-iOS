@@ -12,6 +12,8 @@ struct CategoryStyle {
         "Transfer": "arrow.left.arrow.right"
     ]
 
+    static let known = symbols.keys.sorted()
+
     init(_ category: String) {
         if let symbol = Self.symbols[category] {
             // Built first: an interpolation inside the key would look up "category.%@".

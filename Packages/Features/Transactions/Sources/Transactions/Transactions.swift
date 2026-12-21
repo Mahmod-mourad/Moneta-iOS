@@ -28,6 +28,7 @@ public final class TransactionsModule {
     public init(
         client: APIClient,
         storeURL: URL?,
+        connectivity: any ConnectivityMonitoring,
         accounts: @escaping @Sendable () async throws -> [TransactionsAccount]
     ) {
         let repository = CachedTransactionsRepository(client: client, storeURL: storeURL)
@@ -38,7 +39,9 @@ public final class TransactionsModule {
         list = TransactionsViewModel(
             loadFeed: LoadTransactionsUseCase(repository: repository, accounts: provider),
             loadMore: LoadMoreTransactionsUseCase(repository: repository),
-            searchRows: SearchTransactionsUseCase(repository: repository, accounts: provider)
+            searchRows: SearchTransactionsUseCase(repository: repository, accounts: provider),
+            loadHistory: LoadHistoryUseCase(repository: repository),
+            connectivity: connectivity
         )
     }
 
@@ -51,7 +54,7 @@ public final class TransactionsModule {
     @ViewBuilder
     public func makeDetail(id: String) -> some View {
         if let row = list.rows.first(where: { $0.id == id }) {
-            TransactionDetailView(transaction: row, accountName: list.accountNames[row.accountID])
+            TransactionDetailView(transaction: row, accountName: list.accountName(row.accountID))
         } else {
             EmptyStateView(
                 systemImage: "questionmark.circle",

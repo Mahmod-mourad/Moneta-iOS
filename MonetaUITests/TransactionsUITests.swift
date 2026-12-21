@@ -31,6 +31,20 @@ final class TransactionsUITests: XCTestCase {
         shot("03-transaction-detail-en-light")
     }
 
+    func testAFilterWithNoMatchCanBeCleared() {
+        let app = openTransactions()
+        app.buttons["Filter and sort"].tap()
+        let rent = app.buttons["Rent"]
+        for _ in 0..<5 where !rent.isHittable { app.swipeUp() }
+        rent.tap()
+        shot("03-filter-sheet-en-light")
+        app.buttons["Apply"].tap()
+        XCTAssertTrue(element(app, containing: "Nothing matches").waitForExistence(timeout: 20))
+        shot("03-filter-none-en-light")
+        app.buttons["Clear"].tap()
+        XCTAssertTrue(element(app, containing: "Blue Bottle").waitForExistence(timeout: 5))
+    }
+
     func testSearchFindsARowAndSaysWhenNothingMatches() {
         let app = openTransactions()
         let field = app.searchFields.firstMatch

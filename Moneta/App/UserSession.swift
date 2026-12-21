@@ -19,7 +19,11 @@ struct UserSession {
         )
         let directory = accounts.makeDirectory()
         self.accounts = accounts
-        transactions = TransactionsModule(client: client, storeURL: folder?.appending(path: "transactions.store")) {
+        transactions = TransactionsModule(
+            client: client,
+            storeURL: folder?.appending(path: "transactions.store"),
+            connectivity: connectivity
+        ) {
             try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) }
         }
     }
