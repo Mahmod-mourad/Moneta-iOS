@@ -9,7 +9,9 @@ let package = Package(
         .library(name: "Core", targets: ["Core"])
     ],
     targets: [
-        .target(name: "Core"),
+        // Objective-C on purpose, to prove interop (ADR 012). Only Core imports it.
+        .target(name: "CoreObjC"),
+        .target(name: "Core", dependencies: ["CoreObjC"]),
         .testTarget(name: "CoreTests", dependencies: ["Core"])
     ]
 )
