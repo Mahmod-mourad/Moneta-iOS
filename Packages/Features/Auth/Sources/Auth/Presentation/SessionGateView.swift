@@ -8,7 +8,7 @@ struct SessionGateView<Content: View>: View {
     let login: LoginViewModel
     let lock: AppLockViewModel
     let account: AccountSectionViewModel
-    let content: () -> Content
+    let content: (SessionUser) -> Content
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -18,11 +18,11 @@ struct SessionGateView<Content: View>: View {
                 restoring
             case let .signedOut(reason):
                 LoginView(viewModel: login, showsSessionEnded: reason == .expired)
-            case .signedIn:
+            case let .signedIn(profile):
                 if lock.isLocked {
                     LockView(viewModel: lock, account: account)
                 } else {
-                    content()
+                    content(SessionUser(id: profile.id))
                 }
             }
         }

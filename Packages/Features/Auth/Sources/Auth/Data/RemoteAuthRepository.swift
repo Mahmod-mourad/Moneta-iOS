@@ -1,6 +1,7 @@
 import Core
 import Foundation
 import MonetaNetworking
+import NetworkingBridge
 
 /// Talks to the bank's server and keeps the session in the Keychain.
 ///
@@ -8,7 +9,8 @@ import MonetaNetworking
 /// the token store, because the store is waiting for that very call.
 final class RemoteAuthRepository: AuthRepository {
     private let plainClient: APIClient
-    private let sessionClient: APIClient
+    /// Carries the session: other features send their calls through it.
+    let sessionClient: APIClient
     private let store: TokenStore
     private let onPersistenceFailure: @Sendable () -> Void
 
