@@ -62,9 +62,16 @@ struct SubmitTransferUseCaseTests {
         #expect(repository.snapshot.submittedKeys == [key.value, key.value])
     }
 
-    @Test func checkingStatusLaterFindsATransferThatWasCreatedMeanwhile() async {
+    @Test func checkingStatusFindsATransferAndSendsNothing() async {
         repository.set { $0.lookups = [.success(receipt("trf_00009", .completed))] }
-        #expect(await useCase.resolve(confirmed()) == .accepted(receipt("trf_00009", .completed)))
+        #expect(await useCase.checkStatus(confirmed()) == .found(receipt("trf_00009", .completed)))
+        #expect(repository.snapshot.submittedKeys.isEmpty)
+    }
+
+    @Test func checkingStatusTellsNothingFoundFromCouldNotAsk() async {
+        repository.set { $0.lookups = [.success(nil), .failure(.notSent(.offline))] }
+        #expect(await useCase.checkStatus(confirmed()) == .notFound)
+        #expect(await useCase.checkStatus(confirmed()) == .unavailable)
         #expect(repository.snapshot.submittedKeys.isEmpty)
     }
 

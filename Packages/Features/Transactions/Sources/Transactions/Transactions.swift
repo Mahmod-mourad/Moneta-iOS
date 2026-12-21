@@ -64,6 +64,11 @@ public final class TransactionsModule {
         }
     }
 
+    /// Loads the feed again, for after money moved.
+    public func reload() async {
+        await list.load()
+    }
+
     /// Removes what this feature saved, before the person's folder is deleted.
     public func erase() async {
         await repository.erase()

@@ -1,0 +1,97 @@
+import Core
+import Foundation
+import Synchronization
+@testable import Transfers
+
+/// A scripted device check that remembers what it was asked and can be held open.
+final class FakeOwner: Sendable {
+    private let results = Mutex<[OwnerCheckResult]>([])
+    private let asked = Mutex<[String]>([])
+    private let gate = Mutex<CheckedContinuation<Void, Never>?>(nil)
+    private let holdNext = Mutex(false)
+
+    func script(_ values: OwnerCheckResult...) {
+        results.withLock { $0 = values }
+    }
+
+    /// The next check waits until `release()`.
+    func hold() {
+        holdNext.withLock { $0 = true }
+    }
+
+    func release() {
+        gate.withLock { $0 }?.resume()
+        gate.withLock { $0 = nil }
+    }
+
+    var reasons: [String] { asked.withLock { $0 } }
+    var isWaiting: Bool { gate.withLock { $0 != nil } }
+
+    func check(_ reason: String) async -> OwnerCheckResult {
+        asked.withLock { $0.append(reason) }
+        if holdNext.withLock({ let was = $0; $0 = false; return was }) {
+            await withCheckedContinuation { continuation in gate.withLock { $0 = continuation } }
+        }
+        return results.withLock { $0.isEmpty ? .passed : $0.removeFirst() }
+    }
+}
+
+final class Counter: Sendable {
+    private let value = Mutex(0)
+    func bump() { value.withLock { $0 += 1 } }
+    var times: Int { value.withLock { $0 } }
+}
+
+final class KeyMaker: Sendable {
+    private let made = Mutex(0)
+    func next() -> IdempotencyKey {
+        let number = made.withLock { count -> Int in
+            count += 1
+            return count
+        }
+        return IdempotencyKey("key-\(number)-aaaaaaaaaaaaaaaaaaaa")
+    }
+
+    var count: Int { made.withLock { $0 } }
+}
+
+let mainAccount = TransferAccount(id: "acc_main", name: "Main Account", balance: amount("1000.00"))
+let travelAccount = TransferAccount(id: "acc_travel", name: "Travel Card", balance: amount("50.00", .usd))
+
+@MainActor
+struct Harness {
+    let model: TransferFlowViewModel
+    let repository = FakeTransfersRepository()
+    let owner = FakeOwner()
+    let refreshed = Counter()
+    let keys = KeyMaker()
+
+    init(accounts: [TransferAccount] = [mainAccount, travelAccount], schedule: PollSchedule = .standard) {
+        let repository = repository
+        let owner = owner
+        let refreshed = refreshed
+        let keys = keys
+        model = TransferFlowViewModel(
+            quote: QuoteTransferUseCase(validate: ValidateTransferUseCase(), repository: repository),
+            submit: SubmitTransferUseCase(repository: repository),
+            poll: PollTransferStatusUseCase(repository: repository, schedule: schedule) { _ in await Task.yield() },
+            accounts: { accounts },
+            confirmOwner: { await owner.check($0) },
+            onBalancesChanged: { refreshed.bump() },
+            makeKey: { keys.next() }
+        )
+    }
+
+    /// Fills the form and reaches the review, with a quote ready.
+    func reachReview(amountText: String = "100.00", quoteID: String = "qt_1") async {
+        repository.set { $0.quotes.append(.success(quote(quoteID))) }
+        await model.loadAccounts()
+        model.draft.amountText = amountText
+        model.draft.recipientName = "Alex Example"
+        model.draft.ibanText = validIBAN
+        model.draft.reference = "Rent"
+        await model.review()
+    }
+
+    var english: Locale { Locale(identifier: "en") }
+}

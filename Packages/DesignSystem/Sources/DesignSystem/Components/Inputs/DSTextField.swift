@@ -37,7 +37,7 @@ public struct DSTextField: View {
                     .foregroundStyle(DSColor.textPrimary)
                     .keyboardType(kind.keyboard)
                     .textContentType(kind.contentType)
-                    .textInputAutocapitalization(kind.capitalizesAutomatically ? .sentences : .never)
+                    .textInputAutocapitalization(kind.capitalization)
                     .autocorrectionDisabled(!kind.autocorrects)
                     .focused($isFocused)
                     .accessibilityLabel(title)

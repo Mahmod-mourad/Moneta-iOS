@@ -9,6 +9,15 @@ enum SubmitOutcome: Equatable, Sendable {
     case notSent(AppError)
 }
 
+/// What a lookup by key found.
+enum StatusCheck: Equatable, Sendable {
+    case found(TransferReceipt)
+    /// The server answered and has no transfer for this key.
+    case notFound
+    /// The server could not be asked.
+    case unavailable
+}
+
 /// Sends a confirmed transfer, and settles the question "did it arrive?" when the answer is lost.
 ///
 /// After a timeout or a dropped connection the transfer may exist. So this asks the server by key
@@ -27,15 +36,23 @@ struct SubmitTransferUseCase: Sendable {
         }
     }
 
-    /// For the "check status" button: the same lookup, then a resend if the server has nothing.
-    func resolve(_ confirmed: ConfirmedTransfer) async -> SubmitOutcome {
-        let found: TransferReceipt?
+    /// For the "check status" button: one lookup by key, nothing is sent.
+    func checkStatus(_ confirmed: ConfirmedTransfer) async -> StatusCheck {
         do {
-            found = try await repository.receipt(forKey: confirmed.key)
+            if let found = try await repository.receipt(forKey: confirmed.key) { return .found(found) }
+            return .notFound
         } catch {
-            return .unknown
+            return .unavailable
         }
-        if let found { return .accepted(found) }
+    }
+
+    /// After an unknown outcome: ask by key, and send again only if the server never saw it.
+    private func resolve(_ confirmed: ConfirmedTransfer) async -> SubmitOutcome {
+        switch await checkStatus(confirmed) {
+        case let .found(receipt): return .accepted(receipt)
+        case .unavailable: return .unknown
+        case .notFound: break
+        }
         do {
             return try await .accepted(repository.submit(confirmed))
         } catch {

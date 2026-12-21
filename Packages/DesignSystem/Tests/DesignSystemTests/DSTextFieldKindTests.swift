@@ -33,4 +33,15 @@ struct DSTextFieldKindTests {
     @Test func onlyAPasswordFieldIsEverHiddenOrRevealable() {
         #expect(DSTextFieldKind.allCases.filter(\.canRevealText) == [.password])
     }
+
+    @Test func decimalAndCodeFieldsDoNotAutocorrect() {
+        for kind in [DSTextFieldKind.decimal, .code] {
+            #expect(!kind.autocorrects)
+            #expect(!kind.capitalizesAutomatically)
+            #expect(!kind.canRevealText)
+        }
+        #expect(DSTextFieldKind.decimal.keyboard == .decimalPad)
+        #expect(DSTextFieldKind.code.capitalizesCharacters)
+        #expect(DSTextFieldKind.plain.keyboard == .default)
+    }
 }

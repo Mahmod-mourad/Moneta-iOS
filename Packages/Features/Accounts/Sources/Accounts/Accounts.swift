@@ -7,6 +7,13 @@ import SwiftUI
 public struct AccountSummary: Sendable {
     public let id: String
     public let name: String
+    public let balance: Money
+
+    public init(id: String, name: String, balance: Money) {
+        self.id = id
+        self.name = name
+        self.balance = balance
+    }
 }
 
 /// The public entry point of the Accounts feature. One instance serves one signed-in person.
@@ -40,14 +47,29 @@ public final class AccountsModule {
     public func makeDirectory() -> @Sendable () async throws -> [AccountSummary] {
         let repository = repository
         return {
-            let accounts: [Account]
-            if let saved = await repository.cached() {
-                accounts = saved.accounts
+            let accounts: [Account] = if let saved = await repository.cached() {
+                saved.accounts
             } else {
-                accounts = try await repository.refresh().accounts
+                try await repository.refresh().accounts
             }
-            return accounts.map { AccountSummary(id: $0.id, name: $0.name) }
+            return accounts.map { AccountSummary(id: $0.id, name: $0.name, balance: $0.balance) }
         }
+    }
+
+    /// The accounts and balances as the server has them now. For a screen that must not show a
+    /// saved balance, such as the transfer form. Throws the app's error when the server fails.
+    public func makeBalances() -> @Sendable () async throws -> [AccountSummary] {
+        let repository = repository
+        return {
+            try await repository.refresh().accounts.map {
+                AccountSummary(id: $0.id, name: $0.name, balance: $0.balance)
+            }
+        }
+    }
+
+    /// Loads the accounts again, for after money moved.
+    public func reload() async {
+        await home.load()
     }
 
     /// Removes what this feature saved, before the person's folder is deleted.

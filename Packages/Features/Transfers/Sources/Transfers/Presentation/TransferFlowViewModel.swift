@@ -1,0 +1,177 @@
+import Core
+import Foundation
+import Observation
+
+/// One account the person can send from, as the app hands it to this feature.
+public struct TransferAccount: Sendable, Equatable, Identifiable {
+    public let id: String
+    public let name: String
+    public let balance: Money
+
+    public init(id: String, name: String, balance: Money) {
+        self.id = id
+        self.name = name
+        self.balance = balance
+    }
+}
+
+/// The answer to the device check (Face ID, Touch ID or passcode).
+public enum OwnerCheckResult: Sendable, Equatable {
+    case passed
+    case cancelled
+    case failed
+    /// No passcode, or the device cannot check. A transfer does not go ahead.
+    case unavailable
+}
+
+enum AccountsLoad: Equatable {
+    case loading
+    case loaded
+    case failed
+}
+
+/// Drives the whole transfer flow. It owns no rules: the state machine says what may happen next,
+/// and the use cases do the work. Everything here is "when the person does X, ask, then move".
+@MainActor
+@Observable
+final class TransferFlowViewModel {
+    private(set) var state: TransferState
+    /// The fields as typed. The screens bind to this while the state is `draft`.
+    var draft: TransferDraft
+    private(set) var issues: [TransferField: FieldIssue] = [:]
+    private(set) var accounts: [TransferAccount] = []
+    private(set) var accountsLoad = AccountsLoad.loading
+    /// Set by the flow's own extensions, so it is not `private(set)`. The screens only read it.
+    var notice: FlowNotice?
+    /// True from the first tap until the work behind it is finished. A second tap does nothing.
+    var isBusy = false
+
+    let quote: QuoteTransferUseCase
+    let submit: SubmitTransferUseCase
+    let poll: PollTransferStatusUseCase
+    private let loadAccountList: @Sendable () async throws -> [TransferAccount]
+    private let confirmOwner: @Sendable (String) async -> OwnerCheckResult
+    let onBalancesChanged: @Sendable () async -> Void
+    private let makeKey: @Sendable () -> IdempotencyKey
+
+    init(
+        quote: QuoteTransferUseCase,
+        submit: SubmitTransferUseCase,
+        poll: PollTransferStatusUseCase,
+        accounts: @escaping @Sendable () async throws -> [TransferAccount],
+        confirmOwner: @escaping @Sendable (String) async -> OwnerCheckResult,
+        onBalancesChanged: @escaping @Sendable () async -> Void,
+        makeKey: @escaping @Sendable () -> IdempotencyKey = { .generate() }
+    ) {
+        self.quote = quote
+        self.submit = submit
+        self.poll = poll
+        loadAccountList = accounts
+        self.confirmOwner = confirmOwner
+        self.onBalancesChanged = onBalancesChanged
+        self.makeKey = makeKey
+        let empty = TransferDraft(fromAccountID: "", currency: .eur)
+        draft = empty
+        state = .draft(empty, notice: nil)
+    }
+
+    var selectedAccount: TransferAccount? {
+        accounts.first { $0.id == draft.fromAccountID }
+    }
+
+    // MARK: Moving through the machine
+
+    /// Applies an event. False when the state does not allow it, which means the screen changed
+    /// under a slow task, so the caller just stops.
+    @discardableResult
+    func apply(_ event: TransferEvent) -> Bool {
+        guard let next = try? state.applying(event) else { return false }
+        state = next
+        if case let .draft(restored, reason) = next {
+            draft = restored
+            if let reason { notice = reason == .balanceChanged ? .balanceChanged : .quoteExpired }
+        }
+        return true
+    }
+
+    // MARK: The form
+
+    func loadAccounts(reportFailure: Bool = true) async {
+        do {
+            accounts = try await loadAccountList()
+            accountsLoad = .loaded
+            if selectedAccount == nil, let first = accounts.first { select(first) }
+        } catch is CancellationError {
+            return
+        } catch {
+            guard reportFailure else { return }
+            accountsLoad = .failed
+            notice = .accountsFailed(error as? AppError ?? .unknown)
+        }
+    }
+
+    func select(_ account: TransferAccount) {
+        draft.fromAccountID = account.id
+        draft.currency = account.balance.currency
+    }
+
+    /// Checks the fields, asks the server for a price, and moves to the review.
+    func review() async {
+        guard !isBusy, case .draft = state else { return }
+        isBusy = true
+        defer { isBusy = false }
+        notice = nil
+        apply(.edited(draft))
+        switch await quote.execute(draft) {
+        case let .invalid(found):
+            issues = found
+        case let .review(reviewed):
+            issues = [:]
+            apply(.reviewed(reviewed))
+        case let .failed(error):
+            notice = .quoteFailed(Self.appError(from: error))
+        }
+    }
+
+    // MARK: Leaving the review
+
+    func backToEdit() {
+        guard !isBusy, case let .awaitingAuth(current) = state else { return }
+        notice = nil
+        apply(.edited(current.draft))
+    }
+
+    func cancel() {
+        guard !isBusy else { return }
+        notice = nil
+        apply(.cancelled)
+    }
+
+    func dismissFailure() {
+        notice = nil
+        apply(.backToDraft)
+    }
+
+    /// A new transfer from a finished one, from the same account.
+    func startOver() {
+        notice = nil
+        issues = [:]
+        let fresh = TransferDraft(fromAccountID: draft.fromAccountID, currency: draft.currency)
+        apply(.startedOver(fresh))
+        draft = fresh
+        if let account = selectedAccount { select(account) }
+    }
+
+    func askOwner(_ reason: String) async -> OwnerCheckResult {
+        await confirmOwner(reason)
+    }
+
+    func nextKey() -> IdempotencyKey {
+        makeKey()
+    }
+
+    static func appError(from error: TransferError) -> AppError {
+        if case let .notSent(appError) = error { return appError }
+        return .unknown
+    }
+}

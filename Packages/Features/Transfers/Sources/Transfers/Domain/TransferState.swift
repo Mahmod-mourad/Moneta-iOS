@@ -60,6 +60,8 @@ enum TransferEvent: Equatable, Sendable {
     /// 409: the balance changed. Carries the new review when a new price could be fetched.
     case conflicted(TransferReview?)
     case outcomeUnknown
+    /// The request certainly never reached the server (no session, rate limited). Back to the review.
+    case notSent
     /// Nothing was found for the key, so the same request goes out again.
     case resent
     /// A status check came back for a transfer that is already pending.
@@ -79,6 +81,7 @@ enum TransferEvent: Equatable, Sendable {
         case .rejected: "rejected"
         case .conflicted: "conflicted"
         case .outcomeUnknown: "outcomeUnknown"
+        case .notSent: "notSent"
         case .resent: "resent"
         case .settled: "settled"
         case .cancelled: "cancelled"

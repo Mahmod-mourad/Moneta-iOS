@@ -40,6 +40,17 @@ public struct SessionUser: Hashable, Sendable {
     public let id: String
 }
 
+/// The answer to "is the person holding the device its owner?", for features that move money.
+public enum DeviceOwnerCheck: Equatable, Sendable {
+    case passed
+    /// The person closed the prompt.
+    case cancelled
+    /// The face, finger or passcode was wrong.
+    case failed
+    /// The device has no passcode, or cannot check right now. Callers must treat it as "no".
+    case unavailable
+}
+
 /// The public entry point of the Auth feature: sign-in, the saved session, and the profile.
 /// Everything else in the package is internal. The app never sees a token or a session state.
 @MainActor
@@ -49,6 +60,7 @@ public final class AuthModule {
     private let account: AccountSectionViewModel
     private let lock: AppLockViewModel
     private let logoutObserver = LogoutObserver()
+    private let deviceOwner: any DeviceOwnerAuthenticating
 
     /// Sends requests with the signed-in session: it adds the token and refreshes it.
     public let apiClient: APIClient
@@ -74,6 +86,7 @@ public final class AuthModule {
         self.login = login
         let setting = KeychainAppLockRepository(keychain: configuration.keychain)
         let owner = configuration.deviceOwner
+        deviceOwner = owner
         lock = AppLockViewModel(
             evaluate: EvaluateAppLockUseCase(repository: setting, authenticator: owner),
             unlock: UnlockAppUseCase(authenticator: owner)
@@ -110,6 +123,22 @@ public final class AuthModule {
     /// person to the sign-in screen through the gate.
     public func makeAccountSection() -> some View {
         AccountSectionView(viewModel: account)
+    }
+
+    /// A check that the person holding the device is its owner, with the system Face ID, Touch ID
+    /// or passcode prompt. `reason` is the text under the prompt, already translated. A device with
+    /// no passcode answers `.unavailable`: unlike the app lock, a transfer must not go ahead.
+    public func makeDeviceOwnerCheck() -> @Sendable (String) async -> DeviceOwnerCheck {
+        let owner = deviceOwner
+        return { reason in
+            guard case .available = owner.availability() else { return .unavailable }
+            switch await owner.authenticate(reason: reason) {
+            case .success: return .passed
+            case .failure(.cancelled): return .cancelled
+            case .failure(.failed): return .failed
+            case .failure(.noPasscode), .failure(.unavailable): return .unavailable
+            }
+        }
     }
 
     /// Loads the profile again, for pull to refresh.

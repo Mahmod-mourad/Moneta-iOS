@@ -2,6 +2,7 @@ import Core
 import Foundation
 
 enum TransferField: Hashable, Sendable {
+    case account
     case amount
     case recipientName
     case iban
@@ -10,6 +11,7 @@ enum TransferField: Hashable, Sendable {
 
 /// Why one field is not acceptable. Never carries what was typed.
 enum FieldIssue: Equatable, Sendable {
+    case accountMissing
     case amountMissing
     case amountInvalid
     case amountNotPositive
@@ -35,6 +37,7 @@ enum TransferRules {
 
     static func validate(_ draft: TransferDraft) -> ValidationResult {
         var issues: [TransferField: FieldIssue] = [:]
+        if draft.fromAccountID.isEmpty { issues[.account] = .accountMissing }
         let amount = amount(from: draft, issues: &issues)
         let name = name(from: draft.recipientName, issues: &issues)
         let iban = iban(from: draft.ibanText, issues: &issues)

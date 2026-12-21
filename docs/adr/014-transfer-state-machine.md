@@ -11,7 +11,7 @@ A transfer moves money, so the screen must never reach a state the rules forbid:
 - An eighth state, `outcomeUnknown`, exists for the moment after a request was sent and nobody knows if the server got it (ADR 016). The prompt lists seven.
 - One rule is enforced by the compiler: `ConfirmedTransfer` has a `fileprivate` initializer, and only the `ownerConfirmed` transition (same file) can make one. The code that sends a transfer accepts nothing else, so a send without a confirmation does not compile.
 - A confirmation names the quote id. If the person edited a field while the Face ID prompt was open, the state is already `draft`, and the late confirmation is refused.
-- The tests run every state against every event (170 pairs) against a hand-written table of the 26 legal moves.
+- The tests run every state against every event (180 pairs) against a hand-written table of the 27 legal moves.
 
 ## Alternatives considered
 - **Full typestate** (one struct per state, `consuming` methods, `~Copyable`). Rejected: illegal moves become compile errors, but the view model still needs one value to observe, `~Copyable` values fit badly in `@Observable`, and "every illegal transition" can no longer be tested at run time.

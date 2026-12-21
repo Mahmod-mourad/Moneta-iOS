@@ -1,0 +1,109 @@
+import Core
+import Foundation
+import Testing
+@testable import Transfers
+
+/// What happens when the answer is lost, and after the server has the transfer.
+@MainActor
+struct TransferFlowOutcomeTests {
+    let harness = Harness()
+    var model: TransferFlowViewModel { harness.model }
+
+    // MARK: The outcome is unknown
+
+    @Test func aLostAnswerLocksTheFormUntilTheStatusIsChecked() async {
+        await harness.reachReview()
+        harness.repository.set {
+            $0.submits = [.failure(.unknownOutcome)]
+            $0.lookups = [.failure(.unknownOutcome)]
+        }
+        await model.confirm(locale: harness.english)
+        guard case .outcomeUnknown = model.state else { Issue.record("not unknown"); return }
+        #expect(harness.refreshed.times == 0)
+        model.backToEdit()
+        model.cancel()
+        guard case .outcomeUnknown = model.state else { Issue.record("the state moved"); return }
+    }
+
+    @Test func checkingFindsTheTransferTheServerHad() async {
+        await harness.reachReview()
+        harness.repository.set {
+            $0.submits = [.failure(.unknownOutcome)]
+            $0.lookups = [.failure(.unknownOutcome), .success(receipt())]
+        }
+        await model.confirm(locale: harness.english)
+        await model.checkStatus()
+        #expect(model.state == .pending(receipt()))
+        #expect(harness.repository.snapshot.submittedKeys.count == 1)
+        #expect(harness.refreshed.times == 1)
+    }
+
+    @Test func checkingThatFindsNothingSendsTheSameRequestAgainWithTheSameKey() async {
+        await harness.reachReview()
+        harness.repository.set {
+            $0.submits = [.failure(.unknownOutcome), .success(receipt())]
+            $0.lookups = [.failure(.unknownOutcome), .success(nil), .success(nil)]
+        }
+        await model.confirm(locale: harness.english)
+        await model.checkStatus()
+        #expect(model.state == .pending(receipt()))
+        let keys = harness.repository.snapshot.submittedKeys
+        #expect(keys.count == 2)
+        #expect(Set(keys).count == 1)
+    }
+
+    @Test func checkingWhileStillOfflineSaysSoAndChangesNothing() async {
+        await harness.reachReview()
+        harness.repository.set {
+            $0.submits = [.failure(.unknownOutcome)]
+            $0.lookups = [.failure(.unknownOutcome), .failure(.notSent(.offline))]
+        }
+        await model.confirm(locale: harness.english)
+        await model.checkStatus()
+        #expect(model.notice == .statusUnavailable)
+        guard case .outcomeUnknown = model.state else { Issue.record("state moved"); return }
+    }
+
+    // MARK: After the server has it
+
+    @Test func followingAPendingTransferUpdatesBalancesWhenItSettles() async {
+        await harness.reachReview()
+        harness.repository.set {
+            $0.submits = [.success(receipt())]
+            $0.statuses = [.success(receipt("trf_00001", .completed))]
+        }
+        await model.confirm(locale: harness.english)
+        await model.trackPending()
+        #expect(model.state == .completed(receipt("trf_00001", .completed)))
+        #expect(harness.refreshed.times == 2)
+    }
+
+    @Test func leavingTheScreenStopsFollowingAndKeepsItPending() async {
+        let slow = Harness(schedule: PollSchedule(delays: Array(repeating: .seconds(1), count: 100)))
+        await slow.reachReview()
+        slow.repository.set {
+            $0.submits = [.success(receipt())]
+            $0.statuses = Array(repeating: .success(receipt()), count: 100)
+        }
+        await slow.model.confirm(locale: slow.english)
+        let following = Task { await slow.model.trackPending() }
+        for _ in 0 ..< 10 { await Task.yield() }
+        following.cancel()
+        await following.value
+        let seen = slow.repository.snapshot.statusCalls
+        for _ in 0 ..< 20 { await Task.yield() }
+        #expect(slow.repository.snapshot.statusCalls == seen)
+        #expect(slow.model.state == .pending(receipt()))
+    }
+
+    @Test func aNewTransferStartsEmptyFromTheSameAccount() async {
+        await harness.reachReview()
+        harness.repository.set { $0.submits = [.success(receipt("trf_00001", .completed))] }
+        await model.confirm(locale: harness.english)
+        model.startOver()
+        guard case .draft = model.state else { Issue.record("not a new form"); return }
+        #expect(model.draft.amountText.isEmpty)
+        #expect(model.draft.recipientName.isEmpty)
+        #expect(model.draft.fromAccountID == "acc_main")
+    }
+}

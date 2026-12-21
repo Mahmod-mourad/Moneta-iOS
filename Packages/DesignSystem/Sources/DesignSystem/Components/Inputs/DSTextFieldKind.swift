@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// What a ``DSTextField`` is for. The kind sets the keyboard, what the system may fill in and
@@ -9,24 +10,41 @@ public enum DSTextFieldKind: CaseIterable, Sendable {
     case email
     /// A password: hidden by default with a button to show it, filled in by the system's password manager.
     case password
+    /// An amount typed with the decimal pad: no autocorrection, no capital letters.
+    case decimal
+    /// A code such as an IBAN: letters in capitals, no autocorrection, no suggestions.
+    case code
 }
 
 extension DSTextFieldKind {
     var autocorrects: Bool { self == .plain }
 
     var capitalizesAutomatically: Bool { self == .plain }
+    var capitalizesCharacters: Bool { self == .code }
 
     var canRevealText: Bool { self == .password }
 
     var keyboard: UIKeyboardType {
-        self == .email ? .emailAddress : .default
+        switch self {
+        case .email: .emailAddress
+        case .decimal: .decimalPad
+        case .code: .asciiCapable
+        case .plain, .password: .default
+        }
     }
 
     var contentType: UITextContentType? {
         switch self {
-        case .plain: nil
+        case .plain, .decimal, .code: nil
         case .email: .emailAddress
         case .password: .password
         }
+    }
+}
+
+extension DSTextFieldKind {
+    var capitalization: TextInputAutocapitalization {
+        if capitalizesCharacters { return .characters }
+        return capitalizesAutomatically ? .sentences : .never
     }
 }

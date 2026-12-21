@@ -1,12 +1,1206 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "transfers.placeholder" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transfer" } },
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحويل" } }
+  "sourceLanguage": "en",
+  "strings": {
+    "transfers.form.from": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From account"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من حساب"
+          }
+        }
+      }
+    },
+    "transfers.form.amount": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المبلغ"
+          }
+        }
+      }
+    },
+    "transfers.form.currency": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العملة"
+          }
+        }
+      }
+    },
+    "transfers.form.name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipient name"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم المستلم"
+          }
+        }
+      }
+    },
+    "transfers.form.iban": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipient IBAN"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقم IBAN للمستلم"
+          }
+        }
+      }
+    },
+    "transfers.form.reference": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference (optional)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المرجع (اختياري)"
+          }
+        }
+      }
+    },
+    "transfers.form.review": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review transfer"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة التحويل"
+          }
+        }
+      }
+    },
+    "transfers.form.retryAccounts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try loading your accounts again"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعد تحميل حساباتك"
+          }
+        }
+      }
+    },
+    "transfers.form.demo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo bank: no real money moves, and rates and fees are made up."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بنك تجريبي: لا تنتقل أموال حقيقية، والأسعار والرسوم وهمية."
+          }
+        }
+      }
+    },
+    "transfers.review.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review your transfer"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "راجع تحويلك"
+          }
+        }
+      }
+    },
+    "transfers.review.youSend": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You send"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستدفع"
+          }
+        }
+      }
+    },
+    "transfers.review.theyGet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They receive"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستلم المستلم"
+          }
+        }
+      }
+    },
+    "transfers.review.rate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exchange rate (demo)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سعر الصرف (تجريبي)"
+          }
+        }
+      }
+    },
+    "transfers.review.fee": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fee (demo)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرسوم (تجريبية)"
+          }
+        }
+      }
+    },
+    "transfers.review.to": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلى"
+          }
+        }
+      }
+    },
+    "transfers.review.iban": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IBAN"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IBAN"
+          }
+        }
+      }
+    },
+    "transfers.review.reference": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المرجع"
+          }
+        }
+      }
+    },
+    "transfers.review.demo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the amount and the recipient. Face ID confirms exactly what is shown here."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقق من المبلغ والمستلم. يؤكد Face ID ما هو معروض هنا بالضبط."
+          }
+        }
+      }
+    },
+    "transfers.review.confirm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm with Face ID"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأكيد باستخدام Face ID"
+          }
+        }
+      }
+    },
+    "transfers.review.edit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعديل"
+          }
+        }
+      }
+    },
+    "transfers.review.cancel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel transfer"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء التحويل"
+          }
+        }
+      }
+    },
+    "transfers.confirm.reason": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send %1$@ to %2$@ (account ending %3$@)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إرسال %1$@ إلى %2$@ (الحساب المنتهي بـ %3$@)"
+          }
+        }
+      }
+    },
+    "transfers.sending": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending your transfer…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ إرسال التحويل…"
+          }
+        }
+      }
+    },
+    "transfers.receipt.id": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference number"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقم العملية"
+          }
+        }
+      }
+    },
+    "transfers.receipt.date": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التاريخ"
+          }
+        }
+      }
+    },
+    "transfers.result.pending": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer is being processed"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التحويل قيد المعالجة"
+          }
+        }
+      }
+    },
+    "transfers.result.pending.detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your money has left your account. We will update this screen when the bank is done."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خرجت الأموال من حسابك. سنحدّث هذه الشاشة عندما ينتهي البنك."
+          }
+        }
+      }
+    },
+    "transfers.result.completed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer completed"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التحويل"
+          }
+        }
+      }
+    },
+    "transfers.result.declined": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank declined this transfer"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض البنك هذا التحويل"
+          }
+        }
+      }
+    },
+    "transfers.result.declined.detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your money has been returned to your account."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُعيدت الأموال إلى حسابك."
+          }
+        }
+      }
+    },
+    "transfers.result.rejected": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer not sent"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرسل التحويل"
+          }
+        }
+      }
+    },
+    "transfers.result.cancelled": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfer cancelled. Nothing was sent."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُلغي التحويل. لم يُرسل شيء."
+          }
+        }
+      }
+    },
+    "transfers.result.unknown": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We cannot confirm this transfer yet"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكننا تأكيد هذا التحويل بعد"
+          }
+        }
+      }
+    },
+    "transfers.result.unknown.detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection dropped while sending. It may or may not have gone through. Check the status before you try again: you will not be charged twice."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقطع الاتصال أثناء الإرسال. قد يكون التحويل تم وقد لا يكون. تحقق من الحالة قبل المحاولة مرة أخرى: لن يُخصم منك مرتين."
+          }
+        }
+      }
+    },
+    "transfers.result.checkStatus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check status"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقق من الحالة"
+          }
+        }
+      }
+    },
+    "transfers.result.backToEdit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the form"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العودة إلى النموذج"
+          }
+        }
+      }
+    },
+    "transfers.result.new": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New transfer"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحويل جديد"
+          }
+        }
+      }
+    },
+    "transfers.field.account.missing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose an account to send from"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر حسابًا للإرسال منه"
+          }
+        }
+      }
+    },
+    "transfers.field.amount.missing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an amount"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل مبلغًا"
+          }
+        }
+      }
+    },
+    "transfers.field.amount.invalid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use digits and at most two decimals"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم أرقامًا وبحد أقصى خانتين عشريتين"
+          }
+        }
+      }
+    },
+    "transfers.field.amount.notPositive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The amount must be more than zero"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجب أن يكون المبلغ أكبر من صفر"
+          }
+        }
+      }
+    },
+    "transfers.field.amount.tooLarge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That amount is too large"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا المبلغ كبير جدًا"
+          }
+        }
+      }
+    },
+    "transfers.field.name.missing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the recipient's name"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل اسم المستلم"
+          }
+        }
+      }
+    },
+    "transfers.field.name.tooLong": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name is too long or has odd characters"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاسم طويل جدًا أو يحتوي على رموز غير مقبولة"
+          }
+        }
+      }
+    },
+    "transfers.field.iban.missing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the recipient's IBAN"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل رقم IBAN للمستلم"
+          }
+        }
+      }
+    },
+    "transfers.field.iban.invalid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This IBAN is not valid. Check it for typos."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقم IBAN هذا غير صالح. تحقق من الأخطاء الإملائية."
+          }
+        }
+      }
+    },
+    "transfers.field.reference.tooLong": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reference is too long"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المرجع طويل جدًا"
+          }
+        }
+      }
+    },
+    "transfers.rejection.insufficientFunds": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your balance is too low for this transfer."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رصيدك لا يكفي لهذا التحويل."
+          }
+        }
+      }
+    },
+    "transfers.rejection.invalidIBAN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank says this IBAN is not valid."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقول البنك إن رقم IBAN هذا غير صالح."
+          }
+        }
+      }
+    },
+    "transfers.rejection.limitExceeded": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This amount is over the transfer limit."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا المبلغ يتجاوز حد التحويل."
+          }
+        }
+      }
+    },
+    "transfers.rejection.sameAccount": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You cannot send money to the account it comes from."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكنك التحويل إلى الحساب نفسه."
+          }
+        }
+      }
+    },
+    "transfers.rejection.quoteUnusable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The price is no longer valid. Review the transfer again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعر لم يعد صالحًا. راجع التحويل مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.rejection.other": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank could not accept this transfer. Nothing was sent."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على البنك قبول هذا التحويل. لم يُرسل شيء."
+          }
+        }
+      }
+    },
+    "transfers.notice.ownerFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID did not recognise you. Try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتعرّف Face ID عليك. حاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.notice.ownerUnavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfers need a device passcode and Face ID or Touch ID. Set one up in Settings."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج التحويلات إلى رمز مرور للجهاز مع Face ID أو Touch ID. فعّلها من الإعدادات."
+          }
+        }
+      }
+    },
+    "transfers.notice.changed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transfer changed while you were confirming. Check it and confirm again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر التحويل أثناء التأكيد. راجعه وأكّد مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.notice.balanceChanged": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your balance changed, so the price was updated. Check it and confirm again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر رصيدك، لذلك حُدّث السعر. راجعه وأكّد مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.notice.quoteExpired": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The price expired and was updated. Check it and confirm again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت صلاحية السعر وتم تحديثه. راجعه وأكّد مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.notice.statusUnavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not reach the bank to check. Try again in a moment."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى البنك للتحقق. حاول بعد قليل."
+          }
+        }
+      }
+    },
+    "transfers.notice.stillPending": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still processing. You can leave this screen: the balance will update."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يزال قيد المعالجة. يمكنك مغادرة هذه الشاشة وسيتحدّث الرصيد."
+          }
+        }
+      }
+    },
+    "transfers.notice.accounts.offline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are offline, so your accounts could not be loaded."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت غير متصل، لذلك تعذّر تحميل حساباتك."
+          }
+        }
+      }
+    },
+    "transfers.notice.accounts.timeout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank took too long to answer. Your accounts could not be loaded."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأخّر البنك في الرد. تعذّر تحميل حساباتك."
+          }
+        }
+      }
+    },
+    "transfers.notice.accounts.session": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session ended. Sign in again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت جلستك. سجّل الدخول مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.notice.accounts.rateLimited": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many requests. Try again in a moment."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلبات كثيرة. حاول بعد قليل."
+          }
+        }
+      }
+    },
+    "transfers.notice.accounts.unknown": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your accounts could not be loaded."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحميل حساباتك."
+          }
+        }
+      }
+    },
+    "transfers.notice.quote.offline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are offline, so the price could not be checked."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت غير متصل، لذلك تعذّر التحقق من السعر."
+          }
+        }
+      }
+    },
+    "transfers.notice.quote.timeout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank took too long to answer. Try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأخّر البنك في الرد. حاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.notice.quote.session": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session ended. Sign in again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت جلستك. سجّل الدخول مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.notice.quote.rateLimited": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many requests. Try again in a moment."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلبات كثيرة. حاول بعد قليل."
+          }
+        }
+      }
+    },
+    "transfers.notice.quote.unknown": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The price could not be checked. Try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقق من السعر. حاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.notice.notSent.offline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are offline. Nothing was sent. Confirm again when you are back online."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت غير متصل. لم يُرسل شيء. أكّد مرة أخرى عند عودة الاتصال."
+          }
+        }
+      }
+    },
+    "transfers.notice.notSent.timeout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was sent. Confirm again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرسل شيء. أكّد مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.notice.notSent.session": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session ended, so nothing was sent. Sign in again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت جلستك، لذلك لم يُرسل شيء. سجّل الدخول مرة أخرى."
+          }
+        }
+      }
+    },
+    "transfers.notice.notSent.rateLimited": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many requests. Nothing was sent. Try again in a moment."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلبات كثيرة. لم يُرسل شيء. حاول بعد قليل."
+          }
+        }
+      }
+    },
+    "transfers.notice.notSent.unknown": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was sent. Confirm again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرسل شيء. أكّد مرة أخرى."
+          }
+        }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

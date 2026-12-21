@@ -56,6 +56,11 @@ struct TransferRulesTests {
         #expect(issues(draft(iban: text))[.iban] == issue)
     }
 
+    @Test func needsASourceAccount() {
+        #expect(issues(draft(from: ""))[.account] == .accountMissing)
+        #expect(issues(draft())[.account] == nil)
+    }
+
     @Test func checksTheReference() {
         #expect(issues(draft(reference: String(repeating: "a", count: 141)))[.reference] == .referenceTooLong)
         #expect(issues(draft(reference: ""))[.reference] == nil)

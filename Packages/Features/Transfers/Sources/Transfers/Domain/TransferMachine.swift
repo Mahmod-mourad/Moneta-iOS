@@ -58,6 +58,7 @@ extension TransferState {
         case let .conflicted(review?): .awaitingAuth(review)
         case .conflicted(nil): .draft(confirmed.review.draft, notice: .balanceChanged)
         case .outcomeUnknown: .outcomeUnknown(confirmed)
+        case .notSent: .awaitingAuth(confirmed.review)
         default: nil
         }
     }

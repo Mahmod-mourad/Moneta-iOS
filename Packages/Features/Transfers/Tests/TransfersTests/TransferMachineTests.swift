@@ -46,6 +46,7 @@ struct TransferMachineTests {
         Move(label: "conflictedWithNewReview", event: .conflicted(review(quoteID: "qt_2"))),
         Move(label: "conflictedWithoutReview", event: .conflicted(nil)),
         Move(label: "outcomeUnknown", event: .outcomeUnknown),
+        Move(label: "notSent", event: .notSent),
         Move(label: "resent", event: .resent),
         Move(label: "settledSameTransfer", event: .settled(receipt("trf_00001", .completed))),
         Move(label: "settledOtherTransfer", event: .settled(receipt("trf_OTHER", .completed))),
@@ -64,7 +65,7 @@ struct TransferMachineTests {
         "submitting+acceptedPending": "pending", "submitting+acceptedCompleted": "completed",
         "submitting+acceptedFailed": "failed", "submitting+rejected": "failed",
         "submitting+conflictedWithNewReview": "awaitingAuth", "submitting+conflictedWithoutReview": "draft",
-        "submitting+outcomeUnknown": "outcomeUnknown",
+        "submitting+outcomeUnknown": "outcomeUnknown", "submitting+notSent": "awaitingAuth",
         "outcomeUnknown+acceptedPending": "pending", "outcomeUnknown+acceptedCompleted": "completed",
         "outcomeUnknown+acceptedFailed": "failed", "outcomeUnknown+resent": "submitting",
         "pending+settledSameTransfer": "completed",
@@ -92,8 +93,8 @@ struct TransferMachineTests {
                 }
             }
         }
-        #expect(checked == 170)
-        #expect(Self.legal.count == 26)
+        #expect(checked == 180)
+        #expect(Self.legal.count == 27)
     }
 
     @Test func theTableOnlyNamesRealPairs() {
@@ -135,6 +136,12 @@ struct TransferMachineTests {
         #expect(throws: IllegalTransition(state: "draft", event: "ownerConfirmed")) {
             try editing.applying(.ownerConfirmed(quoteID: "qt_1", key: key))
         }
+    }
+
+    @Test func aTransferThatNeverLeftThePhoneNeedsANewConfirmation() throws {
+        let sent = review()
+        let state = try TransferState.submitting(confirmed(sent)).applying(.notSent)
+        #expect(state == .awaitingAuth(sent))
     }
 
     @Test func aFinishedTransferIsNeverChangedByAStatusUpdate() {
