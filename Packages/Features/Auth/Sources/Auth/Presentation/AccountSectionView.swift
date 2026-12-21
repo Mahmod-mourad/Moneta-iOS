@@ -22,7 +22,8 @@ struct AccountSectionView: View {
                 .foregroundStyle(DSColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             DSCard { lockRow }
-            if let notice = viewModel.shownLockNotice {
+            // When the setting cannot be read the row already says so, with a way to try again.
+            if let notice = viewModel.shownLockNotice, notice != .lockUnreadable {
                 AccountNoticeLabel(notice: notice).accessibilityFocused($noticeFocused)
             }
             LogoutButton(viewModel: viewModel)

@@ -31,6 +31,8 @@ The Home balances and the Transactions and Transfer tabs are still sample placeh
 |---|---|
 | ![Invalid email](docs/screenshots/02-invalid-email.png) | ![Log out confirmation](docs/screenshots/02-logout-confirmation.png) |
 
+The failing states of the app lock and Log out are in `docs/screenshots/` too (`02-lock-*`, `02-locked-*`, `02-logout-failed.png`).
+
 ## Structure
 
 | Package | What it holds |

@@ -16,6 +16,20 @@
         /// A session is already saved and the server answers the first profile requests with 500,
         /// as many as the retry policy sends. The next one, after "Try again", works.
         case serverDownAtLaunch
+        /// Turning the lock on passes the owner check. Every later check fails.
+        case ownerFailsAfterSetup
+        /// Turning the lock on passes the owner check. Later the check is not available.
+        case ownerUnavailableAfterSetup
+        /// Every owner check fails.
+        case ownerAlwaysFails
+        /// The device has no passcode.
+        case noPasscode
+        /// The app lock setting cannot be read.
+        case lockUnreadable
+        /// The app lock setting cannot be saved.
+        case lockSaveFails
+        /// Nothing can be removed from the Keychain, so Log out fails.
+        case logoutFails
     }
 
     /// A stand-in for the bank's server in UI tests, so they do not depend on the mock API running.
@@ -76,27 +90,10 @@
         }
     }
 
-    /// A device with a scripted owner, so UI tests can turn the lock on and then meet the lock
-    /// screen. The first check passes (turning the lock on), the second is cancelled (the prompt
-    /// that opens with the lock screen), and every later one passes (the Unlock button).
-    final class UITestingDeviceOwner: DeviceOwnerAuthenticating {
-        private let checks = Mutex(0)
-
-        func availability() -> DeviceOwnerAvailability { .available(.faceID) }
-
-        func authenticate(reason _: String) async -> DeviceOwnerResult {
-            let number = checks.withLock { count in
-                count += 1
-                return count
-            }
-            return number == 2 ? .failure(.cancelled) : .success
-        }
-    }
-
     public extension AuthConfiguration {
         /// For UI tests: an in-memory Keychain and a stand-in server that accepts `demo@moneta.test`.
         static func uiTesting(_ scenario: UITestingScenario = .standard) -> AuthConfiguration {
-            let keychain = InMemoryKeychain()
+            let keychain = UITestingKeychain(scenario: scenario)
             if scenario == .serverDownAtLaunch {
                 // A failure here only means the UI test finds the sign-in screen and fails there.
                 try? KeychainTokenPersistence(keychain: keychain)
@@ -106,7 +103,7 @@
                 baseURL: URL(filePath: "/"),
                 keychain: keychain,
                 transport: UITestingTransport(scenario: scenario),
-                deviceOwner: UITestingDeviceOwner()
+                deviceOwner: UITestingDeviceOwner(scenario: scenario)
             )
         }
     }
