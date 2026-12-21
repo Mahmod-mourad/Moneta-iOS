@@ -44,9 +44,13 @@ targets:
   MonetaTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [MonetaTests]
+    sources:
+      - MonetaTests
+      # One keychain contract, run against the fake in CoreTests and the real Keychain here.
+      - Packages/Core/Tests/CoreTests/Keychain/KeychainContract.swift
     dependencies:
       - target: Moneta
+      - package: Core
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app.tests
