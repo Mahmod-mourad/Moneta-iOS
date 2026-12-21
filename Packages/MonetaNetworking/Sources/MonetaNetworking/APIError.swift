@@ -5,8 +5,9 @@
 public enum APIError: Error, Equatable, Sendable {
     /// The request could not be built: a bad path, a body that cannot be encoded, or a body on a GET.
     case invalidRequest
-    /// The server rejected the input (400 or 422).
-    case validation(status: Int)
+    /// The server rejected the input (400 or 422). `code` is the server's short error code, such as
+    /// `insufficient_funds`, when the body had a well-formed one. Never the server's message.
+    case validation(status: Int, code: String?)
     /// The server did not accept the credentials (401 on a call that does not use a session).
     case unauthorized
     /// The session ended and could not be renewed. The user must sign in again.
@@ -15,8 +16,8 @@ public enum APIError: Error, Equatable, Sendable {
     case forbidden
     /// The thing does not exist, or does not belong to this user (404).
     case notFound
-    /// The request clashes with the current state (409).
-    case conflict
+    /// The request clashes with the current state (409). `code` as for ``validation(status:code:)``.
+    case conflict(code: String?)
     /// Too many requests (429). `retryAfter` is the server's hint, when it gave one.
     case rateLimited(retryAfter: Duration?)
     /// The server failed (5xx).

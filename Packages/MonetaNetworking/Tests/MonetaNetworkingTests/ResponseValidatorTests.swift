@@ -19,12 +19,12 @@ struct ResponseValidatorTests {
     // MARK: The status table
 
     @Test(arguments: [
-        (400, APIError.validation(status: 400)),
-        (422, APIError.validation(status: 422)),
+        (400, APIError.validation(status: 400, code: nil)),
+        (422, APIError.validation(status: 422, code: nil)),
         (401, APIError.unauthorized),
         (403, APIError.forbidden),
         (404, APIError.notFound),
-        (409, APIError.conflict),
+        (409, APIError.conflict(code: nil)),
         (429, APIError.rateLimited(retryAfter: nil)),
         (500, APIError.server(status: 500)),
         (502, APIError.server(status: 502)),
@@ -39,12 +39,35 @@ struct ResponseValidatorTests {
         (0, APIError.unexpectedStatus(0))
     ])
     func mapsEveryFailureStatus(status: Int, expected: APIError) {
-        // The body is ignored on purpose: an error page must never become data or text on screen.
-        let body = #"{"error":{"code":"x","message":"server said this","requestId":"r"}}"#
+        // The message is ignored on purpose: an error page must never become data or text on screen.
+        // This code has capitals and a space, so it is not kept either.
+        let body = #"{"error":{"code":"Not A Code","message":"server said this","requestId":"r"}}"#
         #expect(ResponseValidator.error(for: response(status, body)) == expected)
         #expect(throws: expected) {
             try ResponseValidator.decode(response(status, body), as: Profile.self)
         }
+    }
+
+    // MARK: The server's error code
+
+    @Test(arguments: [(400, "invalid_request"), (422, "insufficient_funds")])
+    func keepsAWellFormedCodeOnValidation(status: Int, code: String) {
+        let body = #"{"error":{"code":"\#(code)","message":"Not enough money, Layla","requestId":"r"}}"#
+        #expect(ResponseValidator.error(for: response(status, body)) == .validation(status: status, code: code))
+    }
+
+    @Test func keepsTheCodeOnAConflict() {
+        let body = #"{"error":{"code":"balance_changed","message":"m","requestId":"r"}}"#
+        #expect(ResponseValidator.error(for: response(409, body)) == .conflict(code: "balance_changed"))
+    }
+
+    @Test(arguments: [
+        "", "not json", "{}", #"{"error":"flat"}"#, #"{"error":{"code":42}}"#, #"{"error":{"code":""}}"#,
+        #"{"error":{"code":"UPPER"}}"#, #"{"error":{"code":"has space"}}"#, #"{"error":{"code":"line\nbreak"}}"#,
+        #"{"error":{"code":"a_code_that_is_much_too_long_to_be_a_real_one_ok"}}"#
+    ])
+    func dropsACodeThatIsMissingOrOdd(body: String) {
+        #expect(ResponseValidator.error(for: response(422, body)) == .validation(status: 422, code: nil))
     }
 
     @Test(arguments: [200, 201, 202, 204, 299])

@@ -22,6 +22,11 @@ public struct Endpoint<Response: Decodable & Sendable>: Sendable {
     /// The body, sent as JSON. Only methods that allow a body may set it.
     public var body: (any Encodable & Sendable)?
 
+    /// Extra headers, for example `Idempotency-Key`. The client owns `Authorization`, `Accept`,
+    /// `Content-Type`, `X-Request-ID`, `Host` and `Content-Length`: naming one of them makes the
+    /// call fail with ``APIError/invalidRequest`` instead of being silently ignored.
+    public var headers: [String: String] = [:]
+
     /// Whether the request needs a signed-in session. Login and refresh set this to `false`.
     public var requiresAuth = true
 
@@ -49,11 +54,13 @@ public struct Endpoint<Response: Decodable & Sendable>: Sendable {
     public static func post(
         _ path: String,
         body: (any Encodable & Sendable)? = nil,
+        headers: [String: String] = [:],
         requiresAuth: Bool = true,
         timeout: Duration? = nil
     ) -> Endpoint {
         var endpoint = Endpoint(method: .post, path: path)
         endpoint.body = body
+        endpoint.headers = headers
         endpoint.requiresAuth = requiresAuth
         endpoint.timeout = timeout
         return endpoint

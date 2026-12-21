@@ -11,6 +11,7 @@ struct RequestBuilder: Sendable {
         request.httpMethod = endpoint.method.rawValue
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue(requestID, forHTTPHeaderField: "X-Request-ID")
+        try apply(endpoint.headers, to: &request)
 
         if let body = endpoint.body {
             guard endpoint.method.allowsBody else { throw .invalidRequest }
@@ -22,6 +23,30 @@ struct RequestBuilder: Sendable {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         return request
+    }
+
+    private static let reservedHeaders: Set<String> = [
+        "authorization", "accept", "content-type", "x-request-id", "host", "content-length"
+    ]
+
+    private static func isHeaderNameByte(_ byte: UInt8) -> Bool {
+        switch byte {
+        case UInt8(ascii: "a") ... UInt8(ascii: "z"), UInt8(ascii: "A") ... UInt8(ascii: "Z"),
+             UInt8(ascii: "0") ... UInt8(ascii: "9"), UInt8(ascii: "-"): true
+        default: false
+        }
+    }
+
+    /// Custom headers must have a plain token name and a value without line breaks, and must not
+    /// replace one the client sets itself.
+    private func apply(_ headers: [String: String], to request: inout URLRequest) throws(APIError) {
+        for (name, value) in headers {
+            let tokenCharacters = name.utf8.allSatisfy(Self.isHeaderNameByte)
+            guard !name.isEmpty, tokenCharacters, !Self.reservedHeaders.contains(name.lowercased()),
+                  !value.utf8.contains(where: { $0 < 0x20 || $0 == 0x7F })
+            else { throw .invalidRequest }
+            request.setValue(value, forHTTPHeaderField: name)
+        }
     }
 
     private func makeURL(path: String, query: [URLQueryItem]) throws(APIError) -> URL {

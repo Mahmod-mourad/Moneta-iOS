@@ -83,8 +83,9 @@ struct LogLineTests {
         #expect(APIError.server(status: 500).kind == APIError.server(status: 503).kind)
         #expect(APIError.rateLimited(retryAfter: .seconds(9)).kind == APIError.rateLimited(retryAfter: nil).kind)
         let samples: [APIError] = [
-            .invalidRequest, .validation(status: 400), .unauthorized, .sessionExpired, .forbidden, .notFound,
-            .conflict, .rateLimited(retryAfter: nil), .server(status: 500), .unexpectedStatus(418), .decoding,
+            .invalidRequest, .validation(status: 400, code: nil), .unauthorized, .sessionExpired, .forbidden, .notFound,
+            .conflict(code: nil), .rateLimited(retryAfter: nil), .server(status: 500), .unexpectedStatus(418),
+            .decoding,
             .timeout, .offline, .transport(code: -1), .invalidResponse
         ]
         let kinds = samples.map(\.kind)

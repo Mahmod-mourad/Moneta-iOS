@@ -100,7 +100,8 @@ struct TokenStoreTests {
     // MARK: Rejection ends the session
 
     @Test(arguments: [
-        APIError.unauthorized, .forbidden, .validation(status: 400), .validation(status: 422), .sessionExpired
+        APIError.unauthorized, .forbidden, .validation(status: 400, code: nil), .validation(status: 422, code: nil),
+        .sessionExpired
     ])
     private func aRejectedRefreshEndsTheSession(rejection: APIError) async throws {
         let fixture = StoreFixture(script: RefreshScript([.failure(rejection)]))

@@ -27,6 +27,30 @@ struct RequestBuilderTests {
         #expect(request.value(forHTTPHeaderField: "X-Request-ID") == "req-1")
     }
 
+    @Test func sendsCustomHeaders() throws {
+        let key = "0b2f6c1e-1111-4222-8333-444455556666"
+        let endpoint = Endpoint<EmptyResponse>.post("/transfers", headers: ["Idempotency-Key": key])
+        let request = try makeBuilder().build(endpoint, requestID: "r")
+        #expect(request.value(forHTTPHeaderField: "Idempotency-Key") == key)
+        #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
+    }
+
+    @Test(arguments: [
+        "Authorization", "authorization", "Accept", "Content-Type", "X-Request-ID", "Host", "Content-Length"
+    ])
+    func refusesToReplaceAHeaderTheClientOwns(name: String) {
+        let endpoint = Endpoint<EmptyResponse>.post("/x", headers: [name: "bad"])
+        #expect(throws: APIError.invalidRequest) { try makeBuilder().build(endpoint, requestID: "r") }
+    }
+
+    @Test(arguments: [
+        ("", "v"), ("Bad Name", "v"), ("Bad:Name", "v"), ("Name", "line\r\nInjected: yes"), ("Name", "nul\u{0}")
+    ])
+    func refusesAMalformedHeader(name: String, value: String) {
+        let endpoint = Endpoint<EmptyResponse>.post("/x", headers: [name: value])
+        #expect(throws: APIError.invalidRequest) { try makeBuilder().build(endpoint, requestID: "r") }
+    }
+
     @Test func neverAddsAnAuthorizationHeader() throws {
         // The auth interceptor owns that header. The builder must not leak or invent one.
         let request = try makeBuilder().build(Endpoint<EmptyResponse>.get("/me"), requestID: "r")
