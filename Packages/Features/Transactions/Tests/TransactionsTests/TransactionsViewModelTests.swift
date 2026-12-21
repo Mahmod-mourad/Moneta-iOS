@@ -200,4 +200,22 @@ struct TransactionsViewModelTests {
         #expect(viewModel.search == nil)
         #expect(viewModel.rows.map(\.id) == ["new"])
     }
+
+    /// Five letters typed 20 ms apart, with a real 200 ms wait. The view cancels the old search
+    /// each time the text changes (`.task(id:)`), so only the last word reaches the repository.
+    @Test func fastTypingSendsOneRequest() async throws {
+        let viewModel = viewModel { try await Task.sleep(for: .milliseconds(200)) }
+        var running: Task<Void, Never>?
+        for word in ["c", "co", "cof", "coff", "coffe"] {
+            running?.cancel()
+            viewModel.query = word
+            running = Task { await viewModel.runSearch() }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        await waitForSearch("coffe")
+        repository.answer("coffe", with: [row("hit", at: 1, summary: "Coffee")])
+        await running?.value
+        #expect(repository.searched == ["coffe"])
+        #expect(viewModel.rows.map(\.id) == ["hit"])
+    }
 }

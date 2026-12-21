@@ -14,7 +14,7 @@ A native iOS personal-finance app in the style of a European digital bank, built
 - English and Arabic (right to left), switchable inside the app.
 - Home: accounts with their balances and a total in EUR, converted with fixed demo rates.
 - Transactions: grouped by day, paged by cursor, cached with SwiftData, with search, filters, sorting and details.
-- Saved accounts and transactions show first and are refreshed in the background. They are removed at log out.
+- Saved accounts and transactions show first and are refreshed in the background. They are removed when you log out. After an expired session they stay on the device until the next sign-in.
 - The long list is a UIKit `UICollectionView` inside SwiftUI. An IBAN checksum validator is written in Objective-C (not used on a screen yet).
 
 The Transfer tab is still a placeholder.
@@ -23,18 +23,30 @@ The Transfer tab is still a placeholder.
 |---|---|---|
 | ![Home](docs/screenshots/03-home-en-light.png) | ![Transactions](docs/screenshots/03-transactions-en-light.png) | ![Details](docs/screenshots/03-transaction-detail-en-light.png) |
 
-| Filters | No match | Home (Arabic, dark) |
+| Filters | No match | Home (Arabic) |
 |---|---|---|
 | ![Filters](docs/screenshots/03-filter-sheet-en-light.png) | ![No match](docs/screenshots/03-filter-none-en-light.png) | ![Home in Arabic](docs/screenshots/03-home-ar.png) |
 
+| Loading | Empty | First load failed |
+|---|---|---|
+| ![Loading](docs/screenshots/03-transactions-loading-en-light.png) | ![Empty](docs/screenshots/03-home-empty-en-light.png) | ![Error](docs/screenshots/03-home-error-en-light.png) |
+
+| Offline, Transactions | Offline, Home | Server unreachable |
+|---|---|---|
+| ![Offline](docs/screenshots/03-transactions-offline-en-light.png) | ![Offline Home](docs/screenshots/03-home-offline-en-light.png) | ![Unreachable](docs/screenshots/03-transactions-unreachable-en-light.png) |
+
+The screenshots come from the UI tests, which run against a built-in stand-in server, so rows like "Shop 1" are generated. The sample-state buttons at the bottom of Home are leftovers from module 1. The offline shots use a stand-in connectivity signal, so they show how the screens react to it, not the system network monitor itself.
+
 ### Scrolling 10,000 rows
 
-iPhone 18 Pro simulator, Debug build, five runs each. Not measured on a device.
+iPhone 18 Pro simulator (iOS 27.2), Debug build, `ScrollPerformanceUITests`: 10,000 generated rows already loaded, four fast swipes, five iterations each. Not measured on a device. Frame hitches were not measured.
 
 | Metric | UIKit list | SwiftUI `List` |
 |---|---|---|
 | Peak memory | 97 MB | 124 MB |
 | CPU time | 3.52 s | 3.61 s |
+
+Memory is the difference, about a fifth less. The CPU time gap is within run-to-run noise.
 
 | Sign in | Home | Session ended |
 |---|---|---|

@@ -20,4 +20,4 @@ Module 4 needs to check an IBAN before a transfer. Swift can do this in about 30
 - Limits: it does not check per-country lengths or whether the account exists. This is one small class, not broad Objective-C experience.
 
 ## Interview answer (60 seconds)
-I would write this in Swift on a normal project. I wrote it in Objective-C to show how I expose it cleanly: annotated header, a Swift-friendly name, and a Swift wrapper so the rest of the app never sees it. The number is too long for an integer, so the remainder is carried digit by digit.
+I would write this in Swift on a normal project. I wrote it in Objective-C to show how I expose it cleanly: annotated header, a Swift-friendly name, and a Swift wrapper so the rest of the app never sees it. The number is too long for an integer, so the remainder is carried in small steps.

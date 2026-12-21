@@ -13,11 +13,15 @@ final class AppEnvironment {
     let settings: SettingsModule
     let auth: AuthModule
     private let storage: UserStorage
-    private let connectivity: any ConnectivityMonitoring = NetworkPathConnectivity()
+    private let connectivity: any ConnectivityMonitoring
     /// Built for the signed-in person, and dropped when they log out.
     private var session: UserSession?
 
-    init(router: AppRouter, settings: SettingsModule, auth: AuthModule, storage: UserStorage) {
+    init(
+        router: AppRouter, settings: SettingsModule, auth: AuthModule, storage: UserStorage,
+        connectivity: any ConnectivityMonitoring = NetworkPathConnectivity()
+    ) {
+        self.connectivity = connectivity
         self.router = router
         self.settings = settings
         self.auth = auth
@@ -62,8 +66,16 @@ final class AppEnvironment {
             router: AppRouter(),
             settings: SettingsModule(defaults: defaults),
             auth: AuthModule(configuration: authConfiguration(for: arguments)),
-            storage: storage(for: arguments)
+            storage: storage(for: arguments),
+            connectivity: connectivity(for: arguments)
         )
+    }
+
+    private static func connectivity(for arguments: [String]) -> any ConnectivityMonitoring {
+        #if DEBUG
+            if let stand = StandInConnectivity(arguments: arguments) { return stand }
+        #endif
+        return NetworkPathConnectivity()
     }
 
     /// `-uiTesting` gets a fresh temporary folder.

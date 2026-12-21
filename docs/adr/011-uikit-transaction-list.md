@@ -21,7 +21,7 @@ A `UICollectionView` with a list layout and a diffable data source, wrapped in `
 Memory is the real gain (about a fifth less). The CPU time difference is inside the run-to-run noise. Frame hitches were not measured: that needs a real device.
 
 ## Alternatives considered
-- **SwiftUI `List` only.** Simpler, and scrolls acceptably. Rejected for the memory difference and to show the bridge.
+- **SwiftUI `List` only.** Simpler, and scrolled without a visible problem in the simulator (no hitch data). Rejected for the memory difference and to show the bridge.
 
 ## Consequences
 - Easier: control over recycling and updates.
