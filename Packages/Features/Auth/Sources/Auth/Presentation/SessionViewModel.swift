@@ -52,6 +52,11 @@ final class SessionViewModel {
         state = state.applying(.signedIn(profile))
     }
 
+    /// The person chose to log out. The session is already gone from this device.
+    func loggedOut() {
+        state = state.applying(.loggedOut)
+    }
+
     /// Loads the profile again. Offline keeps what is on screen. A session the server ended
     /// sends the person to sign-in.
     func refreshProfile() async {

@@ -1,8 +1,9 @@
 import DesignSystem
 import SwiftUI
 
-struct SettingsView: View {
+struct SettingsView<AccountSection: View>: View {
     let viewModel: SettingsViewModel
+    let accountSection: AccountSection
 
     var body: some View {
         ScrollView {
@@ -23,6 +24,7 @@ struct SettingsView: View {
                 Text("settings.language.footer", bundle: .module)
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.textSecondary)
+                accountSection
             }
             .padding(DSSpacing.md)
         }

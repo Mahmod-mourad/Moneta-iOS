@@ -8,18 +8,30 @@ public struct AuthConfiguration: Sendable {
     let baseURL: URL
     let keychain: any KeychainStoring
     let transport: any HTTPTransport
+    let deviceOwner: any DeviceOwnerAuthenticating
 
     /// - Parameters:
     ///   - baseURL: The bank's server, for example `http://localhost:3000`.
     ///   - keychain: Where the session and the app lock setting are stored.
     public init(baseURL: URL, keychain: any KeychainStoring) {
-        self.init(baseURL: baseURL, keychain: keychain, transport: URLSessionTransport())
+        self.init(
+            baseURL: baseURL,
+            keychain: keychain,
+            transport: URLSessionTransport(),
+            deviceOwner: LocalAuthenticationAuthenticator()
+        )
     }
 
-    init(baseURL: URL, keychain: any KeychainStoring, transport: any HTTPTransport) {
+    init(
+        baseURL: URL,
+        keychain: any KeychainStoring,
+        transport: any HTTPTransport,
+        deviceOwner: any DeviceOwnerAuthenticating
+    ) {
         self.baseURL = baseURL
         self.keychain = keychain
         self.transport = transport
+        self.deviceOwner = deviceOwner
     }
 }
 
@@ -29,6 +41,7 @@ public struct AuthConfiguration: Sendable {
 public final class AuthModule {
     private let session: SessionViewModel
     private let login: LoginViewModel
+    private let account: AccountSectionViewModel
 
     public init(configuration: AuthConfiguration) {
         var client = APIClientConfiguration(baseURL: configuration.baseURL)
@@ -38,14 +51,25 @@ public final class AuthModule {
             transport: configuration.transport,
             keychain: configuration.keychain
         )
+        let lock = KeychainAppLockRepository(keychain: configuration.keychain)
+        let owner = configuration.deviceOwner
         let session = SessionViewModel(
             restore: RestoreSessionUseCase(repository: repository),
             observeExpiry: ObserveSessionExpiryUseCase(repository: repository),
             loadProfile: LoadProfileUseCase(repository: repository)
         )
-        self.session = session
-        login = LoginViewModel(login: LoginUseCase(repository: repository)) { profile in
+        let login = LoginViewModel(login: LoginUseCase(repository: repository)) { profile in
             session.signedIn(profile)
+        }
+        self.session = session
+        self.login = login
+        account = AccountSectionViewModel(
+            loadSetting: LoadAppLockSettingUseCase(repository: lock, authenticator: owner),
+            setLock: SetAppLockUseCase(repository: lock, authenticator: owner),
+            logout: LogoutUseCase(repository: repository)
+        ) {
+            session.loggedOut()
+            login.reset()
         }
     }
 
@@ -58,6 +82,12 @@ public final class AuthModule {
     /// The signed-in person's name and email. Empty until the profile is known.
     public func makeProfileCard() -> some View {
         ProfileCardHost(session: session)
+    }
+
+    /// The account part of Settings: the app lock switch and Log out. Logging out sends the
+    /// person to the sign-in screen through the gate.
+    public func makeAccountSection() -> some View {
+        AccountSectionView(viewModel: account)
     }
 
     /// Loads the profile again, for pull to refresh.

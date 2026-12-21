@@ -143,4 +143,18 @@ struct LoginViewModelTests {
         #expect(recorder.profiles.isEmpty)
         #expect(model.canSubmit)
     }
+
+    // MARK: After logging out
+
+    @Test func resetForgetsTheEmailAndPasswordAndAnyMessage() async {
+        let (model, _) = make(FakeAuthRepository(.init(signIn: .failure(AppError.unauthorized))))
+        fill(model)
+        await model.submit()
+        #expect(model.failure != nil)
+        model.reset()
+        #expect(model.email.isEmpty)
+        #expect(model.password.isEmpty)
+        #expect(model.failure == nil)
+        #expect(model.fieldError == nil)
+    }
 }

@@ -38,7 +38,7 @@ struct RootTabView: View {
             )
         case .transactions: TransactionsScreen()
         case .transfer: TransferScreen()
-        case .settings: settings.makeView()
+        case .settings: settings.makeView { auth.makeAccountSection() }
         }
     }
 

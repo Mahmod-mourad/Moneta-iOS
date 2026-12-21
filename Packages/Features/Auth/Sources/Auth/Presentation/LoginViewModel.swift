@@ -61,6 +61,12 @@ final class LoginViewModel {
         }
     }
 
+    /// Forgets everything typed, for the screen that follows a log out.
+    func reset() {
+        email = ""
+        password = ""
+    }
+
     private func clearErrors() {
         fieldError = nil
         failure = nil

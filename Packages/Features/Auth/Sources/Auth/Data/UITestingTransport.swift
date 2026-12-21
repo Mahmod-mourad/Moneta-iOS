@@ -41,13 +41,20 @@
         }
     }
 
+    /// A device that always recognises its owner, so UI tests can turn the app lock on.
+    struct UITestingDeviceOwner: DeviceOwnerAuthenticating {
+        func availability() -> DeviceOwnerAvailability { .available(.faceID) }
+        func authenticate(reason _: String) async -> DeviceOwnerResult { .success }
+    }
+
     public extension AuthConfiguration {
         /// For UI tests: an in-memory Keychain and a stand-in server that accepts `demo@moneta.test`.
         static func uiTesting() -> AuthConfiguration {
             AuthConfiguration(
                 baseURL: URL(filePath: "/"),
                 keychain: InMemoryKeychain(),
-                transport: UITestingTransport()
+                transport: UITestingTransport(),
+                deviceOwner: UITestingDeviceOwner()
             )
         }
     }

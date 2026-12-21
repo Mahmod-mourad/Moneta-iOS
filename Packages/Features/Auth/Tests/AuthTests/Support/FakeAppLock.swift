@@ -75,3 +75,23 @@ final class FakeDeviceOwner: DeviceOwnerAuthenticating {
         }
     }
 }
+
+/// A `DeviceOwnerAuthenticating` that holds the prompt open until a test lets it go.
+final class GatedDeviceOwner: DeviceOwnerAuthenticating {
+    private let gate: AsyncGate
+    private let count = Mutex(0)
+
+    init(gate: AsyncGate) {
+        self.gate = gate
+    }
+
+    var prompts: Int { count.withLock { $0 } }
+
+    func availability() -> DeviceOwnerAvailability { .available(.faceID) }
+
+    func authenticate(reason _: String) async -> DeviceOwnerResult {
+        count.withLock { $0 += 1 }
+        await gate.wait()
+        return .success
+    }
+}

@@ -26,6 +26,14 @@ final class MonetaUITests: XCTestCase {
         app.buttons["Sign in"].tap()
     }
 
+    /// Saves a picture of the screen when `SCREENSHOT_DIR` is set (`TEST_RUNNER_SCREENSHOT_DIR`).
+    @MainActor
+    private func shot(_ name: String) {
+        guard let folder = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else { return }
+        let png = XCUIScreen.main.screenshot().pngRepresentation
+        try? png.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
+    }
+
     @MainActor
     private func launchSignedIn() -> XCUIApplication {
         let app = launch()
@@ -66,5 +74,47 @@ final class MonetaUITests: XCTestCase {
 
         XCTAssertTrue(tabs.buttons["الإعدادات"].waitForExistence(timeout: 5), "Tab bar did not switch to Arabic")
         XCTAssertTrue(tabs.buttons["الرئيسية"].exists)
+        shot("13-settings-arabic")
+    }
+
+    @MainActor
+    private func openSettings(_ app: XCUIApplication) {
+        let tab = app.tabBars.firstMatch.buttons["Settings"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "No Settings tab")
+        tab.tap()
+        XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: 5), "No Account section in Settings")
+    }
+
+    @MainActor
+    func testLoggingOutReturnsToSignInWithNoBannerAndNoSavedEmail() {
+        let app = launchSignedIn()
+        openSettings(app)
+
+        app.buttons["Log out"].tap()
+        // The confirmation asks first: nothing happens until the person agrees.
+        XCTAssertTrue(app.staticTexts["Log out of Moneta?"].waitForExistence(timeout: 5), "No confirmation")
+        XCTAssertFalse(app.textFields["Email"].exists, "Logged out before the person agreed")
+        let confirm = app.buttons.matching(identifier: "Log out").allElementsBoundByIndex.last
+        XCTAssertNotNil(confirm)
+        confirm?.tap()
+
+        XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 10), "Did not return to sign-in")
+        XCTAssertFalse(app.staticTexts["Your session ended. Sign in again."].exists, "A log out is not an expiry")
+        XCTAssertEqual(app.textFields["Email"].value as? String, "", "The old email was kept")
+    }
+
+    @MainActor
+    func testTurningOnTheAppLockSticksAcrossTheScreen() {
+        let app = launchSignedIn()
+        openSettings(app)
+
+        let lock = app.switches.firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 5), "No app lock switch")
+        XCTAssertEqual(lock.value as? String, "0")
+        lock.tap()
+        let on = NSPredicate(format: "value == '1'")
+        expectation(for: on, evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+        shot("13-settings-lock-on")
     }
 }

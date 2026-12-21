@@ -22,12 +22,15 @@ final class FakeAuthRepository: AuthRepository {
     private let state: Mutex<State>
     /// When set, `signIn` waits here until the test opens it.
     private let signInGate: AsyncGate?
+    /// When set, `revokeSession` waits here until the test opens it.
+    private let revokeGate: AsyncGate?
     private let expirations: AsyncStream<Void>
     private let expirationSender: AsyncStream<Void>.Continuation
 
-    init(_ script: Script = Script(), signInGate: AsyncGate? = nil) {
+    init(_ script: Script = Script(), signInGate: AsyncGate? = nil, revokeGate: AsyncGate? = nil) {
         state = Mutex(State(script: script))
         self.signInGate = signInGate
+        self.revokeGate = revokeGate
         (expirations, expirationSender) = AsyncStream.makeStream(of: Void.self)
     }
 
@@ -53,6 +56,7 @@ final class FakeAuthRepository: AuthRepository {
     }
 
     func revokeSession() async throws {
+        await revokeGate?.wait()
         try record("revokeSession") { $0.revoke }
     }
 
