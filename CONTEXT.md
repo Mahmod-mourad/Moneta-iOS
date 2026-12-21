@@ -25,6 +25,29 @@ A spending limit for one `Category` over a period (for example 200 EUR for Groce
 **Category**
 A label that groups transactions (Groceries, Rent, Salary). One transaction has one category.
 
+## Sign-in and security
+
+**Session**
+The period between signing in and logging out, or the server ending it. It is held as a pair of tokens.
+
+**Access token**
+The short-lived (2 minute) proof sent with each request.
+
+**Refresh token**
+The longer-lived, single-use key that buys a new pair. The server refusing it ends the session.
+
+**Silent refresh**
+Renewing the access token and repeating the request without the person noticing. Requests that fail together share one refresh.
+
+**App lock**
+A screen that hides the app until the device owner is confirmed again. On after 30 seconds in the background, and at launch. It hides the screen; it does not encrypt data.
+
+**Device-owner authentication**
+Face ID or Touch ID with the device passcode as fallback.
+
+**Privacy cover**
+The blank view with a lock shown while the app is not active, so the app switcher shows no account data.
+
 ## Code structure
 
 **Feature**

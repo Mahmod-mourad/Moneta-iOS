@@ -17,6 +17,8 @@ packages:
     path: Packages/DesignSystem
   Settings:
     path: Packages/Features/Settings
+  Auth:
+    path: Packages/Features/Auth
 targets:
   Moneta:
     type: application
@@ -26,12 +28,20 @@ targets:
       - package: Core
       - package: DesignSystem
       - package: Settings
+      - package: Auth
     info:
       path: Moneta/Info.plist
       properties:
         CFBundleDisplayName: Moneta
         UILaunchScreen: {}
         CFBundleLocalizations: [en, ar]
+        # Asked for by the app lock. The Arabic text is in Moneta/InfoPlist.xcstrings.
+        NSFaceIDUsageDescription: Moneta uses Face ID to unlock the app when the app lock is on.
+        # The bank's server, set per configuration below.
+        MonetaAPIBaseURL: $(MONETA_API_BASE_URL)
+        # Lets the app reach a server on this Mac over plain HTTP. Every other address still needs HTTPS.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -41,12 +51,23 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
+      configs:
+        # The mock API listens on this Mac (see Moneta-Mock-API). There is no real server, so a
+        # release build points at a reserved HTTPS name that never resolves.
+        Debug:
+          MONETA_API_BASE_URL: "http://localhost:3000"
+        Release:
+          MONETA_API_BASE_URL: "https://api.moneta.invalid"
   MonetaTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [MonetaTests]
+    sources:
+      - MonetaTests
+      # One keychain contract, run against the fake in CoreTests and the real Keychain here.
+      - Packages/Core/Tests/CoreTests/Keychain/KeychainContract.swift
     dependencies:
       - target: Moneta
+      - package: Core
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app.tests

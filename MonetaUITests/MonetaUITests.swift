@@ -2,10 +2,16 @@ import XCTest
 
 final class MonetaUITests: XCTestCase {
     @MainActor
+    func testSigningInShowsTheProfileOnHome() {
+        let app = launchSignedIn()
+
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10), "Did not reach the app after signing in")
+        XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 5), "The profile is not on Home")
+    }
+
+    @MainActor
     func testLaunchAndSwitchTabs() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
+        let app = launchSignedIn()
 
         let tabs = app.tabBars.firstMatch
         XCTAssertTrue(tabs.waitForExistence(timeout: 10))
@@ -19,9 +25,7 @@ final class MonetaUITests: XCTestCase {
 
     @MainActor
     func testSwitchingToArabicChangesTheAppWithoutRestart() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
+        let app = launchSignedIn()
 
         let tabs = app.tabBars.firstMatch
         XCTAssertTrue(tabs.waitForExistence(timeout: 10))
@@ -30,5 +34,147 @@ final class MonetaUITests: XCTestCase {
 
         XCTAssertTrue(tabs.buttons["الإعدادات"].waitForExistence(timeout: 5), "Tab bar did not switch to Arabic")
         XCTAssertTrue(tabs.buttons["الرئيسية"].exists)
+        shot("13-settings-arabic")
+    }
+
+    @MainActor
+    private func openSettings(_ app: XCUIApplication) {
+        let tab = app.tabBars.firstMatch.buttons["Settings"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "No Settings tab")
+        tab.tap()
+        XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: 5), "No Account section in Settings")
+    }
+
+    @MainActor
+    func testLoggingOutReturnsToSignInWithNoBannerAndNoSavedEmail() {
+        let app = launchSignedIn()
+        openSettings(app)
+
+        app.buttons["Log out"].tap()
+        // The confirmation asks first: nothing happens until the person agrees.
+        XCTAssertTrue(app.staticTexts["Log out of Moneta?"].waitForExistence(timeout: 5), "No confirmation")
+        XCTAssertFalse(app.textFields["Email"].exists, "Logged out before the person agreed")
+        shot("18-logout-confirmation")
+        let confirm = app.buttons.matching(identifier: "Log out").allElementsBoundByIndex.last
+        XCTAssertNotNil(confirm)
+        confirm?.tap()
+
+        XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 10), "Did not return to sign-in")
+        XCTAssertFalse(app.staticTexts["Your session ended. Sign in again."].exists, "A log out is not an expiry")
+        XCTAssertEqual(app.textFields["Email"].value as? String, "", "The old email was kept")
+    }
+
+    @MainActor
+    func testTurningOnTheAppLockSticksAcrossTheScreen() {
+        let app = launchSignedIn()
+        openSettings(app)
+
+        let lock = app.switches.firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 5), "No app lock switch")
+        XCTAssertEqual(lock.value as? String, "0")
+        lock.tap()
+        let on = NSPredicate(format: "value == '1'")
+        expectation(for: on, evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+        shot("13-settings-lock-on")
+    }
+
+    /// Turns the lock on, stays away longer than the timeout, and comes back.
+    @MainActor
+    func testComingBackAfterThirtySecondsShowsTheLockScreen() {
+        let app = launchSignedIn()
+        openSettings(app)
+        let lock = app.switches.firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 5))
+        lock.tap()
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 31)
+        app.activate()
+
+        XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
+        XCTAssertFalse(app.tabBars.firstMatch.exists, "The app is still there under the lock")
+        shot("14-locked")
+
+        app.buttons["Unlock"].tap()
+        XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: 5), "Did not come back to Settings")
+    }
+
+    @MainActor
+    func testAShortTripAwayDoesNotLock() {
+        let app = launchSignedIn()
+        openSettings(app)
+        let lock = app.switches.firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 5))
+        lock.tap()
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 5)
+        app.activate()
+
+        XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Moneta is locked"].exists)
+    }
+
+    /// The way out for someone who cannot pass the owner check.
+    @MainActor
+    func testLoggingOutFromTheLockScreenAndSigningInAgainOpensTheApp() {
+        let app = launchSignedIn()
+        openSettings(app)
+        let lock = app.switches.firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 5))
+        lock.tap()
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 31)
+        app.activate()
+        XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
+        shot("14-locked-with-logout")
+
+        app.buttons["Log out"].tap()
+        XCTAssertTrue(app.staticTexts["Log out of Moneta?"].waitForExistence(timeout: 5), "No confirmation")
+        app.buttons.matching(identifier: "Log out").allElementsBoundByIndex.last?.tap()
+        XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 10), "Did not return to sign-in")
+
+        signIn(app)
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10), "Signing in again did not open the app")
+        XCTAssertFalse(app.staticTexts["Moneta is locked"].exists)
+    }
+
+    /// Both ways out of the lock screen must stay reachable with the largest text, sideways.
+    @MainActor
+    func testTheLockScreenScrollsWithTheLargestTextInLandscape() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+        ]
+        app.launch()
+        signIn(app)
+        openSettings(app)
+        let lock = app.switches.firstMatch
+        for _ in 0 ..< 6 where !lock.isHittable { app.swipeUp() }
+        lock.tap()
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 31)
+        app.activate()
+        XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        Thread.sleep(forTimeInterval: 2)
+        let logout = app.buttons["Log out"]
+        for _ in 0 ..< 6 where !logout.isHittable { app.swipeUp() }
+        XCTAssertTrue(logout.isHittable, "Log out cannot be reached")
+        shot("16-lock-large-text")
     }
 }

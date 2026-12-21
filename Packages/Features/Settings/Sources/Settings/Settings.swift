@@ -25,8 +25,9 @@ public final class SettingsModule {
         viewModel.language.isRightToLeft ? .rightToLeft : .leftToRight
     }
 
-    /// The Settings screen.
-    public func makeView() -> some View {
-        SettingsView(viewModel: viewModel)
+    /// The Settings screen. `accountSection` is shown under the language choice. Settings does not
+    /// know what is in it: the app passes in the account part from the Auth feature.
+    public func makeView(@ViewBuilder accountSection: () -> some View) -> some View {
+        SettingsView(viewModel: viewModel, accountSection: accountSection())
     }
 }

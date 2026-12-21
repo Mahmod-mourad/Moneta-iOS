@@ -1,0 +1,109 @@
+import Core
+import Foundation
+import MonetaNetworking
+
+/// Talks to the bank's server and keeps the session in the Keychain.
+///
+/// It builds two clients on purpose. The refresh call must not go through the client that uses
+/// the token store, because the store is waiting for that very call.
+final class RemoteAuthRepository: AuthRepository {
+    private let plainClient: APIClient
+    private let sessionClient: APIClient
+    private let store: TokenStore
+    private let onPersistenceFailure: @Sendable () -> Void
+
+    init(
+        configuration: APIClientConfiguration,
+        transport: any HTTPTransport,
+        keychain: any KeychainStoring,
+        onPersistenceFailure: @escaping @Sendable () -> Void = RemoteAuthRepository.logPersistenceFailure
+    ) {
+        self.onPersistenceFailure = onPersistenceFailure
+        let plain = APIClient(configuration: configuration, transport: transport)
+        let store = TokenStore(persistence: KeychainTokenPersistence(keychain: keychain)) { refreshToken in
+            // The raw `APIError` is thrown on purpose: the store reads it to tell "the server
+            // said no" (end the session) from "the network failed" (keep it).
+            try await plain.send(AuthEndpoints.refresh(refreshToken))
+        }
+        plainClient = plain
+        sessionClient = APIClient(configuration: configuration, transport: transport, tokenStore: store)
+        self.store = store
+    }
+
+    func hasSession() async throws -> Bool {
+        try await translating { try await store.hasSession() }
+    }
+
+    func signIn(_ credentials: Credentials) async throws -> UserProfile {
+        try await translating {
+            let pair = try await plainClient.send(AuthEndpoints.login(credentials))
+            try await store.startSession(with: pair)
+            do {
+                return try await fetchProfile()
+            } catch {
+                // No session may be left behind. The error from the profile call is the one the
+                // caller needs, so a failure to clear is not allowed to replace it.
+                try? await store.clear()
+                throw error
+            }
+        }
+    }
+
+    func loadProfile() async throws -> UserProfile {
+        try await translating { try await fetchProfile() }
+    }
+
+    func revokeSession() async throws {
+        try await translating {
+            guard let refreshToken = try await store.currentRefreshToken() else { return }
+            _ = try await plainClient.send(AuthEndpoints.logout(refreshToken: refreshToken))
+        }
+    }
+
+    func clearSession() async throws {
+        try await translating { try await store.clear() }
+    }
+
+    func sessionExpirations() -> AsyncStream<Void> {
+        let events = store.events
+        let report = onPersistenceFailure
+        return AsyncStream { continuation in
+            let forwarding = Task {
+                for await event in events {
+                    switch event {
+                    case .expired: continuation.yield()
+                    // Not a sign-out, but the likely cause of one at the next launch.
+                    case .persistenceFailed: report()
+                    }
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in forwarding.cancel() }
+        }
+    }
+
+    // MARK: Private
+
+    /// No token and no error detail: only that it happened.
+    private static func logPersistenceFailure() {
+        AppLogger.make(category: "auth").error("The Keychain could not save or clear the session")
+    }
+
+    private func fetchProfile() async throws -> UserProfile {
+        let dto = try await sessionClient.send(AuthEndpoints.me())
+        do {
+            return try UserProfileMapper.profile(from: dto)
+        } catch {
+            throw AppError.unknown
+        }
+    }
+
+    /// Everything that leaves this class is an `AppError` or a `CancellationError`.
+    private func translating<Value>(_ work: () async throws -> Value) async throws -> Value {
+        do {
+            return try await work()
+        } catch {
+            throw APIErrorMapping.translate(error)
+        }
+    }
+}

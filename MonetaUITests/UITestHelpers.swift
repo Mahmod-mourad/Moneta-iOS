@@ -1,0 +1,56 @@
+import XCTest
+
+/// Helpers shared by the UI tests that run against the stand-in server in debug builds
+/// (see `UITestingTransport`).
+@MainActor
+extension XCTestCase {
+    /// - Parameter scenario: what the stand-in server does, as a `UITestingScenario` raw value.
+    func launchStub(scenario: String? = nil) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        if let scenario { app.launchArguments += ["-uiTestingScenario", scenario] }
+        app.launch()
+        return app
+    }
+
+    /// Types the demo account into the sign-in screen and taps the button.
+    func signIn(_ app: XCUIApplication, password: String = "moneta-demo-pass") {
+        let emailField = app.textFields["Email"]
+        XCTAssertTrue(emailField.waitForExistence(timeout: 10), "No sign-in screen")
+        // After a failed attempt or an ended session the email is still there.
+        if (emailField.value as? String) != "demo@moneta.test" {
+            emailField.tap()
+            emailField.typeText("demo@moneta.test")
+        }
+        let passwordField = app.secureTextFields["Password"]
+        passwordField.tap()
+        passwordField.typeText(password)
+        app.buttons["Sign in"].tap()
+    }
+
+    func launchSignedIn(scenario: String? = nil) -> XCUIApplication {
+        let app = launchStub(scenario: scenario)
+        signIn(app)
+        return app
+    }
+
+    /// Attaches a picture of the screen to the test result, and also saves it to a folder when
+    /// `SCREENSHOT_DIR` is set (`TEST_RUNNER_SCREENSHOT_DIR`).
+    func shot(_ name: String) {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        guard let folder = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else { return }
+        let png = screenshot.pngRepresentation
+        try? png.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
+    }
+
+    /// Slow and held, so the scroll view counts it as a pull and not a flick.
+    func pullToRefresh(_ app: XCUIApplication) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 1)
+    }
+}

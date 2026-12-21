@@ -6,7 +6,12 @@ struct MonetaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabView(router: environment.router, settings: environment.settings)
+            // The language applies to the sign-in screen too, so it is set outside the gate.
+            environment.auth.makeGate {
+                RootTabView(router: environment.router, settings: environment.settings, auth: environment.auth)
+            }
+            .environment(\.locale, environment.settings.locale)
+            .environment(\.layoutDirection, environment.settings.layoutDirection)
         }
     }
 }
