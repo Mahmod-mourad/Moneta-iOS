@@ -9,7 +9,7 @@ struct MonetaApp: App {
             // The language applies to the sign-in screen too, so it is set outside the gate.
             environment.auth.makeGate { user in
                 RootTabView(router: environment.router, settings: environment.settings, auth: environment.auth,
-                    accounts: environment.accounts(for: user))
+                    session: environment.session(for: user))
             }
             .environment(\.locale, environment.settings.locale)
             .environment(\.layoutDirection, environment.settings.layoutDirection)

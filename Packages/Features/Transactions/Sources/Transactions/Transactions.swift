@@ -1,0 +1,68 @@
+import Core
+import DesignSystem
+import Foundation
+import MonetaNetworking
+import SwiftUI
+
+/// An account as the app hands it to this feature.
+public struct TransactionsAccount: Sendable {
+    let id: String
+    let name: String
+
+    public init(id: String, name: String) {
+        self.id = id
+        self.name = name
+    }
+}
+
+/// The public entry point of the Transactions feature. One instance serves one signed-in person.
+@MainActor
+public final class TransactionsModule {
+    private let repository: CachedTransactionsRepository
+    private let list: TransactionsViewModel
+
+    /// - Parameters:
+    ///   - client: Sends requests with the person's session.
+    ///   - storeURL: Where their transactions are cached. Nil keeps them in memory only.
+    ///   - accounts: The person's accounts, saved ones if the server cannot be reached.
+    public init(
+        client: APIClient,
+        storeURL: URL?,
+        accounts: @escaping @Sendable () async throws -> [TransactionsAccount]
+    ) {
+        let repository = CachedTransactionsRepository(client: client, storeURL: storeURL)
+        let provider: AccountsProvider = {
+            try await accounts().map { FeedAccount(id: $0.id, name: $0.name) }
+        }
+        self.repository = repository
+        list = TransactionsViewModel(
+            loadFeed: LoadTransactionsUseCase(repository: repository, accounts: provider),
+            loadMore: LoadMoreTransactionsUseCase(repository: repository),
+            searchRows: SearchTransactionsUseCase(repository: repository, accounts: provider)
+        )
+    }
+
+    /// The list with search. `onSelect` gets the id of the tapped transaction.
+    public func makeList(onSelect: @escaping (String) -> Void) -> some View {
+        TransactionsView(viewModel: list, onSelect: onSelect)
+    }
+
+    /// The details of a transaction that is in the list or in the search results.
+    @ViewBuilder
+    public func makeDetail(id: String) -> some View {
+        if let row = list.rows.first(where: { $0.id == id }) {
+            TransactionDetailView(transaction: row, accountName: list.accountNames[row.accountID])
+        } else {
+            EmptyStateView(
+                systemImage: "questionmark.circle",
+                title: Text("transactions.detail.gone", bundle: .module),
+                message: Text("transactions.detail.goneMessage", bundle: .module)
+            )
+        }
+    }
+
+    /// Removes what this feature saved, before the person's folder is deleted.
+    public func erase() async {
+        await repository.erase()
+    }
+}

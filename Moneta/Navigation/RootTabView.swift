@@ -1,4 +1,3 @@
-import Accounts
 import Auth
 import Settings
 import SwiftUI
@@ -9,7 +8,7 @@ struct RootTabView: View {
     @Bindable var router: AppRouter
     let settings: SettingsModule
     let auth: AuthModule
-    let accounts: AccountsModule
+    let session: UserSession
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -33,12 +32,13 @@ struct RootTabView: View {
     private func content(for tab: AppTab) -> some View {
         switch tab {
         case .home:
-            accounts.makeHome(
+            session.accounts.makeHome(
                 header: auth.makeProfileCard(),
                 footer: SampleStateLinks { router.push($0, on: .home) },
                 onRefresh: { await auth.refreshProfile() }
             )
-        case .transactions: TransactionsScreen()
+        case .transactions:
+            session.transactions.makeList { router.push(.transaction($0), on: .transactions) }
         case .transfer: TransferScreen()
         case .settings: settings.makeView { auth.makeAccountSection() }
         }
@@ -49,6 +49,7 @@ struct RootTabView: View {
         switch route {
         case .loadingSample: LoadingSampleScreen()
         case .errorSample: ErrorSampleScreen()
+        case let .transaction(id): session.transactions.makeDetail(id: id)
         }
     }
 }

@@ -48,7 +48,8 @@ struct CachedTransactionsRepository: TransactionsRepository {
     func loadMore() async throws -> FeedSnapshot {
         let store = try await openStore()
         for window in Feed.windowsToPage(try await store.windows()) {
-            let page = try await fetch(TransactionsEndpoints.page(accountID: window.accountID, cursor: window.nextCursor))
+            let next = TransactionsEndpoints.page(accountID: window.accountID, cursor: window.nextCursor)
+            let page = try await fetch(next)
             try await store.apply(Feed.appending(page, to: window), rows: page.items)
         }
         return await cached()

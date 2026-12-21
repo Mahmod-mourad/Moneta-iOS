@@ -21,6 +21,8 @@ packages:
     path: Packages/Features/Auth
   Accounts:
     path: Packages/Features/Accounts
+  Transactions:
+    path: Packages/Features/Transactions
   MonetaNetworking:
     path: Packages/MonetaNetworking
 targets:
@@ -35,6 +37,7 @@ targets:
       - package: Auth
       - package: Accounts
       - package: MonetaNetworking
+      - package: Transactions
     info:
       path: Moneta/Info.plist
       properties:

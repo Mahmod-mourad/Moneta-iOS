@@ -3,4 +3,5 @@
 enum Route: Hashable {
     case loadingSample
     case errorSample
+    case transaction(String)
 }

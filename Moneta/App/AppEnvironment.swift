@@ -3,6 +3,7 @@ import Auth
 import Core
 import Foundation
 import Settings
+import Transactions
 
 /// The composition root: the one place that builds the app's objects and hands them
 /// down. Plain constructor injection, no framework (see ADR 002).
@@ -14,7 +15,7 @@ final class AppEnvironment {
     private let storage: UserStorage
     private let connectivity: any ConnectivityMonitoring = NetworkPathConnectivity()
     /// Built for the signed-in person, and dropped when they log out.
-    private var session: (user: SessionUser, accounts: AccountsModule)?
+    private var session: UserSession?
 
     init(router: AppRouter, settings: SettingsModule, auth: AuthModule, storage: UserStorage) {
         self.router = router
@@ -24,23 +25,25 @@ final class AppEnvironment {
         auth.onLogout { [weak self] in self?.removeSavedData() }
     }
 
-    /// The accounts of `user`. Anyone else's saved data is removed first.
-    func accounts(for user: SessionUser) -> AccountsModule {
-        if let session, session.user == user { return session.accounts }
+    /// The features that hold `user`'s data. Anyone else's saved data is removed first.
+    func session(for user: SessionUser) -> UserSession {
+        if let session, session.user == user { return session }
         try? storage.removeAll(except: user.id)
-        // Without a folder the accounts are kept in memory, and the app still works.
-        let url = try? storage.directory(for: user.id).appending(path: "accounts.store")
-        let accounts = AccountsModule(client: auth.apiClient, storeURL: url, connectivity: connectivity)
-        session = (user, accounts)
-        return accounts
+        // Without a folder the data is kept in memory, and the app still works.
+        let folder = try? storage.directory(for: user.id)
+        let session = UserSession(
+            user: user, folder: folder, client: auth.apiClient, connectivity: connectivity
+        )
+        self.session = session
+        return session
     }
 
     /// A chosen log out leaves nothing behind. An expired session keeps the cache.
     private func removeSavedData() {
-        let accounts = session?.accounts
+        let leaving = session
         session = nil
         Task { [storage] in
-            await accounts?.erase()
+            await leaving?.erase()
             do {
                 try storage.removeAll()
             } catch {

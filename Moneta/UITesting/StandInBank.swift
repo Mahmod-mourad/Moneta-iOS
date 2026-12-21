@@ -13,8 +13,10 @@
         """
 
         func send(_ request: URLRequest) async throws -> HTTPResponse {
-            guard request.url?.path == "/accounts" else { return HTTPResponse(status: 404) }
-            return HTTPResponse(status: 200, data: Data(Self.accounts.utf8))
+            let path = request.url?.path ?? ""
+            if path == "/accounts" { return HTTPResponse(status: 200, data: Data(Self.accounts.utf8)) }
+            guard path.hasSuffix("/transactions"), let url = request.url else { return HTTPResponse(status: 404) }
+            return StandInFeed.page(for: url)
         }
     }
 #endif
