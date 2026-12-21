@@ -9,9 +9,16 @@ struct KeychainTokenPersistence: TokenPersistence {
     private static let version = 1
 
     private struct Envelope: Codable {
-        let v: Int
+        let version: Int
         let accessToken: String
         let refreshToken: String
+
+        /// `v` is short on purpose: it is the name stored in the Keychain item.
+        enum CodingKeys: String, CodingKey {
+            case version = "v"
+            case accessToken
+            case refreshToken
+        }
     }
 
     private let keychain: any KeychainStoring
@@ -28,7 +35,7 @@ struct KeychainTokenPersistence: TokenPersistence {
         guard let data = try keychain.data(for: key) else { return nil }
         do {
             let envelope = try JSONDecoder().decode(Envelope.self, from: data)
-            guard envelope.v == Self.version else { throw CocoaError(.coderInvalidValue) }
+            guard envelope.version == Self.version else { throw CocoaError(.coderInvalidValue) }
             return TokenPair(accessToken: envelope.accessToken, refreshToken: envelope.refreshToken)
         } catch {
             try keychain.remove(key)
@@ -37,7 +44,7 @@ struct KeychainTokenPersistence: TokenPersistence {
     }
 
     func save(_ pair: TokenPair) throws {
-        let envelope = Envelope(v: Self.version, accessToken: pair.accessToken, refreshToken: pair.refreshToken)
+        let envelope = Envelope(version: Self.version, accessToken: pair.accessToken, refreshToken: pair.refreshToken)
         try keychain.set(JSONEncoder().encode(envelope), for: key)
     }
 

@@ -8,10 +8,9 @@ struct KeychainTokenPersistenceTests {
     private let key = "session.tokens"
     private let pair = TokenPair(accessToken: "access-1", refreshToken: "refresh-1")
 
-    private func make(_ keychain: InMemoryKeychain = InMemoryKeychain())
-        -> (KeychainTokenPersistence, InMemoryKeychain)
-    {
-        (KeychainTokenPersistence(keychain: keychain), keychain)
+    private func make() -> (KeychainTokenPersistence, InMemoryKeychain) {
+        let keychain = InMemoryKeychain()
+        return (KeychainTokenPersistence(keychain: keychain), keychain)
     }
 
     @Test func nothingSavedMeansNoSession() throws {
