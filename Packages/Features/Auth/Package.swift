@@ -8,8 +8,11 @@ let package = Package(
     products: [
         .library(name: "Auth", targets: ["Auth"])
     ],
+    dependencies: [
+        .package(path: "../../Core")
+    ],
     targets: [
-        .target(name: "Auth"),
-        .testTarget(name: "AuthTests", dependencies: ["Auth"])
+        .target(name: "Auth", dependencies: ["Core"]),
+        .testTarget(name: "AuthTests", dependencies: ["Auth", "Core"])
     ]
 )

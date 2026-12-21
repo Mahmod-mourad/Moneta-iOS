@@ -18,7 +18,8 @@ The module needs a lock that appears when the app has been in the background too
 - Show a privacy cover on `.inactive` and `.background` while the lock is on, so the app-switcher snapshot does not show balances.
 - A fresh `LAContext` is created for every call, inside a nonisolated async function. `LAContext` is not `Sendable`, and reusing one across attempts gives stale results.
 - Settings gets a generic `@ViewBuilder` slot (`SettingsModule.makeView(accountSection:)`). The app fills it with `auth.makeAccountSection()`, which holds the toggle and "Log out". Settings never imports Auth.
-- Enabling the lock requires one successful device-owner check first, so a user cannot switch on a lock they cannot open. The flag is stored in the Keychain (ADR 006).
+- The lock is enforced only when the device can check its owner. With no passcode nothing could unlock the app and nothing protects the phone either, so the app does not lock and an unlock attempt succeeds. If the lock setting cannot be read from the Keychain, the app assumes the lock is on: an error inside a security check must not open the app (`~/.claude/standards/error-handling.md`, "Fail closed").
+- Turning the lock **off** asks for no check, because the person is already inside the app. Turning it **on** requires one successful check first, so a user cannot switch on a lock they cannot open. The flag is stored in the Keychain (ADR 006).
 
 ## Alternatives considered
 - **A separate `Features/AppLock` package.** Rejected: it needs the session state, so the app root would have to combine two state machines (session and lock), which is business logic in the composition root. Auth's gate already switches on the state in one place.
