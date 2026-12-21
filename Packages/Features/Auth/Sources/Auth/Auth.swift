@@ -42,6 +42,7 @@ public final class AuthModule {
     private let session: SessionViewModel
     private let login: LoginViewModel
     private let account: AccountSectionViewModel
+    private let lock: AppLockViewModel
 
     public init(configuration: AuthConfiguration) {
         var client = APIClientConfiguration(baseURL: configuration.baseURL)
@@ -51,8 +52,6 @@ public final class AuthModule {
             transport: configuration.transport,
             keychain: configuration.keychain
         )
-        let lock = KeychainAppLockRepository(keychain: configuration.keychain)
-        let owner = configuration.deviceOwner
         let session = SessionViewModel(
             restore: RestoreSessionUseCase(repository: repository),
             observeExpiry: ObserveSessionExpiryUseCase(repository: repository),
@@ -63,9 +62,15 @@ public final class AuthModule {
         }
         self.session = session
         self.login = login
+        let setting = KeychainAppLockRepository(keychain: configuration.keychain)
+        let owner = configuration.deviceOwner
+        lock = AppLockViewModel(
+            evaluate: EvaluateAppLockUseCase(repository: setting, authenticator: owner),
+            unlock: UnlockAppUseCase(authenticator: owner)
+        )
         account = AccountSectionViewModel(
-            loadSetting: LoadAppLockSettingUseCase(repository: lock, authenticator: owner),
-            setLock: SetAppLockUseCase(repository: lock, authenticator: owner),
+            loadSetting: LoadAppLockSettingUseCase(repository: setting, authenticator: owner),
+            setLock: SetAppLockUseCase(repository: setting, authenticator: owner),
             logout: LogoutUseCase(repository: repository)
         ) {
             session.loggedOut()
@@ -74,9 +79,9 @@ public final class AuthModule {
     }
 
     /// Wraps the app. Shows a spinner while the saved session is checked, the sign-in screen
-    /// when signed out, and `content` when signed in.
+    /// when signed out, the lock screen while the app is locked, and otherwise `content`.
     public func makeGate(@ViewBuilder content: @escaping () -> some View) -> some View {
-        SessionGateView(session: session, login: login, content: content)
+        SessionGateView(session: session, login: login, lock: lock, content: content)
     }
 
     /// The signed-in person's name and email. Empty until the profile is known.

@@ -35,6 +35,8 @@ targets:
         CFBundleDisplayName: Moneta
         UILaunchScreen: {}
         CFBundleLocalizations: [en, ar]
+        # Asked for by the app lock. The Arabic text is in Moneta/InfoPlist.xcstrings.
+        NSFaceIDUsageDescription: Moneta uses Face ID to unlock the app when the app lock is on.
         # The bank's server. The mock API listens here on the Mac (see Moneta-Mock-API).
         MonetaAPIBaseURL: "http://localhost:3000"
         # Lets the app reach a server on this Mac over plain HTTP. Every other address still needs HTTPS.

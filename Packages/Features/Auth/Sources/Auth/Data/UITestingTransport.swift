@@ -2,6 +2,7 @@
     import Core
     import Foundation
     import MonetaNetworking
+    import Synchronization
 
     /// A stand-in for the bank's server in UI tests, so they do not depend on the mock API running.
     /// It knows one account. Only compiled into debug builds.
@@ -41,10 +42,21 @@
         }
     }
 
-    /// A device that always recognises its owner, so UI tests can turn the app lock on.
-    struct UITestingDeviceOwner: DeviceOwnerAuthenticating {
+    /// A device with a scripted owner, so UI tests can turn the lock on and then meet the lock
+    /// screen. The first check passes (turning the lock on), the second is cancelled (the prompt
+    /// that opens with the lock screen), and every later one passes (the Unlock button).
+    final class UITestingDeviceOwner: DeviceOwnerAuthenticating {
+        private let checks = Mutex(0)
+
         func availability() -> DeviceOwnerAvailability { .available(.faceID) }
-        func authenticate(reason _: String) async -> DeviceOwnerResult { .success }
+
+        func authenticate(reason _: String) async -> DeviceOwnerResult {
+            let number = checks.withLock { count in
+                count += 1
+                return count
+            }
+            return number == 2 ? .failure(.cancelled) : .success
+        }
     }
 
     public extension AuthConfiguration {

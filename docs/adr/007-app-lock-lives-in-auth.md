@@ -34,7 +34,8 @@ The module needs a lock that appears when the app has been in the background too
 - Harder: Auth grows. Keep `SessionGateView` and the lock view model small, and split at a seam before a file passes 250 lines.
 - Manual check in module 2: to see the lock, leave the app in the background for more than 30 seconds.
 - Honest limit: this is a privacy gate on the screen, not encryption of data. The tokens stay readable by the app after first unlock (ADR 006).
-- Not verified: Face ID in the Xcode 27.2 simulator. There is no `Simulator.app`, only `DeviceHub.app`, and `simctl` has no biometrics command. Finding a way to enrol and match Face ID is the first thing to do in the app-lock step, and the result is recorded in `PROGRESS.md`. The behaviour of `scenePhase` during the Face ID sheet is read from documentation and also still to be seen on screen.
+- Verified on the iOS 27.2 simulator: Face ID can be enrolled and matched with the `com.apple.BiometricKit` Darwin notifications (`MockAPIFlowTests.testAppLockWithFaceID`). Lock after 31 s in the background, a rejected face staying locked, unlock with a matching face, and a locked cold launch all behaved as described. The app-switcher snapshot showed only the cover. Not tried on a real device or on iOS 26, and the passcode fallback screen itself was not driven.
+- While locked, the gate shows the lock screen instead of the app, not on top of it, so VoiceOver cannot read balances underneath and no sheet can appear above the lock. Navigation state survives because the router owns it; transient view state such as scroll position is lost.
 - Not resolved: the Face ID prompt text follows the device language, not the in-app language (it is system UI; see ADR 003's limits).
 
 ## Interview answer (60 seconds)

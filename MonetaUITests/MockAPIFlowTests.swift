@@ -186,4 +186,56 @@ final class MockAPIFlowTests: XCTestCase {
         XCTAssertTrue(app.buttons["Try again"].exists)
         shot("08-offline")
     }
+
+    // MARK: App lock with the simulator's Face ID
+
+    /// The same signal the simulator's Features > Face ID menu sends.
+    private func face(matches: Bool) {
+        let name = "com.apple.BiometricKit_Sim.pearl.\(matches ? "match" : "nomatch")"
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString), nil, nil, true
+        )
+    }
+
+    /// Lets the system prompt come up, then shows it a face.
+    @MainActor
+    private func answerPrompt(matches: Bool) {
+        Thread.sleep(forTimeInterval: 2)
+        shot("14-prompt-\(matches ? "match" : "nomatch")")
+        face(matches: matches)
+        Thread.sleep(forTimeInterval: 2)
+    }
+
+    /// Needs Face ID enrolled first:
+    /// `xcrun simctl spawn booted notifyutil -s com.apple.BiometricKit.enrollmentChanged 1` and then `-p`.
+    @MainActor
+    func testAppLockWithFaceID() {
+        let app = signInToHome()
+        app.tabBars.firstMatch.buttons["Settings"].tap()
+        let lock = app.switches.firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 5))
+        lock.tap()
+        answerPrompt(matches: true)
+        XCTAssertEqual(lock.value as? String, "1", "Face ID did not turn the lock on")
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 31)
+        app.activate()
+        answerPrompt(matches: false)
+        shot("14-after-nomatch")
+        let cancel = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5), "No system dialog after a wrong face")
+        cancel.tap()
+        XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "A wrong face opened the app")
+        shot("14-locked-screen")
+
+        app.buttons["Unlock"].tap()
+        answerPrompt(matches: true)
+        XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: 10), "The right face did not open the app")
+
+        app.terminate()
+        app.launch()
+        answerPrompt(matches: true)
+        XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 10), "Cold launch did not unlock")
+    }
 }

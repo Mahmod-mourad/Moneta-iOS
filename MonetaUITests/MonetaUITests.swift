@@ -117,4 +117,45 @@ final class MonetaUITests: XCTestCase {
         waitForExpectations(timeout: 5)
         shot("13-settings-lock-on")
     }
+
+    /// Turns the lock on, stays away longer than the timeout, and comes back.
+    @MainActor
+    func testComingBackAfterThirtySecondsShowsTheLockScreen() {
+        let app = launchSignedIn()
+        openSettings(app)
+        let lock = app.switches.firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 5))
+        lock.tap()
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 31)
+        app.activate()
+
+        XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
+        XCTAssertFalse(app.tabBars.firstMatch.exists, "The app is still there under the lock")
+        shot("14-locked")
+
+        app.buttons["Unlock"].tap()
+        XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: 5), "Did not come back to Settings")
+    }
+
+    @MainActor
+    func testAShortTripAwayDoesNotLock() {
+        let app = launchSignedIn()
+        openSettings(app)
+        let lock = app.switches.firstMatch
+        XCTAssertTrue(lock.waitForExistence(timeout: 5))
+        lock.tap()
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 5)
+        app.activate()
+
+        XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Moneta is locked"].exists)
+    }
 }

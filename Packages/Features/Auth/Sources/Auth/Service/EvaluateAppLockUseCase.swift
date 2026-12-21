@@ -16,7 +16,7 @@ struct EvaluateAppLockUseCase {
     /// The lock only counts when the device can check its owner: with no passcode nothing could
     /// unlock the app, and nothing protects the phone either. If the setting cannot be read the
     /// answer is "on", because an error in a security check must not open the app.
-    private func isEnforced() -> Bool {
+    func isEnforced() -> Bool {
         if authenticator.availability() == .noPasscode { return false }
         do {
             return try repository.isEnabled()
