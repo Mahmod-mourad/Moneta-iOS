@@ -13,12 +13,22 @@ public final class APIClient: Sendable {
     private let builder: RequestBuilder
     private let handler: any RequestHandler
 
-    /// - Parameter transport: What really sends the request. Replace it in tests.
-    public init(configuration: APIClientConfiguration, transport: any HTTPTransport = URLSessionTransport()) {
+    /// - Parameters:
+    ///   - transport: What really sends the request. Replace it in tests.
+    ///   - tokenStore: The session. With one, requests that need auth carry the access token and
+    ///     a 401 triggers a single shared refresh. Without one, `requiresAuth` is ignored.
+    public init(
+        configuration: APIClientConfiguration,
+        transport: any HTTPTransport = URLSessionTransport(),
+        tokenStore: TokenStore? = nil
+    ) {
         builder = RequestBuilder(baseURL: configuration.baseURL, defaultTimeout: configuration.requestTimeout)
         var chain: any RequestHandler = TransportHandler(transport: transport)
         if let subsystem = configuration.logSubsystem {
             chain = LoggingHandler(next: chain, logger: Logger(subsystem: subsystem, category: "network"))
+        }
+        if let tokenStore {
+            chain = AuthHandler(next: chain, store: tokenStore)
         }
         if configuration.retryPolicy.maxAttempts > 1 {
             chain = RetryHandler(
