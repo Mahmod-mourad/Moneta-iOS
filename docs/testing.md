@@ -1,0 +1,66 @@
+# Testing
+
+How the tests are organised, what they cover, and what they do not.
+
+## Run everything
+
+| What | Command |
+|---|---|
+| One package | `cd Packages/Features/Transfers && xcodebuild test -scheme Transfers -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2'` |
+| App unit tests | `xcodegen generate && xcodebuild test -project Moneta.xcodeproj -scheme Moneta -destination '<same>' -only-testing:MonetaTests` |
+| UI tests | the same with `-only-testing:MonetaUITests` (runs against a stand-in bank built into debug builds, so no server is needed) |
+| Mock API | `cd ../Moneta-Mock-API && npm test` |
+| Coverage | `scripts/coverage.sh [Package ...]` |
+
+The feature packages are iOS only, so `swift test` does not work for them. Use `xcodebuild`.
+
+## Coverage, measured
+
+`scripts/coverage.sh` runs each package's tests with code coverage on, and reads the result with `xccov`. It prints two numbers:
+
+- **all**: every source file in the package.
+- **logic**: only the `Domain`, `Service` and `Data` folders. Core, MonetaNetworking and NetworkingBridge have no such folders, so for them it is every source file.
+
+The logic number is the one that says something. The views in `Presentation` are covered by UI tests, not unit tests, and a unit test run cannot see them, which is why the "all" number is lower.
+
+Measured on 2026-12-22, iPhone 18 Pro simulator on iOS 27.2, Debug build, line coverage:
+
+| Package | all | logic | unit tests |
+|---|---|---|---|
+| Core | 65.8% | 65.8% | 45 |
+| DesignSystem | 6.8% | 6.8% | 11 |
+| MonetaNetworking | 98.0% | 98.0% | 146 |
+| NetworkingBridge | 100.0% | 100.0% | 4 |
+| Auth | 41.5% | 73.4% | 179 (182 after this table) |
+| Accounts | 46.6% | 96.5% | 23 |
+| Transactions | 37.1% | 97.5% | 40 |
+| Transfers | 51.8% | 98.2% | 89 |
+| Settings | 16.8% | 100.0% | 8 |
+
+Not measured: the `Moneta` app target (composition root, 25 unit tests) and the UI test run.
+
+### What the low numbers are
+
+- **Core 65.8%**: `SystemKeychain` (53 lines) and `Connectivity` (17 lines) have no tests inside the package. `SystemKeychain` is tested in the app target (`MonetaTests/SystemKeychainTests`) against the real Keychain, so this number understates it. `Connectivity` wraps the system network monitor and has no test; the UI tests use a stand-in for it.
+- **DesignSystem 6.8%**: tokens and components are mostly views. There are 11 tests for tokens and text field kinds. Component snapshots are planned (see the module 5 notes) and are not done yet.
+- **Auth logic 73.4%**: the gap is `LocalAuthenticationAuthenticator` (17 lines, the real `LAContext` call), and `UITestingTransport` and `UITestingDevice` (112 lines of debug-only stand-ins). The real Face ID prompt cannot run in a unit test. Its result mapping is tested.
+- **Auth, Transactions, Transfers "all"**: the views.
+
+## The tests that guard money
+
+These are the ones to read first.
+
+| Risk | Test |
+|---|---|
+| A transfer without a confirmation | `TransferMachineTests`: 180 state and event pairs against a hand-written table of 27 legal moves; `ConfirmedTransfer` can only be made inside the state machine |
+| Face ID result becoming "go ahead" | `DeviceOwnerCheckTests` (Auth) and `OwnerCheckMappingTests` (app): every answer is checked by itself, and only a real success may pass. Checked by breaking the mapping on purpose: both fail |
+| Sending twice after a lost answer | `SubmitTransferUseCaseTests`, `TransferFlowOutcomeTests`; the mock's `lost_response` switch |
+| Ten requests with one expired token | `MonetaNetworking` token store tests: exactly one refresh, repeated for 25 rounds |
+| Money arithmetic | `MoneyArithmeticTests`, `TransferRulesTests` (zero, negative, decimals, large values) |
+
+## Known gaps
+
+- Dark mode, the largest text size and landscape are not covered by any test.
+- No test checks that a screenshot matches its state. A human looked at each one.
+- UI tests wait on real time in places (five app lock tests sleep 31 seconds) and share simulator state.
+- Nothing has run on a real device or on iOS 26.

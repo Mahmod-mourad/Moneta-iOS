@@ -37,14 +37,7 @@ struct UserSession {
         transfers = TransfersModule(
             client: client,
             accounts: { try await balances().map { TransferAccount(id: $0.id, name: $0.name, balance: $0.balance) } },
-            confirmOwner: { reason in
-                switch await deviceOwner(reason) {
-                case .passed: .passed
-                case .cancelled: .cancelled
-                case .failed: .failed
-                case .unavailable: .unavailable
-                }
-            },
+            confirmOwner: { reason in await OwnerCheckResult(deviceOwner(reason)) },
             // Money moved, so Home and the list load again. This is the only place the three meet.
             onBalancesChanged: { await accounts.reload(); await transactions.reload() }
         )
