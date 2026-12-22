@@ -8,13 +8,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moneta uses Face ID to unlock the app when the app lock is on."
+            "value": "Moneta uses Face ID to unlock the app and to confirm transfers."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستخدم Moneta خاصية Face ID لفتح التطبيق عندما يكون قفل التطبيق مفعّلًا."
+            "value": "يستخدم Moneta خاصية Face ID لفتح التطبيق وتأكيد التحويلات."
           }
         }
       }

@@ -19,6 +19,10 @@ struct RemoteTransfersRepository: TransfersRepository {
             throw TransferErrorClassifier.classifyRead(error)
         }
         guard let quote = TransferMapper.quote(from: dto) else { throw .notSent(.unknown) }
+        // The screen and the Face ID text show this quote, so it must be a quote for this request.
+        guard quote.fromAccountID == transfer.fromAccountID, quote.amount == transfer.amount else {
+            throw .notSent(.unknown)
+        }
         return quote
     }
 

@@ -57,11 +57,14 @@ extension TransferFlowViewModel {
             apply(.notSent)
             notice = .notSent(error)
         }
+        // A screen stuck on the spinner during a money move is worse than an honest "not sure".
+        if case .submitting = state { apply(.outcomeUnknown) }
     }
 
     /// The server has the transfer, so a balance has changed: tell the rest of the app.
     private func accepted(_ receipt: TransferReceipt) async {
         guard apply(.accepted(receipt)) else { return }
+        if receipt.status == .pending { trackingRound += 1 }
         await onBalancesChanged()
         await loadAccounts(reportFailure: false)
     }

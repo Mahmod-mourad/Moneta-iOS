@@ -39,8 +39,11 @@ struct SubmitTransferUseCase: Sendable {
     /// For the "check status" button: one lookup by key, nothing is sent.
     func checkStatus(_ confirmed: ConfirmedTransfer) async -> StatusCheck {
         do {
-            if let found = try await repository.receipt(forKey: confirmed.key) { return .found(found) }
-            return .notFound
+            guard let found = try await repository.receipt(forKey: confirmed.key) else { return .notFound }
+            // Adopt it only if it is the transfer the person confirmed. Anything else is not an answer.
+            let sent = confirmed.review.transfer
+            guard found.amount == sent.amount, found.iban == sent.iban.value else { return .unavailable }
+            return .found(found)
         } catch {
             return .unavailable
         }
@@ -56,7 +59,17 @@ struct SubmitTransferUseCase: Sendable {
         do {
             return try await .accepted(repository.submit(confirmed))
         } catch {
-            return Self.outcome(for: error)
+            return Self.outcomeAfterResend(for: error)
+        }
+    }
+
+    /// The first request may still be in flight on the server, so "not sent" and "conflict" on the
+    /// resend prove nothing: the first one could have moved the balance or used the quote. Only a
+    /// refusal that names this request is final. Everything else keeps the key and stays unknown.
+    private static func outcomeAfterResend(for error: TransferError) -> SubmitOutcome {
+        switch error {
+        case .notSent, .conflict, .unknownOutcome: .unknown
+        case let .rejected(reason): .rejected(reason)
         }
     }
 

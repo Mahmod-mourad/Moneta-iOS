@@ -26,6 +26,16 @@ struct RemoteTransfersRepositoryTests {
         #expect(body(of: sent)["currency"] as? String == "USD")
     }
 
+    @Test(arguments: [
+        ("\"amount\":\"100.00\"", "\"amount\":\"200.00\""),
+        ("\"fromAccountId\":\"acc_main\"", "\"fromAccountId\":\"acc_other\"")
+    ])
+    func aQuoteForAnotherAmountOrAccountIsRefused(original: String, changed: String) async {
+        server.queue(.answer(201, quoteJSON.replacingOccurrences(of: original, with: changed)))
+        let request = validated(draft(amount: "100", currency: .usd))
+        await #expect(throws: TransferError.notSent(.unknown)) { try await repository.quote(for: request) }
+    }
+
     @Test func aQuoteWithAnUnreadableAmountIsRefused() async {
         server.queue(.answer(201, quoteJSON.replacingOccurrences(of: "93.00", with: "93,00")))
         await #expect(throws: TransferError.notSent(.unknown)) { try await repository.quote(for: validated()) }
@@ -74,6 +84,10 @@ struct RemoteTransfersRepositoryTests {
     func aLostOrUnreadableAnswerIsAnUnknownOutcomeNotAFailure(step: ScriptedServer.Step) async {
         server.queue(step)
         await #expect(throws: TransferError.unknownOutcome) { try await repository.submit(confirmed()) }
+    }
+
+    @Test func aCancelledSubmitIsAnUnknownOutcomeBecauseTheRequestMayHaveLeft() {
+        #expect(TransferErrorClassifier.classifySubmit(CancellationError()) == .unknownOutcome)
     }
 
     @Test func aReceiptWithAnUnknownStatusIsAnUnknownOutcome() async {

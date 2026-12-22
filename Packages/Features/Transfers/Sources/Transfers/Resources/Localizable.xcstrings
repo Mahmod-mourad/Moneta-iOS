@@ -140,7 +140,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بنك تجريبي: لا تنتقل أموال حقيقية، والأسعار والرسوم وهمية."
+            "value": "بنك تجريبي: لا تنتقل أموال حقيقية، وأسعار الصرف والرسوم وهمية."
           }
         }
       }
@@ -172,7 +172,23 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ستدفع"
+            "value": "المبلغ المُرسَل"
+          }
+        }
+      }
+    },
+    "transfers.review.rate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %1$@ = %2$@ %3$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %1$@ = %2$@ %3$@"
           }
         }
       }
@@ -534,13 +550,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connection dropped while sending. It may or may not have gone through. Check the status before you try again: you will not be charged twice."
+            "value": "The connection dropped while sending. It may or may not have gone through. Check the status before you try again. The app will not send it twice."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انقطع الاتصال أثناء الإرسال. قد يكون التحويل تم وقد لا يكون. تحقق من الحالة قبل المحاولة مرة أخرى: لن يُخصم منك مرتين."
+            "value": "انقطع الاتصال أثناء الإرسال. قد يكون التحويل تم وقد لا يكون. تحقق من الحالة قبل المحاولة مرة أخرى. التطبيق لن يرسله مرتين."
           }
         }
       }
@@ -732,7 +748,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رقم IBAN هذا غير صالح. تحقق من الأخطاء الإملائية."
+            "value": "رقم IBAN هذا غير صالح. تحقق من الأرقام والأحرف."
           }
         }
       }

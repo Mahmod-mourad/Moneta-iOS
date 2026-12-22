@@ -38,6 +38,7 @@ struct TransferFormView: View {
                 Text("transfers.form.from", bundle: .module)
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.textSecondary)
+                    .accessibilityHidden(true)
                 Picker(selection: accountBinding) {
                     ForEach(viewModel.accounts) { account in
                         Text(verbatim: "\(account.name) · \(account.balance.formatted(locale: locale))").tag(account.id)
@@ -64,6 +65,7 @@ struct TransferFormView: View {
                 Text("transfers.form.currency", bundle: .module)
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.textSecondary)
+                    .accessibilityHidden(true)
                 Picker(selection: $viewModel.draft.currency) {
                     ForEach(Currency.allCases, id: \.self) { Text(verbatim: $0.rawValue).tag($0) }
                 } label: {

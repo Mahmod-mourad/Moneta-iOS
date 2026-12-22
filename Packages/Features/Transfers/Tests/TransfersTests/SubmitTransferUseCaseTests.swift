@@ -82,4 +82,23 @@ struct SubmitTransferUseCaseTests {
         }
         #expect(await useCase.execute(confirmed()) == .rejected(.limitExceeded))
     }
+
+    @Test(arguments: [TransferError.notSent(.sessionExpired), .conflict(quoteExpired: false)])
+    func aResendThatProvesNothingKeepsTheKeyAndStaysUnknown(error: TransferError) async {
+        repository.set {
+            $0.submits = [.failure(.unknownOutcome), .failure(error)]
+            $0.lookups = [.success(nil)]
+        }
+        #expect(await useCase.execute(confirmed()) == .unknown)
+    }
+
+    @Test func aTransferFoundByKeyThatIsNotTheConfirmedOneIsNotAdopted() async {
+        let other = TransferReceipt(
+            id: "trf_00002", status: .completed, amount: amount("999.00"), debit: amount("999.00"),
+            fee: amount("0.00"), rate: nil, recipientName: "Someone Else", iban: validIBAN, reference: "Rent",
+            createdAt: moment, updatedAt: moment
+        )
+        repository.set { $0.lookups = [.success(other)] }
+        #expect(await useCase.checkStatus(confirmed()) == .unavailable)
+    }
 }

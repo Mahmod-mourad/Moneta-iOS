@@ -48,7 +48,7 @@ targets:
         UILaunchScreen: {}
         CFBundleLocalizations: [en, ar]
         # Asked for by the app lock. The Arabic text is in Moneta/InfoPlist.xcstrings.
-        NSFaceIDUsageDescription: Moneta uses Face ID to unlock the app when the app lock is on.
+        NSFaceIDUsageDescription: Moneta uses Face ID to unlock the app and to confirm transfers.
         # The bank's server, set per configuration below.
         MonetaAPIBaseURL: $(MONETA_API_BASE_URL)
         # Lets the app reach a server on this Mac over plain HTTP. Every other address still needs HTTPS.

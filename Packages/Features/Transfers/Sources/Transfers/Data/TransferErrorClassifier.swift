@@ -15,7 +15,9 @@ enum TransferErrorClassifier {
     /// For the call that creates the transfer. A lost or unreadable answer is an unknown outcome.
     static func classifySubmit(_ error: any Error) -> TransferError {
         if let known = known(error) { return known }
-        guard let api = error as? APIError else { return .notSent(.unknown) }
+        // Not an APIError, including a cancelled task: the request may already have left the phone,
+        // so it is an unknown outcome, never "not sent".
+        guard let api = error as? APIError else { return .unknownOutcome }
         switch api {
         case .server, .timeout, .offline, .transport, .decoding, .invalidResponse, .unexpectedStatus:
             return .unknownOutcome

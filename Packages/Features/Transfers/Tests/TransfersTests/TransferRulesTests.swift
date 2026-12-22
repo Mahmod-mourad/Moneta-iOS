@@ -45,6 +45,8 @@ struct TransferRulesTests {
         #expect(issues(draft(name: "   "))[.recipientName] == .nameMissing)
         #expect(issues(draft(name: String(repeating: "a", count: 71)))[.recipientName] == .nameTooLong)
         #expect(issues(draft(name: "Line\nBreak"))[.recipientName] == .nameTooLong)
+        #expect(issues(draft(name: "Alex \u{202E}Example"))[.recipientName] == .nameTooLong)
+        #expect(issues(draft(name: "\u{2067}Alex\u{2069}"))[.recipientName] == .nameTooLong)
         #expect(issues(draft(name: String(repeating: "a", count: 70)))[.recipientName] == nil)
     }
 

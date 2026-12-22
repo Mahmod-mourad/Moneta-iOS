@@ -4,11 +4,19 @@ import SwiftUI
 /// The whole flow in one place: the form, the review, and what happened. The state decides which.
 struct TransferFlowView: View {
     @Bindable var viewModel: TransferFlowViewModel
+    @Environment(\.locale) private var locale
 
     var body: some View {
         content
             .background(DSColor.background)
             .animation(.default, value: viewModel.state.name)
+            // VoiceOver must hear that the screen changed, and what a new notice says.
+            .onChange(of: viewModel.state.name) { AccessibilityNotification.ScreenChanged().post() }
+            .onChange(of: viewModel.notice) { _, notice in
+                guard let notice else { return }
+                let text = TransferStrings.string(TransferMessage(notice).key, locale: locale)
+                AccessibilityNotification.Announcement(text).post()
+            }
             .task { await viewModel.loadAccounts() }
     }
 

@@ -33,7 +33,7 @@
 		<true/>
 	</dict>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Moneta uses Face ID to unlock the app when the app lock is on.</string>
+	<string>Moneta uses Face ID to unlock the app and to confirm transfers.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

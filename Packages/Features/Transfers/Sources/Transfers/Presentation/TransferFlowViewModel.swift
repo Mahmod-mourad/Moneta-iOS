@@ -45,6 +45,9 @@ final class TransferFlowViewModel {
     var notice: FlowNotice?
     /// True from the first tap until the work behind it is finished. A second tap does nothing.
     var isBusy = false
+    /// Bumped each time a transfer becomes `pending` while the result screen is already showing, so
+    /// the screen starts following it. Settling does not bump it, or the poll would cancel itself.
+    var trackingRound = 0
 
     let quote: QuoteTransferUseCase
     let submit: SubmitTransferUseCase

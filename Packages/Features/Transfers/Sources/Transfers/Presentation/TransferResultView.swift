@@ -17,7 +17,7 @@ struct TransferResultView: View {
             }
             .padding(DSSpacing.md)
         }
-        .task { await viewModel.trackPending() }
+        .task(id: viewModel.trackingRound) { await viewModel.trackPending() }
     }
 
     private var receipt: TransferReceipt? {
@@ -92,6 +92,7 @@ struct TransferResultView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("transfer.result")
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -106,7 +107,7 @@ struct TransferReceiptCard: View {
                 line("transfers.review.fee", Text(receipt.fee.formatted(locale: locale)))
                 line("transfers.review.youSend", Text(receipt.debit.formatted(locale: locale)))
                 line("transfers.review.to", Text(verbatim: receipt.recipientName))
-                line("transfers.receipt.id", Text(verbatim: receipt.id).monospaced())
+                line("transfers.receipt.id", Text(verbatim: receipt.id).monospaced().speechSpellsOutCharacters())
                 line("transfers.receipt.date", Text(receipt.createdAt.formatted(
                     Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)
                 )))

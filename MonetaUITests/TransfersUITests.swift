@@ -85,7 +85,9 @@ final class TransfersUITests: XCTestCase {
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         let center = button.frame
         let origin = app.coordinate(withNormalizedOffset: .zero)
-        for _ in 0 ..< 6 {
+        // Tap fast, but only while the confirm button is still on screen. Once the result shows, the
+        // same spot holds "New transfer", and a late tap there would leave the screen we want to read.
+        for _ in 0 ..< 6 where button.exists {
             origin.withOffset(CGVector(dx: center.midX, dy: center.midY)).tap()
         }
         XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 25))

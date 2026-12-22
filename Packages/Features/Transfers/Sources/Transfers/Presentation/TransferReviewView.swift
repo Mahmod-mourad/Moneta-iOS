@@ -64,9 +64,9 @@ struct TransferReviewView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "1 USD = 0.92 EUR".
     private func rateText(_ rate: Decimal) -> String {
-        let number = rate.formatted(.number.precision(.fractionLength(2 ... 6)).locale(locale))
-        return "1 \(review.quote.amount.currency.rawValue) = \(number) \(review.quote.debit.currency.rawValue)"
+        TransferStrings.rate(
+            rate, from: review.quote.amount.currency, to: review.quote.debit.currency, locale: locale
+        )
     }
 }

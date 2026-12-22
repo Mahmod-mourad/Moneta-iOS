@@ -38,6 +38,22 @@ struct TransferFlowOutcomeTests {
         #expect(harness.refreshed.times == 1)
     }
 
+    @Test func aPendingTransferFoundByCheckingIsFollowedUntilItSettlesAndBalancesRefresh() async {
+        await harness.reachReview()
+        harness.repository.set {
+            $0.submits = [.failure(.unknownOutcome)]
+            $0.lookups = [.failure(.unknownOutcome), .success(receipt())]
+            $0.statuses = [.success(receipt("trf_00001", .completed))]
+        }
+        await model.confirm(locale: harness.english)
+        let roundBefore = model.trackingRound
+        await model.checkStatus()
+        #expect(model.trackingRound == roundBefore + 1)
+        await model.trackPending()
+        #expect(model.state == .completed(receipt("trf_00001", .completed)))
+        #expect(harness.refreshed.times == 2)
+    }
+
     @Test func checkingThatFindsNothingSendsTheSameRequestAgainWithTheSameKey() async {
         await harness.reachReview()
         harness.repository.set {

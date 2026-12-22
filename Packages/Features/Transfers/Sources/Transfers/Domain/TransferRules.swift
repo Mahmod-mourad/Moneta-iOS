@@ -118,6 +118,14 @@ enum TransferRules {
     }
 
     private static func hasControlCharacters(_ text: String) -> Bool {
-        text.unicodeScalars.contains { $0.properties.generalCategory == .control }
+        text.unicodeScalars.contains { $0.properties.generalCategory == .control || isDirectionControl($0) }
+    }
+
+    /// Characters that change the reading direction. In a name they could reorder the Face ID text.
+    private static func isDirectionControl(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x061C, 0x200E, 0x200F, 0x202A ... 0x202E, 0x2066 ... 0x2069: true
+        default: false
+        }
     }
 }
