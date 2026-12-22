@@ -76,6 +76,9 @@ final class MockAPIFlowTests: XCTestCase {
     /// Waits past the 2-minute access token life, then asks for the profile. The refresh must be silent.
     @MainActor
     func testTokenRefreshesSilentlyAfterTwoMinutes() async throws {
+        // The forced-expiry test below covers the same refresh in seconds. This one waits for the
+        // real clock, so it only runs when asked: TEST_RUNNER_SLOW_TESTS=1.
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SLOW_TESTS"] == "1", "Set SLOW_TESTS=1")
         let app = signInToHome()
         try await Task.sleep(for: .seconds(125))
         pullToRefresh(app)

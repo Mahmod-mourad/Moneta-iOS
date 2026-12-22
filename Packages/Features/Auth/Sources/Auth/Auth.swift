@@ -9,6 +9,9 @@ public struct AuthConfiguration: Sendable {
     let keychain: any KeychainStoring
     let transport: any HTTPTransport
     let deviceOwner: any DeviceOwnerAuthenticating
+    /// How long the app may stay in the background before it locks. Always 30 seconds outside a
+    /// debug UI test build (ADR 007).
+    let lockTimeout: Duration
 
     /// - Parameters:
     ///   - baseURL: The bank's server, for example `http://localhost:3000`.
@@ -26,8 +29,10 @@ public struct AuthConfiguration: Sendable {
         baseURL: URL,
         keychain: any KeychainStoring,
         transport: any HTTPTransport,
-        deviceOwner: any DeviceOwnerAuthenticating
+        deviceOwner: any DeviceOwnerAuthenticating,
+        lockTimeout: Duration = AppLockPolicy.timeout
     ) {
+        self.lockTimeout = lockTimeout
         self.baseURL = baseURL
         self.keychain = keychain
         self.transport = transport
@@ -88,7 +93,9 @@ public final class AuthModule {
         let owner = configuration.deviceOwner
         deviceOwner = owner
         lock = AppLockViewModel(
-            evaluate: EvaluateAppLockUseCase(repository: setting, authenticator: owner),
+            evaluate: EvaluateAppLockUseCase(
+                repository: setting, authenticator: owner, timeout: configuration.lockTimeout
+            ),
             unlock: UnlockAppUseCase(authenticator: owner)
         )
         account = AccountSectionViewModel(

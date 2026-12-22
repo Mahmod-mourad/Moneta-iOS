@@ -67,8 +67,8 @@ final class AccountStateUITests: XCTestCase {
     // MARK: Helpers
 
     @MainActor
-    private func openAccount(_ scenario: String) -> XCUIApplication {
-        let app = launchSignedIn(scenario: scenario)
+    private func openAccount(_ scenario: String, extra: [String] = []) -> XCUIApplication {
+        let app = launchSignedIn(scenario: scenario, extra: extra)
         let settings = app.tabBars.buttons["Settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
@@ -86,12 +86,13 @@ final class AccountStateUITests: XCTestCase {
 
     @MainActor
     private func lockAfterLeaving(_ scenario: String) -> XCUIApplication {
-        let app = openAccount(scenario)
+        // A debug-only launch argument shortens the 30 seconds, so the test does not wait for them.
+        let app = openAccount(scenario, extra: ["-appLockSeconds", "2"])
         turnOnLock(app)
         expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: app.switches.firstMatch)
         waitForExpectations(timeout: 5)
         XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 31)
+        Thread.sleep(forTimeInterval: 3)
         app.activate()
         XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
         return app

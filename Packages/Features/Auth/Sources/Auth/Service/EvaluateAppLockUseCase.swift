@@ -2,10 +2,14 @@
 struct EvaluateAppLockUseCase {
     let repository: any AppLockRepository
     let authenticator: any DeviceOwnerAuthenticating
+    /// Only a debug UI test build ever passes another value (see `AuthConfiguration`).
+    var timeout: Duration = AppLockPolicy.timeout
 
     /// Whether to lock when the app comes back from the background.
     func shouldLockOnReturn(elapsedInBackground: Duration) -> Bool {
-        AppLockPolicy.shouldLock(enabled: isEnforced(), elapsedInBackground: elapsedInBackground)
+        AppLockPolicy.shouldLock(
+            enabled: isEnforced(), elapsedInBackground: elapsedInBackground, timeout: timeout
+        )
     }
 
     /// Whether a fresh launch starts locked.

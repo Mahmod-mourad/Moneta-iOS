@@ -23,6 +23,21 @@ struct AppLockEvaluationTests {
         #expect(useCase().shouldLockOnReturn(elapsedInBackground: .seconds(30)))
     }
 
+    @Test func aShorterTimeoutLocksSooner() {
+        let short = EvaluateAppLockUseCase(
+            repository: FakeAppLockRepository(enabled: true),
+            authenticator: FakeDeviceOwner(availability: .available(.faceID)),
+            timeout: .seconds(2)
+        )
+        #expect(!short.shouldLockOnReturn(elapsedInBackground: .seconds(1)))
+        #expect(short.shouldLockOnReturn(elapsedInBackground: .seconds(2)))
+    }
+
+    @Test func aConfigurationWithoutATimeoutUsesThirtySeconds() {
+        #expect(AuthConfiguration(baseURL: URL(filePath: "/"), keychain: UITestingKeychain(scenario: .standard))
+            .lockTimeout == .seconds(30))
+    }
+
     @Test func neverLocksWhenTheLockIsOff() {
         #expect(!useCase(enabled: false).shouldLockOnReturn(elapsedInBackground: .seconds(3600)))
     }

@@ -5,7 +5,7 @@ enum AppLockPolicy {
 
     /// Whether to lock when the app comes back. `elapsedInBackground` must come from a monotonic
     /// clock, so changing the device's date does not skip the lock.
-    static func shouldLock(enabled: Bool, elapsedInBackground: Duration) -> Bool {
+    static func shouldLock(enabled: Bool, elapsedInBackground: Duration, timeout: Duration = timeout) -> Bool {
         enabled && elapsedInBackground >= timeout
     }
 

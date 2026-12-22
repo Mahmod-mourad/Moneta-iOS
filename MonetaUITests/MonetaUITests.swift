@@ -81,8 +81,8 @@ final class MonetaUITests: XCTestCase {
 
     /// Turns the lock on, stays away longer than the timeout, and comes back.
     @MainActor
-    func testComingBackAfterThirtySecondsShowsTheLockScreen() {
-        let app = launchSignedIn()
+    func testComingBackAfterTheTimeoutShowsTheLockScreen() {
+        let app = launchSignedIn(extra: ["-appLockSeconds", "2"])
         openSettings(app)
         let lock = app.switches.firstMatch
         XCTAssertTrue(lock.waitForExistence(timeout: 5))
@@ -91,7 +91,7 @@ final class MonetaUITests: XCTestCase {
         waitForExpectations(timeout: 5)
 
         XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 31)
+        Thread.sleep(forTimeInterval: 3)
         app.activate()
 
         XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
@@ -104,6 +104,7 @@ final class MonetaUITests: XCTestCase {
 
     @MainActor
     func testAShortTripAwayDoesNotLock() {
+        // The real 30 second timeout: five seconds away is well inside it.
         let app = launchSignedIn()
         openSettings(app)
         let lock = app.switches.firstMatch
@@ -123,7 +124,7 @@ final class MonetaUITests: XCTestCase {
     /// The way out for someone who cannot pass the owner check.
     @MainActor
     func testLoggingOutFromTheLockScreenAndSigningInAgainOpensTheApp() {
-        let app = launchSignedIn()
+        let app = launchSignedIn(extra: ["-appLockSeconds", "2"])
         openSettings(app)
         let lock = app.switches.firstMatch
         XCTAssertTrue(lock.waitForExistence(timeout: 5))
@@ -132,7 +133,7 @@ final class MonetaUITests: XCTestCase {
         waitForExpectations(timeout: 5)
 
         XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 31)
+        Thread.sleep(forTimeInterval: 3)
         app.activate()
         XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
         shot("14-locked-with-logout")
@@ -153,7 +154,8 @@ final class MonetaUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+            "-appLockSeconds", "2"
         ]
         app.launch()
         signIn(app)
@@ -165,7 +167,7 @@ final class MonetaUITests: XCTestCase {
         waitForExpectations(timeout: 5)
 
         XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 31)
+        Thread.sleep(forTimeInterval: 3)
         app.activate()
         XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
 

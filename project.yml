@@ -32,6 +32,13 @@ targets:
     type: application
     platform: iOS
     sources: [Moneta]
+    postBuildScripts:
+      - name: Remove the local networking exception from Release
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "$CONFIGURATION" = "Release" ]; then
+            /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" "${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          fi
     dependencies:
       - package: Core
       - package: DesignSystem
@@ -56,6 +63,7 @@ targets:
         # The bank's server, set per configuration below.
         MonetaAPIBaseURL: $(MONETA_API_BASE_URL)
         # Lets the app reach a server on this Mac over plain HTTP. Every other address still needs HTTPS.
+        # A Release build has this removed again by the script below, so it ships with no exception.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         UISupportedInterfaceOrientations:

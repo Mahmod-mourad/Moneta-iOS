@@ -100,7 +100,8 @@
         /// `rest` answers the other features' requests.
         static func uiTesting(
             _ scenario: UITestingScenario = .standard,
-            rest: (any HTTPTransport)? = nil
+            rest: (any HTTPTransport)? = nil,
+            lockTimeout: Duration? = nil
         ) -> AuthConfiguration {
             let keychain = UITestingKeychain(scenario: scenario)
             if scenario == .serverDownAtLaunch {
@@ -112,7 +113,8 @@
                 baseURL: URL(filePath: "/"),
                 keychain: keychain,
                 transport: UITestingTransport(scenario: scenario, rest: rest),
-                deviceOwner: UITestingDeviceOwner(scenario: scenario)
+                deviceOwner: UITestingDeviceOwner(scenario: scenario),
+                lockTimeout: lockTimeout ?? AppLockPolicy.timeout
             )
         }
     }

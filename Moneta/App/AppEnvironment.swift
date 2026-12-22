@@ -96,7 +96,11 @@ final class AppEnvironment {
     ) -> AuthConfiguration {
         #if DEBUG
             if arguments.contains("-uiTesting") {
-                return .uiTesting(uiTestingScenario(from: arguments), rest: StandInBank())
+                return .uiTesting(
+                    uiTestingScenario(from: arguments),
+                    rest: StandInBank(),
+                    lockTimeout: lockTimeout(from: arguments)
+                )
             }
         #endif
         #if DEBUG
@@ -111,6 +115,15 @@ final class AppEnvironment {
     }
 
     #if DEBUG
+        /// `-appLockSeconds N` shortens the background time before the app locks, so a UI test does not
+        /// wait 30 seconds. Only the `-uiTesting` configuration above reads it, and that exists in
+        /// debug builds only.
+        static func lockTimeout(from arguments: [String]) -> Duration? {
+            guard let flag = arguments.firstIndex(of: "-appLockSeconds"), arguments.indices.contains(flag + 1),
+                  let seconds = Int(arguments[flag + 1]), seconds > 0 else { return nil }
+            return .seconds(seconds)
+        }
+
         /// The name after `-uiTestingScenario`. Anything missing or unknown is the normal server.
         static func uiTestingScenario(from arguments: [String]) -> UITestingScenario {
             guard let flag = arguments.firstIndex(of: "-uiTestingScenario"),
