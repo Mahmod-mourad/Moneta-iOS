@@ -1,0 +1,56 @@
+# Screenshots
+
+All pictures come from the UI tests and run against a built-in stand-in server, so rows such as "Shop 1" are generated. The sample-state buttons at the bottom of Home are leftovers from module 1. The offline shots use a stand-in connectivity signal, so they show how the screens react to it, not the system network monitor.
+
+Files are named `<module>-<screen>-<language>[-<scheme>].png` in `docs/screenshots/`.
+
+| Home | Transactions | Details |
+|---|---|---|
+| ![Home](screenshots/03-home-en-light.png) | ![Transactions](screenshots/03-transactions-en-light.png) | ![Details](screenshots/03-transaction-detail-en-light.png) |
+
+| Filters | No match | Home (Arabic) |
+|---|---|---|
+| ![Filters](screenshots/03-filter-sheet-en-light.png) | ![No match](screenshots/03-filter-none-en-light.png) | ![Home in Arabic](screenshots/03-home-ar.png) |
+
+| Loading | Empty | First load failed |
+|---|---|---|
+| ![Loading](screenshots/03-transactions-loading-en-light.png) | ![Empty](screenshots/03-home-empty-en-light.png) | ![Error](screenshots/03-home-error-en-light.png) |
+
+| Offline, Transactions | Offline, Home | Server unreachable |
+|---|---|---|
+| ![Offline](screenshots/03-transactions-offline-en-light.png) | ![Offline Home](screenshots/03-home-offline-en-light.png) | ![Unreachable](screenshots/03-transactions-unreachable-en-light.png) |
+
+| Review | Processing | Completed |
+|---|---|---|
+| ![Review](screenshots/04-review-en-light.png) | ![Pending](screenshots/04-pending-en-light.png) | ![Completed](screenshots/04-completed-en-light.png) |
+
+| Price changed | Declined | Outcome unknown |
+|---|---|---|
+| ![Conflict](screenshots/04-conflict-en-light.png) | ![Declined](screenshots/04-declined-en-light.png) | ![Unknown](screenshots/04-unknown-en-light.png) |
+
+| Form | Sending | Review (Arabic) |
+|---|---|---|
+| ![Form](screenshots/04-form-en-light.png) | ![Sending](screenshots/04-sending-en-light.png) | ![Review in Arabic](screenshots/04-review-ar.png) |
+
+| Result (Arabic) | Processing (Arabic) | Price changed (Arabic) |
+|---|---|---|
+| ![Result in Arabic](screenshots/04-result-ar.png) | ![Pending in Arabic](screenshots/04-pending-ar.png) | ![Conflict in Arabic](screenshots/04-conflict-ar.png) |
+
+| Sign in | Home | Session ended |
+|---|---|---|
+| ![Wrong password](screenshots/02-wrong-password.png) | ![Home](screenshots/02-home.png) | ![Session ended](screenshots/02-session-ended.png) |
+
+| Refresh failed | App lock | Settings (Arabic) |
+|---|---|---|
+| ![Refresh failed](screenshots/02-refresh-failed.png) | ![Locked](screenshots/02-locked.png) | ![Settings in Arabic](screenshots/02-settings-ar.png) |
+
+| Signing in | Restoring a session | Sign-in (Arabic, dark) |
+|---|---|---|
+| ![Signing in](screenshots/02-signing-in.png) | ![Checking the session](screenshots/02-restoring.png) | ![Sign-in in Arabic, dark](screenshots/02-signin-ar-dark.png) |
+
+| Invalid email | Log out confirmation |
+|---|---|
+| ![Invalid email](screenshots/02-invalid-email.png) | ![Log out confirmation](screenshots/02-logout-confirmation.png) |
+
+The failing states of the app lock and Log out are in `docs/screenshots/` too (`02-lock-*`, `02-locked-*`, `02-logout-failed.png`).
+

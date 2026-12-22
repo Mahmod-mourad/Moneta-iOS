@@ -91,3 +91,21 @@ TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test -scheme DesignSystem -destination
 
 References are in `Packages/DesignSystem/Tests/DesignSystemTests/__Snapshots__`. They only match on the
 simulator above. After re-recording, open every changed picture before committing.
+
+## Checks and lanes
+
+```sh
+swiftlint lint --strict --quiet            # style, function length, complexity
+bash scripts/check-size.sh --all           # 250 lines per file (Swift)
+bash scripts/check-architecture.sh --all   # layers, money rules, no feature imports another feature
+bundle exec fastlane ios test              # app unit tests
+bundle exec fastlane ios packages          # every package on the simulator
+bundle exec fastlane ios build             # Release build, unsigned
+```
+
+Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `bundle install`. The system
+Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
+nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
+
+Last full run of `fastlane ios packages` (2026-12-22): Core 45, DesignSystem 18, MonetaNetworking 146,
+NetworkingBridge 4, Auth 182, Accounts 24, Transactions 40, Transfers 89, Settings 8. That is 556, all passing.
