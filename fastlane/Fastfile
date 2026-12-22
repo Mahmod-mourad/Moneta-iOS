@@ -1,0 +1,56 @@
+# Lanes for building and testing Moneta. There is no lane that uploads anything: the project has no
+# paid Apple Developer membership, so there is no TestFlight or App Store step (see docs/release.md).
+default_platform(:ios)
+# Fastlane sends anonymous usage numbers by default. This turns that off.
+opt_out_usage
+
+ROOT = File.expand_path("..", __dir__)
+# Pinned on purpose: the snapshot pictures only match on this simulator and OS (docs/testing.md).
+DESTINATION = "platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2"
+PACKAGES = %w[
+  Core DesignSystem MonetaNetworking NetworkingBridge
+  Features/Auth Features/Accounts Features/Transactions Features/Transfers Features/Settings
+].freeze
+
+platform :ios do
+  desc "Generate the project and run the app's unit tests"
+  lane :test do
+    Dir.chdir(ROOT) { sh("xcodegen generate") }
+    run_tests(
+      project: "#{ROOT}/Moneta.xcodeproj",
+      scheme: "Moneta",
+      destination: DESTINATION,
+      only_testing: ["MonetaTests"],
+      derived_data_path: "#{ROOT}/build/dd",
+      output_directory: "#{ROOT}/build/fastlane",
+      result_bundle: true,
+      clean: false
+    )
+  end
+
+  desc "Run the tests of every local package (Swift Testing, on the simulator)"
+  lane :packages do
+    PACKAGES.each do |path|
+      scheme = File.basename(path)
+      UI.header("Testing #{scheme}")
+      Dir.chdir("#{ROOT}/Packages/#{path}") do
+        sh("xcodebuild", "test", "-scheme", scheme, "-destination", DESTINATION,
+           "-derivedDataPath", "#{ROOT}/build/dd-#{scheme}")
+      end
+    end
+  end
+
+  desc "Build the Release configuration without signing. It proves the build works. It makes nothing installable"
+  lane :build do
+    Dir.chdir(ROOT) { sh("xcodegen generate") }
+    build_app(
+      project: "#{ROOT}/Moneta.xcodeproj",
+      scheme: "Moneta",
+      configuration: "Release",
+      destination: "generic/platform=iOS Simulator",
+      skip_archive: true,
+      skip_codesigning: true,
+      derived_data_path: "#{ROOT}/build/dd-release"
+    )
+  end
+end

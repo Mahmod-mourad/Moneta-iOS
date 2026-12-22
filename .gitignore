@@ -33,3 +33,11 @@ Secrets.xcconfig
 CLAUDE.md
 .claude/
 .mcp.json
+
+# Fastlane and Bundler
+vendor/bundle/
+.bundle/
+fastlane/report.xml
+fastlane/test_output/
+fastlane/README.md
+*.xcresult

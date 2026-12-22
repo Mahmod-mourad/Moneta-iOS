@@ -1,0 +1,81 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The workflow can read the code and nothing else. It never gets a token that can write.
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run pointless.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The Xcode the project is written for (see CONTEXT.md). If the runner image does not have it,
+  # the "Select Xcode" step fails with a clear message. Change this and DESTINATION in the Fastfile together.
+  XCODE_VERSION: "27.2"
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+
+jobs:
+  checks:
+    name: Lint, size and architecture
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install SwiftLint and SwiftFormat
+        run: |
+          brew install swiftlint swiftformat
+          brew list --versions swiftlint swiftformat
+      - name: SwiftLint (strict)
+        run: swiftlint lint --strict --quiet
+      - name: Size limits
+        run: bash scripts/check-size.sh --all
+      - name: Architecture rules
+        run: bash scripts/check-architecture.sh --all
+
+  test:
+    name: Build and test
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+          xcodebuild -version
+      - name: Install XcodeGen
+        # Not pinned to a version: the formula is whatever Homebrew has. The version is printed so a
+        # change shows up in the log.
+        run: |
+          brew install xcodegen
+          brew list --versions xcodegen
+      - uses: ruby/setup-ruby@3ff19f5e2baf30647122352b96108b1fbe250c64 # v1.299.0
+        with:
+          ruby-version: .ruby-version
+      - name: Install Fastlane
+        run: |
+          bundle config set --local path vendor/bundle
+          bundle config set --local frozen true
+          bundle install
+      - name: App unit tests
+        run: bundle exec fastlane ios test
+      - name: Package tests
+        run: bundle exec fastlane ios packages
+      - name: Release build (unsigned)
+        run: bundle exec fastlane ios build
+      - name: Keep the test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: test-results
+          path: build/fastlane
+          if-no-files-found: ignore
