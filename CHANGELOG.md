@@ -14,7 +14,7 @@ Developer membership. See [docs/release.md](docs/release.md). The version below 
 - English and Arabic (right to left), light and dark.
 
 ### Quality
-- 556 package tests, 37 app unit test cases (25 test functions), UI tests for the full journey in English and Arabic, and 28 component
+- 564 package tests, 28 app unit tests, UI tests for the full journey in English and Arabic, and 28 component
   snapshots. 101 tests in the mock API.
 - Fastlane lanes (`test`, `ui`, `packages`, `documentation`, `build`). GitHub Actions workflows for the app (this
   repository) and for the mock API (its own repository), both written and neither run on GitHub yet.

@@ -37,7 +37,13 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           if [ "$CONFIGURATION" = "Release" ]; then
-            /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" "${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+            plist="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+            # Already gone on an incremental build is fine. Still being there after this is not.
+            /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" "$plist" 2>/dev/null || true
+            if /usr/libexec/PlistBuddy -c "Print :NSAppTransportSecurity" "$plist" >/dev/null 2>&1; then
+              echo "error: NSAppTransportSecurity is still in the Release Info.plist"
+              exit 1
+            fi
           fi
     dependencies:
       - package: Core

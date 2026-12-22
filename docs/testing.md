@@ -28,7 +28,7 @@ Measured on 2026-12-22, iPhone 18 Pro simulator on iOS 27.2, Debug build, line c
 | Package | all | logic | unit tests |
 |---|---|---|---|
 | Core | 65.8% | 65.8% | 45 |
-| DesignSystem | 6.8% | 6.8% | 18 (11 before the snapshots) |
+| DesignSystem | 6.8% | 6.8% | 19 (12 before the snapshots) |
 | MonetaNetworking | 98.0% | 98.0% | 146 |
 | NetworkingBridge | 100.0% | 100.0% | 4 |
 | Auth | 41.5% | 73.4% | 182 (179 when the coverage was measured) |
@@ -42,7 +42,7 @@ Not measured: the `Moneta` app target (composition root, 28 unit tests) and the 
 ### What the low numbers are
 
 - **Core 65.8%**: `SystemKeychain` (53 lines) and `Connectivity` (17 lines) have no tests inside the package. `SystemKeychain` is tested in the app target (`MonetaTests/SystemKeychainTests`) against the real Keychain, so this number understates it. `Connectivity` wraps the system network monitor and has no test; the UI tests use a stand-in for it.
-- **DesignSystem 6.8%**: tokens and components are mostly views. 11 tests cover tokens and text field kinds. 7 snapshot tests (7 components x 4 variants = 28 pictures, ADR 017) check what the components look like. The 6.8% was measured before the snapshots and has not been measured again. `DSTextField`, `ProgressView` and loading states are not in the snapshots because `ImageRenderer` cannot draw them.
+- **DesignSystem 6.8%**: tokens and components are mostly views. 12 tests cover tokens and text field kinds. 7 snapshot tests (7 components x 4 variants = 28 pictures, ADR 017) check what the components look like. The 6.8% was measured before the snapshots and has not been measured again. `DSTextField`, `ProgressView` and loading states are not in the snapshots because `ImageRenderer` cannot draw them.
 - **Auth logic 73.4%**: the gap is `LocalAuthenticationAuthenticator` (17 lines, the real `LAContext` call), and `UITestingTransport` and `UITestingDevice` (112 lines of debug-only stand-ins). The real Face ID prompt cannot run in a unit test. Its result mapping is tested.
 - **Auth, Transactions, Transfers "all"**: the views.
 
@@ -60,7 +60,7 @@ These are the ones to read first.
 
 ## Known gaps
 
-- Dark mode, the largest text size and landscape are not covered by any test.
+- Landscape is covered only on the lock screen. Dark mode is covered only by the component snapshots. The largest text size is covered by the accessibility audit and by the snapshots.
 - No test checks that a screenshot matches its state. A human looked at each one.
 - UI tests wait on real time in places (five app lock tests sleep 31 seconds) and share simulator state.
 - Nothing has run on a real device or on iOS 26.
@@ -111,3 +111,11 @@ Last full run of `fastlane ios packages` (2026-12-22): Core 45, DesignSystem 19,
 NetworkingBridge 4, Auth 185, Accounts 24, Transactions 44, Transfers 89, Settings 8. That is 564, all passing.
 The `ui` lane runs the journey and the transfer tests (21), all passing. The accessibility audit
 (`AccessibilityAuditUITests`, three tests) and the lock-screen tests are run by name, not by a lane.
+
+## What the accessibility audit does not check
+
+`AccessibilityAuditUITests` runs Apple's audit on six screens in three runs. Some findings are suppressed
+because they came from the system (the translucent bars, the search bar, one unnamed item on the result screen),
+and the largest-text run and the scrolled passes skip contrast. The rules work on screen name and audit type,
+not on one named element, so a real defect of the same kind on the same screen would be hidden. The
+suppressed findings are printed as `AUDIT-SUPPRESSED|...` in the test log. VoiceOver itself was not run.

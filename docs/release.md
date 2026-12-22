@@ -14,8 +14,9 @@ missing, and what to do once the missing pieces exist.
 - **Privacy manifest.** `Moneta/Resources/PrivacyInfo.xcprivacy`: no tracking, no tracking domains, and one
   required-reason API, UserDefaults with reason `CA92.1` (the app reads and writes only its own settings,
   such as the language).
-- **Unsigned archive.** `xcodebuild archive ... CODE_SIGNING_ALLOWED=NO` builds a Release archive. It proves the
-  Release configuration compiles. It cannot be installed on a device or uploaded.
+- **Unsigned Release build.** `fastlane ios build` compiles the Release configuration for the simulator with signing
+  off (`skip_archive`). It proves Release compiles. An unsigned `xcodebuild archive` worked once earlier in the module
+  but is not part of any lane. Neither can be installed on a device or uploaded.
 
 ## What is missing
 
@@ -26,13 +27,14 @@ missing, and what to do once the missing pieces exist.
 | A real HTTPS server | Release points at `https://api.moneta.invalid`, which never resolves. The mock bank only runs on a Mac. |
 | Privacy answers in App Store Connect | Must match the manifest and the real server's behavior. |
 
-`NSAllowsLocalNetworking` in `project.yml` lets Debug talk to the mock over plain HTTP. Before any real
-release, remove it from the Release configuration so the app accepts HTTPS only.
+`NSAllowsLocalNetworking` in `project.yml` lets Debug talk to the mock over plain HTTP. A build step removes it
+from Release builds (and fails the build if it is still there). That was checked on the unsigned Release
+simulator build only. A signed device archive has not been built, so check its Info.plist the first time you make one.
 
 ## Steps once an account and a server exist
 
 1. Pay for the membership and create an App Store Connect record for `com.moneta.app`.
-2. Point `MONETA_API_BASE_URL` for Release at the real HTTPS server and drop `NSAllowsLocalNetworking`.
+2. Point `MONETA_API_BASE_URL` for Release at the real HTTPS server.
 3. Raise `CURRENT_PROJECT_VERSION` for every upload (and `MARKETING_VERSION` for a new release).
 4. Archive with a distribution certificate, upload, and test through TestFlight.
 5. Fill in the privacy answers, add screenshots, submit for review.

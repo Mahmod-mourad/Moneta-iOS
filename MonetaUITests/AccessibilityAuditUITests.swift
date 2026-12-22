@@ -2,7 +2,11 @@ import XCTest
 
 /// Runs Apple's accessibility audit on every main screen, in English, in Arabic and with the
 /// largest text size. The audit checks contrast, hit areas, clipped text, missing labels and
-/// Dynamic Type. A failure lists the element, so it is fixed there and never filtered away.
+/// Dynamic Type. A failure lists the element. A few findings are suppressed because they come from
+/// the system and not from our views; each rule is listed in `isSystemArtifact` with its reason,
+/// and every suppressed finding is still printed as `AUDIT-SUPPRESSED|...` so it can be reviewed.
+/// The rules are broad on purpose (they work on screen name and audit type), which means a real
+/// defect of the same kind in the same place would be hidden. See docs/testing.md.
 @MainActor
 final class AccessibilityAuditUITests: XCTestCase {
     private enum Tab: Int { case home, transactions, transfer, settings }
@@ -60,8 +64,11 @@ final class AccessibilityAuditUITests: XCTestCase {
         shot("audit-" + slug.replacingOccurrences(of: " ", with: "-"))
         do {
             try app.performAccessibilityAudit { issue in
-                if self.isSystemArtifact(issue, app, screen) { return true }
                 let name = issue.element?.label ?? "?"
+                if self.isSystemArtifact(issue, app, screen) {
+                    print("AUDIT-SUPPRESSED|\(screen)|\(issue.auditType.rawValue)|\(issue.compactDescription)|\(name)")
+                    return true
+                }
                 print("AUDIT|\(screen)|\(issue.auditType.rawValue)|\(issue.compactDescription)|\(name)")
                 XCTFail("\(screen): \(issue.compactDescription): \(name)")
                 return true
