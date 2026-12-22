@@ -30,6 +30,46 @@ struct CachedTransactionsRepositoryTests {
         #expect(seen.allSatisfy { Array(all.prefix($0.count)) == $0 })
     }
 
+    /// A bank line the app cannot read exactly is never guessed: no truncating "1.234", no zero.
+    @Test(arguments: [
+        ("1.234", "EUR"), ("1e3", "EUR"), ("", "EUR"), ("1,50", "EUR"), ("-", "EUR"), ("12abc", "EUR"),
+        ("-1.00", "XXX"), ("-1.00", ""), ("-1.00", "eur")
+    ])
+    func aRowItCannotReadIsSkippedAndTheOthersStay(amount: String, currency: String) async throws {
+        bank.set([100, 90, 80], for: "a")
+        bank.corrupt([90], for: "a", amount: amount, currency: currency)
+        let snapshot = try await repository().refresh(accountIDs: ["a"])
+        #expect(minutes(snapshot) == [100, 80])
+        #expect(!snapshot.hasMore)
+    }
+
+    /// The paging cursor comes from the server, not from the rows that could be read. If the last
+    /// row of a page is the unreadable one, the next page must still start after it.
+    @Test func anUnreadableLastRowOfAPageDoesNotBreakPaging() async throws {
+        let bank = FakeBank(pageSize: 2)
+        let repository = CachedTransactionsRepository(client: bank.client, storeURL: nil)
+        bank.set([100, 90, 80, 70], for: "a")
+        bank.corrupt([90], for: "a", amount: "1.234")
+        var snapshot = try await repository.refresh(accountIDs: ["a"])
+        #expect(minutes(snapshot) == [100])
+        #expect(snapshot.hasMore)
+        snapshot = try await repository.loadMore()
+        #expect(minutes(snapshot) == [100, 80, 70])
+        #expect(!snapshot.hasMore)
+    }
+
+    @Test func aPageOfOnlyUnreadableRowsIsNotTheEndOfTheHistory() async throws {
+        let bank = FakeBank(pageSize: 2)
+        let repository = CachedTransactionsRepository(client: bank.client, storeURL: nil)
+        bank.set([100, 90, 80, 70], for: "a")
+        bank.corrupt([100, 90], for: "a", amount: "oops")
+        var snapshot = try await repository.refresh(accountIDs: ["a"])
+        #expect(snapshot.rows.isEmpty)
+        #expect(snapshot.hasMore, "an unreadable page said the history ended")
+        snapshot = try await repository.loadMore()
+        #expect(minutes(snapshot) == [80, 70])
+    }
+
     @Test func refreshAddsNewRowsAndDropsVanishedOnes() async throws {
         bank.set([50, 40, 30, 20], for: "a")
         let repository = repository()

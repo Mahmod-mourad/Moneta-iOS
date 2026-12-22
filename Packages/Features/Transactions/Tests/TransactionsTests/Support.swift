@@ -20,6 +20,8 @@ func row(_ id: String, at minute: Int, account: String = "a", summary: String = 
 final class FakeBank: HTTPTransport {
     private struct State {
         var rows: [String: [Int]] = [:]
+        /// Rows whose amount (and currency) the bank sends in a form the app cannot read.
+        var unreadable: [String: [Int: (amount: String, currency: String)]] = [:]
         var failure: URLError.Code?
         var requests: [String] = []
         var holdsCursorRequests = false
@@ -36,6 +38,13 @@ final class FakeBank: HTTPTransport {
     /// The minutes at which the account has a transaction.
     func set(_ minutes: [Int], for account: String) {
         state.withLock { $0.rows[account] = minutes.sorted(by: >) }
+    }
+
+    /// Makes the bank send these rows with an `amount` or `currency` the app must refuse.
+    func corrupt(_ minutes: [Int], for account: String, amount: String = "-1.00", currency: String = "EUR") {
+        state.withLock { state in
+            for minute in minutes { state.unreadable[account, default: [:]][minute] = (amount, currency) }
+        }
     }
 
     func fail(_ code: URLError.Code?) {
@@ -79,9 +88,9 @@ final class FakeBank: HTTPTransport {
         let account = url.pathComponents[2]
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         let cursor = items.first { $0.name == "cursor" }?.value.flatMap(Int.init)
-        let (rows, failure) = state.withLock { state in
+        let (rows, failure, unreadable) = state.withLock { state in
             state.requests.append(url.absoluteString)
-            return (state.rows[account] ?? [], state.failure)
+            return (state.rows[account] ?? [], state.failure, state.unreadable[account] ?? [:])
         }
         if let failure { throw URLError(failure) }
         let older = rows.filter { $0 < cursor ?? .max }
@@ -92,7 +101,8 @@ final class FakeBank: HTTPTransport {
                 .formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
             return """
             {"id":"\(account)-\(minute)","accountId":"\(account)","bookedAt":"\(date)","description":"Row \(minute)",\
-            "merchant":"Shop","category":"Dining","amount":"-1.00","currency":"EUR"}
+            "merchant":"Shop","category":"Dining","amount":"\(unreadable[minute]?.amount ?? "-1.00")",\
+            "currency":"\(unreadable[minute]?.currency ?? "EUR")"}
             """
         }
         let body = "{\"items\":[\(json.joined(separator: ","))],\"nextCursor\":\(next)}"
