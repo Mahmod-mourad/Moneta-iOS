@@ -24,6 +24,11 @@ extension DSTextFieldKind {
 
     var canRevealText: Bool { self == .password }
 
+    /// Emails, amounts and codes are written left to right in every language. In an Arabic layout
+    /// the text would otherwise start at the right edge and the digits of an IBAN would be hard
+    /// to read back.
+    var isLeftToRight: Bool { self == .email || self == .decimal || self == .code }
+
     var keyboard: UIKeyboardType {
         switch self {
         case .email: .emailAddress

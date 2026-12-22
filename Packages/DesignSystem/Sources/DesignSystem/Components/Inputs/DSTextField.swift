@@ -18,6 +18,7 @@ public struct DSTextField: View {
     @State private var isRevealed = false
     @FocusState private var isFocused: Bool
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.layoutDirection) private var layoutDirection
 
     public init(title: Text, text: Binding<String>, kind: DSTextFieldKind = .plain, error: Text? = nil) {
         self.title = title
@@ -39,6 +40,7 @@ public struct DSTextField: View {
                     .textContentType(kind.contentType)
                     .textInputAutocapitalization(kind.capitalization)
                     .autocorrectionDisabled(!kind.autocorrects)
+                    .environment(\.layoutDirection, kind.isLeftToRight ? .leftToRight : layoutDirection)
                     .focused($isFocused)
                     .accessibilityLabel(title)
                     .accessibilityHint(error ?? Text(verbatim: ""))
@@ -52,6 +54,8 @@ public struct DSTextField: View {
                 Label { error } icon: { Image(systemName: "exclamationmark.circle.fill") }
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.danger)
+                    // The same words are already the hint of the field. Reading both is noise.
+                    .accessibilityHidden(true)
             }
         }
         .onChange(of: scenePhase) { _, phase in

@@ -44,4 +44,8 @@ struct DSTextFieldKindTests {
         #expect(DSTextFieldKind.code.capitalizesCharacters)
         #expect(DSTextFieldKind.plain.keyboard == .default)
     }
+
+    @Test func onlyEmailAmountAndCodeAreWrittenLeftToRight() {
+        #expect(DSTextFieldKind.allCases.filter(\.isLeftToRight) == [.email, .decimal, .code])
+    }
 }
