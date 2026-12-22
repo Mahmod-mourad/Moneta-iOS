@@ -2,7 +2,7 @@
 
 A demo iOS app in the style of a digital bank (mock data only), built with Swift 6 and SwiftUI: accounts, transactions, and money transfers with Face ID.
 
-[![iOS CI](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml/badge.svg)](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml) The workflow has never run yet, so this badge shows no status until it does.
+[![iOS CI](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml/badge.svg)](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml) It covers lint, size and architecture only, not the tests.
 
 **Status:** a portfolio project. All data is mock data. There are no real bank connections or payments, and nothing has been released (see [docs/release.md](docs/release.md)).
 
@@ -108,7 +108,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - A filter or a sort may first download the whole history.
 - Exchange rates are fixed demo values.
 - Offline banners and new error banners are not announced to VoiceOver.
-- CI: the app workflow (`.github/workflows/ios.yml`) and the mock API's own workflow (in the `Moneta-Mock-API` repository) are written, but neither has ever run. The runner image may not have Xcode 27.2 yet, so the first run may fail on the Xcode step.
+- CI: on GitHub, lint, size limits and architecture rules run on every push and pass (first run: 2026-12-22). The build and tests do **not** run there: the hosted macOS runners only have Xcode up to 26.6 and this project needs 27.2, so that job is manual and has never passed. Tests run locally through Fastlane. The mock API's workflow is written but has never run.
 - No TestFlight or App Store build, because there is no paid Apple Developer membership. [docs/release.md](docs/release.md) says what is missing.
 - The component snapshots match only on the iPhone 18 Pro simulator with iOS 27.2. `DSTextField` and the loading spinners are not in them.
 - Transfers: Face ID is checked on the phone only. The mock server accepts any signed-in request, so the app is the only gate. A real bank would bind the confirmation to a key in the Secure Enclave and check it on the server. The link between what you confirm and what is sent is enforced by the app's types and tests, not by a cryptographic signature.

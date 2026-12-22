@@ -44,6 +44,9 @@ jobs:
 
   test:
     name: Build and test
+    # Hosted macos-26 runners only have Xcode up to 26.6 (checked in the first run, 2026-12-22). The
+    # project needs Xcode 27.2, so this job runs by hand, on a runner that has it.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 60
     steps:
