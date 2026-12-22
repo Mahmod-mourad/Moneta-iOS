@@ -92,7 +92,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 
 ## Tests
 
-556 package tests, 37 app unit test cases (25 test functions), UI tests in English and Arabic, and 101 mock API tests. Measured coverage of the logic layers (domain, service, data) is 73% to 100% in the feature packages and in the networking packages. `Core` is 66% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 7%, because it is mostly views and is covered by the snapshots instead. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
+564 package tests, 28 app unit tests, UI tests in English and Arabic, and 101 mock API tests. Measured coverage of the logic layers (domain, service, data) is 73% to 100% in the feature packages and in the networking packages. `Core` is 66% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 7%, because it is mostly views and is covered by the snapshots instead. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
 
 ## Known limitations
 
@@ -104,6 +104,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - There is no real server. A release build points at a placeholder HTTPS address. The local-network exception used in development is removed from release builds by a build step (checked in the built plist).
 - Landscape is enabled but only the lock screen has been checked in it.
 - System prompts, keyboards and alerts keep the device language when the in-app language is changed.
+- If the server sends a transaction whose amount or currency cannot be read, the transaction list skips that row without telling the person. Home shows a warning instead when an account balance is unreadable. This is covered by tests, and the mock server never sends such a row.
 - Search shows the newest matches only (up to 50 per account), and says so.
 - A filter or a sort may first download the whole history.
 - Exchange rates are fixed demo values.

@@ -37,7 +37,7 @@ Measured on 2026-12-22, iPhone 18 Pro simulator on iOS 27.2, Debug build, line c
 | Transfers | 51.8% | 98.2% | 89 |
 | Settings | 16.8% | 100.0% | 8 |
 
-Not measured: the `Moneta` app target (composition root, 37 unit test cases from 25 test functions) and the UI test run.
+Not measured: the `Moneta` app target (composition root, 28 unit tests) and the UI test run.
 
 ### What the low numbers are
 
@@ -107,5 +107,7 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-Last full run of `fastlane ios packages` (2026-12-22): Core 45, DesignSystem 18, MonetaNetworking 146,
-NetworkingBridge 4, Auth 182, Accounts 24, Transactions 40, Transfers 89, Settings 8. That is 556, all passing.
+Last full run of `fastlane ios packages` (2026-12-22): Core 45, DesignSystem 19, MonetaNetworking 146,
+NetworkingBridge 4, Auth 185, Accounts 24, Transactions 44, Transfers 89, Settings 8. That is 564, all passing.
+The `ui` lane runs the journey and the transfer tests (21), all passing. The accessibility audit
+(`AccessibilityAuditUITests`, three tests) and the lock-screen tests are run by name, not by a lane.
