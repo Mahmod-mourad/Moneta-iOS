@@ -2,6 +2,8 @@
 
 A native iOS banking app in the style of a European digital bank, built with Swift 6 and SwiftUI: accounts, transactions, and money transfers with Face ID.
 
+[![iOS CI](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml/badge.svg)](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml) The workflow has never run yet, so this badge shows no status until it does.
+
 **Status:** a portfolio project. All data is mock data. There are no real bank connections or payments, and nothing has been released (see [docs/release.md](docs/release.md)).
 
 | Home | Review a transfer | Completed | Review (Arabic) |
