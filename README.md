@@ -46,9 +46,13 @@ A native iOS personal-finance app in the style of a European digital bank, built
 |---|---|---|
 | ![Conflict](docs/screenshots/04-conflict-en-light.png) | ![Declined](docs/screenshots/04-declined-en-light.png) | ![Unknown](docs/screenshots/04-unknown-en-light.png) |
 
-| Review (Arabic) | Result (Arabic) |
-|---|---|
-| ![Review in Arabic](docs/screenshots/04-review-ar.png) | ![Result in Arabic](docs/screenshots/04-result-ar.png) |
+| Form | Sending | Review (Arabic) |
+|---|---|---|
+| ![Form](docs/screenshots/04-form-en-light.png) | ![Sending](docs/screenshots/04-sending-en-light.png) | ![Review in Arabic](docs/screenshots/04-review-ar.png) |
+
+| Result (Arabic) | Processing (Arabic) | Price changed (Arabic) |
+|---|---|---|
+| ![Result in Arabic](docs/screenshots/04-result-ar.png) | ![Pending in Arabic](docs/screenshots/04-pending-ar.png) | ![Conflict in Arabic](docs/screenshots/04-conflict-ar.png) |
 
 The screenshots come from the UI tests, which run against a built-in stand-in server, so rows like "Shop 1" are generated. The sample-state buttons at the bottom of Home are leftovers from module 1. The offline shots use a stand-in connectivity signal, so they show how the screens react to it, not the system network monitor itself.
 

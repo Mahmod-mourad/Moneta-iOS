@@ -10,12 +10,14 @@ final class TransfersUITests: XCTestCase {
 
     // MARK: Helpers
 
-    private func launch(mode: String = "ok", scenario: String = "ownerAlwaysPasses") -> XCUIApplication {
+    private func launch(
+        mode: String = "ok", scenario: String = "ownerAlwaysPasses", extra: [String] = []
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
             "-uiTestingScenario", scenario, "-standInTransfer", mode
-        ]
+        ] + extra
         app.launch()
         signIn(app)
         return app
@@ -196,8 +198,64 @@ final class TransfersUITests: XCTestCase {
         XCTAssertTrue(text(app, "did not recognise you").waitForExistence(timeout: 10))
         XCTAssertTrue(homeBalance(app, contains: "4,820.35"))
     }
+}
+
+/// The screenshot tests are an extension so the class stays under the body length limit.
+extension TransfersUITests {
+    // MARK: The empty form and the sending state
+
+    func testTheEmptyFormAndTheSendingState() {
+        // Every answer takes two seconds, so "Sending" stays on screen long enough to be seen.
+        let app = launch(extra: ["-standInDelay", "2"])
+        openTransfer(app)
+        XCTAssertTrue(app.buttons["transfer.review"].waitForExistence(timeout: 15), "No transfer form")
+        shot("04-form-en-light")
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "Sending your transfer").waitForExistence(timeout: 10), "No sending state")
+        shot("04-sending-en-light")
+        XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 40), "It never completed")
+    }
 
     // MARK: Arabic
+
+    /// Switches to Arabic like a person would, fills the form, confirms, and waits for `element`.
+    private func arabicRun(mode: String, waitFor element: String, name: String, settle: TimeInterval = 0) {
+        let app = launch(mode: mode)
+        app.tabBars.buttons["Settings"].tap()
+        app.buttons["العربية"].tap()
+        app.tabBars.buttons.element(boundBy: 2).tap()
+        let fields = app.textFields
+        XCTAssertTrue(fields.element(boundBy: 0).waitForExistence(timeout: 10))
+        for (index, value) in ["100.00", "Alex Example", "DE89370400440532013000", "Rent"].enumerated() {
+            let field = fields.element(boundBy: index)
+            field.tap()
+            field.typeText(value)
+        }
+        app.buttons["transfer.review"].tap()
+        XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10))
+        app.buttons["transfer.confirm"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)[element].waitForExistence(timeout: 30), "No \(name)")
+        // The review screen has the confirm button before and after a price change, so it waits a moment.
+        if settle > 0 { Thread.sleep(forTimeInterval: settle) }
+        shot(name)
+    }
+
+    func testPendingInArabic() {
+        arabicRun(mode: "stayPending", waitFor: "transfer.result", name: "04-pending-ar")
+    }
+
+    func testUnknownOutcomeInArabic() {
+        arabicRun(mode: "unknownForever", waitFor: "transfer.checkStatus", name: "04-unknown-ar")
+    }
+
+    func testDeclinedInArabic() {
+        arabicRun(mode: "declined", waitFor: "transfer.new", name: "04-declined-ar")
+    }
+
+    func testAChangedPriceInArabic() {
+        arabicRun(mode: "conflictOnce", waitFor: "transfer.confirm", name: "04-conflict-ar", settle: 3)
+    }
 
     func testTheFlowInArabic() {
         // Signs in with the English keyboard, then switches the language as a person would.
