@@ -26,30 +26,36 @@ final class AccessibilityAuditUITests: XCTestCase {
     ///   The largest-text run still checks clipping, Dynamic Type, hit areas and labels.
     /// - One unnamed "potentially inaccessible text" on the Arabic result screen: not found by
     ///   hand, every visible string there is in the accessibility tree. Left in as a known item.
-    private func isSystemArtifact(_ issue: XCUIAccessibilityAuditIssue, _ app: XCUIApplication, _ screen: String) -> Bool {
+    private func isSystemArtifact(
+        _ issue: XCUIAccessibilityAuditIssue, _ app: XCUIApplication, _ screen: String
+    ) -> Bool {
         let type = issue.auditType
         if type == .contrast, screen.contains("largest text") { return true }
         if let element = issue.element {
-            let bars = [app.tabBars.firstMatch.frame, app.navigationBars.firstMatch.frame].map { $0.insetBy(dx: 0, dy: -30) }
+            let bars = [app.tabBars.firstMatch.frame, app.navigationBars.firstMatch.frame]
+                .map { $0.insetBy(dx: 0, dy: -30) }
             if type == .contrast || type == .textClipped {
                 // Partly or fully under a bar, or covered so a finger could not reach it.
-                if bars.contains(where: { element.frame.intersects($0) }) || !element.isHittable { return true }
+                let underABar = bars.contains { element.frame.intersects($0) }
+                if underABar || !element.isHittable { return true }
             }
             return type == .textClipped && element.elementType == .searchField
         }
         if screen.hasPrefix("Transactions") {
             return type == .dynamicType || type == .textClipped || type == .contrast
         }
-        return type == .elementDetection && screen.hasPrefix("Transfer result") && screen.contains("(Arabic)")
+        return type == .elementDetection && screen.hasPrefix("Transfer result")
+            && screen.contains("(Arabic)")
     }
 
     private func audit(_ app: XCUIApplication, _ screen: String) {
-        shot("audit-" + screen.lowercased().filter { $0.isLetter || $0.isNumber || $0 == " " }.replacingOccurrences(of: " ", with: "-"))
+        let slug = screen.lowercased().filter { $0.isLetter || $0.isNumber || $0 == " " }
+        shot("audit-" + slug.replacingOccurrences(of: " ", with: "-"))
         do {
             try app.performAccessibilityAudit { issue in
                 if self.isSystemArtifact(issue, app, screen) { return true }
                 let name = issue.element?.label ?? "?"
-                print("AUDIT|\(screen)|\(issue.auditType.rawValue)|\(issue.compactDescription)|\(name)|\(issue.detailedDescription)")
+                print("AUDIT|\(screen)|\(issue.auditType.rawValue)|\(issue.compactDescription)|\(name)")
                 XCTFail("\(screen): \(issue.compactDescription): \(name)")
                 return true
             }
@@ -59,7 +65,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         // Long screens: look at the part below the fold too.
         if app.scrollViews.firstMatch.exists, !screen.contains("scrolled") {
             app.swipeUp()
-            audit(app, screen.replacingOccurrences(of: "(", with: "scrolled (", options: [], range: screen.range(of: "(")))
+            let range = screen.range(of: "(")
+            audit(app, screen.replacingOccurrences(of: "(", with: "scrolled (", range: range))
             app.swipeDown()
         }
     }
@@ -69,7 +76,8 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     private func launch(largestText: Bool) -> XCUIApplication {
-        let extra = largestText ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] : []
+        let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        let extra = largestText ? large : []
         return launchSignedIn(extra: ["-uiTestingScenario", "ownerAlwaysPasses", "-standInTransfer", "ok"] + extra)
     }
 
