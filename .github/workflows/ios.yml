@@ -52,6 +52,13 @@ jobs:
           persist-credentials: false
       - name: Select Xcode
         run: |
+          if [ ! -d "/Applications/Xcode_${XCODE_VERSION}.app" ]; then
+            echo "Xcode ${XCODE_VERSION} is not on this runner image. Installed:"
+            ls -d /Applications/Xcode*.app
+            xcodebuild -version
+            xcrun --sdk iphonesimulator --show-sdk-version
+            exit 1
+          fi
           sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
           xcodebuild -version
       - name: Install XcodeGen
