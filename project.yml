@@ -8,7 +8,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
 packages:
   Core:
@@ -45,7 +45,11 @@ targets:
       path: Moneta/Info.plist
       properties:
         CFBundleDisplayName: Moneta
-        UILaunchScreen: {}
+        # Bound to the build settings so one number (MARKETING_VERSION) drives what the app reports.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         CFBundleLocalizations: [en, ar]
         # Asked for by the app lock. The Arabic text is in Moneta/InfoPlist.xcstrings.
         NSFaceIDUsageDescription: Moneta uses Face ID to unlock the app and to confirm transfers.
@@ -63,6 +67,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         # The mock API listens on this Mac (see Moneta-Mock-API). There is no real server, so a
         # release build points at a reserved HTTPS name that never resolves.
