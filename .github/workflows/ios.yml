@@ -2,8 +2,10 @@ name: iOS
 
 on:
   push:
-    branches: [main]
+    # `ci/**` branches let a workflow change be tried without touching main.
+    branches: [main, "ci/**"]
   pull_request:
+  workflow_dispatch:
 
 # The workflow can read the code and nothing else. It never gets a token that can write.
 permissions:
