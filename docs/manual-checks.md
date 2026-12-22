@@ -33,3 +33,12 @@ and the date. Nothing here has been done by the author's automated runs.
    scrolls, no button is cut off, the Review and Confirm buttons stay reachable.
 3. Landscape on the transfer form and the lock screen.
 4. Arabic: the layout mirrors, the IBAN and amount are typed left to right, digits stay readable.
+
+## Instruments (needs a person; the author could not attach a profiler on the simulator)
+
+1. Product > Profile in Xcode, choose Time Profiler, then use the app through the journey in
+   `docs/demo-script.md`. Note the heaviest frames that are in Moneta code.
+2. Repeat with Allocations and the SwiftUI template. Look for steady growth after leaving a screen.
+3. If something of ours stands out, fix it and keep the before and after numbers in `docs/performance.md`.
+   Nothing like that has been found so far, because nothing has been profiled this way.
+
