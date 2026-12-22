@@ -28,6 +28,32 @@ platform :ios do
     )
   end
 
+  desc "Run the full-journey and transfer UI tests (English and Arabic). They use the built-in stand-in server"
+  lane :ui do
+    Dir.chdir(ROOT) { sh("xcodegen generate") }
+    run_tests(
+      project: "#{ROOT}/Moneta.xcodeproj",
+      scheme: "Moneta",
+      destination: DESTINATION,
+      only_testing: ["MonetaUITests/JourneyUITests", "MonetaUITests/TransfersUITests"],
+      derived_data_path: "#{ROOT}/build/dd",
+      output_directory: "#{ROOT}/build/fastlane-ui",
+      result_bundle: true,
+      clean: false
+    )
+  end
+
+  desc "Build the DocC documentation of MonetaNetworking. Warnings fail the lane"
+  lane :documentation do
+    Dir.chdir("#{ROOT}/Packages/MonetaNetworking") do
+      sh("xcodebuild docbuild -scheme MonetaNetworking -destination 'generic/platform=macOS' " \
+         "-derivedDataPath #{ROOT}/build/dd-docs 2>&1 | tee #{ROOT}/build/docbuild.log")
+    end
+    # A line from our own files looks like "<path>.swift:12:3: warning: ..." (or .md).
+    warnings = File.read("#{ROOT}/build/docbuild.log").lines.grep(%r{Packages/MonetaNetworking/.*\.(swift|md):\d+:\d+: warning:}).uniq
+    UI.user_error!("DocC has #{warnings.count} warnings:\n#{warnings.first(5).join}") unless warnings.empty?
+  end
+
   desc "Run the tests of every local package (Swift Testing, on the simulator)"
   lane :packages do
     PACKAGES.each do |path|
