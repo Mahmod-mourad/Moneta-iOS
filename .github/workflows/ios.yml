@@ -31,10 +31,15 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Install SwiftLint and SwiftFormat
+          # The secret scan reads the whole history, not only the last commit.
+          fetch-depth: 0
+      - name: Install SwiftLint, SwiftFormat and gitleaks
+        # Not pinned to a version: the formulas are whatever Homebrew has. Versions are printed.
         run: |
-          brew install swiftlint swiftformat
-          brew list --versions swiftlint swiftformat
+          brew install swiftlint swiftformat gitleaks
+          brew list --versions swiftlint swiftformat gitleaks
+      - name: Secret scan (whole history)
+        run: gitleaks detect --source . --redact --no-banner --exit-code 1
       - name: SwiftLint (strict)
         run: swiftlint lint --strict --quiet
       - name: Size limits
