@@ -9,6 +9,10 @@ extension XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + extra
         if let scenario { app.launchArguments += ["-uiTestingScenario", scenario] }
+        // `scripts/leaks-sample.sh stacks` sets this so `leaks` can name the code that made a block.
+        if ProcessInfo.processInfo.environment["LEAKS_STACKS"] != nil {
+            app.launchEnvironment["MallocStackLogging"] = "1"
+        }
         app.launch()
         return app
     }

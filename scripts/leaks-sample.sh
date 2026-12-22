@@ -2,6 +2,7 @@
 # Samples `leaks` on the running Moneta simulator process while a UI test drives the app.
 #
 #   bash scripts/leaks-sample.sh            # runs the English journey test and samples 5 times
+#   bash scripts/leaks-sample.sh stacks     # same, with malloc stack logging so blocks get a call stack
 #
 # Needs the iPhone 18 Pro simulator from docs/testing.md. Output: one line per sample. The full
 # `leaks` report of each sample is kept in build/leaks/sample-N.txt.
@@ -11,6 +12,7 @@ out=build/leaks
 mkdir -p "$out"
 find "$out" -name 'sample-*.txt' -delete
 
+if [ "${1:-}" = stacks ]; then export TEST_RUNNER_LEAKS_STACKS=1; fi
 xcodebuild test -project Moneta.xcodeproj -scheme Moneta \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2' \
   -only-testing:MonetaUITests/JourneyUITests/testTheFullJourneyInEnglish \
