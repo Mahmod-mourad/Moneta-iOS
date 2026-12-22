@@ -2,7 +2,7 @@ import Foundation
 
 /// One call to the server: where it goes, what it sends and what type it expects back.
 ///
-/// Create one with ``get(_:query:requiresAuth:timeout:)``, ``post(_:body:requiresAuth:timeout:)``
+/// Create one with ``get(_:query:requiresAuth:timeout:)``, ``post(_:body:headers:requiresAuth:timeout:)``
 /// or ``delete(_:requiresAuth:timeout:)``, then change any property you need.
 ///
 /// ```swift

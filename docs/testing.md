@@ -64,3 +64,18 @@ These are the ones to read first.
 - No test checks that a screenshot matches its state. A human looked at each one.
 - UI tests wait on real time in places (five app lock tests sleep 31 seconds) and share simulator state.
 - Nothing has run on a real device or on iOS 26.
+
+## Documentation and the example
+
+`MonetaNetworking` has a DocC catalog (a landing page and three articles: getting started, token refresh,
+errors). Build it with no warnings expected:
+
+```sh
+cd Packages/MonetaNetworking
+xcodebuild docbuild -scheme MonetaNetworking -destination 'generic/platform=macOS'
+```
+
+`swift run MonetaNetworkingExample` runs the client against a stub server. It signs in with an expired
+token, shows the client renewing it and replaying the request, then shows a 404 as `APIError.notFound`.
+It is not a test: it prints and does not assert. The behavior it shows is covered by `AuthHandlerTests`
+and `TokenStoreConcurrencyTests`.

@@ -14,6 +14,7 @@ public final class APIClient: Sendable {
     private let handler: any RequestHandler
 
     /// - Parameters:
+    ///   - configuration: The server's address and the timeout, retry and logging settings.
     ///   - transport: What really sends the request. Replace it in tests.
     ///   - tokenStore: The session. With one, requests that need auth carry the access token and
     ///     a 401 triggers a single shared refresh. Without one, `requiresAuth` is ignored.

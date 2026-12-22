@@ -34,8 +34,10 @@ public actor TokenStore {
     /// How many callers joined a refresh that was already running. Tests use it to wait.
     private(set) var joinedCount = 0
 
-    /// - Parameter refresh: Trades a refresh token for a new pair. It must not use this store's
-    ///   session, because it is what renews it.
+    /// - Parameters:
+    ///   - persistence: Where the tokens are kept between launches.
+    ///   - refresh: Trades a refresh token for a new pair. It must not use this
+    ///     store's session, because it is what renews it.
     public init(persistence: any TokenPersistence, refresh: @escaping @Sendable (String) async throws -> TokenPair) {
         (events, continuation) = AsyncStream.makeStream(of: SessionEvent.self, bufferingPolicy: .bufferingNewest(16))
         self.persistence = persistence
