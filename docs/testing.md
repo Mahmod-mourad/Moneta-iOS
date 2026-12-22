@@ -28,7 +28,7 @@ Measured on 2026-12-22, iPhone 18 Pro simulator on iOS 27.2, Debug build, line c
 | Package | all | logic | unit tests |
 |---|---|---|---|
 | Core | 65.8% | 65.8% | 45 |
-| DesignSystem | 6.8% | 6.8% | 11 |
+| DesignSystem | 6.8% | 6.8% | 18 (11 before the snapshots) |
 | MonetaNetworking | 98.0% | 98.0% | 146 |
 | NetworkingBridge | 100.0% | 100.0% | 4 |
 | Auth | 41.5% | 73.4% | 179 (182 after this table) |
@@ -42,7 +42,7 @@ Not measured: the `Moneta` app target (composition root, 25 unit tests) and the 
 ### What the low numbers are
 
 - **Core 65.8%**: `SystemKeychain` (53 lines) and `Connectivity` (17 lines) have no tests inside the package. `SystemKeychain` is tested in the app target (`MonetaTests/SystemKeychainTests`) against the real Keychain, so this number understates it. `Connectivity` wraps the system network monitor and has no test; the UI tests use a stand-in for it.
-- **DesignSystem 6.8%**: tokens and components are mostly views. There are 11 tests for tokens and text field kinds. Component snapshots are planned (see the module 5 notes) and are not done yet.
+- **DesignSystem 6.8%**: tokens and components are mostly views. 11 tests cover tokens and text field kinds. 7 snapshot tests (7 components x 4 variants = 28 pictures, ADR 017) check what the components look like. The 6.8% was measured before the snapshots and has not been measured again. `DSTextField`, `ProgressView` and loading states are not in the snapshots because `ImageRenderer` cannot draw them.
 - **Auth logic 73.4%**: the gap is `LocalAuthenticationAuthenticator` (17 lines, the real `LAContext` call), and `UITestingTransport` and `UITestingDevice` (112 lines of debug-only stand-ins). The real Face ID prompt cannot run in a unit test. Its result mapping is tested.
 - **Auth, Transactions, Transfers "all"**: the views.
 
@@ -79,3 +79,15 @@ xcodebuild docbuild -scheme MonetaNetworking -destination 'generic/platform=macO
 token, shows the client renewing it and replaying the request, then shows a 404 as `APIError.notFound`.
 It is not a test: it prints and does not assert. The behavior it shows is covered by `AuthHandlerTests`
 and `TokenStoreConcurrencyTests`.
+
+## Snapshots
+
+```sh
+cd Packages/DesignSystem
+xcodebuild test -scheme DesignSystem -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2'
+# record or update (reports an issue on purpose, then run again without it):
+TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test -scheme DesignSystem -destination '...same...'
+```
+
+References are in `Packages/DesignSystem/Tests/DesignSystemTests/__Snapshots__`. They only match on the
+simulator above. After re-recording, open every changed picture before committing.

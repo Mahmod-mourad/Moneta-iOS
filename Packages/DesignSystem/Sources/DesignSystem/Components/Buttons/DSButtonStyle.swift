@@ -25,7 +25,12 @@ public struct DSButtonStyle: ButtonStyle {
             configuration.label
         }
         .font(DSFont.headline)
+        // A label that wraps at a large text size stays centered instead of hugging one edge.
+        .multilineTextAlignment(.center)
         .foregroundStyle(kind == .primary ? DSColor.onAccent : DSColor.accent)
+        // Padding comes before the minimum height, so a one-line button stays 44 pt tall and a
+        // wrapped label still has room above and below.
+        .padding(.vertical, DSSpacing.sm)
         .frame(maxWidth: .infinity, minHeight: DSTarget.minimum)
         .padding(.horizontal, DSSpacing.md)
         .background(kind == .primary ? DSColor.accent : Color.clear, in: shape)

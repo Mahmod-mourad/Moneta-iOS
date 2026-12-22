@@ -2,6 +2,7 @@
 // Run it with: swift run MonetaNetworkingExample
 import Foundation
 import MonetaNetworking
+import Synchronization
 
 struct Profile: Decodable, Sendable { let id: String; let name: String }
 
@@ -24,12 +25,12 @@ actor StubBank: HTTPTransport {
 }
 
 /// Keeps the session in memory. The app uses the Keychain instead.
-final class MemoryPersistence: TokenPersistence, @unchecked Sendable {
-    private let lock = NSLock()
-    private var pair: TokenPair?
-    func load() throws -> TokenPair? { lock.withLock { pair } }
-    func save(_ pair: TokenPair) throws { lock.withLock { self.pair = pair } }
-    func clear() throws { lock.withLock { pair = nil } }
+/// `Mutex` makes the class safe to share, and the compiler checks it (no `@unchecked`).
+final class MemoryPersistence: TokenPersistence {
+    private let pair = Mutex<TokenPair?>(nil)
+    func load() throws -> TokenPair? { pair.withLock { $0 } }
+    func save(_ pair: TokenPair) throws { self.pair.withLock { $0 = pair } }
+    func clear() throws { pair.withLock { $0 = nil } }
 }
 
 let bank = StubBank()
