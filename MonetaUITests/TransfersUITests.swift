@@ -71,9 +71,9 @@ final class TransfersUITests: XCTestCase {
         shot("04-review-en-light")
         confirm(app)
         XCTAssertTrue(text(app, "being processed").waitForExistence(timeout: 10), "No pending state")
-        shot("04-pending-en-light")
+        settledShot("04-pending-en-light")
         XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 20), "It never completed")
-        shot("04-completed-en-light")
+        settledShot("04-completed-en-light")
         XCTAssertTrue(homeBalance(app, contains: "4,720.35"), "Home still shows the old balance")
         app.tabBars.buttons["Transactions"].tap()
         XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 10))
@@ -116,7 +116,7 @@ final class TransfersUITests: XCTestCase {
         fillAndReview(app)
         confirm(app)
         XCTAssertTrue(text(app, "balance is too low").waitForExistence(timeout: 10))
-        shot("04-insufficient-en-light")
+        settledShot("04-insufficient-en-light")
         app.buttons["transfer.backToEdit"].tap()
         XCTAssertEqual(app.textFields.element(boundBy: 1).value as? String, "Alex Example", "The form lost its fields")
     }
@@ -143,7 +143,7 @@ final class TransfersUITests: XCTestCase {
         fillAndReview(app)
         confirm(app)
         XCTAssertTrue(text(app, "balance changed").waitForExistence(timeout: 10), "No conflict notice")
-        shot("04-conflict-en-light")
+        settledShot("04-conflict-en-light")
         XCTAssertTrue(app.buttons["transfer.confirm"].exists, "It did not wait for a new confirmation")
         confirm(app)
         XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 25))
@@ -165,7 +165,7 @@ final class TransfersUITests: XCTestCase {
         fillAndReview(app)
         confirm(app)
         XCTAssertTrue(text(app, "cannot confirm this transfer").waitForExistence(timeout: 20))
-        shot("04-unknown-en-light")
+        settledShot("04-unknown-en-light")
         app.buttons["transfer.checkStatus"].tap()
         XCTAssertTrue(text(app, "Could not reach the bank").waitForExistence(timeout: 15))
         XCTAssertFalse(app.buttons["transfer.new"].exists, "It offered a new transfer while this one is unknown")
@@ -177,7 +177,7 @@ final class TransfersUITests: XCTestCase {
         fillAndReview(app)
         confirm(app)
         XCTAssertTrue(text(app, "declined this transfer").waitForExistence(timeout: 25))
-        shot("04-declined-en-light")
+        settledShot("04-declined-en-light")
         XCTAssertTrue(homeBalance(app, contains: "4,820.35"), "The money did not come back")
     }
 
@@ -203,6 +203,12 @@ final class TransfersUITests: XCTestCase {
 /// The screenshot tests are an extension so the class stays under the body length limit.
 extension TransfersUITests {
     // MARK: The empty form and the sending state
+
+    /// Screens cross-fade, so a picture taken the moment the words appear can show two screens at once.
+    func settledShot(_ name: String) {
+        Thread.sleep(forTimeInterval: 1.5)
+        shot(name)
+    }
 
     func testTheEmptyFormAndTheSendingState() {
         // Every answer takes two seconds, so "Sending" stays on screen long enough to be seen.
@@ -291,7 +297,7 @@ extension TransfersUITests {
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10))
         shot("04-review-ar")
         app.buttons["transfer.confirm"].tap()
-        XCTAssertTrue(app.buttons["transfer.new"].waitForExistence(timeout: 25))
-        shot("04-result-ar")
+        XCTAssertTrue(text(app, "تم التحويل").waitForExistence(timeout: 25), "Not completed in Arabic")
+        settledShot("04-result-ar")
     }
 }
