@@ -32,10 +32,10 @@ final class JourneyUITests: XCTestCase {
         XCTAssertTrue(element(app, containing: "Blue Bottle").waitForExistence(timeout: 10), "No transactions")
         let field = app.searchFields.firstMatch
         field.tap()
-        field.typeText("blue")
+        // The new line is the search key. It closes the keyboard, which covers the tab bar. Tapping
+        // the key itself is flaky: right after a simulator boots, its frame can be off screen.
+        field.typeText("blue\n")
         XCTAssertTrue(element(app, containing: "Blue Bottle").waitForExistence(timeout: 5), "Search lost the row")
-        // The keyboard covers the tab bar, so close it before changing tab.
-        app.keyboards.buttons["search"].tap()
     }
 
     private func sendATransfer(_ app: XCUIApplication) {
