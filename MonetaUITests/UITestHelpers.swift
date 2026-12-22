@@ -5,9 +5,9 @@ import XCTest
 @MainActor
 extension XCTestCase {
     /// - Parameter scenario: what the stand-in server does, as a `UITestingScenario` raw value.
-    func launchStub(scenario: String? = nil) -> XCUIApplication {
+    func launchStub(scenario: String? = nil, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + extra
         if let scenario { app.launchArguments += ["-uiTestingScenario", scenario] }
         app.launch()
         return app
@@ -28,8 +28,8 @@ extension XCTestCase {
         app.buttons["Sign in"].tap()
     }
 
-    func launchSignedIn(scenario: String? = nil) -> XCUIApplication {
-        let app = launchStub(scenario: scenario)
+    func launchSignedIn(scenario: String? = nil, extra: [String] = []) -> XCUIApplication {
+        let app = launchStub(scenario: scenario, extra: extra)
         signIn(app)
         return app
     }
