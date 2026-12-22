@@ -6,6 +6,10 @@ A demo iOS app in the style of a digital bank (mock data only), built with Swift
 
 **Status:** a portfolio project. All data is mock data. There are no real bank connections or payments, and nothing has been released (see [docs/release.md](docs/release.md)).
 
+**Demo (36 seconds):** sign in, search transactions, send a transfer, see the new balance. It was recorded from the English UI journey test running on the simulator, against the built-in stand-in bank. [MP4](docs/demo/moneta-demo.mp4)
+
+![Moneta demo: sign in, search, transfer, new balance](docs/demo/moneta-demo.gif)
+
 | Home | Review a transfer | Completed | Review (Arabic) |
 |---|---|---|---|
 | ![Home](docs/screenshots/03-home-en-light.png) | ![Review](docs/screenshots/04-review-en-light.png) | ![Completed](docs/screenshots/04-completed-en-light.png) | ![Review in Arabic](docs/screenshots/04-review-ar.png) |
