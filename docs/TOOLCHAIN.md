@@ -53,7 +53,8 @@ installed SDK before using it. Do not trust memory or older skills.
 ## Simulator
 
 - Simulator used: iPhone 18 Pro, iOS 27.2 runtime (`xcrun simctl list devices available`).
-- Xcode 27.2 has no standalone `Simulator.app` on this machine (`open -a Simulator` fails).
+- Xcode 27.2 and 27.3 have no standalone `Simulator.app` on this machine (`open -a Simulator` fails). The simulator window is the Device Hub app that Xcode opens when you press Run.
+- Xcode 27.3 (build 27C47) was installed on 2026-12-22. The tests were rerun on it and pass. Opening the project in it rewrote three string catalogs (`*.xcstrings`: formatting, plus new `CFBundleName` and `CFBundleDisplayName` entries); that rewrite was discarded and building with `xcodebuild` does not repeat it.
   `DeviceHub.app` lives in `Xcode.app/Contents/Applications/`. This matches the Device Hub
   note in the ios-simulator skill. `xcrun simctl` still works for boot, install, launch and screenshots.
 

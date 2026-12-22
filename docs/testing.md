@@ -119,3 +119,4 @@ because they came from the system (the translucent bars, the search bar, one unn
 and the largest-text run and the scrolled passes skip contrast. The rules work on screen name and audit type,
 not on one named element, so a real defect of the same kind on the same screen would be hidden. The
 suppressed findings are printed as `AUDIT-SUPPRESSED|...` in the test log. VoiceOver itself was not run.
+The last run of the audit (Xcode 27.3, 2026-12-22) printed 82 suppressed findings across the three tests, and zero reported ones.

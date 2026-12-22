@@ -82,7 +82,7 @@ Memory is the difference, about a fifth less. The CPU time gap is within run-to-
 
 ## Run it
 
-You need Xcode 27.2, XcodeGen and Node 26.
+You need Xcode 27.2 or later, XcodeGen and Node 26. Everything was built on 27.2; on 2026-12-22 the packages (564 tests), the app tests, the 21 UI tests and the accessibility audit were run again on Xcode 27.3 and passed.
 
 1. Clone the separate `Moneta-Mock-API` project next to this one and start it: `npm ci && npm start` (its 101 tests are in that repository). It listens on `http://127.0.0.1:3000`.
 2. `xcodegen generate`, open `Moneta.xcodeproj`, run on an iOS 27 simulator.
