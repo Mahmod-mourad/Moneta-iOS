@@ -54,7 +54,7 @@ struct ComponentSnapshotTests {
 
     @Test(arguments: variants) func statusBanner(_ variant: DSPreviewVariant) {
         let banner = StatusBanner(systemImage: "wifi.slash", message: Text("ds.preview.error.message", bundle: .module))
-        Snapshot.check(banner, named: "banner", variant, height: 100)
+        Snapshot.check(banner, named: "banner", variant, height: variant == .englishLargeText ? 300 : 100)
     }
 
     @Test(arguments: variants) func emptyState(_ variant: DSPreviewVariant) {
