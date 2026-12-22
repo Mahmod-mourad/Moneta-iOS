@@ -33,22 +33,39 @@ updated balance) and runs the `leaks` tool on the app process while it goes. Run
 
 (Sample 1 caught the app before it was ready.) Two earlier single runs gave 48 blocks and 1,536 bytes.
 
-What this does and does not say:
+Then the same run with malloc stack logging (`bash scripts/leaks-sample.sh stacks`), so each block has a call
+stack. Sample 3 of that run: 56 blocks, 2,624 bytes. Every root leak has a stack, and none of them has a Moneta
+frame at the point where the memory was taken:
 
-- The leaks are small: about 1.7 KB in 32-byte blocks, in short chains. No block names a Moneta type or a Swift
-  type, because the app was not run with malloc stack logging. **I could not tell whether they come from our code
-  or from system frameworks.** I did not claim "no leaks".
-- The count grew by about six blocks over the journey. That is not a growing leak of the kind that matters (a
-  screen kept alive on every visit), but it was not investigated further.
-- The retain-cycle risk that matters most is the long-lived `for await` loops that watch the network. A test
-  (`AccountsLifetimeTests`) cancels the watcher and checks that the feed is released and the view model is
-  freed. It fails if a retain cycle is added (checked by adding one). Only the Accounts home has this test.
-  The same loop in `TransactionsViewModel` and the session loop in `SessionViewModel` do not, yet.
+| Blocks | Taken by | What it is |
+|---|---|---|
+| about 50 | `NSBundle loadAndReturnError` called from `AXCodeItem loadWithStrategy` (UIAccessibility) | The system loading accessibility bundles into the app. It happens because XCUITest turns accessibility on. It grows with the screens visited, which is why the count rose during the journey. It does not happen in a normal run. |
+| 2 (80 bytes) | `NSSQLStoreMappingGenerator defaultMappingGenerator`, under SwiftData opening the transaction store | A Core Data singleton made once when the store opens. It does not grow. |
+| a few | system allocation with no frames from us | Not attributed any further. |
+
+So: nothing found that our code leaks, in this journey, in a debug build, with the tool I have. That is a narrower
+claim than "the app has no leaks". Code paths the journey does not visit were not sampled.
+
+The retain-cycle risk that matters most is the long-lived `for await` loops that watch the network or the session.
+Three tests (`AccountsLifetimeTests`, `TransactionsLifetimeTests`, `SessionLifetimeTests`) cancel the watcher and
+check that the feed is released and the view model is freed. Each fails if a retain cycle is added (checked by
+adding one to each).
+
+### Launch time (module 5b)
+
+`LaunchPerformanceUITests.testLaunchTime` (`TEST_RUNNER_MEASURE_PERF=1`): `XCTApplicationLaunchMetric`, 10 launches
+of the debug build to the sign-in screen. Average **3.12 s**, relative standard deviation 9.6%, range about 3.0 to
+3.8 s. A debug build with a separate debug dylib on a simulator is much slower than a release build on a phone, so
+this is a baseline to compare against, not a statement about how the app feels. It has not been compared with
+anything. No change was made because of it.
 
 ## What was not done
 
-- Instruments' Time Profiler, Allocations and SwiftUI templates were not run. `xctrace` can record the first
-  two from the command line, but the traces need a person to read them, and no profiling session was done.
-- No before and after: nothing was changed because of a profile. The only fixes in this module came from the
-  snapshot tests and are about layout, not speed.
-- No frame-hitch measurement, no launch-time measurement, no device.
+- No Time Profiler or Allocations trace of the app doing real work. `xctrace record --launch` works on the
+  simulator and I recorded one, but of an idle launch to the sign-in screen, which says nothing useful.
+  `xctrace record --attach` to the running app failed ("Cannot find process") for the simulator, so the traces
+  could not be taken while the UI test drove the app. A person can do it in Instruments by hand.
+- No before and after: nothing was changed because of a profile or a measurement.
+- No frame-hitch numbers. `XCTHitchMetric` ran on the long list but the result bundle holds no metric values on
+  the simulator, so there is nothing to report.
+- No device.
