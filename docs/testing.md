@@ -75,7 +75,7 @@ cd Packages/MonetaNetworking
 xcodebuild docbuild -scheme MonetaNetworking -destination 'generic/platform=macOS'
 ```
 
-`swift run MonetaNetworkingExample` runs the client against a stub server. It signs in with an expired
+`cd Examples/MonetaNetworkingExample && swift run` runs the client against a stub server. It signs in with an expired
 token, shows the client renewing it and replaying the request, then shows a 404 as `APIError.notFound`.
 It is not a test: it prints and does not assert. The behavior it shows is covered by `AuthHandlerTests`
 and `TokenStoreConcurrencyTests`.

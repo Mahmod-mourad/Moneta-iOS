@@ -1,5 +1,5 @@
 // Shows the client end to end with no server: a stub transport plays the bank.
-// Run it with: swift run MonetaNetworkingExample
+// Run it with: cd Examples/MonetaNetworkingExample && swift run
 import Foundation
 import MonetaNetworking
 import Synchronization
