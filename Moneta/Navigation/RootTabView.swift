@@ -28,13 +28,22 @@ struct RootTabView: View {
         .environment(\.layoutDirection, settings.layoutDirection)
     }
 
+    /// The sample loading and error screens are a design-system demo. They stay in debug builds.
+    @ViewBuilder private var sampleLinks: some View {
+        #if DEBUG
+        SampleStateLinks { router.push($0, on: .home) }
+        #else
+        EmptyView()
+        #endif
+    }
+
     @ViewBuilder
     private func content(for tab: AppTab) -> some View {
         switch tab {
         case .home:
             session.accounts.makeHome(
                 header: auth.makeProfileCard(),
-                footer: SampleStateLinks { router.push($0, on: .home) },
+                footer: sampleLinks,
                 onRefresh: { await auth.refreshProfile() }
             )
         case .transactions:

@@ -49,6 +49,7 @@ struct TransferReviewView: View {
                 .disabled(viewModel.isBusy)
                 .accessibilityIdentifier("transfer.edit")
             Button(role: .cancel) { viewModel.cancel() } label: { Text("transfers.review.cancel", bundle: .module) }
+                .foregroundStyle(DSColor.accent)
                 .frame(minHeight: DSTarget.minimum)
                 .disabled(viewModel.isBusy)
                 .accessibilityIdentifier("transfer.cancel")
@@ -57,7 +58,7 @@ struct TransferReviewView: View {
 
     private func row(_ key: LocalizedStringKey, _ value: some View) -> some View {
         LabeledContent {
-            value.multilineTextAlignment(.trailing)
+            value.multilineTextAlignment(.trailing).foregroundStyle(DSColor.textPrimary)
         } label: {
             Text(key, bundle: .module)
         }

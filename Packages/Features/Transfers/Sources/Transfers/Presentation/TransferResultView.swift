@@ -117,7 +117,7 @@ struct TransferReceiptCard: View {
 
     private func line(_ key: LocalizedStringKey, _ value: Text) -> some View {
         LabeledContent {
-            value
+            value.foregroundStyle(DSColor.textPrimary)
         } label: {
             Text(key, bundle: .module)
         }
