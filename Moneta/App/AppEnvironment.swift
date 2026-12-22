@@ -52,11 +52,10 @@ final class AppEnvironment {
         let leaving = session
         session = nil
         router.reset()
-        Task { [weak self, storage] in
-            await leaving?.erase()
+        let removal = SavedDataRemoval(storage: storage) { [weak self] in self?.session?.user.id }
+        Task {
             do {
-                // Read after the wait: someone may have signed in meanwhile.
-                try storage.removeAll(except: self?.session?.user.id)
+                try await removal.run { await leaving?.erase() }
             } catch {
                 AppLogger.make(category: "app").error("Saved data could not be removed at log out")
             }
