@@ -8,7 +8,7 @@ A network drop after "Send" can leave the app not knowing if the transfer exists
 
 ## Decision
 - The server prices a transfer first (`POST /transfer-quotes`): rate, fee, the amount that leaves the account. A quote is valid for five minutes, once, and only while the account balance does not change. The transfer then names its quote.
-- The app makes one `Idempotency-Key` (a UUID) when the person passes Face ID for a quote, and every retry of that confirmed transfer sends the same key. The key travels in a header and is never logged in a URL (the lookup uses a query, which the mock keeps out of its log line).
+- The app makes one `Idempotency-Key` (a UUID) when the person passes Face ID for a quote, and every retry of that confirmed transfer sends the same key. The key travels in a header. The lookup by key uses a query, so the mock's log line holds the path only, not the query.
 - The server remembers only successful creations, per user and key, for 24 hours, together with a hash of the request. The same key and body returns the same transfer (200, `Idempotent-Replayed: true`). The same key with another body is 422.
 - A 422 refusal moved no money, so it is not remembered. A 409 means the balance moved: the app gets a new quote, the person confirms again, and that is a new key.
 

@@ -19,7 +19,7 @@ A native iOS personal-finance app in the style of a European digital bank, built
 
 - Transfers: send money to an IBAN from any account, in any of the five currencies. The server prices it first (rate, fee, what leaves your account) and the review screen shows that price.
 - A transfer needs Face ID or the passcode for exactly the amount and recipient on the review screen. Without a passcode on the phone, transfers are refused. Editing a field while the prompt is open cancels the confirmation.
-- If the connection drops while sending, the app does not guess. It asks the server whether the transfer exists, by its key, and only sends again if the server never saw it. A transfer can never be sent twice with one confirmation. The state machine has a test for every state and event pair (180) against a hand-written table of 27 legal moves.
+- If the connection drops while sending, the app does not guess. It asks the server whether the transfer exists, by its key, and only sends again, with the same key, if the server never saw it. A retry after a lost answer does not create a second transfer, because the mock server de-duplicates by key. Killing the app while the outcome is unknown loses the key (see Known limitations). The state machine has a test for every state variant and event (180 pairs) against a hand-written table of 27 legal moves.
 - Declined, refused, price changed, still processing and "we do not know yet" each have their own screen.
 
 | Home | Transactions | Details |
@@ -145,5 +145,5 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - Transfers: the idempotency key lives in memory. If the app is killed while the outcome is unknown, the key is lost, and sending again makes a new transfer. The saved key would need the Keychain.
 - Transfers: the transfer routes exist only in the mock API. The mock keeps its data in memory, never prunes old transfers, and has no rate limit on transfers.
 - Transfers: the limit (5,000 EUR equivalent), the fee (0.5%, minimum 1.00, only across currencies) and the rates are made up.
-- Transfers: no Face ID or passcode set on the phone means no transfers.
+- Transfers: no device passcode set means no transfers. This is covered by a UI test with a stand-in, not by a unit test of the real device check.
 - Transfers: VoiceOver now hears screen changes and notices (added after review), but it has not been run on a device. The IBAN field is not forced left to right in Arabic. Largest text size, dark mode and landscape were not checked on the transfer screens.
