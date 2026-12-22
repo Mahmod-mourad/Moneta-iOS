@@ -220,7 +220,9 @@ extension TransfersUITests {
     // MARK: Arabic
 
     /// Switches to Arabic like a person would, fills the form, confirms, and waits for `element`.
-    private func arabicRun(mode: String, waitFor element: String, name: String, settle: TimeInterval = 0) {
+    private func arabicRun(
+        mode: String, waitFor element: String, name: String, label: String? = nil, settle: TimeInterval = 0
+    ) {
         let app = launch(mode: mode)
         app.tabBars.buttons["Settings"].tap()
         app.buttons["العربية"].tap()
@@ -236,13 +238,21 @@ extension TransfersUITests {
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10))
         app.buttons["transfer.confirm"].tap()
         XCTAssertTrue(app.descendants(matching: .any)[element].waitForExistence(timeout: 30), "No \(name)")
-        // The review screen has the confirm button before and after a price change, so it waits a moment.
+        // Several result screens share an identifier, so a state that matters also waits for its own words.
+        if let label { XCTAssertTrue(text(app, label).waitForExistence(timeout: 30), "No words for \(name)") }
+        // Screens cross-fade, and the review screen has the confirm button before and after a price change.
         if settle > 0 { Thread.sleep(forTimeInterval: settle) }
         shot(name)
     }
 
     func testPendingInArabic() {
-        arabicRun(mode: "stayPending", waitFor: "transfer.result", name: "04-pending-ar")
+        arabicRun(
+            mode: "stayPending",
+            waitFor: "transfer.result",
+            name: "04-pending-ar",
+            label: "قيد المعالجة",
+            settle: 1.5
+        )
     }
 
     func testUnknownOutcomeInArabic() {
@@ -250,7 +260,13 @@ extension TransfersUITests {
     }
 
     func testDeclinedInArabic() {
-        arabicRun(mode: "declined", waitFor: "transfer.new", name: "04-declined-ar")
+        arabicRun(
+            mode: "declined",
+            waitFor: "transfer.new",
+            name: "04-declined-ar",
+            label: "رفض البنك هذا التحويل",
+            settle: 1.5
+        )
     }
 
     func testAChangedPriceInArabic() {
