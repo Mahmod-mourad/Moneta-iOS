@@ -71,7 +71,6 @@ final class TransfersUITests: XCTestCase {
         shot("04-review-en-light")
         confirm(app)
         XCTAssertTrue(text(app, "being processed").waitForExistence(timeout: 10), "No pending state")
-        settledShot("04-pending-en-light")
         XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 20), "It never completed")
         settledShot("04-completed-en-light")
         XCTAssertTrue(homeBalance(app, contains: "4,720.35"), "Home still shows the old balance")
@@ -221,6 +220,17 @@ extension TransfersUITests {
         XCTAssertTrue(text(app, "Sending your transfer").waitForExistence(timeout: 10), "No sending state")
         shot("04-sending-en-light")
         XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 40), "It never completed")
+    }
+
+    /// A bank that never settles, so the pending screen stays put long enough for a clean picture.
+    func testPendingInEnglish() {
+        let app = launch(mode: "stayPending")
+        openTransfer(app)
+        fillAndReview(app)
+        confirm(app)
+        XCTAssertTrue(text(app, "being processed").waitForExistence(timeout: 25), "No pending state")
+        settledShot("04-pending-en-light")
+        XCTAssertFalse(text(app, "Transfer completed").exists, "It settled although the bank never settles")
     }
 
     // MARK: Arabic
