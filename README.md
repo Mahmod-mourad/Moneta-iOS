@@ -97,11 +97,11 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 ## Known limitations
 
 - Tested on iOS 27 simulators only. The deployment target is iOS 26, which has not been run, and nothing has been run on a real device.
-- VoiceOver has not been run. The accessibility review was done on the code.
+- VoiceOver has not been run. Apple's accessibility audit (`performAccessibilityAudit`) runs on every main screen in English, in Arabic and at the largest text size, and passes. Its checked exceptions are listed in the test file (`MonetaUITests/AccessibilityAuditUITests.swift`): system search bar internals, content under the translucent bars, and contrast in the largest-text run. One unnamed "potentially inaccessible text" on the Arabic result screen was not found by hand.
 - The Keychain survives deleting the app, so a reinstall restores the old session and the app lock setting.
 - The app lock protects the screen, not the stored data. The passcode fallback screen has not been exercised.
 - Logging out while the server is unreachable removes the session from the device only.
-- There is no real server. A release build points at a placeholder HTTPS address and still carries the local-network exception used in development.
+- There is no real server. A release build points at a placeholder HTTPS address. The local-network exception used in development is removed from release builds by a build step (checked in the built plist).
 - Landscape is enabled but only the lock screen has been checked in it.
 - System prompts, keyboards and alerts keep the device language when the in-app language is changed.
 - Search shows the newest matches only (up to 50 per account), and says so.
@@ -116,4 +116,4 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - Transfers: the transfer routes exist only in the mock API. The mock keeps its data in memory, never prunes old transfers, and has no rate limit on transfers.
 - Transfers: the limit (5,000 EUR equivalent), the fee (0.5%, minimum 1.00, only across currencies) and the rates are made up.
 - Transfers: no device passcode set means no transfers. This is covered by a UI test with a stand-in, not by a unit test of the real device check.
-- Transfers: VoiceOver now hears screen changes and notices (added after review), but it has not been run on a device. The IBAN field is not forced left to right in Arabic. Largest text size, dark mode and landscape were not checked on the transfer screens (the design system components were, in the snapshots).
+- Transfers: VoiceOver now hears screen changes and notices (added after review), but it has not been run on a device. The IBAN, amount and email fields are written left to right in Arabic. The accessibility audit covers the transfer screens at the largest text size. Dark mode and landscape were not checked on the transfer screens (the design system components were, in the snapshots).

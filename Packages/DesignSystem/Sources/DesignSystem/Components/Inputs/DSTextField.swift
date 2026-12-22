@@ -54,8 +54,6 @@ public struct DSTextField: View {
                 Label { error } icon: { Image(systemName: "exclamationmark.circle.fill") }
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.danger)
-                    // The same words are already the hint of the field. Reading both is noise.
-                    .accessibilityHidden(true)
             }
         }
         .onChange(of: scenePhase) { _, phase in

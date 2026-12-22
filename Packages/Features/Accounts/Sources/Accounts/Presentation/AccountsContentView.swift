@@ -22,6 +22,8 @@ struct AccountsContentView: View {
                 Text("accounts.updated \(overview.updatedAt, format: .relative(presentation: .named))", bundle: .module)
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.textSecondary)
+                    // The time text changes every few seconds. Let it grow in height, never cut it.
+                    .fixedSize(horizontal: false, vertical: true)
             }
         } else if viewModel.failure != nil {
             ErrorStateView(
