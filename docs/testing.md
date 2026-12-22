@@ -37,7 +37,7 @@ Measured on 2026-12-22, iPhone 18 Pro simulator on iOS 27.2, Debug build, line c
 | Transfers | 51.8% | 98.2% | 89 |
 | Settings | 16.8% | 100.0% | 8 |
 
-Not measured: the `Moneta` app target (composition root, 25 unit tests) and the UI test run.
+Not measured: the `Moneta` app target (composition root, 37 unit test cases from 25 test functions) and the UI test run.
 
 ### What the low numbers are
 
