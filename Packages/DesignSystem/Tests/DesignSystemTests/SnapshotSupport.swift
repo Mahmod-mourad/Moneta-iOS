@@ -16,8 +16,9 @@ enum Snapshot {
     /// A channel counts as different only when it moves by more than this (out of 255), so
     /// anti-aliasing noise does not fail a test.
     private static let channelTolerance = 2
-    /// The share of pixels that may differ. A moved or recolored element is far above this.
-    private static let pixelTolerance = 0.001
+    /// The share of pixels that may differ. The renderer gives identical pictures run after run, so this
+    /// is small: changing one digit of "4,820.35" moves 0.1% to 0.35% of a picture and must fail.
+    private static let pixelTolerance = 0.0002
     private static let width: CGFloat = 360
 
     static func check(
@@ -72,7 +73,11 @@ enum Snapshot {
         do {
             let folder = url.deletingLastPathComponent()
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try #require(image.pngData()).write(to: url)
+            guard let data = image.pngData() else {
+                Issue.record("Could not make a PNG of \(label)", sourceLocation: sourceLocation)
+                return
+            }
+            try data.write(to: url)
             Issue.record("Recorded \(label). Turn recording off and run again.", sourceLocation: sourceLocation)
         } catch {
             Issue.record("Could not save \(label): \(error)", sourceLocation: sourceLocation)

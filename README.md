@@ -1,6 +1,6 @@
 # Moneta
 
-A native iOS banking app in the style of a European digital bank, built with Swift 6 and SwiftUI: accounts, transactions, and money transfers with Face ID.
+A demo iOS app in the style of a digital bank (mock data only), built with Swift 6 and SwiftUI: accounts, transactions, and money transfers with Face ID.
 
 [![iOS CI](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml/badge.svg)](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml) The workflow has never run yet, so this badge shows no status until it does.
 
@@ -84,7 +84,7 @@ Memory is the difference, about a fifth less. The CPU time gap is within run-to-
 
 You need Xcode 27.2, XcodeGen and Node 26.
 
-1. Start the mock API (the separate `Moneta-Mock-API` project): `npm start`. It listens on `http://127.0.0.1:3000`.
+1. Clone the separate `Moneta-Mock-API` project next to this one and start it: `npm ci && npm start` (its 101 tests are in that repository). It listens on `http://127.0.0.1:3000`.
 2. `xcodegen generate`, open `Moneta.xcodeproj`, run on an iOS 27 simulator.
 3. Sign in with `demo@moneta.test` / `moneta-demo-pass` (mock account).
 
@@ -108,7 +108,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - A filter or a sort may first download the whole history.
 - Exchange rates are fixed demo values.
 - Offline banners and new error banners are not announced to VoiceOver.
-- CI: GitHub Actions workflows for the app and for the mock API are written (`.github/workflows/`), but they have never run. The runner image may not have Xcode 27.2 yet, so the first run may fail on the Xcode step.
+- CI: the app workflow (`.github/workflows/ios.yml`) and the mock API's own workflow (in the `Moneta-Mock-API` repository) are written, but neither has ever run. The runner image may not have Xcode 27.2 yet, so the first run may fail on the Xcode step.
 - No TestFlight or App Store build, because there is no paid Apple Developer membership. [docs/release.md](docs/release.md) says what is missing.
 - The component snapshots match only on the iPhone 18 Pro simulator with iOS 27.2. `DSTextField` and the loading spinners are not in them.
 - Transfers: Face ID is checked on the phone only. The mock server accepts any signed-in request, so the app is the only gate. A real bank would bind the confirmation to a key in the Secure Enclave and check it on the server. The link between what you confirm and what is sent is enforced by the app's types and tests, not by a cryptographic signature.

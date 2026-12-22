@@ -16,6 +16,7 @@ Frame hitches were not measured.
 | Peak memory | 97 MB | 124 MB |
 | CPU time | 3.52 s | 3.61 s |
 
+The raw results are not stored in the repository: run `ScrollPerformanceUITests` to produce them again.
 Memory is the difference, about a fifth less. The CPU gap is inside run-to-run noise. This is why the long
 list is UIKit ([ADR 011](adr/011-uikit-transaction-list.md)).
 

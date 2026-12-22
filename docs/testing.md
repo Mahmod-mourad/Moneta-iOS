@@ -31,8 +31,8 @@ Measured on 2026-12-22, iPhone 18 Pro simulator on iOS 27.2, Debug build, line c
 | DesignSystem | 6.8% | 6.8% | 18 (11 before the snapshots) |
 | MonetaNetworking | 98.0% | 98.0% | 146 |
 | NetworkingBridge | 100.0% | 100.0% | 4 |
-| Auth | 41.5% | 73.4% | 179 (182 after this table) |
-| Accounts | 46.6% | 96.5% | 23 |
+| Auth | 41.5% | 73.4% | 182 (179 when the coverage was measured) |
+| Accounts | 46.6% | 96.5% | 24 (23 when the coverage was measured) |
 | Transactions | 37.1% | 97.5% | 40 |
 | Transfers | 51.8% | 98.2% | 89 |
 | Settings | 16.8% | 100.0% | 8 |

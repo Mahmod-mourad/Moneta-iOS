@@ -14,7 +14,7 @@ struct DeviceOwnerCheckTests {
     ) -> (check: @Sendable (String) async -> DeviceOwnerCheck, owner: FakeDeviceOwner) {
         let owner = FakeDeviceOwner(availability: availability, result: result)
         let module = AuthModule(configuration: AuthConfiguration(
-            baseURL: URL(string: "https://bank.example")!,
+            baseURL: URL(filePath: "/"),
             keychain: InMemoryKeychain(),
             transport: FakeBank(),
             deviceOwner: owner

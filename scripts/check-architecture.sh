@@ -15,7 +15,7 @@
 #                     nonisolated(unsafe) without a "justified:" comment on the same line.
 #   AI frameworks     FoundationModels, CoreML, NaturalLanguage, CreateML only in a Data/ layer
 #                     (a provider adapter), never in Domain, Service or Presentation.
-#   MonetaNetworking  no SwiftUI, UIKit or SwiftData imports (it must stay a reusable SDK-style package).
+#   MonetaNetworking  no SwiftUI, UIKit, SwiftData, Security, Core, DesignSystem or feature imports (it must stay a reusable SDK-style package).
 #   Everywhere        no hard-coded API key or token literal outside tests.
 #   Packages          one .library product per feature (one public entry point); Core, DesignSystem
 #                     and MonetaNetworking never depend on Features, and one feature never depends on
@@ -97,8 +97,8 @@ while IFS= read -r f; do
         "the data layer must not import UI frameworks"
       ;;
     networking)
-      scan "$f" '^[[:space:]]*import[[:space:]]+(SwiftUI|UIKit|SwiftData)\b' \
-        "MonetaNetworking must stay UI-free and persistence-free (rule: reusable SDK-style package)"
+      scan "$f" '^[[:space:]]*import[[:space:]]+(SwiftUI|UIKit|SwiftData|Core|DesignSystem|Security|Auth|Accounts|Transactions|Transfers|Settings)\b' \
+        "MonetaNetworking must stay UI-free, persistence-free and independent of the app (rule: reusable SDK-style package)"
       ;;
   esac
 

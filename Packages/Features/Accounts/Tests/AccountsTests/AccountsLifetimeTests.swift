@@ -34,7 +34,9 @@ private struct EmptyRepository: AccountsRepository {
 /// keep the view model alive.
 @MainActor
 struct AccountsLifetimeTests {
-    @Test func cancellingTheWatcherStopsListeningAndReleasesTheViewModel() async {
+    // The time limit turns "the watcher ignores cancellation" into a failure instead of a hang.
+    @Test(.timeLimit(.minutes(1)))
+    func cancellingTheWatcherStopsListeningAndReleasesTheViewModel() async {
         let connectivity = EndlessConnectivity()
         weak var released: AccountsHomeViewModel?
         var watcher: Task<Void, Never>?

@@ -12,8 +12,10 @@ right-to-left layout. We want a failing test when a component's picture changes 
 - Each component is drawn with SwiftUI's own `ImageRenderer` in four variants (English, Arabic dark,
   Arabic light, English at the largest text size) and compared with a PNG saved in the repository.
 - A small helper in the test target (`Snapshot`) does the comparing. A channel may differ by 2 out of
-  255, and up to 0.1% of the pixels may differ. A radius change from 20 to 4 on one card moved 0.9% of
-  the pixels and failed. Breaking the right-to-left direction failed 8 pictures.
+  255, and up to 0.02% of the pixels may differ (the renderer gives identical pictures run after run). A radius
+  change from 20 to 4 on one card moved 0.9% of the pixels and failed. Changing one digit of an amount moved
+  0.1% to 0.35% and failed. Breaking the right-to-left direction failed 8 pictures. The first limit was 0.1%,
+  and a review showed the one-digit change was only just over it, so it was tightened.
 - Recording is a switch (`TEST_RUNNER_RECORD_SNAPSHOTS=1`). A run that records always reports an issue,
   so it cannot be left on.
 - A picture that is one flat color fails. This is a guard, not a nicety: see below.

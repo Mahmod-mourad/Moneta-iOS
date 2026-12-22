@@ -16,8 +16,8 @@ Developer membership. See [docs/release.md](docs/release.md). The version below 
 ### Quality
 - 556 package tests, 25 app unit tests, UI tests for the full journey in English and Arabic, and 28 component
   snapshots. 101 tests in the mock API.
-- Fastlane lanes (`test`, `ui`, `packages`, `documentation`, `build`). GitHub Actions workflows for the app and
-  the mock API, written but not yet run on GitHub.
+- Fastlane lanes (`test`, `ui`, `packages`, `documentation`, `build`). GitHub Actions workflows for the app (this
+  repository) and for the mock API (its own repository), both written and neither run on GitHub yet.
 - `MonetaNetworking` has a DocC catalog and a runnable example.
 - App icon, launch color, privacy manifest, version bound to one build setting.
 
