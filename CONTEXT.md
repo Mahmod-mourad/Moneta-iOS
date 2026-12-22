@@ -19,6 +19,15 @@ One movement of money on one `Account`, with an amount (positive in, negative ou
 **Transfer**
 Moving money from one `Account` to another, or to a recipient. Produces two `Transaction`s, one out and one in. Needs the person's explicit confirmation.
 
+**Quote**
+The server's price for one transfer: the rate, the fee and the amount that leaves the account. It lasts five minutes, works once, and only while the account balance stays the same. What the person sees and confirms is this quote.
+
+**Idempotency key**
+A random id made once when the person confirms a quote. Every retry of that confirmed transfer sends the same key, so the server can tell "the same transfer again" from "a new transfer" and never moves money twice. A new confirmation makes a new key.
+
+**Outcome unknown**
+The state after a transfer request whose answer was lost. The transfer may or may not exist. The app asks the server by key before it sends anything again, and the form stays locked until it knows.
+
 **Budget**
 A spending limit for one `Category` over a period (for example 200 EUR for Groceries in December). Compared with the sum of that category's `Transaction`s.
 

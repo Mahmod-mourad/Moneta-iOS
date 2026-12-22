@@ -17,7 +17,10 @@ A native iOS personal-finance app in the style of a European digital bank, built
 - Saved accounts and transactions show first and are refreshed in the background. They are removed when you log out. After an expired session they stay on the device until the next sign-in.
 - The long list is a UIKit `UICollectionView` inside SwiftUI. An IBAN checksum validator is written in Objective-C (not used on a screen yet).
 
-The Transfer tab is still a placeholder.
+- Transfers: send money to an IBAN from any account, in any of the five currencies. The server prices it first (rate, fee, what leaves your account) and the review screen shows that price.
+- A transfer needs Face ID or the passcode for exactly the amount and recipient on the review screen. Without a passcode on the phone, transfers are refused. Editing a field while the prompt is open cancels the confirmation.
+- If the connection drops while sending, the app does not guess. It asks the server whether the transfer exists, by its key, and only sends again if the server never saw it. A transfer can never be sent twice with one confirmation. The state machine has a test for every state and event pair (180) against a hand-written table of 27 legal moves.
+- Declined, refused, price changed, still processing and "we do not know yet" each have their own screen.
 
 | Home | Transactions | Details |
 |---|---|---|
@@ -34,6 +37,18 @@ The Transfer tab is still a placeholder.
 | Offline, Transactions | Offline, Home | Server unreachable |
 |---|---|---|
 | ![Offline](docs/screenshots/03-transactions-offline-en-light.png) | ![Offline Home](docs/screenshots/03-home-offline-en-light.png) | ![Unreachable](docs/screenshots/03-transactions-unreachable-en-light.png) |
+
+| Review | Processing | Completed |
+|---|---|---|
+| ![Review](docs/screenshots/04-review-en-light.png) | ![Pending](docs/screenshots/04-pending-en-light.png) | ![Completed](docs/screenshots/04-completed-en-light.png) |
+
+| Price changed | Declined | Outcome unknown |
+|---|---|---|
+| ![Conflict](docs/screenshots/04-conflict-en-light.png) | ![Declined](docs/screenshots/04-declined-en-light.png) | ![Unknown](docs/screenshots/04-unknown-en-light.png) |
+
+| Review (Arabic) | Result (Arabic) |
+|---|---|
+| ![Review in Arabic](docs/screenshots/04-review-ar.png) | ![Result in Arabic](docs/screenshots/04-result-ar.png) |
 
 The screenshots come from the UI tests, which run against a built-in stand-in server, so rows like "Shop 1" are generated. The sample-state buttons at the bottom of Home are leftovers from module 1. The offline shots use a stand-in connectivity signal, so they show how the screens react to it, not the system network monitor itself.
 
@@ -76,6 +91,7 @@ The failing states of the app lock and Log out are in `docs/screenshots/` too (`
 | `Packages/NetworkingBridge` | Turns networking errors into app errors |
 | `Packages/Features/Accounts` | Accounts and the total |
 | `Packages/Features/Transactions` | Transaction list, search, filters, details |
+| `Packages/Features/Transfers` | Transfer form, review, Face ID confirmation, sending, status |
 | `Packages/Features/Auth` | Sign-in, session, app lock |
 | `Packages/Features/Settings` | Language |
 
@@ -106,6 +122,9 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - [011 UIKit transaction list](docs/adr/011-uikit-transaction-list.md)
 - [012 Objective-C IBAN validator](docs/adr/012-objective-c-iban-validator.md)
 - [013 Error mapping and session client](docs/adr/013-networking-bridge-and-session-client.md)
+- [014 Transfer state machine](docs/adr/014-transfer-state-machine.md)
+- [015 Idempotency key per confirmed quote](docs/adr/015-idempotency-and-quotes.md)
+- [016 Unknown outcome](docs/adr/016-unknown-outcome.md)
 
 ## Known limitations
 
@@ -122,3 +141,9 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - Exchange rates are fixed demo values.
 - Offline banners and new error banners are not announced to VoiceOver.
 - No CI yet.
+- Transfers: Face ID is checked on the phone only. The mock server accepts any signed-in request, so the app is the only gate. A real bank would bind the confirmation to a key in the Secure Enclave and check it on the server. The link between what you confirm and what is sent is enforced by the app's types and tests, not by a cryptographic signature.
+- Transfers: the idempotency key lives in memory. If the app is killed while the outcome is unknown, the key is lost, and sending again makes a new transfer. The saved key would need the Keychain.
+- Transfers: the transfer routes exist only in the mock API. The mock keeps its data in memory, never prunes old transfers, and has no rate limit on transfers.
+- Transfers: the limit (5,000 EUR equivalent), the fee (0.5%, minimum 1.00, only across currencies) and the rates are made up.
+- Transfers: no Face ID or passcode set on the phone means no transfers.
+- Transfers: VoiceOver now hears screen changes and notices (added after review), but it has not been run on a device. The IBAN field is not forced left to right in Arabic. Largest text size, dark mode and landscape were not checked on the transfer screens.

@@ -19,3 +19,8 @@ A timeout, a dropped connection, a 5xx or a body the app cannot read after `POST
 ## Consequences
 - Easier: every ambiguous case ends in a known state or an honest "we do not know yet" with one action.
 - Harder: the manual check needs the mock's `lost_response` switch. Airplane mode cannot cut off a server on `localhost`.
+
+## Changed after review
+- A resend can fail too, and the first request may still be running on the server. So on the resend only a refusal that names this request ends the question. "Not sent" (a 429 or an expired session) and a 409 are treated as unknown, and the same key stays. Otherwise a slow first request could commit while the person confirms again with a new key and pays twice.
+- A lookup result is adopted only if its amount and IBAN match the confirmed transfer.
+- A cancelled request counts as an unknown outcome, never as "not sent".
