@@ -22,4 +22,5 @@ over rows when it reads them (the list, filters, details and search results). Lo
 
 The choice stays on this device only. Server search still matches the server's category, so searching for
 the new name does not find the row unless the text also matches something else. A damaged file is logged
-and ignored, and the choices in it are lost.
+and ignored, and the choices in it are lost. A file that only cannot be read at the moment is
+kept: saving fails with a message instead of overwriting it.

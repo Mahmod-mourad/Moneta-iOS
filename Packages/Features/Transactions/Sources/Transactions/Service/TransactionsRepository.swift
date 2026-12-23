@@ -5,6 +5,8 @@ struct FeedSnapshot: Equatable, Sendable {
     /// Newest first, with no holes.
     let rows: [Transaction]
     let hasMore: Bool
+    /// The booking time of the newest row the app had to skip. A total that reaches it is too small.
+    var newestUnreadable: Date?
 }
 
 /// What the use cases need from storage and the server. Server calls throw `AppError` or

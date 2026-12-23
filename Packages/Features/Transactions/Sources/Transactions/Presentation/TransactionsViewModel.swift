@@ -181,3 +181,29 @@ final class TransactionsViewModel {
         accounts.first { $0.id == id }?.name
     }
 }
+
+/// The details of one row.
+extension TransactionsViewModel {
+    /// Also a row that the filter hides, so that its details stay open when a change filters it out.
+    func transaction(_ id: String) -> Transaction? {
+        let shown = trimmedQuery.isEmpty ? feed?.rows : search?.rows
+        return (shown ?? []).first { $0.id == id } ?? feed?.rows.first { $0.id == id }
+    }
+
+    /// Shows a category that was saved, in the list and in the search results, without the server.
+    func show(category: String, for id: String) {
+        func changed(_ rows: [Transaction]) -> [Transaction] {
+            rows.map { $0.id == id ? $0.with(category: category) : $0 }
+        }
+        if let feed {
+            self.feed = FeedSnapshot(
+                rows: changed(feed.rows), hasMore: feed.hasMore, newestUnreadable: feed.newestUnreadable
+            )
+        }
+        if let search {
+            self.search = SearchResult(
+                rows: changed(search.rows), savedOnly: search.savedOnly, truncated: search.truncated
+            )
+        }
+    }
+}

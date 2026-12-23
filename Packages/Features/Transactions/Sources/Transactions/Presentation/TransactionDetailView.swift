@@ -1,9 +1,11 @@
 import DesignSystem
 import SwiftUI
 
-struct TransactionDetailView: View {
+struct TransactionDetailView<Accessory: View>: View {
     let transaction: Transaction
     let accountName: String?
+    /// Scrolls with the details, so that large text can never push its buttons off the screen.
+    @ViewBuilder let accessory: Accessory
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -25,6 +27,11 @@ struct TransactionDetailView: View {
                     line("transactions.detail.account", Text(verbatim: accountName))
                 }
                 line("transactions.detail.reference", Text(verbatim: transaction.id))
+            }
+            Section {
+                accessory
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
         }
     }

@@ -119,6 +119,34 @@ struct TransactionsViewModelTests {
         #expect(viewModel.failure == .offline)
     }
 
+    @Test func anAcceptedCategoryShowsInTheListAndInOpenSearchResults() async {
+        let viewModel = viewModel()
+        await viewModel.load()
+        viewModel.query = "co"
+        let search = Task { await viewModel.runSearch() }
+        await waitForSearch("co")
+        repository.answer("co", with: [row("new", at: 2), row("found", at: 0)])
+        await search.value
+
+        viewModel.show(category: "Rent", for: "new")
+        viewModel.show(category: "Health", for: "found")
+        #expect(viewModel.rows.map(\.category) == ["Rent", "Health"])
+        #expect(viewModel.transaction("found")?.category == "Health")
+        viewModel.query = ""
+        #expect(viewModel.rows.first?.category == "Rent")
+    }
+
+    /// Opened from a filtered list, the details must not turn into "not found" after accepting.
+    @Test func detailsStayWhenTheNewCategoryIsFilteredOut() async {
+        let viewModel = viewModel()
+        await viewModel.load()
+        viewModel.filter.categories = ["Dining"]
+        viewModel.show(category: "Rent", for: "new")
+        #expect(viewModel.rows.isEmpty)
+        #expect(viewModel.transaction("new")?.category == "Rent")
+        #expect(viewModel.transaction("nobody") == nil)
+    }
+
     @Test func aLateAnswerToAnOlderQueryIsDropped() async {
         let viewModel = viewModel()
         viewModel.query = "co"

@@ -11,9 +11,11 @@ struct SetCategoryUseCase: Sendable {
     static let longestName = 40
     let repository: any CategorySaving
 
-    func execute(_ category: String, for transactionID: String) async throws {
+    /// Returns the name as it was saved.
+    func execute(_ category: String, for transactionID: String) async throws -> String {
         let name = category.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name.count <= Self.longestName else { throw AppError.unknown }
         try await repository.setCategory(name, for: transactionID)
+        return name
     }
 }

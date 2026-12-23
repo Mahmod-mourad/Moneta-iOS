@@ -22,10 +22,11 @@ struct CachedTransactionsRepository: TransactionsRepository, CategorySaving {
     func cached() async -> FeedSnapshot {
         do {
             guard let store = await store.value else { return FeedSnapshot(rows: [], hasMore: false) }
-            let windows = try await store.windows()
+            let (rows, windows) = try await store.contents()
             return FeedSnapshot(
-                rows: await withAcceptedCategories(Feed.visible(try await store.rows(), windows)),
-                hasMore: windows.contains { !$0.reachedEnd }
+                rows: await withAcceptedCategories(Feed.visible(rows, windows)),
+                hasMore: windows.contains { !$0.reachedEnd },
+                newestUnreadable: windows.compactMap(\.newestUnreadable).max()
             )
         } catch {
             logger.error("The saved transactions could not be read")
@@ -116,8 +117,17 @@ struct CachedTransactionsRepository: TransactionsRepository, CategorySaving {
         } catch {
             throw APIErrorMapping.translate(error)
         }
-        let items = dto.items.compactMap(TransactionMapper.transaction(from:))
-        if items.count < dto.items.count { logger.error("A transaction could not be read and was skipped") }
-        return TransactionPage(items: items, nextCursor: dto.nextCursor)
+        var items: [Transaction] = []
+        var unreadable: [Date] = []
+        for item in dto.items {
+            // Without cents it could not be saved either.
+            if let row = TransactionMapper.transaction(from: item), row.amount.minorUnits != nil {
+                items.append(row)
+            } else {
+                unreadable.append(TransactionMapper.bookedAt(ofUnreadable: item))
+            }
+        }
+        if !unreadable.isEmpty { logger.error("A transaction could not be read and was skipped") }
+        return TransactionPage(items: items, nextCursor: dto.nextCursor, newestUnreadable: unreadable.max())
     }
 }

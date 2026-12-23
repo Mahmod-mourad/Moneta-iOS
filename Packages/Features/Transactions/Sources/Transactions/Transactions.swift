@@ -61,9 +61,10 @@ public final class TransactionsModule {
     public func makeDetail(
         id: String, @ViewBuilder accessory: (TransactionsHistoryRow) -> some View
     ) -> some View {
-        if let row = list.rows.first(where: { $0.id == id }) {
-            TransactionDetailView(transaction: row, accountName: list.accountName(row.accountID))
-                .safeAreaInset(edge: .bottom) { accessory(TransactionsHistoryRow(row)) }
+        if let row = list.transaction(id) {
+            TransactionDetailView(transaction: row, accountName: list.accountName(row.accountID)) {
+                accessory(TransactionsHistoryRow(row))
+            }
         } else {
             EmptyStateView(
                 systemImage: "questionmark.circle",
@@ -85,8 +86,7 @@ public final class TransactionsModule {
 
     /// Keeps the category the person accepted, on this device, and shows it in the list.
     public func setCategory(_ category: String, for transactionID: String) async throws {
-        try await saveCategory.execute(category, for: transactionID)
-        await list.load()
+        list.show(category: try await saveCategory.execute(category, for: transactionID), for: transactionID)
     }
 
     /// Removes what this feature saved, before the person's folder is deleted.

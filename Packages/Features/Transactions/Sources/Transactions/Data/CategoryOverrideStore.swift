@@ -12,15 +12,26 @@ actor CategoryOverrideStore {
         self.url = url
     }
 
+    /// Empty when the file cannot be read now, for example while the phone is locked.
     func all() -> [String: String] {
+        do {
+            return try load()
+        } catch {
+            AppLogger.make(category: "transactions").error("The accepted categories could not be read")
+            return [:]
+        }
+    }
+
+    private func load() throws -> [String: String] {
         if let saved { return saved }
-        let loaded = read()
+        let loaded = try read()
         saved = loaded
         return loaded
     }
 
+    /// Throws when the file cannot be read, because writing would lose the choices in it.
     func set(_ category: String, for transactionID: String) throws {
-        var changed = all()
+        var changed = try load()
         changed[transactionID] = category
         if let url {
             try FileManager.default.createDirectory(
@@ -36,12 +47,13 @@ actor CategoryOverrideStore {
         if let url { try? FileManager.default.removeItem(at: url) }
     }
 
-    private func read() -> [String: String] {
+    private func read() throws -> [String: String] {
         guard let url, FileManager.default.fileExists(atPath: url.path) else { return [:] }
+        let data = try Data(contentsOf: url)
         do {
-            return try JSONDecoder().decode([String: String].self, from: Data(contentsOf: url))
+            return try JSONDecoder().decode([String: String].self, from: data)
         } catch {
-            AppLogger.make(category: "transactions").error("The accepted categories could not be read")
+            AppLogger.make(category: "transactions").error("The accepted categories were damaged and are reset")
             return [:]
         }
     }

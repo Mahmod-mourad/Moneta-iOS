@@ -66,6 +66,18 @@ struct FeedTests {
         #expect(Feed.windowsToPage([done]).isEmpty)
     }
 
+    @Test func aSkippedRowIsRememberedAcrossPagesAndRefreshes() {
+        let skipped = row("", at: 7).bookedAt
+        let older = TransactionPage(items: [], nextCursor: "x", newestUnreadable: row("", at: 0).bookedAt)
+        var marked = window
+        marked.newestUnreadable = skipped
+        #expect(Feed.appending(older, to: marked).window.newestUnreadable == skipped)
+        let refreshed = Feed.refreshing(
+            accountID: "a", window: marked, saved: [row("8", at: 8)], with: page([row("8", at: 8)])
+        )
+        #expect(refreshed.window.newestUnreadable == skipped)
+    }
+
     @Test func groupsByTheDayInThePersonsTimeZone() throws {
         var dubai = Calendar(identifier: .gregorian)
         dubai.timeZone = try #require(TimeZone(identifier: "Asia/Dubai"))

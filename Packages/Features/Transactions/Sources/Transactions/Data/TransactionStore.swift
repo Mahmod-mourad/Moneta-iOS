@@ -16,6 +16,11 @@ actor TransactionStore {
         try modelContext.fetch(FetchDescriptor<FeedWindowRecord>()).map(\.window)
     }
 
+    /// Both in one call, so that a refresh in between cannot pair old windows with new rows.
+    func contents() throws -> (rows: [Transaction], windows: [FeedWindow]) {
+        try (rows(), windows())
+    }
+
     /// Takes in a freshly fetched first page. Reading and writing happen in one actor call, so
     /// nothing can change the window in between.
     func refresh(accountID: String, with page: TransactionPage) throws {

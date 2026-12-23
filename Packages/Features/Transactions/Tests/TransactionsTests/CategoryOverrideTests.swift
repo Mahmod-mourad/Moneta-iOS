@@ -54,6 +54,25 @@ struct CategoryOverrideTests {
         #expect(categories(await repository.cached()) == ["Groceries"])
     }
 
+    /// Reading can fail for a while, for example on a locked phone. Writing then would lose the choices.
+    @Test func aFileThatCannotBeReadNowIsNotOverwritten() async throws {
+        let file = folder.appending(path: "overrides.json")
+        let aside = folder.appending(path: "aside.json")
+        try await CategoryOverrideStore(url: file).set("Rent", for: "old")
+        try FileManager.default.moveItem(at: file, to: aside)
+        // A folder in its place exists but cannot be read as a file.
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+
+        let store = CategoryOverrideStore(url: file)
+        #expect(await store.all().isEmpty)
+        await #expect(throws: (any Error).self) { try await store.set("Dining", for: "new") }
+
+        try FileManager.default.removeItem(at: file)
+        try FileManager.default.moveItem(at: aside, to: file)
+        try await store.set("Dining", for: "new")
+        #expect(await CategoryOverrideStore(url: file).all() == ["old": "Rent", "new": "Dining"])
+    }
+
     @Test(arguments: ["", "   ", String(repeating: "x", count: 41)])
     func aCategoryThatIsBlankOrTooLongIsRefused(name: String) async {
         let useCase = SetCategoryUseCase(repository: repository())

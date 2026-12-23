@@ -49,15 +49,20 @@ final class FeedWindowRecord {
     var accountID: String
     var nextCursor: String?
     var oldestBookedAt: Date?
+    var newestUnreadable: Date?
 
     init(_ window: FeedWindow) {
         accountID = window.accountID
         nextCursor = window.nextCursor
         oldestBookedAt = window.oldestBookedAt
+        newestUnreadable = window.newestUnreadable
     }
 
     var window: FeedWindow {
-        FeedWindow(accountID: accountID, nextCursor: nextCursor, oldestBookedAt: oldestBookedAt)
+        FeedWindow(
+            accountID: accountID, nextCursor: nextCursor, oldestBookedAt: oldestBookedAt,
+            newestUnreadable: newestUnreadable
+        )
     }
 }
 
