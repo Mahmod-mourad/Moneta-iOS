@@ -26,16 +26,18 @@ struct ModelFallbackTests {
         return try await useCase.execute(question)
     }
 
-    private func usedModel(_ outcome: AskOutcome) -> Bool? {
-        if case let .answer(answer) = outcome { answer.usedModel } else { nil }
+    private func answer(_ outcome: AskOutcome) -> SpendingAnswer? {
+        if case let .answer(answer) = outcome { answer } else { nil }
     }
 
     @Test func theRulesAnswerFirst() async throws {
-        #expect(usedModel(try await outcome("how much did I spend", ScriptedModel())) == false)
+        let found = answer(try await outcome("how much did I spend", ScriptedModel()))
+        #expect(found?.usedModel == false)
     }
 
     @Test func theModelReadsWhatTheRulesCannot() async throws {
-        #expect(usedModel(try await outcome("what did my flat cost me", ScriptedModel())) == true)
+        let found = answer(try await outcome("what did my flat cost me", ScriptedModel()))
+        #expect(found?.usedModel == true)
     }
 
     @Test(arguments: [

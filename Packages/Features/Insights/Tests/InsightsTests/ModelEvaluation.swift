@@ -43,7 +43,8 @@ struct ModelEvaluation {
             let isRight = proposal?.categories == expected
             right += isRight ? 1 : 0
             let time = Date().timeIntervalSince(start).formatted(.number.precision(.fractionLength(2)))
-            print("EVAL \(isRight ? "ok  " : "MISS") \(time)s \(question) -> \(proposal?.categories.joined() ?? "none")")
+            let got = proposal?.categories.joined() ?? "none"
+            print("EVAL \(isRight ? "ok  " : "MISS") \(time)s \(question) -> \(got)")
         }
         print("EVAL total \(name) \(right)/\(cases.count)")
     }
