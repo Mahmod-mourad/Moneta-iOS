@@ -4,7 +4,7 @@ A demo iOS app in the style of a digital bank (mock data only), built with Swift
 
 [![iOS CI](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml/badge.svg)](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml) It covers lint, size and architecture only, not the tests.
 
-**Status:** a portfolio project. All data is mock data. There are no real bank connections or payments, and nothing has been released (see [docs/release.md](docs/release.md)).
+**Status:** a portfolio project. All data is mock data. There are no real bank connections or payments, and there is no installable release: v1.0.0 is a source release on GitHub (see [docs/release.md](docs/release.md)).
 
 **Demo (36 seconds):** sign in, search transactions, send a transfer, see the new balance. It was recorded from the English UI journey test running on the simulator, against the built-in stand-in bank. [MP4](docs/demo/moneta-demo.mp4)
 
@@ -88,7 +88,7 @@ Memory is the difference, about a fifth less. The CPU time gap is within run-to-
 
 You need Xcode 27.2 or later, XcodeGen and Node 26. Everything was built on 27.2; on 2026-12-22 the packages (564 tests), the app tests, the 21 UI tests and the accessibility audit were run again on Xcode 27.3 and passed.
 
-1. Clone the separate `Moneta-Mock-API` project next to this one and start it: `npm ci && npm start` (its 101 tests are in that repository). It listens on `http://127.0.0.1:3000`.
+1. A normal run needs the mock bank API, a small Node project of mine (`Moneta-Mock-API`) that is not published yet. To try the app without it, add `-uiTesting` to the scheme's launch arguments in a debug build: it uses the built-in stand-in bank.
 2. `xcodegen generate`, open `Moneta.xcodeproj`, run on an iOS 27 simulator.
 3. Sign in with `demo@moneta.test` / `moneta-demo-pass` (mock account).
 
@@ -96,7 +96,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 
 ## Tests
 
-564 package tests, 28 app unit tests, UI tests in English and Arabic, and 101 mock API tests. Measured coverage of the logic layers (domain, service, data) is 73% to 100% in the feature packages and in the networking packages. `Core` is 66% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 7%, because it is mostly views and is covered by the snapshots instead. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
+564 package tests, 28 app unit tests, UI tests in English and Arabic, and 101 tests in the mock API (not published). Measured coverage of the logic layers (domain, service, data) is 73% to 100% in the feature packages and in the networking packages. `Core` is 66% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 7%, because it is mostly views and is covered by the snapshots instead. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
 
 ## Known limitations
 
@@ -113,7 +113,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - A filter or a sort may first download the whole history.
 - Exchange rates are fixed demo values.
 - Offline banners and new error banners are not announced to VoiceOver.
-- CI: on GitHub, lint, size limits, architecture rules and a secret scan run on pushes to `main` and `ci/**` and on pull requests. They passed on the `ci/first-run` branch (last run 2026-12-22, before the later commits); there is no run on `main`. The build and tests do **not** run there: the hosted macOS runners only have Xcode up to 26.6 and this project needs 27.2, so that job is manual and has never passed. Tests run locally through Fastlane. The mock API's workflow is written but has never run.
+- CI: on GitHub, lint, size limits, architecture rules and a secret scan run on pushes to `main` and `ci/**` and on pull requests. They passed on `main` (last completed run 2026-12-22). The build and tests do **not** run there: the hosted macOS runners only have Xcode up to 26.6 and this project needs 27.2, so that job is manual and has never passed. Tests run locally through Fastlane. The mock API's workflow is written but has never run.
 - No TestFlight or App Store build, because there is no paid Apple Developer membership. [docs/release.md](docs/release.md) says what is missing.
 - The component snapshots match only on the iPhone 18 Pro simulator with iOS 27.2. `DSTextField` and the loading spinners are not in them.
 - Transfers: Face ID is checked on the phone only. The mock server accepts any signed-in request, so the app is the only gate. A real bank would bind the confirmation to a key in the Secure Enclave and check it on the server. The link between what you confirm and what is sent is enforced by the app's types and tests, not by a cryptographic signature.

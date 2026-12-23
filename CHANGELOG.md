@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.0.0 (not released)
+## 1.0.0 (2026-12-23)
 
-Nothing is published: there is no TestFlight or App Store build, because the project has no paid Apple
-Developer membership. See [docs/release.md](docs/release.md). The version below is what the code reports.
+The first release is a source release on GitHub. There is no installable build, no TestFlight and no
+App Store listing, because the project has no paid Apple Developer membership. See
+[docs/release.md](docs/release.md). All data is mock.
 
 ### Features
 - Sign in against a mock bank, silent token refresh, Keychain storage, app lock with Face ID or passcode.
@@ -15,12 +16,13 @@ Developer membership. See [docs/release.md](docs/release.md). The version below 
 
 ### Quality
 - 564 package tests, 28 app unit tests, UI tests for the full journey in English and Arabic, and 28 component
-  snapshots. 101 tests in the mock API.
+  snapshots. 101 tests in the mock API (not published).
 - Fastlane lanes (`test`, `ui`, `packages`, `documentation`, `build`). GitHub Actions workflows for the app (this
-  repository) and for the mock API (its own repository), both written and neither run on GitHub yet.
+  repository) and for the mock API (its own local repository, not published), both written. The app workflow runs lint, size, architecture and secret checks on GitHub; its build and test
+  job and the mock API workflow have never run there.
 - `MonetaNetworking` has a DocC catalog and a runnable example.
 - App icon, launch color, privacy manifest, version bound to one build setting.
 
 ### Known gaps
-See "Known limitations" in the README. The main ones: nothing run on a real device, VoiceOver not run, CI never
-run, no TestFlight.
+See "Known limitations" in the README. The main ones: nothing run on a real device, VoiceOver not run, CI does not
+build or test, no TestFlight.

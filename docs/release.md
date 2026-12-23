@@ -1,8 +1,8 @@
 # Release
 
-Moneta 1.0.0 has not been released anywhere. There is no TestFlight build and no App Store listing,
-because the project has no paid Apple Developer Program membership. This page says what exists, what is
-missing, and what to do once the missing pieces exist.
+Moneta 1.0.0 is a source release on GitHub (tag `v1.0.0`). There is no installable build, no TestFlight
+build and no App Store listing, because the project has no paid Apple Developer Program membership.
+This page says what exists, what is missing, and what to do once the missing pieces exist.
 
 ## What is ready
 
