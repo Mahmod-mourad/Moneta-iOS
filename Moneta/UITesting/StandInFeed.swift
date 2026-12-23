@@ -26,16 +26,21 @@
             return HTTPResponse(status: 200, data: Data(json.utf8))
         }
 
+        /// `-standInUncategorized` leaves the newest row without a category, so one can be suggested.
+        private static let uncategorized = ProcessInfo.processInfo.arguments.contains("-standInUncategorized")
+
         private static func merchant(_ index: Int) -> String {
-            index == 0 ? "Blue Bottle" : "Shop \(index)"
+            if index == 0 { return uncategorized ? "Blue Bottle Coffee" : "Blue Bottle" }
+            return "Shop \(index)"
         }
 
         private static func row(_ index: Int) -> String {
+            let category = index == 0 && uncategorized ? "Uncategorized" : "Dining"
             let date = Date(timeIntervalSince1970: 1_797_700_000 - Double(index) * 3600)
                 .formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
             return """
             {"id":"tx_\(index)","accountId":"acc_main","bookedAt":"\(date)","description":"Card payment",\
-            "merchant":"\(merchant(index))","category":"Dining","amount":"-4.50","currency":"EUR"}
+            "merchant":"\(merchant(index))","category":"\(category)","amount":"-4.50","currency":"EUR"}
             """
         }
     }

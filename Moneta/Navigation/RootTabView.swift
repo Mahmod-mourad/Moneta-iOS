@@ -62,7 +62,13 @@ struct RootTabView: View {
         switch route {
         case .loadingSample: LoadingSampleScreen()
         case .errorSample: ErrorSampleScreen()
-        case let .transaction(id): session.transactions.makeDetail(id: id)
+        case let .transaction(id):
+            session.transactions.makeDetail(id: id) { row in
+                session.insights.makeSuggestion(
+                    transactionID: row.id, merchant: row.merchant, category: row.category,
+                    accept: { try await session.transactions.setCategory($0, for: row.id) }
+                )
+            }
         case .ask: session.insights.makeAskScreen()
         }
     }

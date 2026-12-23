@@ -55,10 +55,15 @@ public final class TransactionsModule {
     }
 
     /// The details of a transaction that is in the list or in the search results.
+    ///
+    /// `accessory` adds something under the details, such as a category suggestion.
     @ViewBuilder
-    public func makeDetail(id: String) -> some View {
+    public func makeDetail(
+        id: String, @ViewBuilder accessory: (TransactionsHistoryRow) -> some View
+    ) -> some View {
         if let row = list.rows.first(where: { $0.id == id }) {
             TransactionDetailView(transaction: row, accountName: list.accountName(row.accountID))
+                .safeAreaInset(edge: .bottom) { accessory(TransactionsHistoryRow(row)) }
         } else {
             EmptyStateView(
                 systemImage: "questionmark.circle",

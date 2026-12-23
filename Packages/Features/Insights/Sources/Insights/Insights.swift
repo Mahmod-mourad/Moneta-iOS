@@ -49,6 +49,7 @@ public struct InsightsAccount: Sendable {
 @MainActor
 public final class InsightsModule {
     private let ask: AskViewModel
+    private let suggest = SuggestCategoryUseCase(model: OnDeviceCategorizer())
 
     public init(
         history: @escaping @Sendable (Date) async throws -> InsightsHistory,
@@ -72,6 +73,20 @@ public final class InsightsModule {
         }
         .buttonStyle(.ds(.secondary))
         .accessibilityIdentifier("insights.entry")
+    }
+
+    /// A card that offers a category for one transaction, or nothing. `accept` is only called
+    /// when the person taps it.
+    public func makeSuggestion(
+        transactionID: String,
+        merchant: String,
+        category: String,
+        accept: @escaping @MainActor (String) async throws -> Void
+    ) -> some View {
+        SuggestionCard(viewModel: SuggestionViewModel(
+            suggest: suggest, merchant: merchant, current: category, accept: accept
+        ))
+        .id(transactionID)
     }
 
     public func makeAskScreen() -> some View {

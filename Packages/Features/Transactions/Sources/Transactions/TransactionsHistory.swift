@@ -20,15 +20,19 @@ public struct TransactionsHistory: Sendable {
     public let isStale: Bool
 }
 
+extension TransactionsHistoryRow {
+    init(_ row: Transaction) {
+        self.init(
+            id: row.id, accountID: row.accountID, bookedAt: row.bookedAt,
+            merchant: row.merchant, category: row.category, amount: row.amount
+        )
+    }
+}
+
 extension TransactionsHistory {
     init(_ history: HistorySince) {
         self.init(
-            rows: history.rows.map {
-                TransactionsHistoryRow(
-                    id: $0.id, accountID: $0.accountID, bookedAt: $0.bookedAt,
-                    merchant: $0.merchant, category: $0.category, amount: $0.amount
-                )
-            },
+            rows: history.rows.map(TransactionsHistoryRow.init),
             isComplete: history.isComplete,
             isStale: history.isStale
         )
