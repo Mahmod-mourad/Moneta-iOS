@@ -1,0 +1,18 @@
+import Foundation
+
+struct Ledger: Equatable, Sendable {
+    let entries: [LedgerEntry]
+    let isComplete: Bool
+    let isStale: Bool
+}
+
+/// The person's transactions and accounts. The app answers it from the other features.
+protocol LedgerRepository: Sendable {
+    func ledger(since date: Date) async throws -> Ledger
+    func accounts() async throws -> [LedgerAccount]
+}
+
+/// Turns a question into a proposal. Nil means it did not understand. What it returns is untrusted.
+protocol QuestionInterpreter: Sendable {
+    func interpret(_ question: String, context: QuestionContext) async throws -> QueryProposal?
+}

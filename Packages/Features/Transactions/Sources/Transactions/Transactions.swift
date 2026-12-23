@@ -21,6 +21,7 @@ public final class TransactionsModule {
     private let repository: CachedTransactionsRepository
     private let list: TransactionsViewModel
     private let saveCategory: SetCategoryUseCase
+    private let historySince: HistorySinceUseCase
 
     /// - Parameters:
     ///   - client: Sends requests with the person's session.
@@ -37,6 +38,7 @@ public final class TransactionsModule {
             try await accounts().map { FeedAccount(id: $0.id, name: $0.name) }
         }
         self.repository = repository
+        historySince = HistorySinceUseCase(repository: repository, accounts: provider)
         saveCategory = SetCategoryUseCase(repository: repository)
         list = TransactionsViewModel(
             loadFeed: LoadTransactionsUseCase(repository: repository, accounts: provider),
@@ -69,6 +71,11 @@ public final class TransactionsModule {
     /// Loads the feed again, for after money moved.
     public func reload() async {
         await list.load()
+    }
+
+    /// Every account's rows back to `date`, loading older pages when needed.
+    public func history(since date: Date) async throws -> TransactionsHistory {
+        TransactionsHistory(try await historySince.execute(date))
     }
 
     /// Keeps the category the person accepted, on this device, and shows it in the list.

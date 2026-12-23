@@ -2,6 +2,7 @@ import Accounts
 import Auth
 import Core
 import Foundation
+import Insights
 import MonetaNetworking
 import Transactions
 import Transfers
@@ -13,6 +14,7 @@ struct UserSession {
     let accounts: AccountsModule
     let transactions: TransactionsModule
     let transfers: TransfersModule
+    let insights: InsightsModule
 
     init(
         user: SessionUser, folder: URL?, client: APIClient, connectivity: any ConnectivityMonitoring,
@@ -32,6 +34,7 @@ struct UserSession {
             try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) }
         }
         self.transactions = transactions
+        insights = Self.makeInsights(directory: directory, transactions: transactions)
         let balances = accounts.makeBalances()
         // Transfers asks the app, not Accounts or Auth, so it depends on neither (ADR 013).
         transfers = TransfersModule(
@@ -40,6 +43,25 @@ struct UserSession {
             confirmOwner: { reason in await OwnerCheckResult(deviceOwner(reason)) },
             // Money moved, so Home and the list load again. This is the only place the three meet.
             onBalancesChanged: { await accounts.reload(); await transactions.reload() }
+        )
+    }
+
+    /// Insights asks the app, so it depends on neither Accounts nor Transactions.
+    private static func makeInsights(
+        directory: @escaping @Sendable () async throws -> [AccountSummary], transactions: TransactionsModule
+    ) -> InsightsModule {
+        InsightsModule(
+            history: { date in
+                let history = try await transactions.history(since: date)
+                let rows = history.rows.map {
+                    InsightsTransaction(
+                        id: $0.id, accountID: $0.accountID, bookedAt: $0.bookedAt,
+                        merchant: $0.merchant, category: $0.category, amount: $0.amount
+                    )
+                }
+                return InsightsHistory(transactions: rows, isComplete: history.isComplete, isStale: history.isStale)
+            },
+            accounts: { try await directory().map { InsightsAccount(id: $0.id, name: $0.name) } }
         )
     }
 

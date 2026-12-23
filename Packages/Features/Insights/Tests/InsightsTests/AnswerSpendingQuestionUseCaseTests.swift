@@ -1,0 +1,36 @@
+import Foundation
+import Testing
+@testable import Insights
+
+private struct StubLedger: LedgerRepository {
+    var isComplete = true
+    func ledger(since date: Date) async throws -> Ledger {
+        Ledger(entries: [entry("1", "2026-12-02", "-4.00")], isComplete: isComplete, isStale: false)
+    }
+    func accounts() async throws -> [LedgerAccount] { [] }
+}
+
+private struct StubInterpreter: QuestionInterpreter {
+    let proposal: QueryProposal?
+    func interpret(_ question: String, context: QuestionContext) async throws -> QueryProposal? { proposal }
+}
+
+struct AnswerSpendingQuestionUseCaseTests {
+    private func outcome(_ proposal: QueryProposal?, complete: Bool = true) async throws -> AskOutcome {
+        var useCase = AnswerSpendingQuestionUseCase(
+            repository: StubLedger(isComplete: complete), interpreter: StubInterpreter(proposal: proposal)
+        )
+        useCase.now = { day("2026-12-23") }
+        useCase.calendar = utc
+        return try await useCase.execute("question")
+    }
+
+    @Test func showsNoNumberWhenTheHistoryIsIncomplete() async throws {
+        #expect(try await outcome(QueryProposal(), complete: false) == .incomplete)
+    }
+
+    @Test func anInvalidOrMissingProposalIsUnclear() async throws {
+        #expect(try await outcome(nil) == .unclear)
+        #expect(try await outcome(QueryProposal(categories: ["Pizza"])) == .unclear)
+    }
+}

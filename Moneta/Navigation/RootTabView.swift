@@ -1,4 +1,5 @@
 import Auth
+import DesignSystem
 import Settings
 import SwiftUI
 
@@ -43,7 +44,10 @@ struct RootTabView: View {
         case .home:
             session.accounts.makeHome(
                 header: auth.makeProfileCard(),
-                footer: sampleLinks,
+                footer: VStack(spacing: DSSpacing.md) {
+                    session.insights.makeEntry { router.push(.ask, on: .home) }
+                    sampleLinks
+                },
                 onRefresh: { await auth.refreshProfile() }
             )
         case .transactions:
@@ -59,6 +63,7 @@ struct RootTabView: View {
         case .loadingSample: LoadingSampleScreen()
         case .errorSample: ErrorSampleScreen()
         case let .transaction(id): session.transactions.makeDetail(id: id)
+        case .ask: session.insights.makeAskScreen()
         }
     }
 }

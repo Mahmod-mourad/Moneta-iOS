@@ -9,7 +9,7 @@ ROOT = File.expand_path("..", __dir__)
 DESTINATION = "platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2"
 PACKAGES = %w[
   Core DesignSystem MonetaNetworking NetworkingBridge
-  Features/Auth Features/Accounts Features/Transactions Features/Transfers Features/Settings
+  Features/Auth Features/Accounts Features/Transactions Features/Transfers Features/Settings Features/Insights
 ].freeze
 
 platform :ios do
