@@ -5,6 +5,9 @@ import Observation
 final class SuggestionViewModel {
     private(set) var suggestion: CategorySuggestion?
     private(set) var failed = false
+    private(set) var isSaving = false
+    /// The category that was saved.
+    private(set) var accepted: String?
     private var dismissed = false
     private let suggest: SuggestCategoryUseCase
     private let merchant: String
@@ -28,9 +31,12 @@ final class SuggestionViewModel {
 
     /// The only path that changes anything.
     func accept() async {
-        guard let suggestion else { return }
+        guard let suggestion, !isSaving else { return }
+        (isSaving, failed) = (true, false)
+        defer { isSaving = false }
         do {
             try await save(suggestion.category)
+            accepted = suggestion.category
             dismiss()
         } catch {
             failed = true

@@ -20,6 +20,8 @@ struct QueryProposal: Equatable, Sendable {
     var aggregate: SpendingAggregate = .total
     var merchant: String?
     var accountName: String?
+    /// The question has a word for money going out, so an income figure cannot be its answer.
+    var asksForSpending = false
 }
 
 /// A question the code can run. Empty `categories` means all spending.

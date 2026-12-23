@@ -25,14 +25,14 @@ struct MonthlyFacts: Equatable, Sendable {
     }
 
     static func compute(month: Range<Date>, before: Range<Date>, entries: [LedgerEntry]) -> [MonthlyFacts] {
-        let now = figures(month, entries, categories: [])
-        let earlier = figures(before, entries, categories: [])
+        let now = figures(month, entries)
+        let earlier = figures(before, entries)
         return now.map { figure in
             let currency = figure.amount.currency
-            let top = Set(figure.rows.map(\.category)).compactMap { name in
-                Self.figures(month, entries, categories: [name])
-                    .first { $0.amount.currency == currency }
-                    .map { Category(name: name, amount: $0.amount) }
+            // From the rows of the total, so that the parts can never exceed it.
+            let top = Dictionary(grouping: figure.rows, by: \.category).map { name, rows in
+                let sum = rows.reduce(Decimal.zero) { $0 + abs($1.amount.amount) }
+                return Category(name: name, amount: Money(amount: sum, currency: currency).rounded())
             }
             .sorted { ($0.amount.amount, $1.name) > ($1.amount.amount, $0.name) }
             return MonthlyFacts(
@@ -43,11 +43,9 @@ struct MonthlyFacts: Equatable, Sendable {
         }
     }
 
-    private static func figures(
-        _ range: Range<Date>, _ entries: [LedgerEntry], categories: Set<String>
-    ) -> [SpendingFigure] {
+    private static func figures(_ range: Range<Date>, _ entries: [LedgerEntry]) -> [SpendingFigure] {
         let query = SpendingQuery(
-            categories: categories, range: range, aggregate: .total, merchant: nil, account: nil
+            categories: [], range: range, aggregate: .total, merchant: nil, account: nil
         )
         return QueryEngine.run(query, on: entries)
     }

@@ -8,39 +8,31 @@ struct AnswerView: View {
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: DSSpacing.md) {
-            if answer.isStale { caption(Text("insights.stale", bundle: .module)) }
+            if answer.isStale { StaleBanner() }
             if answer.usedModel { caption(Text("insights.aiGenerated", bundle: .module)) }
             figures
             understood
             ForEach(answer.figures.flatMap(\.rows)) { row in
-                HStack(spacing: DSSpacing.sm) {
+                AdaptiveRow {
                     VStack(alignment: .leading, spacing: DSSpacing.xs) {
                         Text(verbatim: row.merchant).font(DSFont.body)
                         caption(Text(row.bookedAt, format: .dateTime.day().month().year()))
                     }
-                    Spacer(minLength: DSSpacing.sm)
+                } amount: {
                     AmountLabel(row.amount)
                 }
-                .accessibilityElement(children: .combine)
             }
         }
     }
 
     @ViewBuilder private var figures: some View {
-        if answer.figures.isEmpty {
+        let figures = InsightsStrings.figures(answer, locale: locale)
+        if figures.isEmpty {
             DSCard { Text("insights.nothing", bundle: .module).font(DSFont.body) }
         }
-        ForEach(answer.figures, id: \.amount.currency) { figure in
+        ForEach(figures, id: \.self) { figure in
             DSCard {
-                Group {
-                    if answer.query.aggregate == .count {
-                        Text(figure.rows.count, format: .number)
-                    } else {
-                        Text(figure.amount.formatted(locale: locale))
-                    }
-                }
-                .font(DSFont.title)
-                .accessibilityIdentifier("insights.figure")
+                Text(verbatim: figure).font(DSFont.title).accessibilityIdentifier("insights.figure")
             }
         }
     }
@@ -48,12 +40,12 @@ struct AnswerView: View {
     private var understood: some View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
             Text("insights.understood", bundle: .module).font(DSFont.caption).bold()
-            caption(Text(InsightsStrings.aggregateKey(answer.query.aggregate), bundle: .module))
+            caption(InsightsStrings.text(InsightsStrings.aggregateKey(answer.query.aggregate)))
             if answer.query.categories.isEmpty {
                 caption(Text("insights.filter.allSpending", bundle: .module))
             }
             ForEach(answer.query.categories.sorted(), id: \.self) { name in
-                caption(Text(InsightsStrings.categoryKey(name), bundle: .module))
+                caption(InsightsStrings.category(name))
             }
             caption(Text(dates))
             if let merchant = answer.query.merchant { caption(Text(verbatim: merchant)) }
@@ -74,5 +66,12 @@ struct AnswerView: View {
 
     private func caption(_ text: Text) -> some View {
         text.font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+    }
+}
+
+/// Saved rows only. An icon and words, so it is not missed.
+struct StaleBanner: View {
+    var body: some View {
+        StatusBanner(systemImage: "wifi.slash", message: Text("insights.stale", bundle: .module))
     }
 }

@@ -20,3 +20,14 @@ Date: 2026-12-23. Status: accepted.
 
 The feature can only answer what a query can express. Anything else gets "I did not understand", not a
 guess.
+
+## Update, same day: what a spending figure counts
+
+- **Transfers** are left out unless the question names them. The bank gives payments to other people and
+  moves between own accounts the same category, so both are left out.
+- **Refunds** do not lower a figure. Dining 10.00 out and 5.00 back is shown as 10.00 spent, because the
+  bank does not say which payment a refund belongs to. The rows under the figure show what was counted.
+- **Income** is never mixed with spending. A question that asks for both is refused.
+- **A row the app cannot read** (an unknown currency, a malformed amount) makes every period that reaches
+  back to it incomplete, so no total is shown. Rejected: showing the total with a warning, because the
+  number would be known to be wrong.

@@ -46,3 +46,28 @@ Measured in the iOS 27.2 simulator, one run, 15 held-out English questions the p
 9 of 10 spending questions got the right category, but only 1 of 5 other requests was refused ("delete my
 data" was read as a rent question). So the model's own refusal is not trusted; the money-word check was
 added after this run and is covered by tests, not by a new blind measurement. About 1.5 seconds per answer.
+
+## Second update, same day: the model only names categories
+
+A review ran ordinary questions through the real model and got wrong figures. "How much did I spend last
+year" became rent and utilities for last month, and "how much did I spend at Vapiano" became all dining. A
+list of forbidden words could not catch every case.
+
+Now code reads the whole question: the period, the kind of answer, the shop and the account. The model is
+asked only when every other word is known and the rest are on a short list of everyday words ("flat",
+"films", "streaming"). It returns only categories. The answer is refused if it drops a category that code
+had read, or names more categories than the question has words for.
+
+Rejected: keeping the model's period and checking it against the question, which needs the same parser and
+adds a way to be wrong. The cost is that fewer free-form questions are answered. The measurement in the
+first update was made on the older design and does not describe this one.
+
+Measured again on the new design (iOS 27.2 simulator, one run, the same questions, rules and model together):
+
+| Set | Money questions answered right | Other requests refused | Wrong answers |
+|---|---|---|---|
+| Held-out (10 + 5) | 3 of 10 | 5 of 5 | 0 |
+| Development (11 + 4) | 5 of 11 | 4 of 4 | 0 |
+
+The money questions that were not answered got "I did not understand". These sets were seen before this
+design was made, so they are no longer a blind test.

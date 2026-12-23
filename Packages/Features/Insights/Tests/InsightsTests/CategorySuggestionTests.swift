@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Insights
 
@@ -5,7 +6,7 @@ private struct ScriptedCategorizer: ModelCategorizer {
     var answer: String?
     var fails = false
     func category(for merchant: String) async throws -> String? {
-        if fails { throw CancellationError() }
+        if fails { throw CocoaError(.featureUnsupported) }
         return answer
     }
 }
@@ -22,6 +23,11 @@ struct CategorySuggestionTests {
         #expect(both?.confidence == .high)
         let one = try await suggest("Central Pharmacy")
         #expect(one == CategorySuggestion(category: "Health", confidence: .medium, usedModel: false))
+    }
+
+    @Test func aFailingModelLeavesTheKeywords() async throws {
+        let found = try await suggest("Central Pharmacy", model: .init(answer: "Travel", fails: true))
+        #expect(found == CategorySuggestion(category: "Health", confidence: .medium, usedModel: false))
     }
 
     @Test func disagreementAndUnknownNamesShowNothing() async throws {

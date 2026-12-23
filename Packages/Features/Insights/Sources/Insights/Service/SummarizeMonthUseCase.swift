@@ -2,12 +2,14 @@ import Foundation
 
 struct MonthlySummary: Equatable, Sendable {
     let facts: [MonthlyFacts]
+    /// True when only saved rows were read, so the end of the month may be missing.
+    let isStale: Bool
 }
 
 struct SummarizeMonthUseCase: Sendable {
     let repository: any LedgerRepository
     var now: @Sendable () -> Date = { Date() }
-    var calendar = Calendar(identifier: .gregorian)
+    var calendar = Calendar.spending
 
     /// Nil when the two months could not be loaded in full.
     func execute() async throws -> MonthlySummary? {
@@ -17,6 +19,6 @@ struct SummarizeMonthUseCase: Sendable {
         let ledger = try await repository.ledger(since: start)
         guard ledger.isComplete else { return nil }
         let facts = MonthlyFacts.compute(month: month, before: start..<month.lowerBound, entries: ledger.entries)
-        return MonthlySummary(facts: facts)
+        return MonthlySummary(facts: facts, isStale: ledger.isStale)
     }
 }

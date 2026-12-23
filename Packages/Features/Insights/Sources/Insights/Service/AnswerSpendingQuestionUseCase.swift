@@ -21,7 +21,7 @@ struct AnswerSpendingQuestionUseCase: Sendable {
     let rules: any QuestionInterpreter
     var model: (any ModelInterpreter)?
     var now: @Sendable () -> Date = { Date() }
-    var calendar = Calendar(identifier: .gregorian)
+    var calendar = Calendar.spending
 
     func execute(_ question: String) async throws -> AskOutcome {
         let today = now()
@@ -43,15 +43,16 @@ struct AnswerSpendingQuestionUseCase: Sendable {
         ))
     }
 
-    /// Fixed rules first. The model only reads what they could not, and its failure means "unclear".
+    /// Fixed rules first. The model only names categories for everyday words in a question that code has
+    /// read in full otherwise. Its failure means "unclear".
     private func interpret(
         _ question: String, context: QuestionContext
     ) async throws -> (proposal: QueryProposal?, usedModel: Bool) {
         if let proposal = try await rules.interpret(question, context: context) { return (proposal, false) }
         guard let model, model.status(for: question) == .available,
-              ModelGate.allows(question, context: context) else { return (nil, false) }
+              let draft = RulesQuestionParser(context: context).draft(question) else { return (nil, false) }
         do {
-            return (try await model.interpret(question, context: context), true)
+            return (try await model.categories(in: question).flatMap(draft.completed), true)
         } catch {
             try Task.checkCancellation()
             return (nil, false)

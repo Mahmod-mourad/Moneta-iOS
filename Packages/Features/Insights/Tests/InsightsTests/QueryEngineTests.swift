@@ -39,7 +39,41 @@ struct QueryEngineTests {
         #expect(resolver.range(.month(11)) == day("2025-11-01")..<day("2025-12-01"))
     }
 
+    /// A refund does not lower what was spent (ADR 020).
+    @Test func aRefundIsNotSpending() {
+        let figures = run(QueryProposal(categories: ["Dining"], period: .lastMonth))
+        #expect(figures.first?.rows.contains { $0.id == "4" } == false)
+    }
+
+    @Test func theLargestAmountShowsOnlyItsOwnRow() {
+        let figures = run(QueryProposal(period: .lastMonth, aggregate: .largest))
+        #expect(figures.first?.rows.map(\.id) == ["1"])
+    }
+
+    @Test func allSpellingsOfAShopAreCounted() throws {
+        let shops = ["Carrefour", "CARREFOUR", "carrefour!", "Carrefour Market"]
+        let rows = shops.enumerated().map { entry("\($0)", "2026-12-02", "-1.00", merchant: $1) }
+        for order in [shops, shops.reversed()] {
+            let context = QuestionContext(merchants: order, accounts: [])
+            let parser = RulesQuestionParser(context: context)
+            let proposal = try #require(parser.parse("how much did I spend at carrefour"))
+            let resolver = PeriodResolver(now: day("2026-12-23"), calendar: utc)
+            let query = try #require(QueryValidator(context: context, resolver: resolver).query(from: proposal))
+            #expect(QueryEngine.run(query, on: rows).map(\.amount) == [Money(minorUnits: 300, currency: .eur)])
+        }
+    }
+
+    @Test func twoAccountsWithOneNameAreAmbiguous() {
+        let twins = [LedgerAccount(id: "a", name: "Savings"), LedgerAccount(id: "b", name: "savings")]
+        let validator = QueryValidator(
+            context: QuestionContext(merchants: [], accounts: twins),
+            resolver: PeriodResolver(now: day("2026-12-23"), calendar: utc)
+        )
+        #expect(validator.query(from: QueryProposal(accountName: "Savings")) == nil)
+    }
+
     @Test(arguments: [
+        QueryProposal(categories: ["Income", "Rent"]), QueryProposal(categories: ["Income"], asksForSpending: true),
         QueryProposal(categories: ["Pizza"]), QueryProposal(period: .month(13)),
         QueryProposal(period: .lastDays(100_000)), QueryProposal(merchant: "Nobody"),
         QueryProposal(accountName: "Nobody")

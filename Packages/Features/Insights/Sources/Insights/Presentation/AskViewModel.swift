@@ -18,10 +18,13 @@ final class AskViewModel {
         self.answer = answer
     }
 
+    private var trimmed: String { question.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var canAsk: Bool { !trimmed.isEmpty }
+
     /// A new question cancels the one before it.
     @discardableResult
     func ask() -> Task<Void, Never>? {
-        let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = trimmed
         guard !text.isEmpty else { return nil }
         running?.cancel()
         state = .loading

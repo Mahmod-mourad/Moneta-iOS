@@ -7,9 +7,16 @@ enum TextNormalizer {
 
     static func words(_ text: String) -> [String] {
         let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-        return String(folded.map { letters[$0] ?? $0 })
+        return String(folded.map { letters[$0] ?? digit($0) ?? $0 })
             .split { !$0.isLetter && !$0.isNumber }
             .map { stripArticle(String($0)) }
+    }
+
+    /// An Arabic keyboard types ٧ where the vocabulary has 7.
+    private static func digit(_ character: Character) -> Character? {
+        guard character.unicodeScalars.first?.properties.numericType == .decimal,
+              let value = character.wholeNumberValue else { return nil }
+        return Character(String(value))
     }
 
     private static func stripArticle(_ word: String) -> String {

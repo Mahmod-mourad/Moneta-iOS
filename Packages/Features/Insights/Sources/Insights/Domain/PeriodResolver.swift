@@ -1,5 +1,14 @@
 import Foundation
 
+extension Calendar {
+    /// Gregorian months, in the time zone the phone is in now, also after a trip.
+    static let spending = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .autoupdatingCurrent
+        return calendar
+    }()
+}
+
 /// Turns a period into dates. Nil when it makes no sense.
 struct PeriodResolver {
     let now: Date

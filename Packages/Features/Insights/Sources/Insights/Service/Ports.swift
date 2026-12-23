@@ -12,9 +12,11 @@ protocol LedgerRepository: Sendable {
     func accounts() async throws -> [LedgerAccount]
 }
 
-/// A language model that can read a question. What it returns is untrusted.
-protocol ModelInterpreter: QuestionInterpreter {
+/// A language model that can name the categories in a question. What it returns is untrusted.
+protocol ModelInterpreter: Sendable {
     func status(for question: String) -> ModelStatus
+    /// Nil when it cannot tell.
+    func categories(in question: String) async throws -> [String]?
 }
 
 /// Turns a question into a proposal. Nil means it did not understand. What it returns is untrusted.

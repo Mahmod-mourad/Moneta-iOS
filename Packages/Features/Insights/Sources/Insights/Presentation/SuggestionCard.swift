@@ -3,19 +3,33 @@ import SwiftUI
 
 struct SuggestionCard: View {
     @State var viewModel: SuggestionViewModel
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack {
             if let suggestion = viewModel.suggestion { card(suggestion) }
         }
         .task { await viewModel.load() }
+        // On success the focused button disappears, and on failure the text is above it.
+        .onChange(of: viewModel.accepted) { _, category in
+            guard let category else { return }
+            announce("insights.suggestion.accepted", InsightsStrings.categoryName(category, locale: locale))
+        }
+        .onChange(of: viewModel.failed) { _, failed in
+            if failed { announce("insights.suggestion.failed") }
+        }
+    }
+
+    private func announce(_ key: String, _ detail: String = "") {
+        let text = InsightsStrings.string(key, locale: locale) + " " + detail
+        AccessibilityNotification.Announcement(text).post()
     }
 
     private func card(_ suggestion: CategorySuggestion) -> some View {
         DSCard {
             VStack(alignment: .leading, spacing: DSSpacing.sm) {
                 Text("insights.suggestion.title", bundle: .module).font(DSFont.caption)
-                Text(InsightsStrings.categoryKey(suggestion.category), bundle: .module).font(DSFont.title)
+                InsightsStrings.category(suggestion.category).font(DSFont.title)
                 Text(confidence(suggestion.confidence), bundle: .module).font(DSFont.caption)
                 if suggestion.usedModel {
                     Text("insights.suggestion.aiGenerated", bundle: .module).font(DSFont.caption)
@@ -33,8 +47,8 @@ struct SuggestionCard: View {
                 }
                 .buttonStyle(.ds(.secondary))
             }
+            .disabled(viewModel.isSaving)
         }
-        .padding(DSSpacing.lg)
     }
 
     private func confidence(_ confidence: SuggestionConfidence) -> LocalizedStringKey {

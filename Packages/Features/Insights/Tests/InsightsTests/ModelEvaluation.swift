@@ -34,12 +34,15 @@ struct ModelEvaluation {
     }
 
     private func measure(_ cases: [(String, [String]?)], _ name: String) async {
+        let parser = RulesQuestionParser(context: QuestionContext(merchants: [], accounts: []))
         var right = 0
         for (question, expected) in cases {
             let start = Date()
-            let proposal = try? await OnDeviceInterpreter().interpret(
-                question, context: QuestionContext(merchants: [], accounts: [])
-            )
+            // As in the app: a question that code cannot read in full never reaches the model.
+            var proposal = parser.parse(question)
+            if proposal == nil, let draft = parser.draft(question) {
+                proposal = (try? await OnDeviceInterpreter().categories(in: question)).flatMap(draft.completed)
+            }
             let isRight = proposal?.categories == expected
             right += isRight ? 1 : 0
             let time = Date().timeIntervalSince(start).formatted(.number.precision(.fractionLength(2)))

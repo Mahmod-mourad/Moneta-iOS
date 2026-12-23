@@ -115,7 +115,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذر تحميل العمليات. حاول مرة أخرى."
+            "value": "تعذر تحميل المعاملات. حاول مرة أخرى."
           }
         }
       }
@@ -149,7 +149,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذر تحميل كل العمليات القديمة، لذلك لا يوجد إجمالي."
+            "value": "تعذر تحميل كل المعاملات القديمة، لذلك لا يوجد إجمالي."
           }
         }
       }
@@ -166,7 +166,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بناءً على العمليات المحفوظة. تعذر الوصول إلى الخادم."
+            "value": "بناءً على المعاملات المحفوظة. تعذر الوصول إلى الخادم."
           }
         }
       }
@@ -183,7 +183,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا توجد عمليات مطابقة."
+            "value": "لا توجد معاملات مطابقة."
           }
         }
       }
@@ -268,7 +268,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عدد العمليات"
+            "value": "عدد المعاملات"
           }
         }
       }
@@ -608,7 +608,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تصنيف مقترح"
+            "value": "فئة مقترحة"
           }
         }
       }
@@ -659,7 +659,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "من الذكاء الاصطناعي، راجعه"
+            "value": "من الذكاء الاصطناعي، راجعها"
           }
         }
       }
@@ -676,7 +676,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "استخدم هذا التصنيف"
+            "value": "استخدم هذه الفئة"
           }
         }
       }
@@ -727,7 +727,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الشهر اللي فات"
+            "value": "الشهر الماضي"
           }
         }
       }
@@ -830,6 +830,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا يوجد شهر أسبق للمقارنة."
+          }
+        }
+      }
+    },
+    "insights.loading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking through your transactions"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ البحث في معاملاتك"
+          }
+        }
+      }
+    },
+    "insights.suggestion.accepted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category changed to"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تغيير الفئة إلى"
           }
         }
       }

@@ -5,11 +5,12 @@ struct AskView: View {
     @Bindable var viewModel: AskViewModel
     let summary: SummaryViewModel
 
-    private static let examples: [String.LocalizationValue] = [
+    private static let examples = [
         "insights.example.food", "insights.example.rent", "insights.example.largest"
     ]
 
     @Environment(\.locale) private var locale
+    @FocusState private var isTyping: Bool
 
     var body: some View {
         ScrollView {
@@ -18,10 +19,13 @@ struct AskView: View {
                     .font(DSFont.title)
                     .accessibilityAddTraits(.isHeader)
                 DSTextField(title: Text("insights.ask.field", bundle: .module), text: $viewModel.question)
-                    .onSubmit { viewModel.ask() }
+                    .focused($isTyping)
+                    .onSubmit { ask() }
                     .submitLabel(.search)
-                Button { viewModel.ask() } label: { Text("insights.ask.button", bundle: .module) }
+                Button { ask() } label: { Text("insights.ask.button", bundle: .module) }
                     .buttonStyle(.ds(.primary))
+                    .disabled(!viewModel.canAsk)
+                    .accessibilityIdentifier("insights.ask")
                 examples
                 result
                 SummaryCard(viewModel: summary)
@@ -29,6 +33,19 @@ struct AskView: View {
             .padding(DSSpacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .background(DSColor.background)
+        // The result appears below the examples, so VoiceOver has to say it.
+        .onChange(of: viewModel.state) { _, state in
+            guard let text = InsightsStrings.announcement(state, locale: locale) else { return }
+            AccessibilityNotification.Announcement(text).post()
+        }
+    }
+
+    /// Closes the keyboard, which would cover the answer.
+    private func ask() {
+        isTyping = false
+        viewModel.ask()
     }
 
     private var examples: some View {
@@ -37,11 +54,12 @@ struct AskView: View {
                 let text = InsightsStrings.string(Self.examples[index], locale: locale)
                 Button {
                     viewModel.question = text
-                    viewModel.ask()
+                    ask()
                 } label: {
-                    Text(verbatim: text).font(DSFont.caption)
+                    Text(verbatim: text).font(DSFont.caption).frame(minHeight: DSTarget.minimum)
                 }
                 .buttonStyle(.bordered)
+                .tint(DSColor.accent)
             }
         }
     }
@@ -49,7 +67,7 @@ struct AskView: View {
     @ViewBuilder private var result: some View {
         switch viewModel.state {
         case .idle: EmptyView()
-        case .loading: ProgressView().frame(maxWidth: .infinity)
+        case .loading: LoadingView(message: Text("insights.loading", bundle: .module))
         case .failed: notice("insights.failed")
         case let .done(.unclear(status)):
             notice("insights.unclear")
@@ -59,8 +77,8 @@ struct AskView: View {
         }
     }
 
-    private func notice(_ key: LocalizedStringKey) -> some View {
-        DSCard { Text(key, bundle: .module).font(DSFont.body) }
+    private func notice(_ key: String) -> some View {
+        DSCard { InsightsStrings.text(key).font(DSFont.body) }
             .accessibilityIdentifier("insights.notice")
     }
 }

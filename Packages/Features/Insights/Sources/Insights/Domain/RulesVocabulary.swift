@@ -11,7 +11,7 @@ enum RulesVocabulary {
         "Entertainment": "entertainment|cinema|movies|ترفيه|سينما",
         "Subscriptions": "subscriptions|subscription|اشتراكات|اشتراك",
         "Travel": "travel|flights|سفر|طيران",
-        "Income": "income|salary|earn|earned|دخل|مرتب|قبضت",
+        "Income": "income|salary|wages|earn|earned|received|came in|did i get|دخل|مرتب|قبضت",
         "Transfer": "transfers|transfer|تحويلات|تحويل"
     ].mapValues { $0.split(separator: "|").map(String.init) }
 
@@ -36,14 +36,27 @@ enum RulesVocabulary {
         (.largest, "largest|biggest|most expensive|اكبر|اغلي")
     ]
 
-    /// At least one of these, or an aggregate, makes a text a spending question.
-    static let intent = """
-    how much|spend|spent|spending|cost|pay|paid|expenses|did i get|صرفت|دفعت|كلفتني|كلفني|مصاريف|مصروف|صرف
+    /// Words that ask about money going out.
+    static let spending = """
+    spend|spent|spending|cost|costs|pay|paid|expenses|purchases|purchase|payments|payment|
+    صرفت|دفعت|كلفتني|كلفني|مصاريف|مصروف|صرف
+    """
+
+    /// Questions about a balance or a debt, made of words that are harmless one by one.
+    static let unsupported = "do i have|have to"
+
+    /// Everyday words that a model may turn into a category. A list, not a guess: any other unknown word,
+    /// such as a shop or "yesterday", means the question is not understood.
+    static let topics = """
+    flat|house|apartment|landlord|cafe|cafes|lunch|dinner|takeaway|train|trains|fuel|petrol|
+    getting around|getting around town|medicine|medicines|dentist|film|films|concert|concerts|games|
+    streaming|streaming services|membership|memberships|power|water|internet|electric|gas|
+    trip|trips|holiday|holidays|hotel|hotels
     """
 
     static let filler = """
-    i|did|do|have|has|my|me|the|a|an|on|in|at|for|of|to|from|with|what|was|is|are|and|times|purchases|purchase|
-    payments|payment|transactions|transaction|account|money|much|so far|
+    how much|    i|did|do|have|has|my|me|the|a|an|on|in|at|for|of|to|from|with|what|was|is|are|and|times|
+    transactions|transaction|account|money|much|so far|
     كام|في|علي|ع|من|انا|هو|ايه|و|مره|عمليه|حساب|فلوس|بتاع|بتاعي
     """
 }

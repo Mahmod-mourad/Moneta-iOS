@@ -7,7 +7,8 @@ final class AskUITests: XCTestCase {
     func testAQuestionAnswersInEnglish() {
         let app = launchSignedIn()
         openAsk(app)
-        ask(app, "how much did I spend on restaurants in December")
+        ask(app, "how much did I spend on restaurants in December", withButton: true)
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "The keyboard covers the answer")
         shot("12-ask-en")
     }
 
@@ -31,11 +32,12 @@ final class AskUITests: XCTestCase {
     }
 
     @MainActor
-    private func ask(_ app: XCUIApplication, _ question: String) {
+    private func ask(_ app: XCUIApplication, _ question: String, withButton: Bool = false) {
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
-        field.typeText(question + "\n")
+        field.typeText(withButton ? question : question + "\n")
+        if withButton { app.buttons["insights.ask"].tap() }
         let figure = app.staticTexts["insights.figure"]
         XCTAssertTrue(figure.waitForExistence(timeout: 15), "No answer")
         XCTAssertTrue(figure.label.contains("540") || figure.label.contains("٥٤٠"), "Wrong total: \(figure.label)")
