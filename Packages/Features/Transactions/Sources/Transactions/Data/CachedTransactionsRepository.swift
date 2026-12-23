@@ -4,15 +4,19 @@ import MonetaNetworking
 import NetworkingBridge
 
 /// The server is the truth; the store keeps what was seen for when it cannot be reached.
-struct CachedTransactionsRepository: TransactionsRepository {
+struct CachedTransactionsRepository: TransactionsRepository, CategorySaving {
     let client: APIClient
     let store: Task<TransactionStore?, Never>
+    let overrides: CategoryOverrideStore
     let logger = AppLogger.make(category: "transactions")
 
     init(client: APIClient, storeURL: URL?) {
         self.client = client
         // Off the main actor, so the store's work never runs on the main thread.
         store = Task.detached { try? TransactionStoreFactory.make(url: storeURL) }
+        overrides = CategoryOverrideStore(
+            url: storeURL?.deletingLastPathComponent().appending(path: "category-overrides.json")
+        )
     }
 
     func cached() async -> FeedSnapshot {
@@ -20,7 +24,7 @@ struct CachedTransactionsRepository: TransactionsRepository {
             guard let store = await store.value else { return FeedSnapshot(rows: [], hasMore: false) }
             let windows = try await store.windows()
             return FeedSnapshot(
-                rows: Feed.visible(try await store.rows(), windows),
+                rows: await withAcceptedCategories(Feed.visible(try await store.rows(), windows)),
                 hasMore: windows.contains { !$0.reachedEnd }
             )
         } catch {
@@ -62,7 +66,7 @@ struct CachedTransactionsRepository: TransactionsRepository {
         let cuts = pages.filter { $0.nextCursor != nil }.compactMap { $0.items.last?.bookedAt }
         let limit = cuts.max() ?? .distantPast
         let found = pages.flatMap(\.items).filter { $0.bookedAt >= limit }.sorted(by: Transaction.newestFirst)
-        return SearchResult(rows: found, savedOnly: false, truncated: !cuts.isEmpty)
+        return SearchResult(rows: await withAcceptedCategories(found), savedOnly: false, truncated: !cuts.isEmpty)
     }
 
     private func appendOlderPage(to window: FeedWindow, in store: TransactionStore, limit: Int) async throws {
@@ -74,6 +78,16 @@ struct CachedTransactionsRepository: TransactionsRepository {
 
     func erase() async {
         try? await store.value?.erase()
+        await overrides.erase()
+    }
+
+    func setCategory(_ category: String, for transactionID: String) async throws {
+        try await overrides.set(category, for: transactionID)
+    }
+
+    private func withAcceptedCategories(_ rows: [Transaction]) async -> [Transaction] {
+        let accepted = await overrides.all()
+        return rows.map { row in accepted[row.id].map(row.with(category:)) ?? row }
     }
 
     private func openStore() async throws -> TransactionStore {

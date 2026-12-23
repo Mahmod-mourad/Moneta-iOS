@@ -11,6 +11,13 @@ struct Transaction: Identifiable, Hashable, Sendable {
     let category: String
     let amount: Money
 
+    func with(category: String) -> Transaction {
+        Transaction(
+            id: id, accountID: accountID, bookedAt: bookedAt, summary: summary,
+            merchant: merchant, category: category, amount: amount
+        )
+    }
+
     /// Newest first. The id settles rows booked in the same instant.
     static func newestFirst(_ lhs: Transaction, _ rhs: Transaction) -> Bool {
         (lhs.bookedAt, lhs.id) > (rhs.bookedAt, rhs.id)
