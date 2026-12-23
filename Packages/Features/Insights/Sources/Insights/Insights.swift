@@ -49,14 +49,17 @@ public struct InsightsAccount: Sendable {
 @MainActor
 public final class InsightsModule {
     private let ask: AskViewModel
+    private let summary: SummaryViewModel
     private let suggest = SuggestCategoryUseCase(model: OnDeviceCategorizer())
 
     public init(
         history: @escaping @Sendable (Date) async throws -> InsightsHistory,
         accounts: @escaping @Sendable () async throws -> [InsightsAccount]
     ) {
+        let repository = ClosureLedgerRepository(history: history, directory: accounts)
+        summary = SummaryViewModel(summarize: SummarizeMonthUseCase(repository: repository))
         ask = AskViewModel(answer: AnswerSpendingQuestionUseCase(
-            repository: ClosureLedgerRepository(history: history, directory: accounts),
+            repository: repository,
             rules: RulesInterpreter(),
             model: OnDeviceInterpreter()
         ))
@@ -90,6 +93,6 @@ public final class InsightsModule {
     }
 
     public func makeAskScreen() -> some View {
-        AskView(viewModel: ask)
+        AskView(viewModel: ask, summary: summary)
     }
 }

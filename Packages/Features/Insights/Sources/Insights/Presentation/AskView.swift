@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AskView: View {
     @Bindable var viewModel: AskViewModel
+    let summary: SummaryViewModel
 
     private static let examples: [String.LocalizationValue] = [
         "insights.example.food", "insights.example.rent", "insights.example.largest"
@@ -23,6 +24,7 @@ struct AskView: View {
                     .buttonStyle(.ds(.primary))
                 examples
                 result
+                SummaryCard(viewModel: summary)
             }
             .padding(DSSpacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
