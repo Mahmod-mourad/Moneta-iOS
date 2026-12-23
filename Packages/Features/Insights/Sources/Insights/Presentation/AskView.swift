@@ -49,7 +49,9 @@ struct AskView: View {
         case .idle: EmptyView()
         case .loading: ProgressView().frame(maxWidth: .infinity)
         case .failed: notice("insights.failed")
-        case .done(.unclear): notice("insights.unclear")
+        case let .done(.unclear(status)):
+            notice("insights.unclear")
+            if let reason = InsightsStrings.statusKey(status) { notice(reason) }
         case .done(.incomplete): notice("insights.incomplete")
         case let .done(.answer(answer)): AnswerView(answer: answer)
         }

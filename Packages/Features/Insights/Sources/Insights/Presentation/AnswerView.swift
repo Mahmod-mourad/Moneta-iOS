@@ -9,6 +9,7 @@ struct AnswerView: View {
     var body: some View {
         LazyVStack(alignment: .leading, spacing: DSSpacing.md) {
             if answer.isStale { caption(Text("insights.stale", bundle: .module)) }
+            if answer.usedModel { caption(Text("insights.aiGenerated", bundle: .module)) }
             figures
             understood
             ForEach(answer.figures.flatMap(\.rows)) { row in

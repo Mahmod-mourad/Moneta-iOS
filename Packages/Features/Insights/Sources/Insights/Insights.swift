@@ -56,7 +56,8 @@ public final class InsightsModule {
     ) {
         ask = AskViewModel(answer: AnswerSpendingQuestionUseCase(
             repository: ClosureLedgerRepository(history: history, directory: accounts),
-            interpreter: RulesInterpreter()
+            rules: RulesInterpreter(),
+            model: OnDeviceInterpreter()
         ))
     }
 

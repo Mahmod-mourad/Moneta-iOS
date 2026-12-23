@@ -14,6 +14,16 @@ enum InsightsStrings {
         LocalizedStringKey("category." + name.lowercased())
     }
 
+    static func statusKey(_ status: ModelStatus) -> LocalizedStringKey? {
+        switch status {
+        case .available: nil
+        case .deviceNotEligible: "insights.model.notEligible"
+        case .turnedOff: "insights.model.turnedOff"
+        case .notReady: "insights.model.notReady"
+        case .languageUnsupported: "insights.model.language"
+        }
+    }
+
     static func aggregateKey(_ aggregate: SpendingAggregate) -> LocalizedStringKey {
         switch aggregate {
         case .total: "insights.aggregate.total"

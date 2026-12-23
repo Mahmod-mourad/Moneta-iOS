@@ -510,6 +510,91 @@
           }
         }
       }
+    },
+    "insights.aiGenerated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-generated reading of your question. Check what was understood."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الذكاء الاصطناعي هو من فهم سؤالك. راجع ما فهمه."
+          }
+        }
+      }
+    },
+    "insights.model.notEligible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device cannot run Apple's on-device model, so only fixed question forms work."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الجهاز لا يشغّل نموذج Apple المحلي، لذلك تعمل صيغ أسئلة محددة فقط."
+          }
+        }
+      }
+    },
+    "insights.model.turnedOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is turned off in Settings, so only fixed question forms work."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence مغلق من الإعدادات، لذلك تعمل صيغ أسئلة محددة فقط."
+          }
+        }
+      }
+    },
+    "insights.model.notReady": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device model is not ready yet. Try again later."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النموذج المحلي غير جاهز بعد. حاول لاحقًا."
+          }
+        }
+      }
+    },
+    "insights.model.language": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device model does not support this language, so only fixed question forms work."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النموذج المحلي لا يدعم هذه اللغة، لذلك تعمل صيغ أسئلة محددة فقط."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -34,3 +34,15 @@ model is unavailable or fails, go to a deterministic on-device rules parser. Bot
 
 Arabic understands fewer ways of asking than English. The screen shows the interpreted filters, so a wrong
 reading is visible. The README must say this.
+
+## Update, same day: rules first, and what was measured
+
+The order changed: the fixed rules read every question first, because their reading is exact and testable.
+The model only gets a question the rules could not read, and only if it has a money word and nothing a query
+cannot express (an exception, a comparison, a number, a known shop or account name). No transaction text is
+ever sent to it.
+
+Measured in the iOS 27.2 simulator, one run, 15 held-out English questions the prompt was not tuned on:
+9 of 10 spending questions got the right category, but only 1 of 5 other requests was refused ("delete my
+data" was read as a rent question). So the model's own refusal is not trusted; the money-word check was
+added after this run and is covered by tests, not by a new blind measurement. About 1.5 seconds per answer.

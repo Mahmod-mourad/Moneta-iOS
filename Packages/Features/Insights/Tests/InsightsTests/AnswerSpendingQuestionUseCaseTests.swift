@@ -18,7 +18,7 @@ private struct StubInterpreter: QuestionInterpreter {
 struct AnswerSpendingQuestionUseCaseTests {
     private func outcome(_ proposal: QueryProposal?, complete: Bool = true) async throws -> AskOutcome {
         var useCase = AnswerSpendingQuestionUseCase(
-            repository: StubLedger(isComplete: complete), interpreter: StubInterpreter(proposal: proposal)
+            repository: StubLedger(isComplete: complete), rules: StubInterpreter(proposal: proposal)
         )
         useCase.now = { day("2026-12-23") }
         useCase.calendar = utc
@@ -30,7 +30,7 @@ struct AnswerSpendingQuestionUseCaseTests {
     }
 
     @Test func anInvalidOrMissingProposalIsUnclear() async throws {
-        #expect(try await outcome(nil) == .unclear)
-        #expect(try await outcome(QueryProposal(categories: ["Pizza"])) == .unclear)
+        #expect(try await outcome(nil) == .unclear(.available))
+        #expect(try await outcome(QueryProposal(categories: ["Pizza"])) == .unclear(.available))
     }
 }
