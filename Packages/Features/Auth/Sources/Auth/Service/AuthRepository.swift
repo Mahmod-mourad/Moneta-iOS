@@ -14,6 +14,9 @@ protocol AuthRepository: Sendable {
     /// Tells the server to end the session.
     func revokeSession() async throws
 
+    /// Deletes the account on the server. Also throws ``DeletionRefusal``, when the server would not do it.
+    func deleteAccount(password: String) async throws
+
     /// Removes the session from this device.
     func clearSession() async throws
 

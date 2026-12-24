@@ -45,6 +45,13 @@ public struct SessionUser: Hashable, Sendable {
     public let id: String
 }
 
+/// What the bank knows about the person, for the export of their data.
+public struct AccountProfile: Equatable, Sendable {
+    public let name: String
+    public let email: String
+    public let memberSince: Date
+}
+
 /// The answer to "is the person holding the device its owner?", for features that move money.
 public enum DeviceOwnerCheck: Equatable, Sendable {
     case passed
@@ -64,6 +71,7 @@ public final class AuthModule {
     private let login: LoginViewModel
     private let account: AccountSectionViewModel
     private let lock: AppLockViewModel
+    private let deletion: DeleteAccountViewModel
     private let logoutObserver = LogoutObserver()
     private let deviceOwner: any DeviceOwnerAuthenticating
 
@@ -98,6 +106,8 @@ public final class AuthModule {
             ),
             unlock: UnlockAppUseCase(authenticator: owner)
         )
+        let delete = DeleteAccountUseCase(repository: repository, lock: setting)
+        deletion = Self.makeDeletion(delete, session: session, login: login, observer: logoutObserver)
         account = AccountSectionViewModel(
             loadSetting: LoadAppLockSettingUseCase(repository: setting, authenticator: owner),
             setLock: SetAppLockUseCase(repository: setting, authenticator: owner),
@@ -109,7 +119,18 @@ public final class AuthModule {
         }
     }
 
-    /// Called after the person chose to log out, so their saved data can be removed. A session the
+    private static func makeDeletion(
+        _ delete: DeleteAccountUseCase, session: SessionViewModel, login: LoginViewModel, observer: LogoutObserver
+    ) -> DeleteAccountViewModel {
+        DeleteAccountViewModel(delete: delete) { confirmed in
+            // Not confirmed means the session had ended, and the sign-in screen already says that.
+            if confirmed { session.loggedOut() }
+            login.reset()
+            observer.handler?()
+        }
+    }
+
+    /// Called after the person chose to log out or deleted their account, so their saved data can be removed. A session the
     /// server ended does not call it.
     public func onLogout(_ handler: @escaping @MainActor () -> Void) {
         logoutObserver.handler = handler
@@ -130,6 +151,19 @@ public final class AuthModule {
     /// person to the sign-in screen through the gate.
     public func makeAccountSection() -> some View {
         AccountSectionView(viewModel: account)
+    }
+
+    /// The part of the Privacy screen that deletes the account. It asks for the password again, and
+    /// ends like a log out.
+    public func makeDeleteAccount() -> some View {
+        DeleteAccountView(viewModel: deletion)
+    }
+
+    /// The signed-in person's profile, for the export of their data. Nil until it is known.
+    public var profile: AccountProfile? {
+        session.state.profile.map {
+            AccountProfile(name: $0.displayName, email: $0.email, memberSince: $0.memberSince)
+        }
     }
 
     /// A check that the person holding the device is its owner, with the system Face ID, Touch ID

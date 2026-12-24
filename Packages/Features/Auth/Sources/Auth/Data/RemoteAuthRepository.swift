@@ -62,6 +62,18 @@ final class RemoteAuthRepository: AuthRepository {
         }
     }
 
+    func deleteAccount(password: String) async throws {
+        do {
+            _ = try await sessionClient.send(AuthEndpoints.deleteAccount(password: password))
+        } catch APIError.forbidden {
+            throw DeletionRefusal.wrongPassword
+        } catch APIError.conflict(code: "transfer_pending") {
+            throw DeletionRefusal.transferPending
+        } catch {
+            throw APIErrorMapping.translate(error)
+        }
+    }
+
     func clearSession() async throws {
         try await translating { try await store.clear() }
     }

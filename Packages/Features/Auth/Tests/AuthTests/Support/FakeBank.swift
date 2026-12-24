@@ -9,6 +9,8 @@ final class FakeBank: HTTPTransport {
         var loginStatus = 200
         var refreshStatus = 200
         var logoutStatus = 204
+        var deleteStatus = 204
+        var deleteCode = "wrong_password"
         /// A status for `GET /me` no matter what token comes in. `nil` means "check the token".
         var meStatus: Int?
         var validAccessToken = "access-1"
@@ -52,6 +54,9 @@ final class FakeBank: HTTPTransport {
             return reply(config.refreshStatus, pair: "access-2", "refresh-2")
         case ("POST", "/auth/logout"):
             return HTTPResponse(status: config.logoutStatus)
+        case ("DELETE", "/me"):
+            let json = #"{"error":{"code":"\#(config.deleteCode)","message":"m","requestId":"r"}}"#
+            return HTTPResponse(status: config.deleteStatus, data: Data(json.utf8))
         case ("GET", "/me"):
             return profile(for: request, config)
         default:

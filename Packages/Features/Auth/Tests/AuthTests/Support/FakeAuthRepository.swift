@@ -11,6 +11,7 @@ final class FakeAuthRepository: AuthRepository {
         var profile: Result<UserProfile, any Error> = .success(Fixtures.layla)
         var revoke: Result<Void, any Error> = .success(())
         var clear: Result<Void, any Error> = .success(())
+        var delete: Result<Void, any Error> = .success(())
     }
 
     private struct State {
@@ -62,6 +63,10 @@ final class FakeAuthRepository: AuthRepository {
 
     func clearSession() async throws {
         try record("clearSession") { $0.clear }
+    }
+
+    func deleteAccount(password: String) async throws {
+        try record("deleteAccount") { $0.delete }
     }
 
     func sessionExpirations() -> AsyncStream<Void> {

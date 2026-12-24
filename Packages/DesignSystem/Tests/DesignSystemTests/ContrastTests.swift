@@ -17,6 +17,7 @@ struct ContrastTests {
         Pair(name: "textSecondary on background", text: Palette.textSecondary, background: Palette.background),
         Pair(name: "textSecondary on surface", text: Palette.textSecondary, background: Palette.surface),
         Pair(name: "onAccent on accent", text: Palette.onAccent, background: Palette.accent),
+        Pair(name: "onAccent on danger", text: Palette.onAccent, background: Palette.danger),
         Pair(name: "accent on background", text: Palette.accent, background: Palette.background),
         Pair(name: "accent on surface", text: Palette.accent, background: Palette.surface),
         Pair(name: "danger on background", text: Palette.danger, background: Palette.background),

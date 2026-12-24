@@ -11,6 +11,7 @@
         func loadProfile() async throws -> UserProfile { throw AppError.unknown }
         func revokeSession() async throws {}
         func clearSession() async throws {}
+        func deleteAccount(password _: String) async throws {}
         func sessionExpirations() -> AsyncStream<Void> { AsyncStream { $0.finish() } }
     }
 

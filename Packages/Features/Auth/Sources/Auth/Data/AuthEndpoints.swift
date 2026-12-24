@@ -19,6 +19,12 @@ enum AuthEndpoints {
         .post("/auth/logout", body: RefreshBody(refreshToken: refreshToken), requiresAuth: false)
     }
 
+    static func deleteAccount(password: String) -> Endpoint<EmptyResponse> {
+        var endpoint = Endpoint<EmptyResponse>.delete("/me")
+        endpoint.body = PasswordBody(password: password)
+        return endpoint
+    }
+
     static func me() -> Endpoint<UserDTO> {
         .get("/me")
     }
@@ -29,6 +35,11 @@ private struct LoginBody: Encodable, Sendable, CustomStringConvertible {
     let email: String
     let password: String
     var description: String { "LoginBody(<redacted>)" }
+}
+
+private struct PasswordBody: Encodable, Sendable, CustomStringConvertible {
+    let password: String
+    var description: String { "PasswordBody(<redacted>)" }
 }
 
 private struct RefreshBody: Encodable, Sendable, CustomStringConvertible {

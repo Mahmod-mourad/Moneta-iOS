@@ -921,6 +921,236 @@
           }
         }
       }
+    },
+    "auth.delete.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete account"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الحساب"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konto löschen"
+          }
+        }
+      }
+    },
+    "auth.delete.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletes your account and everything the bank and this phone keep about you."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحذف حسابك وكل ما يحتفظ به البنك وهذا الهاتف عنك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Löscht dein Konto und alles, was die Bank und dieses Telefon über dich speichern."
+          }
+        }
+      }
+    },
+    "auth.delete.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete my account"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف حسابي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mein Konto löschen"
+          }
+        }
+      }
+    },
+    "auth.delete.confirmTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete your account?"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد حذف حسابك؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konto wirklich löschen?"
+          }
+        }
+      }
+    },
+    "auth.delete.confirmMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your profile, accounts, transactions and transfers are deleted on the server and on this phone. This cannot be undone. Export your data first if you want to keep it.\n\nEnter your password to go on."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيُحذف ملفك الشخصي وحساباتك ومعاملاتك وتحويلاتك من الخادم ومن هذا الهاتف. لا يمكن التراجع عن ذلك. صدّر بياناتك أولًا إذا أردت الاحتفاظ بها.\n\nأدخل كلمة المرور للمتابعة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dein Profil, deine Konten, Umsätze und Überweisungen werden auf dem Server und auf diesem Telefon gelöscht. Das lässt sich nicht rückgängig machen. Exportiere deine Daten vorher, wenn du sie behalten möchtest.\n\nGib dein Passwort ein, um fortzufahren."
+          }
+        }
+      }
+    },
+    "auth.delete.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete forever"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف نهائي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Endgültig löschen"
+          }
+        }
+      }
+    },
+    "auth.delete.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep my account"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاحتفاظ بحسابي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konto behalten"
+          }
+        }
+      }
+    },
+    "auth.delete.notice.wrongPassword": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The password is wrong. Nothing was deleted."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلمة المرور غير صحيحة. لم يُحذف شيء."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Passwort ist falsch. Es wurde nichts gelöscht."
+          }
+        }
+      }
+    },
+    "auth.delete.notice.transferPending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A transfer is still on its way. Wait until it is done, then try again. Nothing was deleted."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هناك تحويل ما زال قيد التنفيذ. انتظر حتى يكتمل ثم حاول مجددًا. لم يُحذف شيء."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Eine Überweisung ist noch unterwegs. Warte, bis sie abgeschlossen ist, und versuche es dann noch einmal. Es wurde nichts gelöscht."
+          }
+        }
+      }
+    },
+    "auth.delete.notice.notConfirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank did not confirm it, so your account may still exist. Nothing was removed from this phone. Try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يؤكد البنك الحذف، لذلك قد يكون حسابك ما زال موجودًا. لم يُحذف شيء من هذا الهاتف. حاول مجددًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank hat es nicht bestätigt, dein Konto besteht also vielleicht noch. Von diesem Telefon wurde nichts entfernt. Versuche es noch einmal."
+          }
+        }
+      }
     }
   }
 }

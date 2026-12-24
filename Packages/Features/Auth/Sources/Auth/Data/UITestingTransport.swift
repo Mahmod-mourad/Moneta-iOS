@@ -56,8 +56,14 @@
             case ("POST", "/auth/refresh"): refresh()
             case ("POST", "/auth/logout"): HTTPResponse(status: 204)
             case ("GET", "/me"): profile(request)
+            case ("DELETE", "/me"): deletion(request)
             default: try await rest?.send(request) ?? HTTPResponse(status: 404)
             }
+        }
+
+        private func deletion(_ request: URLRequest) -> HTTPResponse {
+            let body = request.httpBody.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: String] }
+            return HTTPResponse(status: body?["password"] == Self.password ? 204 : 403)
         }
 
         private func refresh() -> HTTPResponse {
