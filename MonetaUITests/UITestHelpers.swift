@@ -5,7 +5,9 @@ import XCTest
 @MainActor
 extension XCTestCase {
     /// - Parameter scenario: what the stand-in server does, as a `UITestingScenario` raw value.
-    func launchStub(scenario: String? = nil, extra: [String] = []) -> XCUIApplication {
+    func launchStub(
+        scenario: String? = nil, extra: [String] = [], environment: [String: String] = [:]
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + extra
         if let scenario { app.launchArguments += ["-uiTestingScenario", scenario] }
@@ -13,6 +15,7 @@ extension XCTestCase {
         if ProcessInfo.processInfo.environment["LEAKS_STACKS"] != nil {
             app.launchEnvironment["MallocStackLogging"] = "1"
         }
+        app.launchEnvironment.merge(environment) { _, new in new }
         app.launch()
         return app
     }
@@ -32,8 +35,10 @@ extension XCTestCase {
         app.buttons["Sign in"].tap()
     }
 
-    func launchSignedIn(scenario: String? = nil, extra: [String] = []) -> XCUIApplication {
-        let app = launchStub(scenario: scenario, extra: extra)
+    func launchSignedIn(
+        scenario: String? = nil, extra: [String] = [], environment: [String: String] = [:]
+    ) -> XCUIApplication {
+        let app = launchStub(scenario: scenario, extra: extra, environment: environment)
         signIn(app)
         return app
     }

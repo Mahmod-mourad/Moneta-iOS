@@ -38,6 +38,11 @@ struct ReceiptParserTests {
         #expect(totals.map(\.value).contains(62))
     }
 
+    @Test func whatWasBoughtIsNotTheShop() throws {
+        let cafe = try #require(ReceiptFixture.all.first)
+        #expect(!parser.read(cafe.blocks, now: now).merchants.contains { $0.value.contains("Latte") })
+    }
+
     @Test func aGuessKnowsWhereItIs() throws {
         let cafe = try #require(ReceiptFixture.all.first)
         let total = try #require(parser.read(cafe.blocks, now: now).totals.first)

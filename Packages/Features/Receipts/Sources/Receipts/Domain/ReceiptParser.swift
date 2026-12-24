@@ -91,6 +91,8 @@ struct ReceiptParser: Sendable {
             let digits = row.text.filter(\.isNumber).count
             return letters >= 3 && letters > digits * 2 && !Self.has(Self.totalWords + Self.otherWords, row.text)
                 && !Self.has(Self.headings, row.text)
+                // A thing that was bought.
+                && !AmountReader.amounts(in: row.text).contains(where: \.hasDecimals)
         }
         let tallest = names.map(\.box.height).max() ?? 0
         return best(names.enumerated().map { index, row in
