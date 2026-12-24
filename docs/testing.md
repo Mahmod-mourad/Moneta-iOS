@@ -125,6 +125,12 @@ Insights is at 87.4% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
 Arabic, German and with the largest text; the audit runs on the first conflict screen only) and `MockAPISyncTests` (one test, needs a mock that was just started) are run by name, not by a lane.
+`BudgetsUITests` (eleven tests: create, edit, remove, links, refused, alert choices, three languages, dark mode, largest text, each with
+Apple's accessibility audit) and `BudgetProblemsUITests` (a transaction that cannot be read, saved numbers, never loaded) use the stand-in
+bank. `MockAPIBudgetTests` needs the real mock on port 3000 and `TEST_RUNNER_MOCK_API=1`: a payment passes the limit, the notification
+comes, the app is closed, and a tap opens the budget. `AlertHistoryTests` plays 300 made-up months of 25 random amounts, some with missing
+transactions, and checks after each step that nothing is told twice and nothing false stays. Settings, quiet hours and closing have
+tests of their own.
 `ObservabilityUITests` (two tests: flags turn features off, and a transfer leaves only a count) is run by name, not by a lane.
 `InsightsStatesUITests` shows every message of the Insights screens with a stand-in model that only debug builds have.
 

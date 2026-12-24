@@ -126,9 +126,13 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 |---|---|---|
 | ![Waiting](screenshots/07-waiting.png) | ![Arabic](screenshots/07-list-ar.png) | ![German](screenshots/07-list-de.png) |
 
-| Before it is removed (German) | Dark mode |
-|---|---|
-| ![Question](screenshots/07-remove-de.png) | ![Dark mode](screenshots/07-list-dark.png) |
+| Before it is removed (German) | No such budget (German) | Dark mode |
+|---|---|---|
+| ![Question](screenshots/07-remove-de.png) | ![No such budget](screenshots/07-none-de.png) | ![Dark mode](screenshots/07-list-dark.png) |
+
+| A transaction cannot be read | The bank cannot be reached | Never loaded |
+|---|---|---|
+| ![Incomplete](screenshots/07-incomplete.png) | ![Saved numbers](screenshots/07-stale.png) | ![Error](screenshots/07-down.png) |
 
 | Largest text | Editor (Arabic) | Its transactions |
 |---|---|---|
