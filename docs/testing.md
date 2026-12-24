@@ -48,9 +48,10 @@ changes with it.
 | Receipts | 42.9% | 97.4% | 75 |
 
 The packages that modules 7 to 10 changed were measured again after their last fixes. Together 1052. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
-`TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`). The rest passed.
+`TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
+Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`), the widget pictures (`TEST_RUNNER_WIDGET_PICTURES`), two memory measurements in Receipts (`TEST_RUNNER_RECEIPT_MEMORY=1`). The rest passed.
 
-Not measured: the `Moneta` app target (composition root, 43 unit tests) and the UI test run.
+Not measured: the `Moneta` app target (composition root, 59 unit tests) and the UI test run.
 
 ### What the low numbers are
 
