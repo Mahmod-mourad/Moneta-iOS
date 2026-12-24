@@ -94,6 +94,8 @@ struct SyncEngineTests {
         try await engine.resolve([first.id], with: Data("1, decided".utf8))
         #expect(try await eventually { try await left(engine).isEmpty })
         #expect(server.log.filter { $0 != "pull" } == ["1", "3", "1, decided", "2"])
+        // The server may know the first id from a try whose answer was lost.
+        #expect(server.state.withLock { Set($0.ids).count } == 4)
     }
 
     @Test func aRefusedEditStaysUntilItIsDiscarded() async throws {
@@ -110,8 +112,9 @@ struct SyncEngineTests {
     }
 
     /// One edit the server chokes on must not keep the others on the phone for ever.
-    @Test func anUnknownFailureOfOneEditDoesNotStopTheOthers() async throws {
-        server.answer(.failure(.unknown))
+    @Test(arguments: [AppError.unknown, .serverUnavailable])
+    func aFailureOfOneEditDoesNotStopTheOthers(error: AppError) async throws {
+        server.answer(.failure(error))
         let engine = engine()
         try await engine.add([edit("1"), edit("2", of: "b")])
         #expect(await eventually { sleep.asked.count == 1 })

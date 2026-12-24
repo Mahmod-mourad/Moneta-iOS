@@ -97,11 +97,16 @@ public actor SyncEngine {
         }
     }
 
-    /// Stops for good and keeps the unsent edits. For when someone else signed in: a waiting retry would otherwise
-    /// send this person's edits with the other one's session.
+    /// Stops and keeps the unsent edits. For when the session ended: a waiting retry would otherwise send this
+    /// person's edits with the session of whoever signs in next.
     public nonisolated func close() {
         closed.withLock { $0 = true }
         Task { await stop() }
+    }
+
+    /// Goes on after `close()`, when the same person signed in again.
+    public nonisolated func reopen() {
+        closed.withLock { $0 = false }
     }
 
     private func stop() {
@@ -199,8 +204,8 @@ extension SyncEngine {
             }
             do {
                 if try await send(operation, to: participant) == false { blocked.insert(document) }
-            } catch let error as AppError where error == .unknown {
-                // Something about this one edit. The rest may still go through.
+            } catch let error as AppError where error == .unknown || error == .serverUnavailable {
+                // It may be about this one edit, which must not hold back the rest for ever.
                 try await queue().countAttempt(operation.id)
                 blocked.insert(document)
                 failure = error

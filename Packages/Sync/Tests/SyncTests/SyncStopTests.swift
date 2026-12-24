@@ -65,6 +65,21 @@ struct SyncStopTests {
         #expect(try await left(self.engine()) == ["1"])
     }
 
+    /// The session ended, and the same person signed in again.
+    @Test func aReopenedEngineSendsWhatWasLeft() async throws {
+        server.failPull(.sessionExpired)
+        let engine = engine()
+        try await engine.add([edit("1")])
+        engine.close()
+        server.failPull(nil)
+        await engine.sync()
+        #expect(try await left(engine) == ["1"])
+        engine.reopen()
+        await engine.sync()
+        #expect(try await left(engine).isEmpty)
+        #expect(server.state.withLock { Set($0.ids).count } == 1)
+    }
+
     @Test func aLogOutDeletesTheEditsAndSendsNothingMore() async throws {
         server.failPull(.offline)
         let engine = engine()

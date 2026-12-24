@@ -7,6 +7,8 @@ import Synchronization
 final class FakeParticipant: SyncParticipant {
     struct State {
         var log: [String] = []
+        /// Of every edit that was sent, also of those sent again.
+        var ids: [UUID] = []
         /// Taken one by one, for the next calls to `push`.
         var answers: [Result<SyncPushResult, AppError>] = []
         var pullFailure: AppError?
@@ -52,6 +54,7 @@ final class FakeParticipant: SyncParticipant {
         let text = String(bytes: operation.payload, encoding: .utf8) ?? "?"
         return try state.withLock { state in
             state.log.append(text)
+            state.ids.append(operation.id)
             return state.answers.isEmpty ? .success(.sent) : state.answers.removeFirst()
         }.get()
     }

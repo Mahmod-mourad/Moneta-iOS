@@ -99,9 +99,11 @@ actor SyncQueue {
     }
 
     /// Puts one edit in the place of several, at the position of the first. In one save, so none is lost in between.
+    /// It gets a new id: the server may know the old one from a try whose answer was lost, and would not take this one.
     func join(_ ids: [UUID], into payload: Data) throws {
         let joined = try records().filter { ids.contains($0.id) }
         guard let first = joined.first else { return }
+        first.id = UUID()
         (first.payload, first.state, first.attempts) = (payload, SyncOperation.State.pending.rawValue, 0)
         for record in joined.dropFirst() { modelContext.delete(record) }
         try save()

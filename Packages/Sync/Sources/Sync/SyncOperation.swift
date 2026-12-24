@@ -11,6 +11,7 @@ public struct SyncOperation: Identifiable, Equatable, Sendable {
         case refused
     }
 
+    /// The same for every try, so that a server can recognise one it already has.
     public let id: UUID
     /// Which participant it belongs to, such as "transaction-notes".
     public let collection: String
