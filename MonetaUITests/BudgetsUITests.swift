@@ -33,6 +33,7 @@ final class BudgetsUITests: XCTestCase {
         // Dining is the first category. 567.00 of it is spent.
         limit.typeText("630")
         shot("07-editor")
+        audit(app, "new budget")
         save.tap()
         let row = app.buttons["budget.Dining"]
         XCTAssertTrue(row.waitForExistence(timeout: 10), "The budget is not in the list")
@@ -63,7 +64,7 @@ final class BudgetsUITests: XCTestCase {
         shot("07-transactions")
     }
 
-    func testARemovedBudgetIsGoneAndARefusedOneCanBeUndone() {
+    func testARefusedChangeCanBeUndone() {
         let app = open(["-standInBudgets", "-standInRefusesBudgets", "-notificationsDenied"])
         let row = app.buttons["budget.Transport"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
@@ -79,6 +80,35 @@ final class BudgetsUITests: XCTestCase {
         shot("07-refused")
         undo.tap()
         XCTAssertTrue(element(app, "of €900.00").waitForExistence(timeout: 5), "The bank's budget is not back")
+    }
+
+    /// The question belongs to UIKit, which does not follow the language of the app by itself (ADR 003).
+    func testRemovingABudgetAsksFirst() {
+        let app = open(["-standInBudgets", "-notificationsDenied"], language: "Deutsch")
+        app.buttons["budget.Transport"].tap()
+        app.buttons["budget.edit"].tap()
+        let remove = app.buttons["budget.remove"]
+        for _ in 0..<4 where !(remove.exists && remove.isHittable) { app.swipeUp(velocity: .slow) }
+        remove.tap()
+        let question = app.alerts.firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 5), "It was removed without a question")
+        shot("07-remove-de")
+        XCTAssertTrue(question.buttons["Abbrechen"].exists, question.debugDescription)
+        question.buttons["Budget entfernen"].tap()
+        XCTAssertTrue(element(app, "Hier gibt es kein Budget").waitForExistence(timeout: 10), "It was not removed")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["budget.Rent"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["budget.Transport"].exists, "The budget is still there")
+    }
+
+    func testATitleOnScreenFollowsTheLanguage() {
+        let app = open(["-standInBudgets", "-notificationsDenied"])
+        XCTAssertTrue(app.navigationBars["Budgets"].waitForExistence(timeout: 10))
+        app.tabBars.buttons.element(boundBy: 3).tap()
+        app.buttons["العربية"].tap()
+        app.tabBars.buttons.element(boundBy: 0).tap()
+        let title = app.navigationBars["الميزانيات"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5), app.navigationBars.debugDescription)
     }
 
     func testAlertChoicesStay() {
@@ -111,6 +141,12 @@ final class BudgetsUITests: XCTestCase {
 
     func testInArabic() { look("ar", language: "العربية") }
     func testInGerman() { look("de", language: "Deutsch") }
+    func testInDarkMode() {
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        look("dark")
+    }
+
     func testWithTheLargestText() {
         look("large", extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
     }
