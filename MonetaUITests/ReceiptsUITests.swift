@@ -277,7 +277,7 @@ extension ReceiptsUITests {
     /// Called clipped by the audit and whole in the pictures `10-*`, also with the largest text.
     private static func isSeenWhole(_ label: String) -> Bool {
         [
-            "Shop", "Geschäft", "Die Rahmen zeigen", "المعاملة", "يُرجى المراجعة"
+            "Shop", "Geschäft", "Die Rahmen zeigen", "المعاملة", "Umsatz", "يُرجى المراجعة"
         ].contains { label.hasPrefix($0) }
     }
 }
