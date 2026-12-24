@@ -139,8 +139,8 @@ transactions, and checks after each step that nothing is told twice and nothing 
 `ReportsUITests` (9 tests: periods, currencies, choosing in a chart, sharing, a missing transaction, sideways, three languages, dark mode and
 largest text, with Apple's accessibility audit) use the stand-in bank. `MockAPIReportTests` needs the real mock and adds up one month by itself.
 `SampleReportTests` writes the PDFs in `docs/samples` when `TEST_RUNNER_REPORT_SAMPLES` names a folder.
-`HiddenAmountsUITests` (three tests) turns "Hide balances" on, walks through Home, budgets, reports, Ask Moneta, transactions and the transfer form
-in English and partly in Arabic, and fails if any label has a currency sign beside a digit. It also checks that the review of a transfer still shows the amount.
+`HiddenAmountsUITests` (four tests) turns "Hide balances" on, walks through Home, budgets, reports, Ask Moneta, transactions and the transfer form
+in English and partly in Arabic, opens a receipt, and fails if any label has a currency sign beside a digit. It also checks that the review of a transfer still shows the amount.
 `WidgetUITests` puts both widgets on the real Home Screen of the simulator, hides the balances and looks again. `ShortcutsUITests` runs the
 three shortcuts in Apple's Shortcuts app. Both leave the app and change the simulator, so they are skipped unless `TEST_RUNNER_WIDGETS=1` is
 set, and the app has to be uninstalled first. `WidgetPictureTests` draws the widgets in three languages and at the largest text size.

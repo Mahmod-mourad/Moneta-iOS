@@ -3,9 +3,9 @@ import XCTest
 /// "Hide balances" on every screen that shows money.
 @MainActor
 final class HiddenAmountsUITests: XCTestCase {
-    private func launch(language: String? = nil) -> XCUIApplication {
+    private func launch(_ extra: [String] = [], language: String? = nil) -> XCUIApplication {
         let app = launchSignedIn(
-            extra: ["-standInTransfer", "ok", "-standInReports", "-standInBudgets", "-notificationsDenied"]
+            extra: extra + ["-standInTransfer", "ok", "-standInReports", "-standInBudgets", "-notificationsDenied"]
         )
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "Not signed in")
         tab(3, app)
@@ -84,6 +84,20 @@ final class HiddenAmountsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10))
         shot("09-hidden-review")
         XCTAssertFalse(amounts(app).isEmpty, "The amount to confirm is hidden")
+    }
+
+    /// The picture of a receipt is what the person took, so it stays.
+    func testReceiptsHideWhatWasRead() {
+        let app = launch(["-standInReceipts"])
+        tab(1, app)
+        app.buttons["receipts.entry"].tap()
+        let row = app.buttons["receipts.row"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        hasNoAmounts(app, "receipts")
+        row.tap()
+        XCTAssertTrue(app.buttons["receipts.delete"].waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, "Amount hidden").exists)
+        hasNoAmounts(app, "receipt")
     }
 
     func testInArabic() {
