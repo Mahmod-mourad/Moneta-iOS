@@ -68,7 +68,8 @@ struct RemoteAuthRepositorySessionTests {
 
     @Test func revokingSendsTheRefreshTokenAndNoAccessToken() async throws {
         let rig = try RepositoryRig(saved: current)
-        try await rig.repository.revokeSession()
+        try await rig.repository.clearSession().revoke()
+        #expect(try rig.storedPair == nil)
         let logout = try #require(rig.bank.requests(to: "/auth/logout").first)
         #expect(logout.value(forHTTPHeaderField: "Authorization") == nil)
         #expect(try logout.jsonStrings == ["refreshToken": "refresh-1"])
@@ -76,13 +77,13 @@ struct RemoteAuthRepositorySessionTests {
 
     @Test func revokingWithoutASessionSendsNothing() async throws {
         let rig = try RepositoryRig()
-        try await rig.repository.revokeSession()
+        try await rig.repository.clearSession().revoke()
         #expect(rig.bank.requests.isEmpty)
     }
 
     @Test func aServerThatFailsToRevokeIsReported() async throws {
         let rig = try RepositoryRig(.init(logoutStatus: 500), saved: current)
-        await #expect(throws: AppError.serverUnavailable) { try await rig.repository.revokeSession() }
+        await #expect(throws: AppError.serverUnavailable) { try await rig.repository.clearSession().revoke() }
     }
 
     @Test func clearingRemovesTheSessionFromThisDevice() async throws {

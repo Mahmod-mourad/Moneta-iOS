@@ -23,15 +23,24 @@ final class FakeAuthRepository: AuthRepository {
     private let state: Mutex<State>
     /// When set, `signIn` waits here until the test opens it.
     private let signInGate: AsyncGate?
-    /// When set, `revokeSession` waits here until the test opens it.
+    /// When set, `clearSession` waits here until the test opens it.
+    private let clearGate: AsyncGate?
+    /// When set, telling the server waits here until the test opens it.
     private let revokeGate: AsyncGate?
+    /// When set, `loadProfile` waits here until the test opens it.
+    private let profileGate: AsyncGate?
     private let expirations: AsyncStream<Void>
     private let expirationSender: AsyncStream<Void>.Continuation
 
-    init(_ script: Script = Script(), signInGate: AsyncGate? = nil, revokeGate: AsyncGate? = nil) {
+    init(
+        _ script: Script = Script(), signInGate: AsyncGate? = nil, clearGate: AsyncGate? = nil,
+        revokeGate: AsyncGate? = nil, profileGate: AsyncGate? = nil
+    ) {
         state = Mutex(State(script: script))
         self.signInGate = signInGate
+        self.clearGate = clearGate
         self.revokeGate = revokeGate
+        self.profileGate = profileGate
         (expirations, expirationSender) = AsyncStream.makeStream(of: Void.self)
     }
 
@@ -53,16 +62,17 @@ final class FakeAuthRepository: AuthRepository {
     }
 
     func loadProfile() async throws -> UserProfile {
-        try record("loadProfile") { $0.profile }
+        await profileGate?.wait()
+        return try record("loadProfile") { $0.profile }
     }
 
-    func revokeSession() async throws {
-        await revokeGate?.wait()
-        try record("revokeSession") { $0.revoke }
-    }
-
-    func clearSession() async throws {
+    func clearSession() async throws -> EndedSession {
+        await clearGate?.wait()
         try record("clearSession") { $0.clear }
+        return EndedSession { [self] in
+            await revokeGate?.wait()
+            try record("revoke") { $0.revoke }
+        }
     }
 
     func deleteAccount(password: String) async throws {

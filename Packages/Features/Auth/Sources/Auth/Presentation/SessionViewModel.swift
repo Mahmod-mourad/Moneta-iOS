@@ -77,7 +77,9 @@ final class SessionViewModel {
     /// Loads the profile again. A failure keeps what is on screen and is remembered, so the screen
     /// can say it is old. A session the server ended sends the person to sign-in.
     func refreshProfile() async {
-        guard let result = try? await loadProfile.execute() else { return }
+        let person = state.profile?.id
+        // An answer that comes after a log out is about nobody, or about the person before.
+        guard let result = try? await loadProfile.execute(), let person, state.profile?.id == person else { return }
         refreshFailure = nil
         switch result {
         case let .success(profile): state = state.applying(.signedIn(profile))

@@ -55,13 +55,6 @@ final class RemoteAuthRepository: AuthRepository {
         try await translating { try await fetchProfile() }
     }
 
-    func revokeSession() async throws {
-        try await translating {
-            guard let refreshToken = try await store.currentRefreshToken() else { return }
-            _ = try await plainClient.send(AuthEndpoints.logout(refreshToken: refreshToken))
-        }
-    }
-
     func deleteAccount(password: String) async throws {
         do {
             _ = try await sessionClient.send(AuthEndpoints.deleteAccount(password: password))
@@ -74,8 +67,14 @@ final class RemoteAuthRepository: AuthRepository {
         }
     }
 
-    func clearSession() async throws {
+    func clearSession() async throws -> EndedSession {
+        // Without it the server is not told, and the session still goes from this device.
+        let refreshToken = try? await store.currentRefreshToken()
         try await translating { try await store.clear() }
+        return EndedSession { [self] in
+            guard let refreshToken else { return }
+            try await translating { _ = try await plainClient.send(AuthEndpoints.logout(refreshToken: refreshToken)) }
+        }
     }
 
     func sessionExpirations() -> AsyncStream<Void> {

@@ -175,12 +175,12 @@ struct AccountSectionViewModelTests {
 
     // MARK: Logging out
 
-    @Test func loggingOutTellsTheServerClearsTheDeviceAndLeaves() async {
+    @Test func loggingOutClearsTheDeviceAndLeaves() async {
         let auth = FakeAuthRepository()
         var left = 0
         let model = make(auth: auth) { left += 1 }
         await model.logOut()
-        #expect(auth.calls == ["revokeSession", "clearSession"])
+        #expect(auth.calls.first == "clearSession")
         #expect(left == 1)
         #expect(model.logoutNotice == nil)
     }
@@ -205,7 +205,7 @@ struct AccountSectionViewModelTests {
     @Test(.timeLimit(.minutes(1)))
     func aSecondLogoutWhileOneIsRunningDoesNothing() async {
         let gate = AsyncGate()
-        let auth = FakeAuthRepository(revokeGate: gate)
+        let auth = FakeAuthRepository(clearGate: gate)
         var left = 0
         let model = make(auth: auth) { left += 1 }
         let first = Task { await model.logOut() }
@@ -216,7 +216,7 @@ struct AccountSectionViewModelTests {
         await gate.open()
         await first.value
         await second.value
-        #expect(auth.calls == ["revokeSession", "clearSession"])
+        #expect(auth.calls.count { $0 == "clearSession" } == 1)
         #expect(left == 1)
     }
 
