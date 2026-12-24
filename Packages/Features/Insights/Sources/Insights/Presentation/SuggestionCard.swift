@@ -9,6 +9,8 @@ struct SuggestionCard: View {
         VStack {
             if let suggestion = viewModel.suggestion { card(suggestion) }
         }
+        // Without a suggestion the row is empty, and VoiceOver would stop on it and say nothing.
+        .accessibilityHidden(viewModel.suggestion == nil)
         .task { await viewModel.load() }
         // On success the focused button disappears, and on failure the text is above it.
         .onChange(of: viewModel.accepted) { _, category in

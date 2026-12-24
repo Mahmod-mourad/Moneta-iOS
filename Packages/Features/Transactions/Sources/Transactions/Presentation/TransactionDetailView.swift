@@ -38,9 +38,10 @@ struct TransactionDetailView<Accessory: View>: View {
 
     private func line(_ label: LocalizedStringKey, _ value: Text) -> some View {
         LabeledContent {
-            value
+            // The system's own grey for a value is under 4.5:1 on white.
+            value.font(DSFont.body).foregroundStyle(DSColor.textSecondary)
         } label: {
-            Text(label, bundle: .module)
+            Text(label, bundle: .module).font(DSFont.body)
         }
         .accessibilityElement(children: .combine)
     }

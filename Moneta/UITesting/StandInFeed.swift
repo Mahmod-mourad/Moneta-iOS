@@ -29,18 +29,36 @@
         /// `-standInUncategorized` leaves the newest row without a category, so one can be suggested.
         private static let uncategorized = ProcessInfo.processInfo.arguments.contains("-standInUncategorized")
 
+        /// `-standInMonths` spreads the rows over the last 95 days in several categories, so that
+        /// the last two full months have spending.
+        private static let coversMonths = ProcessInfo.processInfo.arguments.contains("-standInMonths")
+        private static let launch = Date()
+
+        private static func date(_ index: Int) -> Date {
+            coversMonths
+                ? launch.addingTimeInterval(-Double(index) * 19 * 3600)
+                : Date(timeIntervalSince1970: 1_797_700_000 - Double(index) * 3600)
+        }
+
+        private static func spending(_ index: Int) -> (category: String, amount: String) {
+            guard coversMonths else { return ("Dining", "-4.50") }
+            let kinds = [("Groceries", "-62.35"), ("Dining", "-18.90"), ("Transport", "-7.20"), ("Rent", "-95.00")]
+            return kinds[index % kinds.count]
+        }
+
         private static func merchant(_ index: Int) -> String {
             if index == 0 { return uncategorized ? "Blue Bottle Coffee" : "Blue Bottle" }
             return "Shop \(index)"
         }
 
         private static func row(_ index: Int) -> String {
-            let category = index == 0 && uncategorized ? "Uncategorized" : "Dining"
-            let date = Date(timeIntervalSince1970: 1_797_700_000 - Double(index) * 3600)
+            let spending = spending(index)
+            let category = index == 0 && uncategorized ? "Uncategorized" : spending.category
+            let date = date(index)
                 .formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
             return """
             {"id":"tx_\(index)","accountId":"acc_main","bookedAt":"\(date)","description":"Card payment",\
-            "merchant":"\(merchant(index))","category":"\(category)","amount":"-4.50","currency":"EUR"}
+            "merchant":"\(merchant(index))","category":"\(category)","amount":"\(spending.amount)","currency":"EUR"}
             """
         }
     }
