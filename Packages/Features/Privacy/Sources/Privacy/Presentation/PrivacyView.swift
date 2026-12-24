@@ -31,6 +31,7 @@ private struct SummarySection: View {
 
     /// One width for every icon, so that the texts start on one line.
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 28
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.md) {
@@ -43,7 +44,10 @@ private struct SummarySection: View {
                                 .font(DSFont.body)
                                 .foregroundStyle(DSColor.textPrimary)
                         } icon: {
-                            Image(systemName: fact.icon).foregroundStyle(DSColor.accent).frame(width: iconWidth)
+                            // Only decoration, and at the largest sizes the words need its room.
+                            if !textSize.isAccessibilitySize {
+                                Image(systemName: fact.icon).foregroundStyle(DSColor.accent).frame(width: iconWidth)
+                            }
                         }
                     }
                 }
