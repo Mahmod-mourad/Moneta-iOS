@@ -54,7 +54,8 @@ struct HistorySinceUseCase: Sendable {
     }
 
     private func isComplete(_ date: Date, _ snapshot: FeedSnapshot) -> Bool {
-        reaches(date, snapshot) && snapshot.newestUnreadable.map { $0 < date } != false
+        snapshot.isReadable && reaches(date, snapshot)
+            && snapshot.newestUnreadable.map { $0 < date } != false
     }
 
     private func reaches(_ date: Date, _ snapshot: FeedSnapshot) -> Bool {

@@ -7,6 +7,10 @@ struct FeedSnapshot: Equatable, Sendable {
     let hasMore: Bool
     /// The booking time of the newest row the app had to skip. A total that reaches it is too small.
     var newestUnreadable: Date?
+    /// False when the saved list could not be read, so `rows` says nothing about what was spent.
+    var isReadable = true
+
+    static let unreadable = FeedSnapshot(rows: [], hasMore: false, isReadable: false)
 }
 
 /// How far back the saved list goes after a page was added.

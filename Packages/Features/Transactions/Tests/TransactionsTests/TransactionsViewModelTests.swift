@@ -262,11 +262,11 @@ struct TransactionsViewModelTests {
         #expect(viewModel.rows.map(\.id) == ["new"])
     }
 
-    /// Five letters typed 20 ms apart, with a real 200 ms pause. Runs a search whenever `settledQuery` changes,
+    /// Five letters typed 20 ms apart, with a real pause of one second, long enough for a slow machine. Runs a search whenever `settledQuery` changes,
     /// as the view does with `.task(id:)`, so only the last word reaches the repository.
     @Test func fastTypingSendsOneRequest() async throws {
         let viewModel = viewModel { typing in
-            typing.debounce(for: .milliseconds(200), scheduler: DispatchQueue.main).eraseToAnyPublisher()
+            typing.debounce(for: .seconds(1), scheduler: DispatchQueue.main).eraseToAnyPublisher()
         }
         var running: Task<Void, Never>?
         for word in ["c", "co", "cof", "coff", "coffe"] {

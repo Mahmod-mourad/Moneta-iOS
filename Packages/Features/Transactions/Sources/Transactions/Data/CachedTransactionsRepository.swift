@@ -21,7 +21,7 @@ struct CachedTransactionsRepository: TransactionsRepository, CategorySaving {
 
     func cached() async -> FeedSnapshot {
         do {
-            guard let store = await store.value else { return FeedSnapshot(rows: [], hasMore: false) }
+            guard let store = await store.value else { return .unreadable }
             let (rows, windows) = try await store.contents()
             return FeedSnapshot(
                 rows: await withAcceptedCategories(Feed.visible(rows, windows)),
@@ -30,7 +30,7 @@ struct CachedTransactionsRepository: TransactionsRepository, CategorySaving {
             )
         } catch {
             logger.error("The saved transactions could not be read")
-            return FeedSnapshot(rows: [], hasMore: false)
+            return .unreadable
         }
     }
 
