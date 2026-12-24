@@ -107,7 +107,13 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-Last full run of `fastlane ios packages` (2026-12-22): Core 45, DesignSystem 19, MonetaNetworking 146,
+Last full run of every package (2026-12-24, `scripts/coverage.sh`): Core 45, DesignSystem 19, MonetaNetworking 146,
+NetworkingBridge 4, Auth 185, Accounts 24, Transactions 58, Transfers 89, Settings 8, Insights 64. That is 642: 639
+passed and 3 in Insights are measurements that are skipped unless you ask for them (`TEST_RUNNER_MODEL_EVAL=1`,
+`TEST_RUNNER_MODEL_PERF=1`). Coverage of the logic layers in that run: Insights 89.6% (44.7% of all its files),
+Transactions 97.4%. The calls to Apple's model are the main part not covered, because no unit test calls a real model.
+
+For v1.0.0, `fastlane ios packages` (2026-12-22): Core 45, DesignSystem 19, MonetaNetworking 146,
 NetworkingBridge 4, Auth 185, Accounts 24, Transactions 44, Transfers 89, Settings 8. That is 564, all passing.
 The `ui` lane runs the journey and the transfer tests (21), all passing. The accessibility audit
 (`AccessibilityAuditUITests`, three tests) and the lock-screen tests are run by name, not by a lane.
@@ -119,4 +125,8 @@ because they came from the system (the translucent bars, the search bar, one unn
 and the largest-text run and the scrolled passes skip contrast. The rules work on screen name and audit type,
 not on one named element, so a real defect of the same kind on the same screen would be hidden. The
 suppressed findings are printed as `AUDIT-SUPPRESSED|...` in the test log. VoiceOver itself was not run.
-The last run of the audit (Xcode 27.3, 2026-12-22) printed 82 suppressed findings across the three tests, and zero reported ones.
+The last run of the audit (Xcode 27.3, 2026-12-24) printed 81 suppressed findings across the three tests, and zero reported ones.
+
+`InsightsAppearanceUITests` (three tests: dark, Arabic, largest text) audits Ask Moneta, transaction details with a
+suggestion, and Settings in the same way. Its exceptions are listed in the file. It does not audit an answer, an
+error message or the filter sheet.
