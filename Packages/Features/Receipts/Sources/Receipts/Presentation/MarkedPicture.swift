@@ -6,15 +6,15 @@ import SwiftUI
 struct MarkedPicture: View {
     let jpeg: Data
     let marks: [Mark]
+    let onOpen: (CGImage) -> Void
     @State private var image: CGImage?
     @State private var isMissing = false
-    @State private var isZoomed = false
     @Environment(\.locale) private var locale
 
     var body: some View {
         Group {
             if let image {
-                Button { isZoomed = true } label: { picture(image) }
+                Button { onOpen(image) } label: { picture(image) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("receipts.picture", bundle: .module))
                     // The frames, for someone who does not see them.
@@ -33,7 +33,6 @@ struct MarkedPicture: View {
             image = await Self.decode(jpeg)
             isMissing = image == nil
         }
-        .dsCover(isPresented: $isZoomed) { if let image { ZoomView(image: image, boxes: marks.map(\.box)) } }
     }
 
     private var names: String { marks.map { receiptText($0.field, locale) }.joined(separator: ", ") }

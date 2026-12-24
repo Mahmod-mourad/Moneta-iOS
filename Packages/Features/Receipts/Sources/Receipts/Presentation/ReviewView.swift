@@ -7,6 +7,7 @@ struct ReviewView: View {
     @Bindable var viewModel: ReviewViewModel
     let hint: CategoryHint?
     let onSaved: () -> Void
+    @State private var zoomed: CGImage?
     @Environment(\.locale) private var locale
 
     /// What went wrong may be several screens above the person.
@@ -25,7 +26,7 @@ struct ReviewView: View {
     private var form: some View {
         Form {
             Section {
-                MarkedPicture(jpeg: viewModel.draft.jpeg, marks: viewModel.marks)
+                MarkedPicture(jpeg: viewModel.draft.jpeg, marks: viewModel.marks) { zoomed = $0 }
                     .listRowInsets(EdgeInsets())
             } footer: {
                 note(viewModel.draft.reading.isEmpty ? "receipts.review.nothing" : "receipts.review.footer")
@@ -40,6 +41,10 @@ struct ReviewView: View {
             }
         }
         .tint(DSColor.accent)
+        // Not in the row of the picture: the list makes its rows again, and that closed it by itself.
+        .dsCover(isPresented: Binding { zoomed != nil } set: { if !$0 { zoomed = nil } }) {
+            if let zoomed { ZoomView(image: zoomed, boxes: viewModel.marks.map(\.box)) }
+        }
         .scrollDismissesKeyboard(.interactively)
         // Typing asks once it stops for a moment.
         .task(id: viewModel.details) {
