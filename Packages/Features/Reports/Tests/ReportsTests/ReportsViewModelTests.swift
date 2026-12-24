@@ -90,13 +90,20 @@ struct ReportsViewModelTests {
     }
 
     @Test func theNumbersOfAnotherPeriodAreNeverUnderItsName() async {
-        let model = model([Fixtures.entry("2026-12-02", "-5")])
+        let now = now
+        let gate = Gate(held: 2)
+        let model = ReportsViewModel(
+            load: LoadReportUseCase(rows: { _ in await gate.rows() }, budgets: { _ in nil }),
+            now: { now }, calendar: { Fixtures.cairo }
+        )
         await model.show()
+        #expect(model.set?.period == model.period)
         model.step(by: -1)
-        async let shown: Void = model.show()
-        await Task.yield()
-        #expect(model.set?.period == nil || model.set?.period == model.period)
-        await shown
+        let shown = Task { await model.show() }
+        while await gate.asked < 2 { await Task.yield() }
+        #expect(model.state == .loading)
+        await gate.open()
+        await shown.value
         #expect(model.set?.period == model.period)
     }
 
@@ -153,16 +160,20 @@ private final class Failing: Sendable {
     }
 }
 
-/// Holds the first answer, with one payment of 1, until it is opened. Later answers have one of 2.
+/// Holds one answer until it is opened. The first has one payment of 1, the second one of 2.
 private actor Gate {
     private(set) var asked = 0
     private var isOpen = false
+    private let held: Int
+
+    init(held: Int = 1) { self.held = held }
+
     func open() { isOpen = true }
 
     func rows() async -> ReportRows {
         asked += 1
         let mine = asked
-        while mine == 1, !isOpen { await Task.yield() }
+        while mine == held, !isOpen { await Task.yield() }
         return ReportRows(entries: [Fixtures.entry("2026-12-02", "-\(mine)")], isComplete: true, isStale: false)
     }
 }

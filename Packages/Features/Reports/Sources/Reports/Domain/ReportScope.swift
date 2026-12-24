@@ -33,7 +33,9 @@ struct ReportScope: Sendable {
     ) -> Date {
         // A quarter is counted in days: its months are not equally long, so with months the number of days would jump.
         let units: Set<Calendar.Component> = period.length == .year ? [.month, .day] : [.day]
-        let passed = calendar.dateComponents(units, from: period.start, to: calendar.startOfDay(for: now))
+        // To the middle of today, because a period can begin at 01:00, and to midnight the last day would not be whole.
+        let noon = calendar.startOfDay(for: now).addingTimeInterval(12 * 3600)
+        let passed = calendar.dateComponents(units, from: period.start, to: noon)
         var end = calendar.date(byAdding: .month, value: passed.month ?? 0, to: before.start) ?? before.start
         end = calendar.date(byAdding: .day, value: (passed.day ?? 0) + 1, to: end) ?? end
         return min(calendar.startOfDay(for: end), before.end)

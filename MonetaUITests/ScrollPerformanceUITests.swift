@@ -33,7 +33,7 @@ final class ScrollPerformanceUITests: XCTestCase {
         app.buttons["Year"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["2026"].firstMatch.waitForExistence(timeout: 60), "No year")
         print("REPORT_SCROLL|\(rows)|year shown after \(Date().timeIntervalSince(start)) s")
-        // Ten times the salaries, or the rows are not in the report.
+        // Many more salaries than with 120 rows, or the rows are not in the report.
         let income = app.descendants(matching: .any)["reports.income"].firstMatch
         XCTAssertTrue(income.waitForExistence(timeout: 10))
         print("REPORT_SCROLL|\(rows)|\(income.label)")

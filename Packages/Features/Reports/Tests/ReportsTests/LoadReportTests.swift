@@ -182,6 +182,27 @@ struct LoadReportTests {
         #expect(again.reports.first?.spending == Fixtures.eur("11"))
     }
 
+    /// Two periods ask at once, and the answer to the first question, without the new payment, comes last.
+    @Test(.timeLimit(.minutes(1)), arguments: [(PeriodLength.month, PeriodLength.year), (.year, .month)])
+    func anOlderAnswerThatComesLastIsNotUsed(first: PeriodLength, second: PeriodLength) async throws {
+        let gate = HeldBudgets()
+        let asked = Mutex(0)
+        let load = LoadReportUseCase(rows: { _ in
+            let isFirst = asked.withLock { $0 += 1; return $0 == 1 }
+            if isFirst { await gate.wait() }
+            let new = isFirst ? [] : [Fixtures.entry("2026-12-24", "-6")]
+            return ReportRows(entries: [Fixtures.entry("2026-12-02", "-5")] + new, isComplete: true, isStale: false)
+        }, budgets: { _ in nil })
+        let (early, late, now, calendar) = (period(first), period(second), now, calendar)
+        let slow = Task { try await load.execute(early, now: now, calendar: calendar) }
+        while !gate.isAsked { await Task.yield() }
+        let quick = try await load.execute(late, now: now, calendar: calendar)
+        gate.open()
+        let last = try await slow.value
+        #expect(quick.reports.first?.spending == Fixtures.eur("11"))
+        #expect(last.reports.first?.spending == Fixtures.eur("11"))
+    }
+
     /// The first moment of the next month belongs to that one.
     @Test func theTableEndsWithThePeriod() async throws {
         source.set([Fixtures.entry("2026-11-30", "-5"), Fixtures.entry("2026-12-01", "-7")])

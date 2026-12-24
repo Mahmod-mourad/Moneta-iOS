@@ -26,7 +26,7 @@ send it to somebody. The history can have 10,000 rows, several currencies, refun
 
 - **Everything converted to euros.** One number is nicer, but for last year it would be made with today's rate and be wrong without saying so.
 - **Totals from the server.** The mock could add them up, but then a report would not work offline, and it could differ from the list.
-- **Totals kept in SwiftData.** They would have to follow every edit, sync and refund. Working out a year of 10,000 rows takes 34 ms in a
+- **Totals kept in SwiftData.** They would have to follow every edit, sync and refund. Working out a year from 10,000 rows over two years takes 34 ms in a
   Debug build ([performance](../performance.md)), so there is nothing to save.
 
 ## Consequences

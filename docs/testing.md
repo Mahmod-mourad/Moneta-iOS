@@ -43,9 +43,9 @@ changes with it.
 | Insights | 47.7% | 87.4% | 83 |
 | Budgets | 44.5% | 90.8% | 101 |
 | Privacy | 53.2% | 96.9% | 19 |
-| Reports | 39.1% | 96.0% | 59 |
+| Reports | 39.1% | 96.0% | 62 |
 
-The packages that modules 7 and 8 changed were measured again after their last fixes. Together 961. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+The packages that modules 7 and 8 changed were measured again after their last fixes. Together 964. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
 Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`) and how long a report takes (`TEST_RUNNER_REPORT_PERF=1`). The rest passed.
 
@@ -122,7 +122,7 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 961 tests on 2026-12-24, some of the packages in a second run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
+The last full run of every package is the table under "Coverage, measured": 964 tests on 2026-12-24, some of the packages in a second run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
 Insights is at 87.4% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in

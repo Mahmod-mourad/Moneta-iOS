@@ -21,10 +21,15 @@ enum CSVExport {
         // Some spreadsheets start a new cell at one of these, and what follows would be the start of a formula.
         let text = text.components(separatedBy: CharacterSet(charactersIn: ";\t\r\n")).joined(separator: " ")
             .trimmingCharacters(in: .whitespaces)
-        // An invisible character in front may be dropped, and some spreadsheets take the full-width signs too.
-        let first = text.unicodeScalars.first { ![.format, .control].contains($0.properties.generalCategory) }
-        guard let first, "=+-@＝＋－＠".unicodeScalars.contains(first) else { return text }
+        // Invisible characters in front may be dropped, and some spreadsheets take the full-width and small signs too.
+        let first = text.unicodeScalars.first { !isInvisible($0.properties) }
+        guard let first, "=+-@＝＋－＠﹦﹢﹣﹫".unicodeScalars.contains(first) else { return text }
         return "'" + text
+    }
+
+    private static func isInvisible(_ character: Unicode.Scalar.Properties) -> Bool {
+        character.isWhitespace || character.isDefaultIgnorableCodePoint
+            || [.format, .control].contains(character.generalCategory)
     }
 
     private static func quoted(_ field: String) -> String {

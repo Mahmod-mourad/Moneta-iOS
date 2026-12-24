@@ -95,6 +95,17 @@ struct ReportScopeTests {
         #expect(scope.previous == Fixtures.date("2026-01-01")..<Fixtures.date(end))
     }
 
+    /// In Santiago 6 September 2026 begins at 01:00. The third day of a week is compared with three days, also when that
+    /// day is the first one of this week or of the week before.
+    @Test(arguments: [("2026-09-08", "2026-08-30", "2026-09-02"), ("2026-09-15", "2026-09-06 01:00", "2026-09-09")])
+    func aClockChangeAtTheStartTakesNoDayAway(now: String, start: String, end: String) {
+        let santiago = Fixtures.calendar("America/Santiago", firstWeekday: 1)
+        let today = Fixtures.date("\(now) 09:00", santiago)
+        let week = ReportPeriod(.week, containing: today, calendar: santiago)
+        let scope = ReportScope(period: week, now: today, calendar: santiago)
+        #expect(scope.previous == Fixtures.date(start, santiago)..<Fixtures.date(end, santiago))
+    }
+
     /// In Cairo the clocks go from midnight to 01:00 on 24 April 2026.
     @Test func daysAfterTheClocksChangeStartAtMidnight() {
         let calendar = Fixtures.cairo

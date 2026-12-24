@@ -144,6 +144,22 @@ struct ExportTests {
         #expect(!FileManager.default.fileExists(atPath: files.folder.path))
     }
 
+    /// The folder disappears while the files are written into it, which is an ordinary error. It took about one of five
+    /// tries, so there are many.
+    @Test func leavingWhileTheFilesAreWrittenIsNotAFailure() async throws {
+        let (set, report) = try await month(load(rows))
+        let export = ExportReportUseCase(draw: { _, _, _ in Data(count: 200_000) }, files: files)
+        for _ in 0..<100 {
+            let model = ReportExportViewModel(export: export) { Fixtures.cairo }
+            let making = Task { await model.make(set, report, text: text("en")) }
+            while !FileManager.default.fileExists(atPath: files.folder.path) { await Task.yield() }
+            model.discard()
+            await making.value
+            #expect(!model.hasFailed && model.failures == 0 && !model.isShown)
+        }
+        #expect(!FileManager.default.fileExists(atPath: files.folder.path))
+    }
+
     @Test func aFailureIsShownAndCanBeRepeated() async throws {
         let (set, report) = try await month(load(rows))
         // A file stands where the folder should be.

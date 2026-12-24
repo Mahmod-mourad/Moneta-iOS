@@ -33,6 +33,9 @@ actor LoadReportUseCase {
     private var generation = 0
     /// Goes up when newer rows arrive, so that a period that waited for its budgets is not kept with the old ones.
     private var reads = 0
+    /// Questions for rows are numbered, because the answer to an older one can come last.
+    private var asked = 0
+    private var newestAnswer = 0
 
     init(rows: @escaping ReportRowsSource, budgets: @escaping ReportBudgetsSource) {
         self.rows = rows
@@ -67,15 +70,21 @@ actor LoadReportUseCase {
     }
 
     private func history(since start: Date) async throws -> ReportRows {
-        if let loaded, loaded.since <= start { return loaded.rows }
-        let started = generation
-        let new = try await rows(start)
-        if started == generation {
+        while true {
+            if let loaded, loaded.since <= start { return loaded.rows }
+            let started = generation
+            asked += 1
+            let mine = asked
+            let new = try await rows(start)
+            guard started == generation else { return new }
+            // Newer rows are here already. They are used, or asked for again when they do not go back far enough.
+            guard mine > newestAnswer else { continue }
+            newestAnswer = mine
             loaded = (start, new)
             reads += 1
             // They may have a payment that the finished reports do not have yet.
             finished = [:]
+            return new
         }
-        return new
     }
 }

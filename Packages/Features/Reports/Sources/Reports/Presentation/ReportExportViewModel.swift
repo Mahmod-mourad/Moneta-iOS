@@ -40,6 +40,8 @@ final class ReportExportViewModel {
         } catch is CancellationError {
             return
         } catch {
+            // Leaving removes the folder, and a file that was being written then fails with an error of its own.
+            if task.isCancelled { return export.discard() }
             AppLogger.make(category: "reports").error("The report could not be exported")
             hasFailed = true
             failures += 1
