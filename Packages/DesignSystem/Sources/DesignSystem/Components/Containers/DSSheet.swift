@@ -60,8 +60,26 @@ private struct DSSheet<Sheet: View>: ViewModifier {
 private struct CoveredWhenInactive<Content: View>: View {
     let content: Content
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.staysCoveredOnReturn) private var staysCovered
+    @State private var isReturning = false
 
     var body: some View {
-        content.overlay { if scenePhase != .active { PrivacyCover() } }
+        content
+            .overlay { if scenePhase != .active || isReturning { PrivacyCover() } }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background { isReturning = true }
+            }
+            .task(id: scenePhase) {
+                guard scenePhase == .active, isReturning else { return }
+                // Long enough for a sheet that goes away because the app is locked.
+                if staysCovered { try? await Task.sleep(for: .milliseconds(700)) }
+                isReturning = false
+            }
     }
+}
+
+extension EnvironmentValues {
+    /// Set when the app may lock itself on the way back from the background. An open sheet then keeps its cover for a
+    /// moment, because it still slides away while the lock screen is there already.
+    @Entry public var staysCoveredOnReturn = false
 }

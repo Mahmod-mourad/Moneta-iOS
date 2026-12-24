@@ -140,7 +140,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - The Keychain survives deleting the app, so a reinstall restores the old session and the app lock setting.
 - Designed with GDPR principles in mind, which is not a claim of legal compliance. What is and is not covered is in [docs/privacy.md](docs/privacy.md), and the threats considered are in [docs/security.md](docs/security.md).
 - The app lock protects the screen, not the stored data. The passcode fallback screen has not been exercised.
-- Logging out while the server is unreachable removes the session from the device only.
+- Logging out removes the session from the device first and then tells the server. If the server is unreachable or the app is closed at once, the server is not told, and the session ends there when it runs out.
 - There is no real server. A release build points at a placeholder HTTPS address. The local-network exception used in development is removed from release builds by a build step (checked in the plist of an unsigned Release simulator build, not in a signed archive).
 - Landscape is enabled but only the lock screen and Reports have been checked in it.
 - System prompts, keyboards and alerts keep the device language when the in-app language is changed.
@@ -158,7 +158,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - Budget alerts are worked out on the phone. A payment is noticed when the app is opened, or in a background refresh if iOS allows one, so an alert can be hours late ([ADR 027](docs/adr/027-budget-alerts-on-the-phone.md)). A real push from a server needs a paid Apple account: nothing sends one. On the simulator, a visible push arrives and its tap opens the budget (`xcrun simctl push`). A silent push that starts a sync is written but has never been seen working: `simctl` refuses a payload without visible text.
 - Reports: one report per currency, because old rates are not known. Budgets in an older month are compared with the limits of today. Working out a year from a history of 10,000 rows over two years took 34 ms in the simulator in a Debug build; scrolling it costs as much CPU as with 120 rows. Dropped frames were not measured.
 - Widgets and shortcuts were run on a simulator only: the widgets on its Home Screen, the three shortcuts in the Shortcuts app in English. They were not spoken to Siri. The Lock Screen widget was drawn by a test and never put on a Lock Screen. On a phone, the folder shared with the widgets needs signing with a team. A widget shows a payment only after the app ran.
-- "Hide balances" covers the amounts in the app, widgets and Siri. They stay visible where a transfer is approved, in fields one fills in, on the picture of a receipt, and in exported files.
+- "Hide balances" covers the amounts in the app, widgets and Siri. They stay visible where a transfer is approved and on its result, in fields one fills in, on the picture of a receipt, and in exported files.
 - Receipts: the camera was never used, because the simulator has none. The UI tests hand a picture to the real recognition. A refund receipt is read as a payment. The list of purchased things is not read. Logging out deletes the pictures for good, and says so first.
 - Budgets in another currency than the payment use the fixed demo rates.
 - Searching for a word in a note finds only rows that are saved on the phone, because the server searches the bank's words.

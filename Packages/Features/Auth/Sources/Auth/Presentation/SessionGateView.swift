@@ -26,6 +26,7 @@ struct SessionGateView<Content: View>: View {
                 }
             }
         }
+        .environment(\.staysCoveredOnReturn, lock.mayLockOnReturn)
         .overlay { if lock.isCovered { PrivacyCover() } }
         .task { await session.run() }
         .onChange(of: scenePhase) { _, phase in

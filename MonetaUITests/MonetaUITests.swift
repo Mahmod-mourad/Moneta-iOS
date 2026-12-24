@@ -102,6 +102,30 @@ final class MonetaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: 5), "Did not come back to Settings")
     }
 
+    /// A sheet lies above the app, so it could stay above the lock screen too.
+    @MainActor
+    func testAnOpenSheetIsGoneWhenTheAppLocks() {
+        let app = launchSignedIn(extra: ["-appLockSeconds", "2"])
+        openSettings(app)
+        let lock = appLockSwitch(app)
+        XCTAssertTrue(lock.waitForExistence(timeout: 5))
+        lock.tap()
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
+        waitForExpectations(timeout: 5)
+        app.tabBars.buttons.element(boundBy: 1).tap()
+        app.buttons["Filter and sort"].tap()
+        XCTAssertTrue(app.staticTexts["All accounts"].firstMatch.waitForExistence(timeout: 5), "No filter sheet")
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 3)
+        app.activate()
+
+        XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "Did not lock")
+        let sheet = app.staticTexts["All accounts"].firstMatch
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 3), "The sheet is still there")
+        shot("14-locked-after-sheet")
+    }
+
     @MainActor
     func testAShortTripAwayDoesNotLock() {
         // The real 30 second timeout: five seconds away is well inside it.
