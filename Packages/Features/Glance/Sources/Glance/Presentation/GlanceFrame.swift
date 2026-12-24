@@ -66,6 +66,8 @@ struct GlanceFrame<Content: View>: View {
 struct GlanceFigure: View {
     let title: String
     let value: String
+    /// What VoiceOver says, when signs in the value would not be understood.
+    var spoken: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
@@ -75,6 +77,7 @@ struct GlanceFigure: View {
                 .foregroundStyle(DSColor.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+                .accessibilityLabel(Text(verbatim: spoken ?? value))
         }
         .accessibilityElement(children: .combine)
     }

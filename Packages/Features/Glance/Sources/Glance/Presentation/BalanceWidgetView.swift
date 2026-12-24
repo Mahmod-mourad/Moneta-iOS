@@ -28,8 +28,12 @@ public struct BalanceWidgetView: View {
     }
 
     private func figure(_ key: String, _ amount: Money?, _ isConverted: Bool, _ text: GlanceText) -> some View {
-        let value = amount.map { (isConverted ? "≈ " : "") + $0.formatted(locale: text.locale) }
-        return GlanceFigure(title: text(key), value: value ?? text("glance.notKnown"))
+        let value = amount?.formatted(locale: text.locale) ?? text("glance.notKnown")
+        let isAbout = isConverted && amount != nil
+        return GlanceFigure(
+            title: text(key), value: (isAbout ? "≈ " : "") + value,
+            spoken: isAbout ? "\(value). \(text("glance.answer.converted"))" : nil
+        )
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

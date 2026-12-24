@@ -109,6 +109,7 @@ struct BudgetWidgetContent<SeenButton: View>: View {
                     warnings.map { $0.warningID(in: month) },
                     Text(verbatim: text("glance.seen")).accessibilityLabel(Text(verbatim: text("glance.seen.action")))
                 )
+                    .buttonStyle(RoomyButton())
                     .font(DSFont.caption.bold())
                     .tint(DSColor.accent)
             }
@@ -145,6 +146,20 @@ struct BudgetWidgetContent<SeenButton: View>: View {
 
     private func spent(_ budget: GlanceBudget, _ text: GlanceText) -> String {
         text("glance.spent", budget.spent.formatted(locale: text.locale), budget.limit.formatted(locale: text.locale))
+    }
+}
+
+/// Easier to hit than its words are tall. The row stays as low as it was, because the budgets need the room.
+private struct RoomyButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(DSColor.accent)
+            .padding(.horizontal, DSSpacing.md)
+            .padding(.vertical, DSSpacing.sm)
+            .background(DSColor.accent.opacity(configuration.isPressed ? 0.3 : 0.15), in: Capsule())
+            .padding(DSSpacing.sm)
+            .contentShape(Rectangle())
+            .padding(-DSSpacing.sm)
     }
 }
 
