@@ -27,7 +27,8 @@ then both change the same transaction before they meet. Until now an accepted ca
   per transaction. If the answer to an edit is lost, the phone usually sees its own values in the changes it reads first, and is done.
   If someone else has changed the transaction since, the id is what stops the second try from undoing that.
 - **An answer counts only for what was on screen.** If the other version changed while the person was choosing, nothing is
-  replaced and they are asked again. "Try again" on a refused edit sends it as it was written, so a change from elsewhere leads to a question.
+  replaced and they are asked again. The screen counts the runs that ended and does not compare the status, because a fast run starts and
+  ends between two frames. A UI test that failed at random found that the old version could stay on screen. "Try again" on a refused edit sends it as it was written, so a change from elsewhere leads to a question.
 - **`Packages/Sync` knows nothing about notes.** It depends on `Core` only. A feature registers a `SyncParticipant` that can pull and
   push its own kind of document. Budgets (module 7) will be the second one.
 

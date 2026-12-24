@@ -104,6 +104,10 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 |---|---|---|
 | ![Arabic](screenshots/06-conflict-ar.png) | ![German](screenshots/06-conflict-de.png) | ![Largest text](screenshots/06-editor-large.png) |
 
+| The other version changed again | Arabic | German | Largest text |
+|---|---|---|---|
+| ![Changed again](screenshots/06-changed-again-en.png) | ![Arabic](screenshots/06-changed-again-ar.png) | ![German](screenshots/06-changed-again-de.png) | ![Largest text](screenshots/06-changed-again-large.png) |
+
 ## Privacy and German (after v1.0.0)
 
 | Privacy | Privacy (Arabic) | Privacy (German) |
