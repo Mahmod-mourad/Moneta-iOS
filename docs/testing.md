@@ -30,7 +30,7 @@ changes with it.
 | Package | all | logic | unit tests |
 |---|---|---|---|
 | Core | 64.6% | 64.6% | 50 |
-| DesignSystem | 53.0% | 53.0% | 22 |
+| DesignSystem | 43.6% | 43.6% | 21 |
 | MonetaNetworking | 98.0% | 98.0% | 147 |
 | NetworkingBridge | 100.0% | 100.0% | 4 |
 | Observability | 92.2% | 92.2% | 15 |
@@ -41,21 +41,21 @@ changes with it.
 | Transfers | 51.1% | 98.4% | 93 |
 | Settings | 16.4% | 100.0% | 9 |
 | Insights | 47.7% | 87.4% | 83 |
-| Budgets | 44.5% | 90.8% | 101 |
-| Privacy | 53.2% | 96.9% | 19 |
-| Reports | 40.0% | 96.0% | 64 |
-| Glance | 62.1% | 94.5% | 35 |
+| Budgets | 42.7% | 91.0% | 89 |
+| Privacy | 55.9% | 97.4% | 20 |
+| Reports | 39.4% | 95.6% | 55 |
+| Glance | 62.6% | 94.4% | 30 |
+| Receipts | 42.9% | 97.4% | 75 |
 
-The packages that modules 7 to 9 changed were measured again after their last fixes. Together 1003. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
-`TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
-Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`), how long a report takes (`TEST_RUNNER_REPORT_PERF=1`), the widget pictures (`TEST_RUNNER_WIDGET_PICTURES`). The rest passed.
+The packages that modules 7 to 10 changed were measured again after their last fixes. Together 1052. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+`TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`). The rest passed.
 
-Not measured: the `Moneta` app target (composition root, 59 unit tests) and the UI test run.
+Not measured: the `Moneta` app target (composition root, 43 unit tests) and the UI test run.
 
 ### What the low numbers are
 
 - **Core 64.6%**: `SystemKeychain` (53 lines) and `Connectivity` (17 lines) have no tests inside the package. `SystemKeychain` is tested in the app target (`MonetaTests/SystemKeychainTests`) against the real Keychain, so this number understates it. `Connectivity` wraps the system network monitor and has no test; the UI tests use a stand-in for it.
-- **DesignSystem 53.0%**: tokens and components are mostly views. 7 snapshot tests (7 components x 4 variants = 28 pictures,
+- **DesignSystem 43.6%**: tokens and components are mostly views. 7 snapshot tests (7 components x 4 variants = 28 pictures,
   ADR 017) check what the components look like. `DSTextField`, `ProgressView` and loading states are not in the snapshots because
   `ImageRenderer` cannot draw them. The row that stacks at large text sizes and the sheet cover are only seen in UI tests.
 - **Auth logic 74.4%**: the gap is `LocalAuthenticationAuthenticator` (17 lines, the real `LAContext` call), and `UITestingTransport` and `UITestingDevice` (112 lines of debug-only stand-ins). The real Face ID prompt cannot run in a unit test. Its result mapping is tested.
@@ -123,7 +123,7 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 1003 tests on 2026-12-24, some of the packages in a second run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
+The last full run of every package is the table under "Coverage, measured": 1052 tests on 2026-12-24, some of the packages in a second run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
 Insights is at 87.4% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
