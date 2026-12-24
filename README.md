@@ -93,7 +93,7 @@ Decisions are written as ADRs, each with a rejected alternative:
 - Ask Moneta (newer than the v1.0.0 release): type "how much did I spend on food last month" in English, Arabic or German and get the figure, how the question was read, and the rows behind it. Fixed rules read the question. In English, Apple's on-device model can name the category for a few everyday words the rules do not cover ("films", "flat").
 - Category suggestions from keywords and the on-device model, applied only when you accept. Last month's figures against the month before. A switch in Settings turns the model off.
 - Budgets (newer than v1.0.0): a monthly limit per category, what is spent and left, and a notification when it gets close or is reached. Quiet hours, a threshold per budget, and links such as `moneta://budgets/Groceries`. Works offline and syncs. The permission is asked only when you turn alerts on ([ADR 028](docs/adr/028-notification-permission-and-push.md)).
-- Reports (newer than v1.0.0): income and spending of a week, month, quarter or year, by category, day and shop, next to the same days of the period before. Swift Charts that also work right to left, sideways and with VoiceOver steps (written, not yet heard on a phone). Shared as a PDF or a CSV table: [sample PDF](docs/samples/report-en.pdf), [in Arabic](docs/samples/report-ar.pdf).
+- Reports (newer than v1.0.0): income and spending of a week, month, quarter or year, by category, day and shop, next to the same days of the period before. Swift Charts that also work right to left, sideways and with VoiceOver steps (written, not yet heard on a phone). Shared as a PDF or a CSV table: [sample PDF](docs/samples/report-en.pdf), [in Arabic](docs/samples/report-ar.pdf), [in German](docs/samples/report-de.pdf).
 - Counts of closed events (no text, no amounts) and a summary of MetricKit reports, kept on the phone and shown on a debug-only screen. Two feature flags in a bundled file ([ADR 024](docs/adr/024-observability-on-the-device.md)).
 
 ### Scrolling 10,000 rows
@@ -134,7 +134,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - The app lock protects the screen, not the stored data. The passcode fallback screen has not been exercised.
 - Logging out while the server is unreachable removes the session from the device only.
 - There is no real server. A release build points at a placeholder HTTPS address. The local-network exception used in development is removed from release builds by a build step (checked in the plist of an unsigned Release simulator build, not in a signed archive).
-- Landscape is enabled but only the lock screen has been checked in it.
+- Landscape is enabled but only the lock screen and Reports have been checked in it.
 - System prompts, keyboards and alerts keep the device language when the in-app language is changed.
 - If the server sends a transaction whose amount or currency cannot be read, the transaction list skips that row without telling the person. Home shows a warning instead when an account balance is unreadable. This is covered by tests, and the mock server never sends such a row.
 - Search shows the newest matches only (up to 50 per account), and says so.

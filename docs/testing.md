@@ -72,7 +72,7 @@ These are the ones to read first.
 
 ## Known gaps
 
-- Landscape is covered only on the lock screen. Dark mode is covered by the component snapshots and, for Ask Moneta, a suggestion and Settings, by `InsightsAppearanceUITests`; other screens were not checked in it. The largest text size is covered by the accessibility audit and by the snapshots.
+- Landscape is covered only on the lock screen and in Reports. Dark mode is covered by the component snapshots and, for Ask Moneta, a suggestion and Settings, by `InsightsAppearanceUITests`; other screens were not checked in it. The largest text size is covered by the accessibility audit and by the snapshots.
 - No test checks that a screenshot matches its state. A human looked at each one.
 - `AppSwitcherUITests` only takes a picture. Whether an open sheet is covered there is checked by a person.
 - UI tests wait on real time in places (app lock tests sleep 3 to 5 seconds, and one test against the real mock 31) and share simulator state.
@@ -128,10 +128,12 @@ Arabic, German and with the largest text; the audit runs on the first conflict s
 `BudgetsUITests` (eleven tests: create, edit, remove, links, refused, alert choices, three languages, dark mode, largest text; five of them run
 Apple's accessibility audit) and `BudgetProblemsUITests` (a transaction that cannot be read, saved numbers, never loaded) use the stand-in
 bank. `MockAPIBudgetTests` needs the real mock on port 3000 and `TEST_RUNNER_MOCK_API=1`: a payment passes the limit, the notification
-comes, the app is closed, and opening the notification opens the budget. The test uses the Open button behind a swipe, because a tap that a
-test makes in that list does nothing in the simulator. `AlertHistoryTests` plays 300 made-up months of 25 random amounts, some with missing
-transactions, and checks after each step that nothing is told twice and nothing false stays. Closing has tests of its own, and
-`WaitingAlertTests` changes the settings and the budgets while an alert waits, with a connection, with saved rows and without either.
+comes, the app is closed, and a tap opens the budget. `AlertHistoryTests` plays 300 made-up months of 25 random amounts, some with missing
+transactions, and checks after each step that nothing is told twice and nothing false stays. Settings, quiet hours and closing have
+tests of their own.
+`ReportsUITests` (9 tests: periods, currencies, choosing in a chart, sharing, a missing transaction, sideways, three languages, dark mode and
+largest text, with Apple's accessibility audit) use the stand-in bank. `MockAPIReportTests` needs the real mock and adds up one month by itself.
+`SampleReportTests` writes the PDFs in `docs/samples` when `TEST_RUNNER_REPORT_SAMPLES` names a folder.
 `ObservabilityUITests` (two tests: flags turn features off, and a transfer leaves only a count) is run by name, not by a lane.
 `InsightsStatesUITests` shows every message of the Insights screens with a stand-in model that only debug builds have.
 
