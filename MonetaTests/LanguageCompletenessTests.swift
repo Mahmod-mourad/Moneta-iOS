@@ -25,7 +25,7 @@ struct LanguageCompletenessTests {
 
     @Test func theAppDeclaresTheLanguagesItShips() {
         #expect(Set(Bundle.main.localizations).isSuperset(of: Self.languages))
-        #expect(Self.bundles.count == 12, "The app and eleven packages have text")
+        #expect(Self.bundles.count == 13, "The app and twelve packages have text")
     }
 
     @Test(arguments: ["ar", "de"])

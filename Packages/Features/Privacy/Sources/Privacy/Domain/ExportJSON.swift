@@ -14,6 +14,13 @@ enum ExportJSON {
 
         struct Budget: Encodable { let category, limit, currency: String; let warnAtPercent: Int }
 
+        struct Receipt: Encodable {
+            let transactionId: String?
+            let shop: String
+            let total, currency, date: String?
+            let addedAt: String
+        }
+
         let format = "moneta-export"
         let version = 1
         let exportedAt: String
@@ -23,6 +30,7 @@ enum ExportJSON {
         let accounts: [Account]
         let transactions: [Transaction]
         let budgets: [Budget]
+        let receipts: [Receipt]
         let settings: [String: String]
         let usageCounts: [String: [String: Int]]
     }
@@ -54,11 +62,22 @@ enum ExportJSON {
                     warnAtPercent: $0.warnAt
                 )
             },
+            receipts: data.receipts.map(receipt),
             settings: data.settings, usageCounts: data.usageCounts
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         return try encoder.encode(file)
+    }
+
+    private static func receipt(_ receipt: PersonalData.Receipt) -> File.Receipt {
+        .init(
+            transactionId: receipt.transactionID, shop: receipt.merchant,
+            total: receipt.total.map(text), currency: receipt.total?.currency.rawValue,
+            // A day as it is printed, so in the time zone in which it was read.
+            date: receipt.date?.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()),
+            addedAt: receipt.addedAt.formatted(.iso8601)
+        )
     }
 
     private static func text(_ money: Money) -> String {

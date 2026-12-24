@@ -31,6 +31,15 @@ struct ExportJSONTests {
         #expect(row["warnAtPercent"] as? Int == 85)
     }
 
+    @Test func receiptsArePartOfIt() throws {
+        let row = try #require((try object(sample([]))["receipts"] as? [[String: Any]])?.first)
+        #expect(row["shop"] as? String == "Café Roma")
+        #expect(row["total"] as? String == "10.66")
+        #expect(row["currency"] as? String == "USD")
+        #expect(row["date"] as? String == "2026-12-02")
+        #expect(row["transactionId"] as? String == "t1")
+    }
+
     /// A JSON number may be read back as a Double, and then 0.1 is not 0.1.
     @Test(arguments: ["-12.50", "0.10", "1234567.89", "0.00", "5.00"])
     func amountsAreExactText(amount: String) throws {

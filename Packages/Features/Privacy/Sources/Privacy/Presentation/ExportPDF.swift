@@ -23,6 +23,7 @@ enum ExportPDF {
             drawProfile(data.profile, page, locale)
             drawAccounts(data.accounts, page, locale)
             drawBudgets(data.budgets, page, locale)
+            drawReceipts(data.receipts, page, locale, date)
             drawTransactions(data, page, locale, date)
             page.space(12)
             page.paragraph(text("privacy.pdf.rest", locale), font: body)
@@ -59,6 +60,21 @@ enum ExportPDF {
                 .init(text: budget.limit.formatted(locale: locale), from: 0.7, to: 1, isAtEnd: true)
             ], font: body)
         }
+    }
+
+    private static func drawReceipts(
+        _ receipts: [PersonalData.Receipt], _ page: PDFPage, _ locale: Locale, _ date: (Date) -> String
+    ) {
+        guard !receipts.isEmpty else { return }
+        heading("privacy.pdf.receipts", page, locale)
+        for receipt in receipts {
+            page.row([
+                .init(text: date(receipt.date ?? receipt.addedAt), from: 0, to: 0.3),
+                .init(text: receipt.merchant, from: 0.3, to: 0.7),
+                .init(text: receipt.total?.formatted(locale: locale) ?? "", from: 0.7, to: 1, isAtEnd: true)
+            ], font: body)
+        }
+        page.paragraph(text("privacy.pdf.receipts.note", locale), font: .systemFont(ofSize: 8))
     }
 
     private static func drawTransactions(

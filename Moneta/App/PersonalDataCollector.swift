@@ -5,6 +5,7 @@ import Core
 import Foundation
 import Insights
 import Privacy
+import Receipts
 import Transactions
 
 /// What the export needs from outside the person's session.
@@ -22,6 +23,7 @@ struct PersonalDataCollector {
     let transactions: TransactionsModule
     let insights: InsightsModule
     let budgets: BudgetsModule
+    let receipts: ReceiptsModule
     let counts: SessionCounts
 
     func collect() async throws -> PersonalData {
@@ -31,6 +33,8 @@ struct PersonalDataCollector {
         let list = try await accounts.list()
         let history = try await transactions.history(since: .distantPast)
         let limits = try await budgets.list()
+        // The rest is still worth having when the receipts cannot be read. The export then says that it is not whole.
+        let kept = try? await receipts.saved()
         let locale = Locale(identifier: about.language())
         return PersonalData(
             profile: .init(name: profile.name, email: profile.email, memberSince: profile.memberSince),
@@ -55,7 +59,13 @@ struct PersonalDataCollector {
                     limit: $0.limit, warnAt: $0.warnAt
                 )
             },
-            isComplete: list.isComplete && history.isComplete && limits.isComplete,
+            receipts: (kept ?? []).map {
+                .init(
+                    transactionID: $0.transactionID, merchant: $0.merchant, total: $0.total, date: $0.date,
+                    addedAt: $0.addedAt
+                )
+            },
+            isComplete: kept != nil && list.isComplete && history.isComplete && limits.isComplete,
             isStale: list.isStale || history.isStale || limits.isStale,
             settings: ["language": about.language(), "onDeviceModel": insights.isModelAllowed ? "on" : "off"],
             usageCounts: await counts.all()

@@ -2,6 +2,7 @@ import Auth
 import DesignSystem
 import Glance
 import Observability
+import Receipts
 import Settings
 import SwiftUI
 
@@ -90,6 +91,11 @@ struct RootTabView: View {
             )
         case .transactions:
             session.transactions.makeList { router.push(.transaction($0), on: .transactions) }
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        session.receipts.makeEntry { router.push(.receipts, on: .transactions) }
+                    }
+                }
         case .transfer: session.transfers.makeFlow()
         case .settings:
             settings.makeView {
@@ -126,18 +132,34 @@ struct RootTabView: View {
 
     private func transactionDetail(_ id: String) -> some View {
         session.transactions.makeDetail(id: id) { row in
-            if flags.isOn(.categorySuggestions) {
-                session.insights.makeSuggestion(
-                    transactionID: row.id, merchant: row.merchant, category: row.category,
-                    accept: { try await session.transactions.setCategory($0, for: row.id) }
-                )
+            VStack(spacing: DSSpacing.md) {
+                suggestion(for: row.merchant, id: row.id, category: row.category)
+                session.receipts.makeSection(for: ReceiptTransaction(row))
             }
         }
     }
 
     @ViewBuilder
     private func figures(_ route: Route) -> some View {
-        if route == .reports { session.reports.makeScreen() } else { session.insights.makeAskScreen() }
+        // Charts and answers are about amounts and nothing else.
+        if glance.hidesBalances {
+            HiddenAmountsView()
+        } else if route == .reports {
+            session.reports.makeScreen()
+        } else {
+            session.insights.makeAskScreen()
+        }
+    }
+
+    @ViewBuilder
+    private func suggestion(for merchant: String, id: String, category: String) -> some View {
+        if flags.isOn(.categorySuggestions) {
+            session.insights.makeSuggestion(
+                transactionID: id, merchant: merchant, category: category,
+                accept: { try await session.transactions.setCategory($0, for: id) }
+            )
+            .id(merchant)
+        }
     }
 
     @ViewBuilder
@@ -153,8 +175,9 @@ struct RootTabView: View {
             #endif
         case let .transaction(id): transactionDetail(id)
         case .budgets, .budget, .budgetAlerts: budgetScreen(route)
-        // Charts and answers are about amounts and nothing else.
-        case .reports, .ask: if glance.hidesBalances { HiddenAmountsView() } else { figures(route) }
+        case .reports, .ask: figures(route)
+        case .receipts:
+            session.receipts.makeList { suggestion(for: $0, id: $1.id, category: $1.category) }
         case let .noteOnNewest(note, id): session.transactions.makeNewestDetail(noteToAdd: note).id(id)
         case .privacy: session.privacy.makeScreen { auth.makeDeleteAccount() }
         }

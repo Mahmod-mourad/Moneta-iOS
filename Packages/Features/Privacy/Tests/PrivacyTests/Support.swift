@@ -26,6 +26,10 @@ func sample(_ transactions: [PersonalData.Transaction], isComplete: Bool = true,
         accounts: [.init(id: "acc_main", name: "Main Account", kind: "current", balance: money("4820.35"))],
         transactions: transactions,
         budgets: [.init(category: .init(name: "Rent", title: "Miete"), limit: money("1200.00", .aed), warnAt: 85)],
+        receipts: [.init(
+            transactionID: "t1", merchant: "Café Roma", total: money("10.66", .usd),
+            date: moment("2026-12-02T12:00:00Z"), addedAt: moment("2026-12-03T08:00:00Z")
+        )],
         isComplete: isComplete, isStale: isStale,
         settings: ["language": "de"], usageCounts: ["2026-12-02": ["screen.home": 3]]
     )

@@ -55,6 +55,23 @@ public struct PersonalData: Sendable {
         }
     }
 
+    /// What was read from a receipt and confirmed. The picture stays in the app.
+    public struct Receipt: Sendable {
+        let transactionID: String?
+        let merchant: String
+        let total: Money?
+        let date: Date?
+        let addedAt: Date
+
+        public init(transactionID: String?, merchant: String, total: Money?, date: Date?, addedAt: Date) {
+            self.transactionID = transactionID
+            self.merchant = merchant
+            self.total = total
+            self.date = date
+            self.addedAt = addedAt
+        }
+    }
+
     public struct Transaction: Sendable {
         public struct Texts: Sendable {
             let merchant: String
@@ -93,6 +110,7 @@ public struct PersonalData: Sendable {
     let accounts: [Account]
     let transactions: [Transaction]
     let budgets: [Budget]
+    let receipts: [Receipt]
     /// False when some accounts or rows could not be loaded or read. The export then says so.
     let isComplete: Bool
     /// True when the server could not be asked and the rows are the ones saved on this phone.
@@ -103,13 +121,14 @@ public struct PersonalData: Sendable {
 
     public init(
         profile: Profile, accounts: [Account], transactions: [Transaction], budgets: [Budget],
-        isComplete: Bool, isStale: Bool,
+        receipts: [Receipt], isComplete: Bool, isStale: Bool,
         settings: [String: String], usageCounts: [String: [String: Int]]
     ) {
         self.profile = profile
         self.accounts = accounts
         self.transactions = transactions
         self.budgets = budgets
+        self.receipts = receipts
         self.isComplete = isComplete
         self.isStale = isStale
         self.settings = settings

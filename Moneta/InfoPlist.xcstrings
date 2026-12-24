@@ -24,6 +24,29 @@
           }
         }
       }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Moneta الكاميرا لمسح الإيصالات. تبقى الصور على هذا الهاتف."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Moneta nutzt die Kamera, um Belege zu scannen. Die Bilder bleiben auf diesem iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moneta uses the camera to scan receipts. The pictures stay on this phone."
+          }
+        }
+      }
     }
   }
 }

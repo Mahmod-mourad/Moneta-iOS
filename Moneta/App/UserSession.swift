@@ -7,6 +7,7 @@ import Insights
 import MonetaNetworking
 import Observability
 import Privacy
+import Receipts
 import Reports
 import Sync
 import Transactions
@@ -23,6 +24,7 @@ struct UserSession {
     let budgets: BudgetsModule
     let privacy: PrivacyModule
     let reports: ReportsModule
+    let receipts: ReceiptsModule
     let counts: SessionCounts
     let sync: SyncEngine
     let triggers: SyncTriggers
@@ -45,10 +47,8 @@ struct UserSession {
         let directory = accounts.makeDirectory()
         self.accounts = accounts
         let transactions = TransactionsModule(
-            client: client,
-            storeURL: folder?.appending(path: "transactions.store"),
-            connectivity: connectivity,
-            sync: sync
+            client: client, storeURL: folder?.appending(path: "transactions.store"),
+            connectivity: connectivity, sync: sync
         ) {
             try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) }
         }
@@ -58,10 +58,12 @@ struct UserSession {
         let budgets = BudgetsModule(client: client, folder: folder, sync: sync, sources: sources)
         self.budgets = budgets
         reports = Self.makeReports(accounts: accounts, transactions: transactions, budgets: budgets)
+        let receipts = Self.makeReceipts(folder: folder, transactions: transactions)
+        self.receipts = receipts
         let balances = accounts.makeBalances()
         privacy = PrivacyModule(source: PersonalDataCollector(
             about: about, accounts: accounts, transactions: transactions,
-            insights: insights, budgets: budgets, counts: counts
+            insights: insights, budgets: budgets, receipts: receipts, counts: counts
         ).collect)
         // Transfers asks the app, not Accounts or Auth, so it depends on neither (ADR 013).
         transfers = TransfersModule(
@@ -145,6 +147,7 @@ struct UserSession {
     func erase() async {
         privacy.erase()
         reports.erase()
+        await receipts.erase()
         await counts.finish()
         // Before the caches are empty, or it would think that every budget is fine again.
         await budgets.erase()

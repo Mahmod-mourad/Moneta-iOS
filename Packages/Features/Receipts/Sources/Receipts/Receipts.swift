@@ -3,11 +3,21 @@ import DesignSystem
 import Foundation
 import SwiftUI
 
+/// A kept receipt as the export of the person's data sees it. The picture is not part of it.
+public struct SavedReceipt: Sendable {
+    public let transactionID: String?
+    public let merchant: String
+    public let total: Money?
+    public let date: Date?
+    public let addedAt: Date
+}
+
 /// The public entry point of the Receipts feature. One instance serves one signed-in person.
 ///
 /// Pictures are read on the phone and kept on the phone. Nothing here can move money or change what the bank booked.
 @MainActor
 public final class ReceiptsModule {
+    private let repository: any ReceiptsRepository
     private let list: ReceiptsViewModel
     private let flow: AddReceiptFlow
 
@@ -18,6 +28,7 @@ public final class ReceiptsModule {
         folder: URL?, transactions: @escaping @Sendable (Date) async throws -> [ReceiptTransaction]
     ) {
         let repository = LocalReceiptsRepository(folder: folder)
+        self.repository = repository
         let find = FindMatchesUseCase(transactions: transactions, calendar: .receipts, now: { Date() })
         list = ReceiptsViewModel(repository: repository, find: find)
         flow = AddReceiptFlow(
@@ -49,6 +60,16 @@ public final class ReceiptsModule {
     /// The receipts of one transaction, for under its details.
     public func makeSection(for transaction: ReceiptTransaction) -> some View {
         ReceiptSection(viewModel: list, flow: flow, transaction: transaction).id(transaction.id)
+    }
+
+    /// What the person kept, for the export of their data.
+    public func saved() async throws -> [SavedReceipt] {
+        try await repository.all().map {
+            SavedReceipt(
+                transactionID: $0.transactionID, merchant: $0.details.merchant, total: $0.details.total,
+                date: $0.details.date, addedAt: $0.addedAt
+            )
+        }
     }
 
     /// Removes the pictures and what was read from them, before the person's folder is deleted.

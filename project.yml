@@ -33,6 +33,8 @@ packages:
     path: Packages/Features/Reports
   Glance:
     path: Packages/Features/Glance
+  Receipts:
+    path: Packages/Features/Receipts
   Privacy:
     path: Packages/Features/Privacy
   MonetaNetworking:
@@ -73,6 +75,7 @@ targets:
       - package: Budgets
       - package: Reports
       - package: Glance
+      - package: Receipts
       - target: MonetaWidgets
       - package: Observability
       - package: Sync
@@ -95,6 +98,8 @@ targets:
         CFBundleLocalizations: [en, ar, de]
         # Asked for by the app lock. The Arabic text is in Moneta/InfoPlist.xcstrings.
         NSFaceIDUsageDescription: Moneta uses Face ID to unlock the app and to confirm transfers.
+        # Scanning receipts.
+        NSCameraUsageDescription: Moneta uses the camera to scan receipts. The pictures stay on this phone.
         # The bank's server, set per configuration below.
         MonetaAPIBaseURL: $(MONETA_API_BASE_URL)
         # Lets the app reach a server on this Mac over plain HTTP. Every other address still needs HTTPS.

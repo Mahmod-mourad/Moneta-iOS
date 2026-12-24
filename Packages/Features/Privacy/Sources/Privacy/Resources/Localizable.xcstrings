@@ -760,6 +760,52 @@
           }
         }
       }
+    },
+    "privacy.pdf.receipts": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإيصالات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Belege"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipts"
+          }
+        }
+      }
+    },
+    "privacy.pdf.receipts.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصور ليست في هذا الملف. تجدها في التطبيق ضمن الإيصالات."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bilder sind nicht in dieser Datei. Du findest sie in der App unter Belege."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pictures are not in this file. You find them in the app under Receipts."
+          }
+        }
+      }
     }
   }
 }
