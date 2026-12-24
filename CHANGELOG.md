@@ -6,6 +6,7 @@
   model can name a category for some everyday English words. It never produces a figure.
 - Category suggestions that change nothing until accepted, and last month's figures.
 - A switch in Settings that turns the on-device model off, and a time limit on every request to it.
+- Event counts without any text or amount, MetricKit summaries and two feature flags. Nothing leaves the phone.
 - Fixed: the values on the transaction details screen were too light to read comfortably (under 4.5:1).
 
 ## 1.0.0 (2026-12-23)

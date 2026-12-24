@@ -38,7 +38,9 @@ Feature-first: one Swift package per feature, with five layers inside it (view, 
 
 ```mermaid
 flowchart TD
-    App["Moneta app (composition root)"] --> Auth & Accounts & Transactions & Transfers & Settings & Insights
+    App["Moneta app (composition root)"] --> Observability
+    Observability --> Core
+    App --> Auth & Accounts & Transactions & Transfers & Settings & Insights
     Auth & Accounts & Transactions & Transfers --> NB[NetworkingBridge]
     Auth & Accounts & Transactions & Transfers --> MN
     NB --> MN[MonetaNetworking]
@@ -53,6 +55,7 @@ flowchart TD
 | `Packages/Core` | Money, IBAN (with a small Objective-C target), typed errors, Keychain wrapper, logger |
 | `Packages/DesignSystem` | Tokens and components |
 | `Packages/MonetaNetworking` | API client, retry, token store actor. No dependencies |
+| `Packages/Observability` | Event counts, MetricKit reports and feature flags. Nothing is sent |
 | `Packages/NetworkingBridge` | Turns networking errors into app errors |
 | `Packages/Features/Accounts` | Accounts and the total |
 | `Packages/Features/Transactions` | Transaction list, search, filters, details |
@@ -63,7 +66,7 @@ flowchart TD
 
 Decisions are written as ADRs, each with a rejected alternative:
 
-[001 Feature-first modularization](docs/adr/001-feature-first-modularization.md) · [002 Dependency injection by hand](docs/adr/002-dependency-injection.md) · [003 In-app language switch](docs/adr/003-in-app-language-switch.md) · [004 Networking in its own package](docs/adr/004-networking-as-its-own-package.md) · [005 Token refresh with an actor](docs/adr/005-token-refresh-with-an-actor.md) · [006 Keychain storage choices](docs/adr/006-keychain-storage-choices.md) · [007 App lock lives in Auth](docs/adr/007-app-lock-lives-in-auth.md) · [008 Money conversion and demo rates](docs/adr/008-money-conversion-and-demo-rates.md) · [009 Cache-first transaction feed](docs/adr/009-cache-first-transaction-feed.md) · [010 Search cancellation with tasks](docs/adr/010-search-cancellation-with-tasks.md) · [011 UIKit transaction list](docs/adr/011-uikit-transaction-list.md) · [012 Objective-C IBAN validator](docs/adr/012-objective-c-iban-validator.md) · [013 Error mapping and session client](docs/adr/013-networking-bridge-and-session-client.md) · [014 Transfer state machine](docs/adr/014-transfer-state-machine.md) · [015 Idempotency key per confirmed quote](docs/adr/015-idempotency-and-quotes.md) · [016 Unknown outcome](docs/adr/016-unknown-outcome.md) · [017 Component snapshots with ImageRenderer](docs/adr/017-component-snapshots-with-imagerenderer.md) · [018 On-device model and Arabic](docs/adr/018-on-device-model-and-arabic.md) · [019 Category override](docs/adr/019-category-override.md) · [020 The model never computes money](docs/adr/020-model-never-computes-money.md) · [022 Category suggestion](docs/adr/022-category-suggestion.md) · [023 Monthly figures without a model](docs/adr/023-monthly-summary-without-a-model.md)
+[001 Feature-first modularization](docs/adr/001-feature-first-modularization.md) · [002 Dependency injection by hand](docs/adr/002-dependency-injection.md) · [003 In-app language switch](docs/adr/003-in-app-language-switch.md) · [004 Networking in its own package](docs/adr/004-networking-as-its-own-package.md) · [005 Token refresh with an actor](docs/adr/005-token-refresh-with-an-actor.md) · [006 Keychain storage choices](docs/adr/006-keychain-storage-choices.md) · [007 App lock lives in Auth](docs/adr/007-app-lock-lives-in-auth.md) · [008 Money conversion and demo rates](docs/adr/008-money-conversion-and-demo-rates.md) · [009 Cache-first transaction feed](docs/adr/009-cache-first-transaction-feed.md) · [010 Search cancellation with tasks](docs/adr/010-search-cancellation-with-tasks.md) · [011 UIKit transaction list](docs/adr/011-uikit-transaction-list.md) · [012 Objective-C IBAN validator](docs/adr/012-objective-c-iban-validator.md) · [013 Error mapping and session client](docs/adr/013-networking-bridge-and-session-client.md) · [014 Transfer state machine](docs/adr/014-transfer-state-machine.md) · [015 Idempotency key per confirmed quote](docs/adr/015-idempotency-and-quotes.md) · [016 Unknown outcome](docs/adr/016-unknown-outcome.md) · [017 Component snapshots with ImageRenderer](docs/adr/017-component-snapshots-with-imagerenderer.md) · [018 On-device model and Arabic](docs/adr/018-on-device-model-and-arabic.md) · [019 Category override](docs/adr/019-category-override.md) · [020 The model never computes money](docs/adr/020-model-never-computes-money.md) · [022 Category suggestion](docs/adr/022-category-suggestion.md) · [023 Monthly figures without a model](docs/adr/023-monthly-summary-without-a-model.md) · [024 Observability on the device](docs/adr/024-observability-on-the-device.md)
 
 ## What works
 
@@ -76,6 +79,7 @@ Decisions are written as ADRs, each with a rejected alternative:
 - Transfers: send money to an IBAN from any account in EUR, USD, EGP, AED or SAR. The server prices it first (rate, fee, what leaves your account) and the review screen shows that price. Declined, refused, price changed, still processing and "we do not know yet" each have their own screen.
 - Ask Moneta (newer than the v1.0.0 release): type "how much did I spend on food last month" in English or Arabic and get the figure, how the question was read, and the rows behind it. Fixed rules read the question. In English, Apple's on-device model can name the category for a few everyday words the rules do not cover ("films", "flat").
 - Category suggestions from keywords and the on-device model, applied only when you accept. Last month's figures against the month before. A switch in Settings turns the model off.
+- Counts of closed events (no text, no amounts) and a summary of MetricKit reports, kept on the phone and shown on a debug-only screen. Two feature flags in a bundled file ([ADR 024](docs/adr/024-observability-on-the-device.md)).
 
 ### Scrolling 10,000 rows
 
@@ -100,7 +104,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 
 ## Tests
 
-648 package tests (3 of them are measurements that only run by hand), 28 app unit tests, UI tests in English and Arabic, and 101 tests in the mock API (not published). Measured coverage of the logic layers (domain, service, data) is 73% to 100% in the feature packages and in the networking packages. `Core` is 66% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 7%, because it is mostly views and is covered by the snapshots instead. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
+668 package tests (3 of them are measurements that only run by hand), 34 app unit tests, UI tests in English and Arabic, and 101 tests in the mock API (not published). Measured coverage of the logic layers (domain, service, data) is 73% to 100% in the feature packages and in the networking packages. `Core` is 66% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 7%, because it is mostly views and is covered by the snapshots instead. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
 
 ## Known limitations
 
@@ -124,6 +128,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - Category suggestions were scored on 120 names I invented, not on bank data ([ADR 022](docs/adr/022-category-suggestion.md)). An accepted category cannot be undone except by logging out. It stays on this device, and searching for the new category name may not find the row.
 - Spending figures leave out transfers unless you ask for them, and a refund does not lower them ([ADR 020](docs/adr/020-model-never-computes-money.md)). If one transaction cannot be read, Ask Moneta shows no figure for any period that reaches back to it, and the last-month card disappears without a message.
 - A suggestion waits 4 seconds for the model. The first model request took about 4 seconds in the simulator, so the first suggestion may use keywords only.
+- MetricKit delivers only on a real phone, so no real report has been seen, only the conversion tested. The feature flags ship inside the app, so they cannot switch a feature off after release.
 - The on-device model has only been run in the simulator. Its memory and energy use were not measured.
 - Transfers: Face ID is checked on the phone only. The mock server accepts any signed-in request, so the app is the only gate. A real bank would bind the confirmation to a key in the Secure Enclave and check it on the server. The link between what you confirm and what is sent is enforced by the app's types and tests, not by a cryptographic signature.
 - Transfers: the idempotency key lives in memory. If the app is killed while the outcome is unknown, the key is lost, and sending again makes a new transfer. The saved key would need the Keychain.
