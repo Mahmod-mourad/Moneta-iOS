@@ -46,7 +46,8 @@ changes with it.
 | Reports | 38.6% | 95.6% | 53 |
 
 The packages that modules 7 and 8 changed were measured again after their last fixes. Together 942. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
-`TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`). The rest passed.
+`TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
+Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`). The rest passed.
 
 Not measured: the `Moneta` app target (composition root, 44 unit tests) and the UI test run.
 
