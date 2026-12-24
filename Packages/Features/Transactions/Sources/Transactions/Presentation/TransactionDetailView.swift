@@ -1,3 +1,4 @@
+import Core
 import DesignSystem
 import Sync
 import SwiftUI
@@ -45,6 +46,12 @@ struct TransactionDetailView<Accessory: View>: View {
         .task(id: ProblemRequest(transaction: transaction, status: syncStatus, endedSyncs: endedSyncs)) {
             await viewModel.load()
         }
+        .speaks(words("transactions.note.failed"), after: viewModel.failures)
+        .speaks(words("transactions.conflict.changedAgain"), after: viewModel.newVersions)
+    }
+
+    private func words(_ key: String) -> String {
+        Bundle.module.localizedBundle(for: locale).localizedString(forKey: key, value: nil, table: nil)
     }
 
     private func line(_ label: LocalizedStringKey, _ value: Text) -> some View {

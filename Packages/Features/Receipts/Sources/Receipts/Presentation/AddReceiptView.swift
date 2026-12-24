@@ -170,7 +170,7 @@ private struct SourcePicker: View {
 
 /// With VoiceOver a screen that changes by itself has to say so.
 func say(_ key: String, _ locale: Locale) {
-    AccessibilityNotification.Announcement(receiptText(key, locale)).post()
+    announce(receiptText(key, locale))
 }
 
 /// Text for a title or an announcement, which SwiftUI does not translate again by itself (ADR 003).

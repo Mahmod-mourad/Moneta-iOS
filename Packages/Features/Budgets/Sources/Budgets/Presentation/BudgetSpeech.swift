@@ -1,4 +1,5 @@
 import Core
+import DesignSystem
 import SwiftUI
 
 extension View {
@@ -24,10 +25,7 @@ private struct BudgetAnnouncement: ViewModifier {
     @Environment(\.locale) private var locale
 
     func body(content: Content) -> some View {
-        content.onChange(of: attempts) {
-            guard let key else { return }
-            AccessibilityNotification.Announcement(text(key, locale)).post()
-        }
+        content.speaks(key.map { text($0, locale) }, after: attempts)
     }
 }
 

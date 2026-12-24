@@ -65,6 +65,8 @@ private struct CoveredWhenInactive<Content: View>: View {
 
     var body: some View {
         content
+            // The cover is only a picture. VoiceOver would still read what is under it.
+            .accessibilityHidden(isReturning && staysCovered)
             .overlay { if scenePhase != .active || isReturning { PrivacyCover() } }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { isReturning = true }

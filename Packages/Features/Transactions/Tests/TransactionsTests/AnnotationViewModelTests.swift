@@ -27,6 +27,10 @@ struct AnnotationViewModelTests {
         repository.state.withLock { $0.isBroken = false }
         #expect(await viewModel.save(Annotation(note: "Lunch"), from: Annotation()))
         #expect(!viewModel.failed)
+        #expect(viewModel.failures == 1)
+        repository.state.withLock { $0.isBroken = true }
+        _ = await viewModel.save(Annotation(note: "Lunch 2"), from: Annotation())
+        #expect(viewModel.failures == 2, "The second failure is not said aloud")
     }
 
     @Test func aDecisionIsPassedOnAndTheQuestionGoesAway() async {
@@ -51,7 +55,10 @@ struct AnnotationViewModelTests {
         await viewModel.load()
         await viewModel.decide(.mine)
         #expect(viewModel.changedAgain)
+        #expect(viewModel.newVersions == 1)
         #expect(viewModel.problem != nil)
+        await viewModel.decide(.mine)
+        #expect(viewModel.newVersions == 2, "The same answer again is not said aloud")
         repository.state.withLock { $0.isOutdated = false }
         await viewModel.decide(.mine)
         #expect(!viewModel.changedAgain)
@@ -73,5 +80,6 @@ struct AnnotationViewModelTests {
         #expect(viewModel.changedAgain)
         await viewModel.load()
         #expect(viewModel.changedAgain, "The next sync took the message away")
+        #expect(viewModel.newVersions == 1, "Said again without a newer version")
     }
 }

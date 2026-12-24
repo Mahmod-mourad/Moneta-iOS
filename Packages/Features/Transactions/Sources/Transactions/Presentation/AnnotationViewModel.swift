@@ -10,6 +10,9 @@ final class AnnotationViewModel {
     private(set) var isBusy = false
     /// The last save or decision did not reach the phone's storage.
     var failed = false
+    /// How often each of the two happened, so that it is said aloud every time.
+    private(set) var failures = 0
+    private(set) var newVersions = 0
     private let transactionID: String
     private let edit: EditAnnotationUseCase
     private let problems: AnnotationProblemUseCase
@@ -24,7 +27,10 @@ final class AnnotationViewModel {
     func load() async {
         let latest = try? await problems.find(for: transactionID)
         if case let .conflict(_, before) = problem?.kind, case let .conflict(_, now) = latest?.kind {
-            if before != now { changedAgain = true }
+            if before != now {
+                changedAgain = true
+                newVersions += 1
+            }
         } else {
             changedAgain = false
         }
@@ -38,8 +44,14 @@ final class AnnotationViewModel {
 
     func decide(_ choice: AnnotationChoice) async {
         guard let problem else { return }
-        _ = await run { changedAgain = try await !problems.resolve(problem, for: transactionID, keeping: choice) }
+        var isOutdated = false
+        _ = await run {
+            isOutdated = try await !problems.resolve(problem, for: transactionID, keeping: choice)
+            changedAgain = isOutdated
+        }
+        let counted = newVersions
         await load()
+        if isOutdated, newVersions == counted { newVersions += 1 }
     }
 
     private func run(_ work: () async throws -> Void) async -> Bool {
@@ -51,6 +63,7 @@ final class AnnotationViewModel {
             return true
         } catch {
             failed = true
+            failures += 1
             return false
         }
     }
