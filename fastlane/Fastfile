@@ -8,7 +8,7 @@ ROOT = File.expand_path("..", __dir__)
 # Pinned on purpose: the snapshot pictures only match on this simulator and OS (docs/testing.md).
 DESTINATION = "platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2"
 PACKAGES = %w[
-  Core DesignSystem MonetaNetworking NetworkingBridge Observability
+  Core DesignSystem MonetaNetworking NetworkingBridge Observability Sync
   Features/Auth Features/Accounts Features/Transactions Features/Transfers Features/Settings Features/Insights
   Features/Privacy
 ].freeze

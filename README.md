@@ -30,8 +30,8 @@ Each claim names where it is checked.
 | English and Arabic (right to left), light and dark, largest text | 28 component snapshots (7 components, 4 variants each) and a full journey UI test in both languages. [ADR 017](docs/adr/017-component-snapshots-with-imagerenderer.md) |
 | Money is never a `Double` | `Decimal` everywhere, with tests. The IBAN checksum is written in Objective-C. [ADR 012](docs/adr/012-objective-c-iban-validator.md) |
 | The on-device model never produces a number | It can only name categories, and `Decimal` code adds up the rows. If it names fewer or more categories than the question has everyday words, no figure is shown. It can still pick a wrong category, so the screen shows how the question was read. `ModelFallbackTests`, [ADR 020](docs/adr/020-model-never-computes-money.md) |
-| An edit made offline is not lost and not sent twice | Edits are saved before they are sent and survive a killed app. `MockAPISyncTests` runs it against the real mock: the bank cannot save, the app is closed, the bank comes back, and version 1 arrives once. A run with a flaky connection is in `SyncEngineTests`. [ADR 026](docs/adr/026-offline-edits-and-sync.md) |
-| Two devices never overwrite each other's note | Three-way merge with `If-Match`. If both changed the note, the person chooses. `AnnotationEditTests` |
+| An edit made offline is not lost and not applied twice | Edits are saved before they are sent and survive a killed app. Each has an id that the server remembers, so a try after a lost answer cannot undo a later change (`UnseenChangeTests`). `MockAPISyncTests` runs the normal case against the real mock: the bank cannot save, the app is closed, the bank comes back, and version 1 arrives once. A flaky connection is in `SyncEngineTests`. [ADR 026](docs/adr/026-offline-edits-and-sync.md) |
+| A note written on another device is not replaced before the person has seen it | Three-way merge with `If-Match`. If both changed the note, the person chooses, and is asked again if the other version changed meanwhile. `AnnotationEditTests`, `UnseenChangeTests` |
 | The client library stands alone | `MonetaNetworking` has no dependencies, a DocC catalog and a [runnable example](Examples/MonetaNetworkingExample). |
 
 ## Architecture
@@ -115,7 +115,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 
 ## Tests
 
-785 package tests (4 of them are measurements that only run by hand), 39 app unit tests, UI tests in English, Arabic and German, and 116 tests in the mock API (not published). Measured coverage of the logic layers (domain, service, data) is 75% to 100% in the feature packages and in the networking packages. `Core` is 70% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 49%, because it is mostly views. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
+790 package tests (4 of them are measurements that only run by hand), 39 app unit tests, UI tests in English, Arabic and German, and 118 tests in the mock API (not published). Measured coverage of the logic layers (domain, service, data) is 75% to 100% in the feature packages and in the networking packages. `Core` is 70% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 49%, because it is mostly views. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
 
 ## Known limitations
 
