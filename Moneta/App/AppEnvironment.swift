@@ -24,6 +24,9 @@ final class AppEnvironment {
     private let connectivity: any ConnectivityMonitoring
     private let defaults: UserDefaults
     private let removeAlerts: () -> Void
+    /// The server ended the session. It is kept for the case that the same person comes back, and does nothing meanwhile.
+    private(set) var isSessionClosed = false
+    private var lastUser: SessionUser?
     /// Built for the signed-in person, and dropped when they log out.
     private(set) var session: UserSession?
 
@@ -49,11 +52,12 @@ final class AppEnvironment {
         auth.onLogout { [weak self] in self?.removeSavedData() }
         // The next person's token is in place before their session is built, so this cannot wait until then.
         auth.onSessionExpired { [weak self] in self?.closeSession() }
-        glance.onChange = { [weak self] in Task { await self?.publishGlance() } }
+        watchGlance()
     }
 
     /// The features that hold `user`'s data. Anyone else's saved data is removed first.
     func session(for user: SessionUser) -> UserSession {
+        defer { (isSessionClosed, lastUser) = (false, user) }
         if let session, session.user == user {
             session.sync.reopen()
             session.budgets.reopen()
@@ -63,6 +67,8 @@ final class AppEnvironment {
         // sent as if it were the new person's.
         session?.counts.close()
         if session != nil { closeSession() }
+        // Something may have been opened for the last person after they left, such as a note from a shortcut.
+        if let lastUser, lastUser != user { forgetPerson() }
         do {
             // Also when that person's session was never built, because the app was started after it ended.
             if try storage.removeAll(except: user.id) { forgetPerson() }
@@ -87,6 +93,7 @@ final class AppEnvironment {
 
     /// The server ended the session. The person may come back, so what is saved stays.
     private func closeSession() {
+        isSessionClosed = true
         session?.sync.close()
         session?.budgets.close()
         removeAlerts()
@@ -103,7 +110,7 @@ final class AppEnvironment {
     /// Stops early when the system takes the time back: that cancels the task, and with it the run.
     /// False when nobody is signed in.
     func syncInBackground() async -> Bool {
-        guard let session else { return false }
+        guard let session, !isSessionClosed else { return false }
         await session.sync.sync()
         await session.budgets.checkAlerts()
         await publishGlance()
@@ -156,7 +163,7 @@ final class AppEnvironment {
     }
 
     /// Release builds ignore the flag.
-    private static func isUITesting(_ arguments: [String]) -> Bool {
+    static func isUITesting(_ arguments: [String]) -> Bool {
         #if DEBUG
             return arguments.contains("-uiTesting")
         #else

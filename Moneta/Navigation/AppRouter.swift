@@ -7,6 +7,9 @@ import SwiftUI
 @Observable
 final class AppRouter {
     var selectedTab: AppTab = .home
+    /// From outside the app: a link, a notification or a shortcut. It waits until no sheet is open, because the sheet may
+    /// have something in it that is not saved.
+    private(set) var pending: Request?
     private var paths: [AppTab: [Route]] = [:]
 
     func path(for tab: AppTab) -> Binding<[Route]> {
@@ -20,6 +23,36 @@ final class AppRouter {
     func reset() {
         selectedTab = .home
         paths = [:]
+        pending = nil
+    }
+
+    struct Request: Equatable {
+        enum Target: Equatable {
+            case home
+            case budget(BudgetLink)
+            case note(String)
+        }
+
+        /// So that the same thing can be asked for twice.
+        let id = UUID()
+        let target: Target
+    }
+
+    /// The newest request wins.
+    func receive(_ target: Request.Target) { pending = Request(target: target) }
+
+    /// Goes where the request says, once nothing is in the way. Runs in a task of the first screen after the sign-in.
+    func applyPending(isBusy: () -> Bool) async {
+        while pending != nil, isBusy() {
+            guard (try? await Task.sleep(for: .milliseconds(300))) != nil else { return }
+        }
+        guard let request = pending else { return }
+        pending = nil
+        switch request.target {
+        case .home: showRoot(of: .home)
+        case let .budget(link): open(link)
+        case let .note(text): addNoteToNewest(text, id: request.id)
+        }
     }
 
     /// Shows a budget from a notification or a link. The list is under it, so Back goes somewhere.
@@ -32,8 +65,8 @@ final class AppRouter {
     }
 
     /// Asks the person to check and save a note that they gave to a shortcut.
-    func addNoteToNewest(_ note: String) {
-        paths[.transactions] = [.noteOnNewest(note)]
+    func addNoteToNewest(_ note: String, id: UUID = UUID()) {
+        paths[.transactions] = [.noteOnNewest(note, id: id)]
         selectedTab = .transactions
     }
 

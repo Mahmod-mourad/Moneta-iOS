@@ -12,7 +12,8 @@ struct Annotation: Equatable, Hashable, Sendable {
         guard let text, !text.isEmpty else { return self }
         var new = self
         new.note = note.isEmpty ? text : "\(note)\n\(text)"
-        return new
+        // Cleaned here and not only when it is saved, so that the person sees what will be saved.
+        return AnnotationRules.clean(new)
     }
 }
 

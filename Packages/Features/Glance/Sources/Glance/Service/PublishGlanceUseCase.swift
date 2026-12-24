@@ -31,15 +31,26 @@ final class PublishGlanceUseCase {
         save(.shown(found), language: language)
     }
 
+    /// Takes the numbers out at once. Always asks the widgets to load again: the app may have been stopped between
+    /// writing the file and asking, the last time.
+    func hide() {
+        generation += 1
+        guard let old = store.read() else { return }
+        if old.content != .hidden { write(Glance(savedAt: now(), language: old.language, content: .hidden)) }
+        reload()
+    }
+
     func remove() {
         generation += 1
-        let wasThere = store.read() != nil
+        let old = store.read()
         do {
             try store.remove()
         } catch {
             AppLogger.make(category: "glance").error("What widgets show could not be removed")
+            // The next best thing. It is tried again at the next start.
+            if let old { write(Glance(savedAt: now(), language: old.language, content: .hidden)) }
         }
-        if wasThere { reload() }
+        if old != nil { reload() }
     }
 
     private func save(_ content: Glance.Content, language: String) {
@@ -47,15 +58,24 @@ final class PublishGlanceUseCase {
         let old = store.read()
         let isSame = old?.content == new.content && old?.language == language
         if isSame, let old, (0..<Self.refreshAge).contains(new.savedAt.timeIntervalSince(old.savedAt)) { return }
-        do {
-            try store.write(new)
-            // The date alone matters only to a widget that already says that it is old.
-            let wasOld = old.map { new.savedAt.timeIntervalSince($0.savedAt) >= GlanceTimeline.maximumAge } ?? true
-            if !isSame || wasOld { reload() }
-        } catch {
-            AppLogger.make(category: "glance").error("What widgets show could not be saved")
+        guard write(new) else {
             // Old numbers must not stay when the person wants them hidden.
             if content == .hidden { remove() }
+            return
+        }
+        // The date alone matters only to a widget that already says that it is old.
+        let wasOld = old.map { new.savedAt.timeIntervalSince($0.savedAt) >= GlanceTimeline.maximumAge } ?? true
+        if !isSame || wasOld { reload() }
+    }
+
+    @discardableResult
+    private func write(_ glance: Glance) -> Bool {
+        do {
+            try store.write(glance)
+            return true
+        } catch {
+            AppLogger.make(category: "glance").error("What widgets show could not be saved")
+            return false
         }
     }
 }

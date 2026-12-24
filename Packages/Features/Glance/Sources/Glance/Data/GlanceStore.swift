@@ -14,7 +14,12 @@ struct GlanceStore: Sendable {
         return glance
     }
 
-    func write(_ glance: Glance) throws { try encode(glance, "glance.json") }
+    func write(_ glance: Glance) throws {
+        try encode(glance, "glance.json")
+        // The warnings name categories, so they go with the numbers.
+        guard glance.content == .hidden, let folder else { return }
+        try? FileManager.default.removeItem(at: folder.appending(path: "seen.json"))
+    }
 
     func seen() -> Set<String> { decode("seen.json") ?? [] }
 

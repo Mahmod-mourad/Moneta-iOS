@@ -48,8 +48,14 @@ struct RootTabView: View {
             Task { await publish() }
         }
         .task { await session.triggers.watchConnectivity() }
+        .task(id: router.pending) { await router.applyPending(isBusy: Self.isSheetOpen) }
         .environment(\.locale, settings.locale)
         .environment(\.layoutDirection, settings.layoutDirection)
+    }
+
+    private static func isSheetOpen() -> Bool {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            .contains { $0.rootViewController?.presentedViewController != nil }
     }
 
     /// The sample loading and error screens are a design-system demo. They stay in debug builds.
@@ -142,7 +148,7 @@ struct RootTabView: View {
         case let .transaction(id): transactionDetail(id)
         case .budgets, .budget, .budgetAlerts: budgetScreen(route)
         case .reports: session.reports.makeScreen()
-        case let .noteOnNewest(note): session.transactions.makeNewestDetail(noteToAdd: note)
+        case let .noteOnNewest(note, id): session.transactions.makeNewestDetail(noteToAdd: note).id(id)
         case .ask: session.insights.makeAskScreen()
         case .privacy: session.privacy.makeScreen { auth.makeDeleteAccount() }
         }

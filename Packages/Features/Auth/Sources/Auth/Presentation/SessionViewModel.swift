@@ -14,6 +14,8 @@ final class SessionViewModel {
 
     /// Called when the server ended the session, before anyone else can sign in.
     var onExpired: (() -> Void)?
+    /// Called when the launch check finds nobody signed in.
+    var onNoSession: (() -> Void)?
 
     private let restoreSession: RestoreSessionUseCase
     private let observeExpiry: ObserveSessionExpiryUseCase
@@ -51,7 +53,9 @@ final class SessionViewModel {
         restoreFailure = nil
         do {
             switch try await restoreSession.execute() {
-            case let .resolved(change): state = state.applying(change)
+            case let .resolved(change):
+                state = state.applying(change)
+                if case .signedOut = state { onNoSession?() }
             case let .failed(error): restoreFailure = error
             }
         } catch {

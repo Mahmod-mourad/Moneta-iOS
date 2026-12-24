@@ -1,3 +1,5 @@
+import Foundation
+
 /// Every screen that can be pushed on a tab's stack. Typed, so a typo is a compile
 /// error and deep links can be added later in one place.
 enum Route: Hashable {
@@ -14,5 +16,5 @@ enum Route: Hashable {
     case budgetAlerts
     case reports
     /// From a shortcut: the newest transaction with this text in its editor.
-    case noteOnNewest(String)
+    case noteOnNewest(String, id: UUID)
 }

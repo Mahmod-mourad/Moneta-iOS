@@ -60,7 +60,7 @@ struct AddNoteIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        router.addNoteToNewest(note)
+        router.receive(.note(note))
         return .result()
     }
 }

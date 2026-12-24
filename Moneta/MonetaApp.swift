@@ -19,8 +19,8 @@ struct MonetaApp: App {
             .task { environment.telemetry.start() }
             // Opens behind the sign-in or the lock, and is there after it.
             .onOpenURL { url in
-                if let link = BudgetLink(url) { environment.router.open(link) }
-                if GlanceLink(url) == .home { environment.router.showRoot(of: .home) }
+                if let link = BudgetLink(url) { environment.router.receive(.budget(link)) }
+                if GlanceLink(url) == .home { environment.router.receive(.home) }
             }
             .environment(\.locale, environment.settings.locale)
             .environment(\.layoutDirection, environment.settings.layoutDirection)

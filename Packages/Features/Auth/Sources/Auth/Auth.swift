@@ -143,6 +143,16 @@ public final class AuthModule {
         session.onExpired = handler
     }
 
+    /// Called when the app starts and nobody is signed in, for what an app that was killed at log out left behind.
+    public func onNoSession(_ handler: @escaping @MainActor () -> Void) {
+        session.onNoSession = handler
+    }
+
+    /// Called at once when the person turned the app lock on or off.
+    public func onLockChanged(_ handler: @escaping @MainActor () -> Void) {
+        account.onLockChanged = handler
+    }
+
     /// Wraps the app. Shows a spinner while the saved session is checked, the sign-in screen
     /// when signed out, the lock screen while the app is locked, and otherwise `content`.
     public func makeGate(@ViewBuilder content: @escaping (SessionUser) -> some View) -> some View {

@@ -20,6 +20,8 @@ struct BalanceWidget: Widget {
         .configurationDisplayName("widget.balance.name")
         .description("widget.balance.description")
         .supportedFamilies([.systemSmall, .systemMedium])
+        // Both show amounts, and these places can be seen on a locked phone.
+        .disfavoredLocations([.lockScreen, .standBy], for: [.systemSmall, .systemMedium])
     }
 }
 
@@ -33,6 +35,8 @@ struct BudgetWidget: Widget {
         .configurationDisplayName("widget.budgets.name")
         .description("widget.budgets.description")
         .supportedFamilies([.systemSmall, .systemMedium])
+        // Both show amounts, and these places can be seen on a locked phone.
+        .disfavoredLocations([.lockScreen, .standBy], for: [.systemSmall, .systemMedium])
     }
 }
 

@@ -39,7 +39,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         let link = BudgetLink(userInfo: response.notification.request.content.userInfo)
         // The system calls this on the main thread.
         MainActor.assumeIsolated {
-            if let link { environment.router.open(link) }
+            if let link { environment.router.receive(.budget(link)) }
         }
         completionHandler()
     }

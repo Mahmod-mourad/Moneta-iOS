@@ -13,6 +13,8 @@ final class AccountSectionViewModel {
     private(set) var isChangingLock = false
     private(set) var isLoggingOut = false
 
+    var onLockChanged: (() -> Void)?
+
     private let loadSetting: LoadAppLockSettingUseCase
     private let setLockUseCase: SetAppLockUseCase
     private let logout: LogoutUseCase
@@ -71,6 +73,7 @@ final class AccountSectionViewModel {
         switch await setLockUseCase.execute(enabled: enabled, reason: reason) {
         case let .changed(isEnabled):
             setting = AppLockSetting(isEnabled: isEnabled, availability: current.availability)
+            onLockChanged?()
         case let .notChanged(failure):
             lockNotice = Self.notice(for: failure)
             // A passcode may have been removed since the section appeared.

@@ -13,11 +13,14 @@ files shared with the app. Anyone who picks up the phone can look at it.
   limit and what is spent. No account, name, shop, transaction or token goes there.
 - **The widget has no session and asks nobody.** It reads the file. So it can be old, and says so after a day. The spending and the budgets
   disappear when their month is over. Both are worked out ahead, as entries of the timeline, so that they come true without the app.
-- **"Hide balances" and the app lock leave the numbers out of the file.** The widget then has nothing to cover. A lock setting that cannot be
+- **"Hide balances" and the app lock leave the numbers out of the file.** The widget then has nothing to cover. That happens at
+  once when either is turned on, and again at the start of the app, in case it was killed in between. A lock setting that cannot be
   read counts as on.
-- **On the Lock Screen there is a percentage, never an amount.** All numbers are also marked as private, so that iOS covers them on a locked
-  phone when the person has set that.
-- **It is removed at log out, when the session ends, and when somebody else signs in.**
+- **The Lock Screen widget shows a percentage, never an amount.** The widgets for the Home Screen do show amounts. iOS can also show those beside
+  the Lock Screen (Today View) and in StandBy. The app asks iOS not to suggest them there, and marks all numbers as private, so that iOS covers
+  them on a locked phone, but only when the person has turned off that access in Settings. "Hide balances" is the sure way.
+- **It is removed at log out, when the app learns that the session has ended, when it starts with nobody signed in, and when somebody else signs
+  in.** After the session has ended, nothing is written until somebody signs in.
 - **The file has no complete protection, but "until first unlock".** iOS asks for new entries while the phone is locked too. It is not in backups.
 - **Widgets are reloaded only when something they show is different.** The file is written when the app is left, after a sync in the foreground and
   after a background refresh.
@@ -33,6 +36,7 @@ files shared with the app. Anyone who picks up the phone can look at it.
 
 ## Consequences
 
-- "Hide balances" also covers the balances on Home in the app. Lists, budgets and reports still show amounts, because one has to open them.
+- "Hide balances" also covers the balances on Home in the app. Lists, budgets, reports and the transfer form still show
+  amounts, because one has to open them.
 - A payment is in the widget only after the app ran.
 - On a phone the App Group needs signing with a team. Only the simulator was tried.

@@ -22,6 +22,7 @@ public final class GlanceModule {
     public var hidesBalances: Bool {
         didSet {
             defaults.set(hidesBalances, forKey: Self.key)
+            if hidesBalances { publishing.hide() }
             onChange?()
         }
     }
@@ -49,6 +50,9 @@ public final class GlanceModule {
     public func publish(isLocked: Bool, language: String, numbers: () async -> GlanceNumbers?) async {
         await publishing.publish(isHidden: hidesBalances || isLocked, language: language, numbers: numbers)
     }
+
+    /// Takes the numbers out before anything else happens: when the app lock is turned on, and at the start of the app.
+    public func hide() { publishing.hide() }
 
     /// Nobody is signed in any more.
     public func remove() { publishing.remove() }

@@ -9,11 +9,13 @@ answers on a locked phone, and a shortcut can be run by an automation that nobod
 
 ## Decision
 
-- **All three need the owner of the phone** (`requiresLocalDeviceAuthentication`). iOS asks before the intent runs.
+- **All three need an unlocked phone** (`requiresLocalDeviceAuthentication`). On a locked one, iOS asks for the face or the passcode first. On an
+  unlocked one nobody is asked, so whoever holds it gets the answer. The app lock closes that too.
 - **The two answers come from the same file as the widgets** (ADR 031). So hidden balances and the app lock hold for Siri without a second
   rule, and the answer needs no network. A number that is older than a day is said with its date.
 - **The note opens the app with the text in the editor.** It waits behind the sign-in and the app lock. The person sees which transaction it
-  is, and saves it, or not.
+  is, and saves it, or not. If a sheet is open, for example with another note, the request waits until it is closed.
+- **The "Seen" button of the widget needs nothing.** It only hides a warning in that widget.
 - **There is no intent that moves money.**
 
 ## Rejected
