@@ -57,6 +57,15 @@ struct WaitingAlertTests {
         #expect(center.moves == 1, "Nothing changed any more")
     }
 
+    /// It is not quiet yet, but it will be at the time the alert was planned for.
+    @Test func newQuietHoursAroundThePlannedTimeMoveItWithoutAConnection() async throws {
+        try await oneWaits()
+        set(.none)
+        try await save { $0.quietHours = QuietHours(isOn: true, start: 7 * 60, end: 12 * 60) }
+        try? await check().execute()
+        #expect(await center.waiting() == [near: moment("2026-12-16T12:00:00Z")])
+    }
+
     @Test(arguments: Connection.allCases) func switchedOffItDoesNotCome(connection: Connection) async throws {
         try await oneWaits()
         set(connection)
@@ -124,6 +133,17 @@ struct WaitingAlertTests {
         #expect(await center.waiting().count == 1)
         try await save { $0.isNearOn = false }
         try await check().execute()
+        #expect(await center.waiting().isEmpty)
+    }
+
+    /// Logging out closes the check while the system is moving the alert. The next person must not get it.
+    @Test func closedWhileItIsMovedItIsTakenBack() async throws {
+        try await oneWaits()
+        let check = check()
+        center.whenPosted { check.close() }
+        try await save { $0.quietHours.end = 10 * 60 }
+        try? await check.execute()
+        #expect(center.moves == 1)
         #expect(await center.waiting().isEmpty)
     }
 

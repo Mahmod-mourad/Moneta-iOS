@@ -115,9 +115,15 @@ actor CheckAlertsUseCase {
             // Only these. A weaker one that was told in the afternoon stays told.
             try await memory.remember(known.subtracting(back))
         }
-        // When they are over already, it is told once the transactions show that it is still true.
-        guard let date = settings.quietHours.delivery(at: load.now(), calendar: load.calendar()) else { return }
-        for alert in held.subtracting(back) where waiting[alert.id] != date { try await move(alert, to: date) }
+        let (now, calendar) = (load.now(), load.calendar())
+        for alert in held.subtracting(back) {
+            guard let planned = waiting[alert.id] else { continue }
+            // It is not quiet now: it keeps its time, unless that is in the new quiet hours. Once the transactions show
+            // that it is still true, it is told at once.
+            let date = settings.quietHours.delivery(at: now, calendar: calendar)
+                ?? settings.quietHours.delivery(at: max(planned, now), calendar: calendar)
+            if let date, date != planned { try await move(alert, to: date) }
+        }
     }
 
     /// It stays known: if this fails, the system still has it at the old time.

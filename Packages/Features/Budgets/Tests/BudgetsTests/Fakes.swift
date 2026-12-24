@@ -155,6 +155,7 @@ final class FakeAlertCenter: AlertCenter {
             state.waiting[id] = date
             state.moves += 1
         }
+        state.withLock { $0.whenPosted }()
     }
 
     func waiting() async -> [String: Date] { state.withLock { $0.waiting } }
