@@ -108,7 +108,7 @@ Also since that review: for a question, the switch is read again after the model
 drops an answer that was on its way. A suggestion already being worked out can still appear. A suggestion
 waits 4 seconds for the model instead of 10.
 
-## Fourth update, 2026-12-24: one vocabulary per language
+## Fifth update, 2026-12-24: one vocabulary per language
 
 German was first added to the same word list as English and Arabic. A review found that this broke the main promise: "hat",
 "fur" and "MIT" are harmless little words in German (*hat*, *für*, *mit*), so "How much did I spend on a hat?" was answered

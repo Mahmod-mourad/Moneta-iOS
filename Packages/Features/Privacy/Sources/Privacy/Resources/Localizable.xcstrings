@@ -307,19 +307,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The export could not be made. Check your connection and try again."
+            "value": "The export could not be made. Check your connection and the free space on this phone, then try again."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر إنشاء ملفات التصدير. تحقق من اتصالك ثم حاول مجددًا."
+            "value": "تعذّر إنشاء ملفات التصدير. تحقق من اتصالك ومن المساحة المتاحة على هذا الهاتف، ثم حاول مجددًا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Der Export konnte nicht erstellt werden. Prüfe deine Verbindung und versuche es noch einmal."
+            "value": "Der Export konnte nicht erstellt werden. Prüfe deine Verbindung und den freien Speicher auf diesem Telefon und versuche es dann noch einmal."
           }
         }
       }

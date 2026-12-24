@@ -3,7 +3,7 @@
 ## Unreleased
 
 - German, next to English and Arabic, also for the questions Ask Moneta reads. Not checked by a native speaker yet.
-- Privacy screen: what is stored and sent, export of all data as PDF and JSON, and deleting the account.
+- Privacy screen: what is stored and sent, export of the profile, accounts and transactions as PDF and JSON, and deleting the account.
 - Fixed: an open sheet could be read in the app switcher, and sheets were laid out left to right in Arabic.
 - Fixed: at the largest text sizes amounts broke in the middle and the chosen account was cut off in a transfer.
 - Fixed: a saved list that could not be read was reported as a complete total of zero.

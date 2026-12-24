@@ -31,7 +31,7 @@ final class ExportViewModel {
             state = .ready(try useCase.save(prepared))
         } catch {
             guard current == round else { return }
-            // The kind of error only: a file error can name a path.
+            // A fixed text: a file error can name a path.
             AppLogger.make(category: "privacy").error("The export could not be made")
             state = .failed
         }

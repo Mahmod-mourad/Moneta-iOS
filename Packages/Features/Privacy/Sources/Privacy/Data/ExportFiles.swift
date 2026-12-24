@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 struct ExportedFiles: Equatable, Sendable {
@@ -26,5 +27,14 @@ struct ExportFiles: Sendable {
         return files
     }
 
-    func removeAll() { try? FileManager.default.removeItem(at: folder) }
+    func removeAll() {
+        do {
+            try FileManager.default.removeItem(at: folder)
+        } catch CocoaError.fileNoSuchFile {
+            // The usual case: there was no export.
+        } catch {
+            // No path and no error text: both can name the folder.
+            AppLogger.make(category: "privacy").error("Export files could not be removed")
+        }
+    }
 }
