@@ -22,8 +22,9 @@ files shared with the app. Anyone who picks up the phone can look at it.
 - **It is removed at log out, when the app learns that the session has ended, when it starts with nobody signed in, and when somebody else signs
   in.** After the session has ended, nothing is written until somebody signs in.
 - **The file has no complete protection, but "until first unlock".** iOS asks for new entries while the phone is locked too. It is not in backups.
-- **Widgets are reloaded only when something they show is different.** The file is written when the app is left, after a sync in the foreground and
-  after a background refresh.
+- **Widgets are reloaded when something they show is different**, and at most once an hour for a new date alone. The file is written when the
+  app is left, after a sync in the foreground and after a background refresh. It is not written from saved rows while the bank cannot be
+  reached: old numbers would get the date of today.
 - **The "Seen" button** in the budgets widget writes a second file, so that the app and the widget never write the same one. A warning comes
   back at a higher level or in the next month.
 
@@ -36,6 +37,7 @@ files shared with the app. Anyone who picks up the phone can look at it.
 
 ## Consequences
 
+- When balances are shown again without a connection, the widget stays empty until the bank answers.
 - "Hide balances" also covers the balances on Home in the app. Lists, budgets, reports and the transfer form still show
   amounts, because one has to open them.
 - A payment is in the widget only after the app ran.

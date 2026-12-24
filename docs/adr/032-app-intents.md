@@ -13,6 +13,8 @@ answers on a locked phone, and a shortcut can be run by an automation that nobod
   unlocked one nobody is asked, so whoever holds it gets the answer. The app lock closes that too.
 - **The two answers come from the same file as the widgets** (ADR 031). So hidden balances and the app lock hold for Siri without a second
   rule, and the answer needs no network. A number that is older than a day is said with its date.
+- **The answers are in the language of the phone**, also when another one is chosen in the app: Siri has the voice of the phone. The
+  widgets follow the app.
 - **The note opens the app with the text in the editor.** It waits behind the sign-in and the app lock. The person sees which transaction it
   is, and saves it, or not. If a sheet is open, for example with another note, the request waits until it is closed.
 - **The "Seen" button of the widget needs nothing.** It only hides a warning in that widget.
