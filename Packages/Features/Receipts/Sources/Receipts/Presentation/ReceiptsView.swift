@@ -59,7 +59,7 @@ struct ReceiptsView: View {
                         .accessibilityIdentifier("receipts.row")
                 }
             } header: {
-                Text(title, bundle: .module)
+                Text(title, bundle: .module).foregroundStyle(DSColor.textSecondary)
             }
         }
     }

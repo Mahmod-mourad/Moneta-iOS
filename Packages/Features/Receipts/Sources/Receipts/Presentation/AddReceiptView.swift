@@ -18,7 +18,7 @@ struct AddReceiptView: View {
         NavigationStack {
             content
                 .background(DSColor.background)
-                .navigationTitle(receiptText("receipts.add", locale))
+                .navigationTitle(receiptText("receipts.one", locale))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

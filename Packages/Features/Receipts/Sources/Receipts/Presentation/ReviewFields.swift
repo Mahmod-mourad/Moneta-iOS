@@ -13,7 +13,7 @@ struct ReviewFields: View {
                 .accessibilityIdentifier("receipts.shop")
             Guess(certainty: viewModel.shownMerchant?.certainty)
             ForEach(others(viewModel.draft.reading.merchants, than: viewModel.merchant), id: \.self) { name in
-                OtherGuess(title: name) { viewModel.merchant = name }
+                OtherGuess(field: "receipts.shop", title: name) { viewModel.merchant = name }
             }
         }
         Section {
@@ -24,7 +24,9 @@ struct ReviewFields: View {
             .accessibilityIdentifier("receipts.total")
             Guess(certainty: viewModel.shownTotal?.certainty)
             ForEach(others(viewModel.draft.reading.totals, than: viewModel.shownTotal?.value), id: \.self) { total in
-                OtherGuess(title: viewModel.plain(total)) { viewModel.totalText = viewModel.plain(total) }
+                OtherGuess(field: "receipts.total", title: viewModel.plain(total)) {
+                    viewModel.totalText = viewModel.plain(total)
+                }
             }
             Picker(selection: $viewModel.currency) {
                 ForEach(Currency.allCases, id: \.self) { Text(verbatim: $0.rawValue).tag($0) }
@@ -44,7 +46,7 @@ struct ReviewFields: View {
                 .environment(\.calendar, .receipts)
                 Guess(certainty: viewModel.shownDate?.certainty)
                 ForEach(others(viewModel.draft.reading.dates, than: viewModel.date), id: \.self) { date in
-                    OtherGuess(title: date.receiptDay(locale)) { viewModel.date = date }
+                    OtherGuess(field: "receipts.date", title: date.receiptDay(locale)) { viewModel.date = date }
                 }
             }
         }
@@ -72,10 +74,10 @@ private struct Guess: View {
 
     var body: some View {
         if let certainty {
-            Label {
-                Text(LocalizedStringKey(certainty.key), bundle: .module)
-            } icon: {
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
                 Image(systemName: certainty == .high ? "checkmark.seal" : "questionmark.circle")
+                    .accessibilityHidden(true)
+                Text(LocalizedStringKey(certainty.key), bundle: .module)
             }
             .font(DSFont.caption)
             .foregroundStyle(DSColor.textSecondary)
@@ -94,13 +96,17 @@ private extension Certainty {
 }
 
 private struct OtherGuess: View {
+    /// Said before the value, because "4.25" alone means nothing.
+    let field: String
     let title: String
     let action: () -> Void
+    @Environment(\.locale) private var locale
 
     var body: some View {
         Button(action: action) {
             Label { Text(verbatim: title) } icon: { Image(systemName: "arrow.uturn.up") }
         }
+        .accessibilityLabel(Text(verbatim: "\(receiptText(field, locale)): \(title)"))
         .accessibilityHint(Text("receipts.useThis", bundle: .module))
     }
 }

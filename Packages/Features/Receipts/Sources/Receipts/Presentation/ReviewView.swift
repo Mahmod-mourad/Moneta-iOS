@@ -79,7 +79,8 @@ private struct MatchSection: View {
                 choice(nil) { Text("receipts.match.none", bundle: .module) }
             }
         } header: {
-            Text("receipts.match.title", bundle: .module)
+            // The system's own grey is under 4.5:1.
+            Text("receipts.match.title", bundle: .module).foregroundStyle(DSColor.textSecondary)
         } footer: {
             VStack(alignment: .leading, spacing: DSSpacing.sm) {
                 if viewModel.hasOtherAmount { Text("receipts.match.otherAmount", bundle: .module) }
