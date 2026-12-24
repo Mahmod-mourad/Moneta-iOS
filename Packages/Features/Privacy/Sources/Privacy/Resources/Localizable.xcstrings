@@ -330,19 +330,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Some accounts or transactions are missing from this export."
+            "value": "Some of your data is missing from this export."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بعض الحسابات أو المعاملات غير موجودة في هذا التصدير."
+            "value": "بعض بياناتك غير موجودة في هذا التصدير."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "In diesem Export fehlen einige Konten oder Umsätze."
+            "value": "In diesem Export fehlen einige deiner Daten."
           }
         }
       }
@@ -422,19 +422,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Some accounts or transactions are missing from this export."
+            "value": "Some of your data is missing from this export."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بعض الحسابات أو المعاملات غير موجودة في هذا التصدير."
+            "value": "بعض بياناتك غير موجودة في هذا التصدير."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "In diesem Export fehlen einige Konten oder Umsätze."
+            "value": "In diesem Export fehlen einige deiner Daten."
           }
         }
       }

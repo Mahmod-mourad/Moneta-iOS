@@ -61,7 +61,7 @@ final class PrivacyUITests: XCTestCase {
     func testAnExportThatIsNotWholeSaysSo() {
         let cases = [
             ("failed", "-standInDown", "The export could not be made."),
-            ("incomplete", "-standInUnreadable", "Some accounts or transactions are missing"),
+            ("incomplete", "-standInUnreadable", "Some of your data is missing"),
             ("stale", "-standInDownAfterFirstLoad", "The bank could not be reached.")
         ]
         for (name, bank, text) in cases {

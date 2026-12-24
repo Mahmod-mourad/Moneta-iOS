@@ -32,8 +32,8 @@ struct PersonalDataCollector {
         // The accounts first: the history covers the accounts that are saved, so a new one must be saved by then.
         let list = try await accounts.list()
         let history = try await transactions.history(since: .distantPast)
-        let limits = try await budgets.list()
-        // The rest is still worth having when the receipts cannot be read. The export then says that it is not whole.
+        // The rest is still worth having when one of these cannot be read. The export then says that it is not whole.
+        let limits = try? await budgets.list()
         let kept = try? await receipts.saved()
         let locale = Locale(identifier: about.language())
         return PersonalData(
@@ -51,7 +51,7 @@ struct PersonalDataCollector {
                     amount: $0.amount
                 )
             },
-            budgets: limits.budgets.map {
+            budgets: (limits?.budgets ?? []).map {
                 .init(
                     category: .init(
                         name: $0.category, title: TransactionsModule.categoryName($0.category, locale: locale)
@@ -65,8 +65,8 @@ struct PersonalDataCollector {
                     addedAt: $0.addedAt
                 )
             },
-            isComplete: kept != nil && list.isComplete && history.isComplete && limits.isComplete,
-            isStale: list.isStale || history.isStale || limits.isStale,
+            isComplete: kept != nil && list.isComplete && history.isComplete && limits?.isComplete == true,
+            isStale: list.isStale || history.isStale || limits?.isStale == true,
             settings: ["language": about.language(), "onDeviceModel": insights.isModelAllowed ? "on" : "off"],
             usageCounts: await counts.all()
         )
