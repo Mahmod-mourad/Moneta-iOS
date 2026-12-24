@@ -38,7 +38,8 @@ files shared with the app. Anyone who picks up the phone can look at it.
 ## Consequences
 
 - When balances are shown again without a connection, the widget stays empty until the bank answers.
-- "Hide balances" also covers the balances on Home in the app. Lists, budgets, reports and the transfer form still show
-  amounts, because one has to open them.
+- "Hide balances" also covers every amount in the app: Home, the transaction list and its details, and the form of a transfer. A budget keeps
+  its percentage. Reports and Ask Moneta are replaced by a sentence, because they are about nothing else. Amounts stay in the review and the result
+  of a transfer, where nobody may approve what they cannot see, in fields that the person fills in, and in files that they export.
 - A payment is in the widget only after the app ran.
 - On a phone the App Group needs signing with a team. Only the simulator was tried.

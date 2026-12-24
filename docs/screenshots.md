@@ -194,6 +194,10 @@ The first two rows are the simulator's Home Screen, the app and Apple's Shortcut
 |---|---|---|---|
 | ![Widgets](screenshots/09-home.png) | ![Hidden](screenshots/09-widgets-hidden.png) | ![Home](screenshots/09-home-hidden.png) | ![Setting](screenshots/09-setting.png) |
 
+| Transactions with balances hidden | Budgets | Reports and Ask Moneta | A transfer still shows what is confirmed |
+|---|---|---|---|
+| ![Transactions](screenshots/09-hidden-transactions.png) | ![Budgets](screenshots/09-hidden-budgets.png) | ![Reports](screenshots/09-hidden-reports.png) | ![Review](screenshots/09-hidden-review.png) |
+
 | In the widget gallery | In the Shortcuts app | "Show my balance" | "Note on my last transaction" |
 |---|---|---|---|
 | ![Gallery](screenshots/09-gallery.png) | ![Shortcuts](screenshots/09-shortcuts.png) | ![Answer](screenshots/09-shortcuts-balance.png) | ![Editor](screenshots/09-shortcuts-note.png) |
