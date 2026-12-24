@@ -64,7 +64,7 @@ public struct BudgetSummary: Equatable, Sendable {
 /// Every budget, for the export of a person's data.
 public struct BudgetList: Sendable {
     public let budgets: [BudgetSummary]
-    /// False when the bank has a budget that this app does not understand, or could not be asked and none are saved.
+    /// False when the bank has a budget that this app does not understand, or was never reached.
     public let isComplete: Bool
     /// True when the bank could not be asked and these are the saved ones.
     public let isStale: Bool
@@ -96,7 +96,7 @@ public final class BudgetsModule {
         let participant = BudgetParticipant(client: client, store: store)
         sync.register(participant)
         self.participant = participant
-        let repository = SyncedBudgetsRepository(store: store, sync: sync)
+        let repository = SyncedBudgetsRepository(store: store, sync: sync, participant: participant)
         let memory = AlertFile(url: folder?.appending(path: "budget-alerts.json"))
         let load = LoadBudgetsUseCase(repository: repository, spending: { date in
             let spending = try await sources.spending(date)
@@ -172,7 +172,7 @@ public final class BudgetsModule {
             budgets: try await repository.all().map {
                 BudgetSummary(category: $0.budget.category, limit: $0.budget.limit, warnAt: $0.budget.warnAt)
             },
-            isComplete: copies.allSatisfy(\.isReadable) && !(isStale && copies.isEmpty), isStale: isStale
+            isComplete: try await store.wasRead() && copies.allSatisfy(\.isReadable), isStale: isStale
         )
     }
 
@@ -181,7 +181,7 @@ public final class BudgetsModule {
         check.close()
         await check.finish()
         await memory.erase()
-        try? await repository.store.value?.replace(with: [])
+        try? await repository.store.value?.erase()
     }
 
     /// The session ended. Nothing is told until `reopen()`, and then what is still true is told again.

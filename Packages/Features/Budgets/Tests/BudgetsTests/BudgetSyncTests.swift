@@ -20,8 +20,11 @@ struct BudgetSyncTests {
         let sync = SyncEngine(url: folder.appending(path: "queue.store"))
         let file = folder.appending(path: "budgets.store")
         let store = Task<BudgetStore?, Never> { try? BudgetStore.open(url: file) }
-        sync.register(BudgetParticipant(client: server.client, store: store))
-        return Phone(sync: sync, budgets: SyncedBudgetsRepository(store: store, sync: sync))
+        let participant = BudgetParticipant(client: server.client, store: store)
+        sync.register(participant)
+        return Phone(
+            sync: sync, budgets: SyncedBudgetsRepository(store: store, sync: sync, participant: participant)
+        )
     }
 
     @Test func aBudgetMadeOfflineIsThereAfterARelaunchAndIsSentLater() async throws {
@@ -36,6 +39,21 @@ struct BudgetSyncTests {
         #expect(try await relaunched.budgets.all().map(\.state) == [.synced])
         let saved = try #require(server.entry("Dining"))
         #expect((saved.limit, saved.currency, saved.warnAt) == ("120.50", "EUR", 90))
+    }
+
+    /// Nobody may be told that they have no budgets by a phone that never reached the bank.
+    @Test func noBudgetsIsOnlySaidWhenTheBankSaidSo() async throws {
+        server.fail(.notConnectedToInternet)
+        let phone = try launch()
+        let load = LoadBudgetsUseCase(repository: phone.budgets, spending: FakeSpending().source, convert: convert)
+        await #expect(throws: AppError.offline) { try await load.execute() }
+        server.fail(nil)
+        #expect(try await load.execute().items.isEmpty)
+        server.fail(.notConnectedToInternet)
+        let relaunched = LoadBudgetsUseCase(
+            repository: try launch().budgets, spending: FakeSpending().source, convert: convert
+        )
+        #expect(try await relaunched.execute().items.isEmpty, "It was told once, and that is still known")
     }
 
     @Test func aLargeLimitIsSentWithoutSeparators() async throws {
@@ -71,6 +89,7 @@ struct BudgetSyncTests {
         await phone.sync.sync()
         await phone.sync.sync()
         #expect(server.changes == 1)
+        #expect(server.puts == 1, "The list shows that it is there already")
         #expect(try await phone.budgets.all().map(\.state) == [.synced])
     }
 

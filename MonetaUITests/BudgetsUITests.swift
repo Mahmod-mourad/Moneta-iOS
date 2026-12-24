@@ -4,23 +4,8 @@ import XCTest
 /// (95.00), all in this month.
 @MainActor
 final class BudgetsUITests: XCTestCase {
-    private func open(_ extra: [String] = [], language: String? = nil) -> XCUIApplication {
-        let app = launchSignedIn(extra: ["-standInMixed"] + extra)
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "Not signed in")
-        if let language {
-            app.tabBars.buttons.element(boundBy: 3).tap()
-            app.buttons[language].tap()
-            app.tabBars.buttons.element(boundBy: 0).tap()
-        }
-        let entry = app.buttons["budgets.entry"]
-        for _ in 0..<8 where !(entry.exists && entry.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(entry.waitForExistence(timeout: 5), "Home does not lead to budgets")
-        entry.tap()
-        return app
-    }
-
     func testMakingABudgetShowsWhatIsLeftAndChecksTheLimit() {
-        let app = open(["-notificationsDenied"])
+        let app = openBudgets(["-notificationsDenied"])
         XCTAssertTrue(element(app, "No budgets yet").waitForExistence(timeout: 10))
         shot("07-empty")
         app.buttons["New budget"].firstMatch.tap()
@@ -45,7 +30,7 @@ final class BudgetsUITests: XCTestCase {
     }
 
     func testALinkOpensItsBudgetAndItsTransactions() throws {
-        let app = open(["-standInBudgets", "-notificationsDenied"])
+        let app = openBudgets(["-standInBudgets", "-notificationsDenied"])
         XCTAssertTrue(app.buttons["budget.Rent"].waitForExistence(timeout: 10))
         shot("07-list")
         app.tabBars.buttons.element(boundBy: 3).tap()
@@ -65,7 +50,7 @@ final class BudgetsUITests: XCTestCase {
     }
 
     func testARefusedChangeCanBeUndone() {
-        let app = open(["-standInBudgets", "-standInRefusesBudgets", "-notificationsDenied"])
+        let app = openBudgets(["-standInBudgets", "-standInRefusesBudgets", "-notificationsDenied"])
         let row = app.buttons["budget.Transport"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
@@ -84,7 +69,7 @@ final class BudgetsUITests: XCTestCase {
 
     /// The question belongs to UIKit, which does not follow the language of the app by itself (ADR 003).
     func testRemovingABudgetAsksFirst() {
-        let app = open(["-standInBudgets", "-notificationsDenied"], language: "Deutsch")
+        let app = openBudgets(["-standInBudgets", "-notificationsDenied"], language: "Deutsch")
         app.buttons["budget.Transport"].tap()
         app.buttons["budget.edit"].tap()
         let remove = app.buttons["budget.remove"]
@@ -96,13 +81,14 @@ final class BudgetsUITests: XCTestCase {
         XCTAssertTrue(question.buttons["Abbrechen"].exists, question.debugDescription)
         question.buttons["Budget entfernen"].tap()
         XCTAssertTrue(element(app, "Hier gibt es kein Budget").waitForExistence(timeout: 10), "It was not removed")
+        shot("07-none-de")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["budget.Rent"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["budget.Transport"].exists, "The budget is still there")
     }
 
     func testATitleOnScreenFollowsTheLanguage() {
-        let app = open(["-standInBudgets", "-notificationsDenied"])
+        let app = openBudgets(["-standInBudgets", "-notificationsDenied"])
         XCTAssertTrue(app.navigationBars["Budgets"].waitForExistence(timeout: 10))
         app.tabBars.buttons.element(boundBy: 3).tap()
         app.buttons["العربية"].tap()
@@ -112,7 +98,7 @@ final class BudgetsUITests: XCTestCase {
     }
 
     func testAlertChoicesStay() {
-        let app = open(["-standInBudgets", "-notificationsDenied"])
+        let app = openBudgets(["-standInBudgets", "-notificationsDenied"])
         app.buttons["budgets.alerts"].tap()
         let quiet = app.switches["budgets.quiet"].firstMatch
         XCTAssertTrue(quiet.waitForExistence(timeout: 5))
@@ -125,7 +111,7 @@ final class BudgetsUITests: XCTestCase {
     }
 
     func testBudgetsWithoutTheBankSayThatTheyWait() {
-        let app = open(["-standInBudgetsDown", "-notificationsDenied"])
+        let app = openBudgets(["-standInBudgetsDown", "-notificationsDenied"])
         app.buttons["New budget"].firstMatch.tap()
         let limit = app.textFields["budget.limit"]
         XCTAssertTrue(limit.waitForExistence(timeout: 5))
@@ -139,6 +125,7 @@ final class BudgetsUITests: XCTestCase {
         shot("07-waiting")
     }
 
+    /// Too little spent would look like good news, so the screen says when something is missing.
     func testInArabic() { look("ar", language: "العربية") }
     func testInGerman() { look("de", language: "Deutsch") }
     func testInDarkMode() {
@@ -153,7 +140,7 @@ final class BudgetsUITests: XCTestCase {
 
     private func look(_ name: String, language: String? = nil, extra: [String] = []) {
         continueAfterFailure = true
-        let app = open(["-standInBudgets", "-notificationsDenied"] + extra, language: language)
+        let app = openBudgets(["-standInBudgets", "-notificationsDenied"] + extra, language: language)
         let row = app.buttons["budget.Transport"]
         XCTAssertTrue(app.buttons["budgets.alerts.openSettings"].waitForExistence(timeout: 10))
         shot("07-list-\(name)")

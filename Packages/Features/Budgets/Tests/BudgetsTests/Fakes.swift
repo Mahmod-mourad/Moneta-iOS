@@ -5,13 +5,26 @@ import Synchronization
 
 final class FakeBudgets: BudgetsRepository {
     struct Broken: Error {}
-    private let state: Mutex<(budgets: [SavedBudget], isBroken: Bool)>
+    private struct State {
+        var budgets: [SavedBudget]
+        var isBroken = false
+        var isUnread = false
+    }
+
+    private let state: Mutex<State>
 
     init(_ budgets: [Budget] = []) {
-        state = Mutex((budgets.map { SavedBudget(budget: $0, state: .synced) }, false))
+        state = Mutex(State(budgets: budgets.map { SavedBudget(budget: $0, state: .synced) }))
     }
 
     func setBroken(_ isBroken: Bool) { state.withLock { $0.isBroken = isBroken } }
+
+    /// The bank was never reached.
+    func setUnread(_ isUnread: Bool) { state.withLock { $0.isUnread = isUnread } }
+
+    func readForTheFirstTime() async throws {
+        if state.withLock({ $0.isUnread }) { throw AppError.offline }
+    }
 
     func put(_ saved: SavedBudget) {
         state.withLock { state in
@@ -87,6 +100,7 @@ final class FakeAlertCenter: AlertCenter {
         var waiting: Set<String> = []
         /// The one that the system will not take.
         var refused: String?
+        var whenPosted: @Sendable () -> Void = {}
     }
 
     private let state = Mutex(State())
@@ -95,6 +109,7 @@ final class FakeAlertCenter: AlertCenter {
     var questions: Int { state.withLock { $0.questions } }
 
     func refuse(_ id: String?) { state.withLock { $0.refused = id } }
+    func whenPosted(_ action: @escaping @Sendable () -> Void) { state.withLock { $0.whenPosted = action } }
     /// The end of the quiet hours came.
     func deliver() { state.withLock { $0.waiting = [] } }
 
@@ -121,6 +136,7 @@ final class FakeAlertCenter: AlertCenter {
             state.visible.insert(message.id)
             if date != nil { state.waiting.insert(message.id) }
         }
+        state.withLock { $0.whenPosted }()
     }
 
     func remove(_ ids: [String]) async {

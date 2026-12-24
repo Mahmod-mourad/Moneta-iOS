@@ -21,7 +21,8 @@ struct AlertRulesTests {
     }
 
     @Test func jumpingOverBothGivesOnlyTheStrongerOne() {
-        #expect(plan("120.00") == .init(post: [reached], known: [near, reached]))
+        #expect(plan("120.00") == .init(post: [reached], known: [reached]))
+        #expect(plan("90.00", known: [reached]) == .init(remove: [reached], known: [near]), "Coming down is no news")
     }
 
     /// A refund, a higher limit or a removed budget.
@@ -48,15 +49,28 @@ struct AlertRulesTests {
         #expect(result == .init())
     }
 
-    @Test func whatIsSwitchedOffIsRememberedAndNotGiven() {
+    /// As without the permission: what is still true is told when it is wanted.
+    @Test func whatIsSwitchedOffIsGivenWhenItIsWantedAgain() {
         var settings = AlertSettings()
         settings.isNearOn = false
-        #expect(plan("85.00", settings: settings) == .init(known: [near]))
+        #expect(plan("85.00", settings: settings) == .init())
+        #expect(plan("85.00", known: [near], settings: settings) == .init(known: [near]), "It was told before")
         #expect(plan("100.00", known: [near], settings: settings).post == [reached])
         settings = AlertSettings()
         settings.isReachedOn = false
-        #expect(plan("120.00", settings: settings).post == [near])
-        #expect(plan("120.00", known: [near], settings: settings) == .init(known: [near, reached]))
+        #expect(plan("120.00", settings: settings) == .init(post: [near], known: [near]))
+        #expect(plan("120.00", known: [near], settings: settings) == .init(known: [near]))
+        #expect(plan("120.00", known: [near]).post == [reached])
+    }
+
+    /// Nobody has seen an alert that waits for the morning.
+    @Test func aWaitingAlertCountsAsNotSeen() {
+        let items = overview([progress("120.00")])
+        let both = AlertRules.plan(for: items, known: [near], settings: AlertSettings(), waiting: [near.id])
+        #expect(both == .init(post: [reached], remove: [near], known: [reached]))
+        let down = overview([progress("90.00")])
+        let back = AlertRules.plan(for: down, known: [reached], settings: AlertSettings(), waiting: [reached.id])
+        #expect(back == .init(post: [near], remove: [reached], known: [near]))
     }
 
     @Test(arguments: [

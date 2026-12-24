@@ -10,6 +10,8 @@ struct SavedBudget: Equatable, Sendable {
 protocol BudgetsRepository: Sendable {
     /// By category, with the changes that are not sent yet.
     func all() async throws -> [SavedBudget]
+    /// Asks the bank if it never told which budgets there are, and throws if it cannot. Else it does nothing.
+    func readForTheFirstTime() async throws
     /// Nil removes it. Returns once the change is saved on the phone.
     func set(_ budget: Budget?, for category: String) async throws
     /// Forgets the changes that were not sent, and shows what the server has.

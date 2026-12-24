@@ -35,6 +35,12 @@ final class BudgetRecord {
     }
 }
 
+/// There is one once the server's list was read. Without it, no budgets means "not known" and not "none".
+@Model
+final class BudgetsRead {
+    init() {}
+}
+
 /// A budget as the server last had it.
 struct ServerBudget: Equatable, Sendable {
     let category: String
@@ -48,7 +54,7 @@ struct ServerBudget: Equatable, Sendable {
 
 enum BudgetsSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
-    static var models: [any PersistentModel.Type] { [BudgetRecord.self] }
+    static var models: [any PersistentModel.Type] { [BudgetRecord.self, BudgetsRead.self] }
 }
 
 enum BudgetsMigrationPlan: SchemaMigrationPlan {
@@ -93,6 +99,8 @@ actor BudgetStore {
         try modelContext.save()
     }
 
+    func wasRead() throws -> Bool { try modelContext.fetchCount(FetchDescriptor<BudgetsRead>()) > 0 }
+
     /// The server's whole list. What it does not know any more is dropped.
     func replace(with copies: [ServerBudget]) throws {
         let known = Set(copies.map(\.category))
@@ -100,6 +108,13 @@ actor BudgetStore {
             modelContext.delete(record)
         }
         for copy in copies { modelContext.insert(BudgetRecord(copy)) }
+        if try !wasRead() { modelContext.insert(BudgetsRead()) }
+        try modelContext.save()
+    }
+
+    func erase() throws {
+        try modelContext.delete(model: BudgetRecord.self)
+        try modelContext.delete(model: BudgetsRead.self)
         try modelContext.save()
     }
 }

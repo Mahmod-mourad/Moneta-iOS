@@ -15,12 +15,15 @@ phone. There is no paid Apple Developer account, so no server can send a push to
 - **Each alert is given once per budget, month and level.** The alerts that are true now are kept in a file in the person's folder
   and compared the next time. What stops being true, for example after a refund, is taken off the notification list and can come
   again. Reaching the limit replaces the earlier warning.
-- **Nothing is said when transactions are missing.** An unread page or an account the app cannot read makes the overview incomplete, and
-  then no alert is given or taken back.
+- **Nothing is said when transactions are missing.** An unread page, an account the app cannot read, or only saved rows because the bank
+  cannot be reached: then no alert is given, and none is taken back except one the person has just switched off.
+- **"No budgets yet" is only said when the bank said so.** The store remembers whether the server's list was ever read. If it was not and the
+  bank cannot be reached, the screen shows an error, and an export says that it is not complete.
 - **The list of given alerts is saved before the notification is posted.** If the app is stopped in between, one alert is lost. The other
   order could give the same one on every launch.
 - **A notification has the category and the percentage, never an amount**, because anyone can read a locked screen.
-- **During quiet hours** an alert is scheduled for their end. New settings decide again about the ones that still wait. An alert names
+- **During quiet hours** an alert is scheduled for their end. Until then nobody has seen it, so new settings decide again
+  about it, and it does not count as told. An alert that was switched off is told when it is switched on again and still true. An alert names
   its month, because one from the last evening of a month arrives in the next.
 - **The end of a session takes every notification back**, with one call that needs no list and no signed-in person. A person can log out
   on the lock screen, where their features were never built. The first version removed only what the running session knew, and two

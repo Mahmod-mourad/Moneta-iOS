@@ -63,10 +63,14 @@ actor CheckAlertsUseCase {
         guard !isClosed, await center.permission() == .allowed else { return }
         let overview = try await load.execute()
         let settings = await memory.settings()
-        if settingsChanged { try await takeBackWaiting(in: overview.month, settings) }
-        // A missing refund would give a false alarm, and a missing payment would take a true one back.
-        guard overview.isComplete else { return }
-        let plan = AlertRules.plan(for: overview, known: await memory.known(), settings: settings)
+        // A missing refund would give a false alarm, and a missing payment would take a true one back. Saved rows may
+        // miss both.
+        let isTrusted = overview.isComplete && !overview.isStale
+        if settingsChanged { try await takeBackWaiting(isTrusted ? overview.month : nil, settings) }
+        guard isTrusted else { return }
+        let plan = AlertRules.plan(
+            for: overview, known: await memory.known(), settings: settings, waiting: await center.waiting()
+        )
         try checkOpen()
         await center.remove(plan.remove.map(\.id))
         // Remembered first. If the app is stopped in between, one alert is lost, which is better than one every time.
@@ -85,18 +89,17 @@ actor CheckAlertsUseCase {
         }
     }
 
-    /// Forgets the waiting alerts of this month, so that they are given again as the person wants it now, and those of
-    /// last month that are not wanted any more.
-    private func takeBackWaiting(in month: BudgetMonth, _ settings: AlertSettings) async throws {
+    /// Forgets the waiting alerts that are not wanted any more, and those of `month`, so that they are given again as the
+    /// person wants it now. Without a month nothing could be given again, so the others stay as they are.
+    private func takeBackWaiting(_ month: BudgetMonth?, _ settings: AlertSettings) async throws {
         let known = await memory.known()
         let waiting = await center.waiting()
-        let back = known.filter { waiting.contains($0.id) && ($0.month == month.key || !settings.wants($0.kind)) }
+        let back = known.filter { waiting.contains($0.id) && ($0.month == month?.key || !settings.wants($0.kind)) }
         guard !back.isEmpty else { return }
         try checkOpen()
         await center.remove(back.map(\.id))
-        // Both levels: the weaker one was never told by itself.
-        let budgets = Set(back.map { [$0.month, $0.category] })
-        try await memory.remember(known.filter { !budgets.contains([$0.month, $0.category]) })
+        // Only these. A weaker one that was told in the afternoon stays told.
+        try await memory.remember(known.subtracting(back))
     }
 
     private func checkOpen() throws {

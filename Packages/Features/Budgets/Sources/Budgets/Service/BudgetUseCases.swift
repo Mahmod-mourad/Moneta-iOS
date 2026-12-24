@@ -11,7 +11,12 @@ struct LoadBudgetsUseCase: Sendable {
 
     func execute() async throws -> BudgetOverview {
         let month = BudgetMonth(containing: now(), calendar: calendar())
-        let saved = try await repository.all()
+        var saved = try await repository.all()
+        if saved.isEmpty {
+            // "You have no budgets" is only said when the bank said so.
+            try await repository.readForTheFirstTime()
+            saved = try await repository.all()
+        }
         let budgets = saved.map(\.budget)
         // Nobody waits for transactions that nothing is compared with.
         guard !budgets.isEmpty else {

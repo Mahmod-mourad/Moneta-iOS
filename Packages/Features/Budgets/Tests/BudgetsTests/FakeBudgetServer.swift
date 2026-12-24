@@ -9,6 +9,7 @@ final class FakeBudgetServer: HTTPTransport {
     private struct State {
         var entries: [String: Entry] = [:]
         var changes = 0
+        var puts = 0
         var failure: URLError.Code?
         var losesNextAnswer = false
         var refusesWith: Int?
@@ -18,6 +19,8 @@ final class FakeBudgetServer: HTTPTransport {
 
     /// How many changes were saved. A lost answer still counts: the server has it.
     var changes: Int { state.withLock { $0.changes } }
+    /// How often it was asked to save something.
+    var puts: Int { state.withLock { $0.puts } }
     func entry(_ category: String) -> Entry? { state.withLock { $0.entries[category] } }
     func fail(_ code: URLError.Code?) { state.withLock { $0.failure = code } }
     func loseNextAnswer() { state.withLock { $0.losesNextAnswer = true } }
@@ -50,6 +53,7 @@ final class FakeBudgetServer: HTTPTransport {
             guard request.httpMethod == "PUT" else {
                 return Self.json(200, ["items": state.entries.map { Self.body($0.key, $0.value) }])
             }
+            state.puts += 1
             if let status = state.refusesWith { return HTTPResponse(status: status) }
             let category = url.lastPathComponent
             let version = state.entries[category]?.version ?? 0

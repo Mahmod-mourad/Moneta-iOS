@@ -6,6 +6,7 @@ import Sync
 struct SyncedBudgetsRepository: BudgetsRepository {
     let store: Task<BudgetStore?, Never>
     let sync: SyncEngine
+    let participant: BudgetParticipant
 
     func all() async throws -> [SavedBudget] {
         // The changes first: one that is sent in between is then laid over a copy that already has it.
@@ -24,6 +25,11 @@ struct SyncedBudgetsRepository: BudgetsRepository {
             budgets[category] = shown.map { SavedBudget(budget: $0, state: isStuck ? .refused : .pending) }
         }
         return budgets.values.sorted { $0.budget.category < $1.budget.category }
+    }
+
+    func readForTheFirstTime() async throws {
+        guard let store = await store.value else { throw AppError.unknown }
+        if try await !store.wasRead() { try await participant.pull() }
     }
 
     func set(_ budget: Budget?, for category: String) async throws {
