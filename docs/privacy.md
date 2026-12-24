@@ -17,6 +17,7 @@ duties this project does not have.
 | Event counts, 14 days, no text and no amounts (ADR 024) | JSON in the same folder | Encrypted until the first unlock. Not in backups | Same, or after 14 days |
 | Health reports from MetricKit, about the app and not a person | `Moneta/Diagnostics` | Same as the counts | Not at log out |
 | Language, on-device model on or off | `UserDefaults` | iOS default | When the app is deleted |
+| A report as PDF and CSV | Temporary folder | Encrypted while the phone is locked. Never in backups | When its preview closes, the person leaves Reports or logs out, and at every start of the app |
 | An export | Temporary folder | Encrypted while the phone is locked. Never in backups | When the person leaves the Privacy screen or logs out, also from the lock screen, and at every start of the app |
 
 An expired session keeps the saved data, so the same person finds it again. It goes when someone else signs in.
@@ -30,7 +31,7 @@ An expired session keeps the saved data, so the same person finds it again. It g
   declare the email address, the payments and the notes.
 - Nothing else. There is no analytics service, no crash service, no ads and no tracking.
 - The AI features run on the device. Questions and answers are not saved and not sent. There is no server provider.
-- When the person shares an export, it goes where they send it. The app cannot take it back or protect it there.
+- When the person shares an export or a report, it goes where they send it. The app cannot take it back or protect it there.
 
 A budget notification on a locked screen shows the category and the percentage, and never an amount.
 
