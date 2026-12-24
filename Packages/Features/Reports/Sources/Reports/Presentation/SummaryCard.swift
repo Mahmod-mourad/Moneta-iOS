@@ -82,6 +82,9 @@ struct ChartCallout: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: title))
+        // As the value and with the title, because a swipe up or down only says the value.
+        .accessibilityValue(Text(verbatim: ([title] + values).joined(separator: ", ")))
     }
 }

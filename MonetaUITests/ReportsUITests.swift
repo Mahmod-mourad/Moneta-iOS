@@ -61,11 +61,11 @@ final class ReportsUITests: XCTestCase {
         let app = open()
         let callout = app.descendants(matching: .any)["reports.category.callout"].firstMatch
         XCTAssertTrue(callout.waitForExistence(timeout: 10))
-        let before = callout.label
+        let before = callout.value as? String
         let chart = app.descendants(matching: .any)["reports.category.chart"].firstMatch
         chart.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
         sleep(1)
-        XCTAssertNotEqual(callout.label, before, "The tap chose nothing")
+        XCTAssertNotEqual(callout.value as? String, before, "The tap chose nothing")
         shot("08-chosen")
     }
 
