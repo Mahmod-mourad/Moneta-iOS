@@ -45,8 +45,8 @@ final class CameraViewModel {
 
 /// The system's scanner. It finds the edges and straightens the page.
 struct DocumentScanner: UIViewControllerRepresentable {
-    /// Nil when the person closed it. Only the first page is used.
-    let onEnd: (Result<Data, any Error>?) -> Void
+    /// Nil when the person closed it.
+    let onEnd: (Result<[UIImage], any Error>?) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(onEnd: onEnd) }
 
@@ -60,16 +60,13 @@ struct DocumentScanner: UIViewControllerRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, @MainActor VNDocumentCameraViewControllerDelegate {
-        private let onEnd: (Result<Data, any Error>?) -> Void
-        init(onEnd: @escaping (Result<Data, any Error>?) -> Void) { self.onEnd = onEnd }
+        private let onEnd: (Result<[UIImage], any Error>?) -> Void
+        init(onEnd: @escaping (Result<[UIImage], any Error>?) -> Void) { self.onEnd = onEnd }
 
         func documentCameraViewController(
             _ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan
         ) {
-            guard scan.pageCount > 0, let data = scan.imageOfPage(at: 0).jpegData(compressionQuality: 0.9) else {
-                return onEnd(.failure(ReceiptProblem.unreadableImage))
-            }
-            onEnd(.success(data))
+            onEnd(.success((0..<scan.pageCount).map(scan.imageOfPage)))
         }
 
         func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { onEnd(nil) }

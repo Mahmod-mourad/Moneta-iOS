@@ -12,6 +12,17 @@ final class AddReceiptViewModel {
         case review(ReviewViewModel)
     }
 
+    /// The phase without what is in it, to notice when it changes.
+    enum Stage: Equatable { case choosing, reading, review(isEmpty: Bool) }
+
+    var stage: Stage {
+        switch phase {
+        case .choosing: .choosing
+        case .reading: .reading
+        case let .review(review): .review(isEmpty: review.draft.reading.isEmpty)
+        }
+    }
+
     enum Problem: Equatable {
         /// The picture cannot be opened.
         case image

@@ -38,7 +38,7 @@ struct ReceiptDetailView: View {
                 }
             }
             .alert(Text("receipts.delete.question", bundle: .module), isPresented: $asksToDelete) {
-                Button(role: .destructive) { end { await viewModel.delete(receipt.id) } } label: {
+                Button(role: .destructive) { end("receipts.deleted") { await viewModel.delete(receipt.id) } } label: {
                     Text("receipts.delete", bundle: .module)
                 }
                 Button(role: .cancel) {} label: { Text("receipts.cancel", bundle: .module) }
@@ -59,7 +59,7 @@ struct ReceiptDetailView: View {
             matches = await viewModel.matches(for: receipt)
             matchesAreUnknown = matches == nil
         }
-        .fullScreenCover(isPresented: $isZoomed) { if let image { ZoomView(image: image) } }
+        .dsCover(isPresented: $isZoomed) { if let image { ZoomView(image: image) } }
     }
 
     @ViewBuilder private var picture: some View {
@@ -91,7 +91,7 @@ struct ReceiptDetailView: View {
             if let total = receipt.details.total {
                 AdaptiveRow { Text("receipts.total", bundle: .module) } value: { AmountLabel(total) }
             }
-            if let date = receipt.details.date {
+            if let date = receipt.details.day?.date(in: .receipts) {
                 AdaptiveRow { Text("receipts.date", bundle: .module) } value: {
                     Text(verbatim: date.receiptDay(locale))
                 }
@@ -103,21 +103,28 @@ struct ReceiptDetailView: View {
     private var choices: some View {
         Section {
             ForEach(matches ?? []) { match in
-                Button { end { await viewModel.link(receipt.id, to: match.id) } } label: {
+                Button { end("receipts.saved") { await viewModel.link(receipt.id, to: match.id) } } label: {
                     MatchRow(transaction: match.transaction)
                 }
-                .accessibilityHint(Text("receipts.useThis", bundle: .module))
+                .accessibilityHint(Text("receipts.match.link", bundle: .module))
                 .accessibilityIdentifier("receipts.match.\(match.id)")
             }
             if matches?.isEmpty == true { Text("receipts.match.nothing", bundle: .module) }
             if matchesAreUnknown { Text("receipts.match.unknown", bundle: .module) }
         } header: {
             Text("receipts.match.title", bundle: .module)
+        } footer: {
+            if matches?.isEmpty == false { Text("receipts.match.link", bundle: .module) }
         }
         .foregroundStyle(DSColor.textSecondary)
     }
 
-    private func end(_ work: @escaping () async -> Bool) {
-        Task { if await work() { dismiss() } }
+    /// - Parameter key: What is said when it worked, because the sheet closes.
+    private func end(_ key: String, _ work: @escaping () async -> Bool) {
+        Task {
+            guard await work() else { return }
+            say(key, locale)
+            dismiss()
+        }
     }
 }

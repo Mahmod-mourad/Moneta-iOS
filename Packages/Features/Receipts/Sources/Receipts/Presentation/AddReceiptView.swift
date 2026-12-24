@@ -11,6 +11,7 @@ struct AddReceiptView: View {
     @State var viewModel: AddReceiptViewModel
     let hint: CategoryHint?
     let onSaved: () -> Void
+    @State private var asksToDiscard = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
 
@@ -22,13 +23,35 @@ struct AddReceiptView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button { dismiss() } label: { Text("receipts.cancel", bundle: .module) }
-                            .accessibilityIdentifier("receipts.close")
+                        Button { if hasSomethingToLose { asksToDiscard = true } else { dismiss() } } label: {
+                            Text("receipts.cancel", bundle: .module)
+                        }
+                        .accessibilityIdentifier("receipts.close")
                     }
                 }
+                .alert(Text("receipts.discard.question", bundle: .module), isPresented: $asksToDiscard) {
+                    Button(role: .destructive) { dismiss() } label: { Text("receipts.discard", bundle: .module) }
+                    Button(role: .cancel) {} label: { Text("receipts.discard.no", bundle: .module) }
+                } message: {
+                    Text("receipts.discard.message", bundle: .module)
+                }
         }
-        .onDisappear { viewModel.cancel() }
-        .onChange(of: viewModel.failures) { announce(viewModel.problem?.key) }
+        // A scan is in no other place, so a swipe must not throw it away.
+        .interactiveDismissDisabled(hasSomethingToLose)
+        // It also disappears under the full-screen picture, and then the review has to stay.
+        .onDisappear { if viewModel.stage == .reading { viewModel.cancel() } }
+        .onChange(of: viewModel.failures) { if let problem = viewModel.problem { say(problem.key, locale) } }
+        .onChange(of: viewModel.stage) { _, stage in
+            switch stage {
+            case .choosing: break
+            case .reading: say("receipts.reading", locale)
+            case let .review(isEmpty): say(isEmpty ? "receipts.review.nothing" : "receipts.review.footer", locale)
+            }
+        }
+    }
+
+    private var hasSomethingToLose: Bool {
+        if case .review = viewModel.phase { true } else { false }
     }
 
     @ViewBuilder private var content: some View {
@@ -43,15 +66,11 @@ struct AddReceiptView: View {
             }
         case let .review(review):
             ReviewView(viewModel: review, hint: hint) {
+                say("receipts.saved", locale)
                 onSaved()
                 dismiss()
             }
         }
-    }
-
-    private func announce(_ key: String?) {
-        guard let key else { return }
-        AccessibilityNotification.Announcement(receiptText(key, locale)).post()
     }
 }
 
@@ -98,11 +117,11 @@ private struct SourcePicker: View {
                 return data
             }
         }
-        .fullScreenCover(isPresented: $camera.isShown) {
+        .dsCover(isPresented: $camera.isShown) {
             DocumentScanner { result in
                 camera.isShown = false
                 guard let result else { return }
-                viewModel.start { try result.get() }
+                viewModel.start { try await ReceiptPages.jpeg(try result.get()) }
             }
             .ignoresSafeArea()
         }
@@ -148,6 +167,11 @@ private struct SourcePicker: View {
         }
     }
 #endif
+
+/// With VoiceOver a screen that changes by itself has to say so.
+func say(_ key: String, _ locale: Locale) {
+    AccessibilityNotification.Announcement(receiptText(key, locale)).post()
+}
 
 /// Text for a title or an announcement, which SwiftUI does not translate again by itself (ADR 003).
 func receiptText(_ key: String, _ locale: Locale) -> String {

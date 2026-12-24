@@ -3,6 +3,13 @@ import CoreGraphics
 import Foundation
 import Observation
 
+/// A place in the picture and the field that it belongs to.
+struct Mark: Equatable {
+    /// The key of its name.
+    let field: String
+    let box: CGRect
+}
+
 /// The person checks what was read. Every field starts with the best guess and says how sure it is.
 @MainActor
 @Observable
@@ -19,11 +26,14 @@ final class ReviewViewModel {
     var chosen: ReceiptTransaction?
     private(set) var matches: [ReceiptMatch] = []
     private(set) var matchesAreUnknown = false
+    /// They were looked for, and there is none.
+    var hasNoMatch: Bool { matches.isEmpty && !matchesAreUnknown }
     private(set) var totalIsWrong = false
     private(set) var hasFailed = false
     /// Goes up each time saving did not work, so that it can be said aloud again.
     private(set) var failedAttempts = 0
     private(set) var isSaving = false
+    private let firstCurrency: Currency
     private let locale: Locale
     private let find: FindMatchesUseCase
     private let keep: SaveReceiptUseCase
@@ -41,23 +51,39 @@ final class ReviewViewModel {
         let reading = draft.reading
         merchant = reading.merchants.first?.value ?? ""
         totalText = reading.totals.first.map { Self.plain($0.value, locale) } ?? ""
-        currency = reading.currencies.first?.value ?? transaction?.amount.currency ?? .eur
+        firstCurrency = reading.currencies.first?.value ?? transaction?.amount.currency ?? .eur
+        currency = firstCurrency
         date = reading.dates.first?.value
     }
 
     /// Nil while the total is not an amount.
     var details: ReceiptDetails? {
-        try? SaveReceiptUseCase.details(merchant: merchant, totalText: totalText, currency: currency, date: date)
+        try? confirmed()
+    }
+
+    private func confirmed() throws(SaveReceiptUseCase.Problem) -> ReceiptDetails {
+        try SaveReceiptUseCase.details(
+            merchant: merchant, totalText: totalText, currency: currency,
+            day: date.map { ReceiptDay($0, calendar: .receipts) }
+        )
     }
 
     /// The guess that a field still shows. Nil once the person wrote something else.
     var shownMerchant: Candidate<String>? { draft.reading.merchants.first { $0.value == merchant } }
     var shownTotal: Candidate<Decimal>? { draft.reading.totals.first { plain($0.value) == totalText } }
     var shownDate: Candidate<Date>? { draft.reading.dates.first { $0.value == date } }
-    var shownCurrency: Candidate<Currency>? { draft.reading.currencies.first { $0.value == currency } }
+    /// Low when no currency was read: the field then shows one that is only likely.
+    var currencyCertainty: Certainty? {
+        let read = draft.reading.currencies
+        if let shown = read.first(where: { $0.value == currency }) { return shown.certainty }
+        return read.isEmpty && currency == firstCurrency ? .low : nil
+    }
 
     /// Where the shown guesses are in the picture.
-    var regions: [CGRect] { [shownMerchant?.box, shownTotal?.box, shownDate?.box].compactMap { $0 } }
+    var marks: [Mark] {
+        [("receipts.shop", shownMerchant?.box), ("receipts.total", shownTotal?.box), ("receipts.date", shownDate?.box)]
+            .compactMap { field, box in box.map { Mark(field: field, box: $0) } }
+    }
 
     /// The chosen transaction has another amount. Only said, because of tips and split bills.
     var hasOtherAmount: Bool {
@@ -81,7 +107,8 @@ final class ReviewViewModel {
             guard !Task.isCancelled else { return }
             (matches, matchesAreUnknown) = ([], true)
         }
-        if let chosen, !matches.contains(where: { $0.transaction == chosen }) { self.chosen = nil }
+        // By id: its category may have changed since it was chosen.
+        if let chosen { self.chosen = matches.first { $0.id == chosen.id }?.transaction }
     }
 
     /// True when it is kept.
@@ -91,10 +118,7 @@ final class ReviewViewModel {
         defer { isSaving = false }
         hasFailed = false
         do {
-            let details = try SaveReceiptUseCase.details(
-                merchant: merchant, totalText: totalText, currency: currency, date: date
-            )
-            try await keep.execute(details, jpeg: draft.jpeg, transactionID: chosen?.id)
+            try await keep.execute(try confirmed(), jpeg: draft.jpeg, transactionID: chosen?.id)
             return true
         } catch SaveReceiptUseCase.Problem.total {
             totalIsWrong = true

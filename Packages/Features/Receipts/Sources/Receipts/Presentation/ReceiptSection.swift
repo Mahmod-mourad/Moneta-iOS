@@ -50,7 +50,7 @@ struct ReceiptSection: View {
     }
 
     private func label(_ receipt: Receipt) -> Text {
-        let day = (receipt.details.date ?? receipt.addedAt).receiptDay(locale)
+        let day = receipt.shownDay(locale)
         let shop = receipt.details.merchant.isEmpty ? receiptText("receipts.noShop", locale) : receipt.details.merchant
         return Text(verbatim: "\(receiptText("receipts.picture", locale)), \(shop), \(day)")
     }

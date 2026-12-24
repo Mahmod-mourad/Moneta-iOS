@@ -168,19 +168,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تتم قراءة النص على هاتفك، ولا تُرسل الصورة إلى أي مكان. تتم مزامنة المتجر والإجمالي والتاريخ التي تحفظها مع حسابك."
+            "value": "تتم قراءة النص على هاتفك، ولا تُرسل الصورة إلى أي مكان. تتم مزامنة المتجر والإجمالي والتاريخ والمعاملة التي تحفظها مع حسابك."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Der Text wird auf deinem iPhone gelesen, und das Bild wird nirgendwohin gesendet. Geschäft, Summe und Datum, die du sicherst, werden mit deinem Konto synchronisiert."
+            "value": "Der Text wird auf deinem iPhone gelesen, und das Bild wird nirgendwohin gesendet. Geschäft, Summe, Datum und Umsatz, die du sicherst, werden mit deinem Konto synchronisiert."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The text is read on your phone, and the picture is not sent anywhere. The shop, total and date that you save are synced with your account."
+            "value": "The text is read on your phone, and the picture is not sent anywhere. The shop, total, date and transaction that you save are synced with your account."
           }
         }
       }
@@ -272,7 +272,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moneta may not use the camera. You can allow it in Settings, or choose a photo."
+            "value": "Moneta is not allowed to use the camera. You can change that in Settings, or choose a photo."
           }
         }
       }
@@ -657,7 +657,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Verwendet stattdessen das"
+            "value": "Verwendet stattdessen diesen Wert"
           }
         },
         "en": {
@@ -1065,7 +1065,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "امسح إيصالًا أو اختر صورة. تبقى الصورة على هذا الهاتف."
+            "value": "صوّر إيصالًا أو اختر صورة. تبقى الصورة على هذا الهاتف."
           }
         },
         "de": {
@@ -1134,19 +1134,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الصورة ليست على هذا الهاتف. تتم مزامنة المتجر والإجمالي والتاريخ فقط."
+            "value": "الصورة ليست على هذا الهاتف. تتم مزامنة بيانات الإيصال ومعاملته فقط."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Das Bild ist nicht auf diesem iPhone. Nur Geschäft, Summe und Datum werden synchronisiert."
+            "value": "Das Bild ist nicht auf diesem iPhone. Nur die Angaben des Belegs und sein Umsatz werden synchronisiert."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The picture is not on this phone. Only the shop, the total and the date are synced."
+            "value": "The picture is not on this phone. Only what the receipt says and its transaction are synced."
           }
         }
       }
@@ -1157,7 +1157,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تبقى أي صورة على هاتف آخر هناك، وتبقى المعاملة أيضًا."
+            "value": "إذا كانت الصورة على هاتف آخر فستبقى هناك. وتبقى المعاملة أيضًا."
           }
         },
         "de": {
@@ -1170,6 +1170,259 @@
           "stringUnit": {
             "state": "translated",
             "value": "A picture on another phone stays there. The transaction stays too."
+          }
+        }
+      }
+    },
+    "receipts.alsoFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موجود أيضًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Auch gefunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also found"
+          }
+        }
+      }
+    },
+    "receipts.addedOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُضيف في %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hinzugefügt am %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added on %@"
+          }
+        }
+      }
+    },
+    "receipts.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حفظ الإيصال"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beleg gesichert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipt saved"
+          }
+        }
+      }
+    },
+    "receipts.deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف الإيصال"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beleg gelöscht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipt deleted"
+          }
+        }
+      }
+    },
+    "receipts.zoom.in": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تكبير"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vergrößern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom in"
+          }
+        }
+      }
+    },
+    "receipts.zoom.out": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصغير"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verkleinern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom out"
+          }
+        }
+      }
+    },
+    "receipts.match.link": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر معاملة لربط الإيصال بها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle einen Umsatz, um den Beleg damit zu verknüpfen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a transaction to link the receipt to it."
+          }
+        }
+      }
+    },
+    "receipts.discard.question": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد تجاهل هذا الإيصال؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Diesen Beleg verwerfen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard this receipt?"
+          }
+        }
+      }
+    },
+    "receipts.discard.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُحفظ بعد، والصورة الملتقطة بالكاميرا غير موجودة في صورك أيضًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Er ist noch nicht gesichert. Ein Scan ist auch nicht in deinen Fotos."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is not saved yet. A scan is not in your photos either."
+          }
+        }
+      }
+    },
+    "receipts.discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verwerfen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "receipts.discard.no": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متابعة التعديل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Weiter bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep editing"
           }
         }
       }

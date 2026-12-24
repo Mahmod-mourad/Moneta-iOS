@@ -41,7 +41,10 @@ struct ReceiptsView: View {
             if receipts.isEmpty {
                 EmptyStateView(
                     systemImage: "doc.text.viewfinder", title: Text("receipts.empty.title", bundle: .module),
-                    message: Text("receipts.empty.message", bundle: .module)
+                    message: Text("receipts.empty.message", bundle: .module),
+                    action: DSAction(title: Text("receipts.add", bundle: .module)) {
+                        adding = flow.start(for: nil, locale: locale)
+                    }
                 )
             } else {
                 List {
@@ -79,7 +82,7 @@ private struct ReceiptRowView: View {
             AdaptiveRow {
                 VStack(alignment: .leading, spacing: DSSpacing.xs) {
                     ShopName(receipt: receipt).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
-                    Text(verbatim: (receipt.details.date ?? receipt.addedAt).receiptDay(locale))
+                    Text(verbatim: receipt.shownDay(locale))
                         .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
                 }
             } value: {

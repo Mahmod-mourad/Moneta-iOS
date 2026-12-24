@@ -11,7 +11,7 @@ struct ReviewFields: View {
         Section {
             DSTextField(title: Text("receipts.shop", bundle: .module), text: $viewModel.merchant)
                 .accessibilityIdentifier("receipts.shop")
-            Guess(certainty: viewModel.shownMerchant?.certainty)
+            Guess(field: "receipts.shop", certainty: viewModel.shownMerchant?.certainty)
             ForEach(others(viewModel.draft.reading.merchants, than: viewModel.merchant), id: \.self) { name in
                 OtherGuess(field: "receipts.shop", title: name) { viewModel.merchant = name }
             }
@@ -22,7 +22,8 @@ struct ReviewFields: View {
                 error: viewModel.totalIsWrong ? Text("receipts.total.wrong", bundle: .module) : nil
             )
             .accessibilityIdentifier("receipts.total")
-            Guess(certainty: viewModel.shownTotal?.certainty)
+            .id(ReviewView.Place.total)
+            Guess(field: "receipts.total", certainty: viewModel.shownTotal?.certainty)
             ForEach(others(viewModel.draft.reading.totals, than: viewModel.shownTotal?.value), id: \.self) { total in
                 OtherGuess(field: "receipts.total", title: viewModel.plain(total)) {
                     viewModel.totalText = viewModel.plain(total)
@@ -34,7 +35,7 @@ struct ReviewFields: View {
                 Text("receipts.currency", bundle: .module)
             }
             .accessibilityIdentifier("receipts.currency")
-            Guess(certainty: viewModel.shownCurrency?.certainty)
+            Guess(field: "receipts.currency", certainty: viewModel.currencyCertainty)
         }
         Section {
             Toggle(isOn: hasDate) { Text("receipts.hasDate", bundle: .module) }
@@ -44,7 +45,7 @@ struct ReviewFields: View {
                     Text("receipts.date", bundle: .module)
                 }
                 .environment(\.calendar, .receipts)
-                Guess(certainty: viewModel.shownDate?.certainty)
+                Guess(field: "receipts.date", certainty: viewModel.shownDate?.certainty)
                 ForEach(others(viewModel.draft.reading.dates, than: viewModel.date), id: \.self) { date in
                     OtherGuess(field: "receipts.date", title: date.receiptDay(locale)) { viewModel.date = date }
                 }
@@ -69,8 +70,11 @@ struct ReviewFields: View {
 
 /// In words and with a symbol, never by colour alone.
 private struct Guess: View {
+    /// Said before it: three rows that only say "Please check" are of no use.
+    let field: String
     /// Nil when nothing was found or the person changed it.
     let certainty: Certainty?
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if let certainty {
@@ -81,6 +85,10 @@ private struct Guess: View {
             }
             .font(DSFont.caption)
             .foregroundStyle(DSColor.textSecondary)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                Text(verbatim: "\(receiptText(field, locale)): \(receiptText(certainty.key, locale))")
+            )
         }
     }
 }
@@ -101,12 +109,21 @@ private struct OtherGuess: View {
     let title: String
     let action: () -> Void
     @Environment(\.locale) private var locale
+    private var name: String { "\(receiptText(field, locale)): \(title)" }
 
     var body: some View {
-        Button(action: action) {
-            Label { Text(verbatim: title) } icon: { Image(systemName: "arrow.uturn.up") }
+        Button {
+            action()
+            // This row is gone now, and the field above it has changed.
+            AccessibilityNotification.Announcement(name).post()
+        } label: {
+            AdaptiveRow {
+                Text("receipts.alsoFound", bundle: .module).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            } value: {
+                Text(verbatim: title)
+            }
         }
-        .accessibilityLabel(Text(verbatim: "\(receiptText(field, locale)): \(title)"))
+        .accessibilityLabel(Text(verbatim: name))
         .accessibilityHint(Text("receipts.useThis", bundle: .module))
     }
 }

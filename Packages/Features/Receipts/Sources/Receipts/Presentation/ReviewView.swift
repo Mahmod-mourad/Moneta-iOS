@@ -9,15 +9,28 @@ struct ReviewView: View {
     let onSaved: () -> Void
     @Environment(\.locale) private var locale
 
+    /// What went wrong may be several screens above the person.
+    enum Place { case total, problem }
+
     var body: some View {
+        ScrollViewReader { scroll in
+            form.onChange(of: viewModel.failedAttempts) {
+                say(viewModel.totalIsWrong ? "receipts.total.wrong" : "receipts.saveFailed", locale)
+                // After the message has its place in the form.
+                Task { scroll.scrollTo(viewModel.totalIsWrong ? Place.total : .problem, anchor: .center) }
+            }
+        }
+    }
+
+    private var form: some View {
         Form {
             Section {
-                MarkedPicture(jpeg: viewModel.draft.jpeg, regions: viewModel.regions)
+                MarkedPicture(jpeg: viewModel.draft.jpeg, marks: viewModel.marks)
                     .listRowInsets(EdgeInsets())
             } footer: {
                 note(viewModel.draft.reading.isEmpty ? "receipts.review.nothing" : "receipts.review.footer")
             }
-            if viewModel.hasFailed { SaveProblem() }
+            if viewModel.hasFailed { SaveProblem().id(Place.problem) }
             ReviewFields(viewModel: viewModel)
             MatchSection(viewModel: viewModel)
             if let hint, let chosen = viewModel.chosen, !viewModel.merchant.isEmpty {
@@ -32,10 +45,6 @@ struct ReviewView: View {
         .task(id: viewModel.details) {
             guard (try? await Task.sleep(for: .milliseconds(300))) != nil else { return }
             await viewModel.findMatches()
-        }
-        .onChange(of: viewModel.failedAttempts) {
-            let key = viewModel.totalIsWrong ? "receipts.total.wrong" : "receipts.saveFailed"
-            AccessibilityNotification.Announcement(receiptText(key, locale)).post()
         }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -85,7 +94,9 @@ private struct MatchSection: View {
             VStack(alignment: .leading, spacing: DSSpacing.sm) {
                 if viewModel.hasOtherAmount { Text("receipts.match.otherAmount", bundle: .module) }
                 if viewModel.matchesAreUnknown { Text("receipts.match.unknown", bundle: .module) }
-                if viewModel.fixed == nil { Text("receipts.match.footer", bundle: .module) }
+                if viewModel.fixed == nil {
+                    Text(viewModel.hasNoMatch ? "receipts.match.nothing" : "receipts.match.footer", bundle: .module)
+                }
             }
             .foregroundStyle(DSColor.textSecondary)
         }
@@ -96,7 +107,9 @@ private struct MatchSection: View {
         return Button { viewModel.chosen = transaction } label: {
             HStack {
                 label().frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle").foregroundStyle(DSColor.accent)
+                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(DSColor.accent)
+                    .accessibilityHidden(true)
             }
         }
         .foregroundStyle(DSColor.textPrimary)
@@ -125,5 +138,13 @@ struct MatchRow: View {
 extension Date {
     func receiptDay(_ locale: Locale) -> String {
         formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: .receipts))
+    }
+}
+
+extension Receipt {
+    /// The day on the receipt. Without one, the day it was added, which must not look like it.
+    func shownDay(_ locale: Locale) -> String {
+        if let day = details.day { return day.date(in: .receipts).receiptDay(locale) }
+        return String(format: receiptText("receipts.addedOn", locale), addedAt.receiptDay(locale))
     }
 }
