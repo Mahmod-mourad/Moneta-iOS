@@ -126,6 +126,10 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 |---|---|---|
 | ![Waiting](screenshots/07-waiting.png) | ![Arabic](screenshots/07-list-ar.png) | ![German](screenshots/07-list-de.png) |
 
+| Before it is removed (German) | Dark mode |
+|---|---|
+| ![Question](screenshots/07-remove-de.png) | ![Dark mode](screenshots/07-list-dark.png) |
+
 | Largest text | Editor (Arabic) | Its transactions |
 |---|---|---|
 | ![Largest text](screenshots/07-detail-large.png) | ![Editor in Arabic](screenshots/07-editor-ar.png) | ![Transactions](screenshots/07-transactions.png) |

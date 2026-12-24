@@ -23,34 +23,35 @@ The feature packages are iOS only, so `swift test` does not work for them. Use `
 
 The logic number is the one that says something. The views in `Presentation` are covered by UI tests, not unit tests, and a unit test run cannot see them, which is why the "all" number is lower.
 
-Measured on 2026-12-24 with `scripts/coverage.sh`, all packages in one run, iPhone 18 Pro simulator on iOS 27.2, Xcode 27.3, Debug
+Measured on 2026-12-24 with `scripts/coverage.sh`, all packages in one run, iPhone 17e simulator on iOS 27.2, Xcode 27.3, Debug
 build, line coverage. An older table was read with `llvm-cov`, which counts lines in a slightly different way, so do not compare small
 changes with it.
 
 | Package | all | logic | unit tests |
 |---|---|---|---|
-| Core | 65.8% | 65.8% | 48 |
+| Core | 61.4% | 61.4% | 48 |
 | DesignSystem | 49.1% | 49.1% | 21 |
 | MonetaNetworking | 98.0% | 98.0% | 147 |
 | NetworkingBridge | 100.0% | 100.0% | 4 |
 | Observability | 92.2% | 92.2% | 15 |
-| Sync | 94.5% | 94.5% | 20 |
+| Sync | 94.6% | 94.6% | 22 |
 | Auth | 45.0% | 74.4% | 202 |
-| Accounts | 53.6% | 97.1% | 30 |
-| Transactions | 44.7% | 96.9% | 104 (103 when the coverage was measured) |
-| Transfers | 51.6% | 98.2% | 93 |
+| Accounts | 54.3% | 97.2% | 31 |
+| Transactions | 44.7% | 96.9% | 104 |
+| Transfers | 51.1% | 98.4% | 93 |
 | Settings | 16.4% | 100.0% | 9 |
 | Insights | 47.7% | 87.4% | 83 |
-| Privacy | 56.6% | 93.9% | 18 |
+| Budgets | 41.6% | 90.1% | 80 |
+| Privacy | 58.8% | 94.7% | 19 |
 
-Together 794. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+Together 878. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`). The rest passed.
 
-Not measured: the `Moneta` app target (composition root, 39 unit tests) and the UI test run.
+Not measured: the `Moneta` app target (composition root, 43 unit tests) and the UI test run.
 
 ### What the low numbers are
 
-- **Core 65.8%**: `SystemKeychain` (53 lines) and `Connectivity` (17 lines) have no tests inside the package. `SystemKeychain` is tested in the app target (`MonetaTests/SystemKeychainTests`) against the real Keychain, so this number understates it. `Connectivity` wraps the system network monitor and has no test; the UI tests use a stand-in for it.
+- **Core 61.4%**: `SystemKeychain` (53 lines) and `Connectivity` (17 lines) have no tests inside the package. `SystemKeychain` is tested in the app target (`MonetaTests/SystemKeychainTests`) against the real Keychain, so this number understates it. `Connectivity` wraps the system network monitor and has no test; the UI tests use a stand-in for it.
 - **DesignSystem 49.1%**: tokens and components are mostly views. 7 snapshot tests (7 components x 4 variants = 28 pictures,
   ADR 017) check what the components look like. `DSTextField`, `ProgressView` and loading states are not in the snapshots because
   `ImageRenderer` cannot draw them. The row that stacks at large text sizes and the sheet cover are only seen in UI tests.
@@ -119,8 +120,7 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 793 tests on 2026-12-24. One test was added to
-Transactions after it, and that package was run again. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
+The last full run of every package is the table under "Coverage, measured": 878 tests on 2026-12-24, in one run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
 Insights is at 87.4% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
