@@ -1,0 +1,27 @@
+import Core
+import Foundation
+@testable import Privacy
+
+func moment(_ text: String) -> Date { (try? Date(text, strategy: .iso8601)) ?? .distantPast }
+
+func transaction(_ id: String, _ amount: String, _ currency: Currency = .eur, merchant: String = "Rewe")
+    -> PersonalData.Transaction {
+    PersonalData.Transaction(
+        id: id, accountID: "acc_main", bookedAt: moment("2026-12-02T10:30:00Z"), merchant: merchant,
+        category: "Groceries", amount: money(amount, currency)
+    )
+}
+
+func money(_ amount: String, _ currency: Currency = .eur) -> Money {
+    Money(decimalString: amount, currency: currency) ?? Money(amount: 0, currency: currency)
+}
+
+func sample(_ transactions: [PersonalData.Transaction], isComplete: Bool = true, isStale: Bool = false)
+    -> PersonalData {
+    PersonalData(
+        profile: .init(name: "Layla Hassan", email: "demo@moneta.test", memberSince: moment("2023-03-14T00:00:00Z")),
+        accounts: [.init(id: "acc_main", name: "Main Account", balance: money("4820.35"))],
+        transactions: transactions, isComplete: isComplete, isStale: isStale,
+        settings: ["language": "de"], usageCounts: ["2026-12-02": ["screen.home": 3]]
+    )
+}

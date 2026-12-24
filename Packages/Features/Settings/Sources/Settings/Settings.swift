@@ -20,6 +20,9 @@ public final class SettingsModule {
     /// The locale the whole app should render with.
     public var locale: Locale { viewModel.language.locale }
 
+    /// `system`, `en`, `ar` or `de`, for the export of a person's data.
+    public var languageCode: String { viewModel.language.rawValue }
+
     /// The layout direction that matches the chosen language.
     public var layoutDirection: LayoutDirection {
         viewModel.language.isRightToLeft ? .rightToLeft : .leftToRight

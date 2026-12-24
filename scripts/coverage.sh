@@ -21,7 +21,7 @@ path_for() {
 }
 
 if [ "$#" -gt 0 ]; then packages=("$@"); else
-  packages=(Core DesignSystem MonetaNetworking NetworkingBridge Observability Auth Accounts Transactions Transfers Settings Insights)
+  packages=(Core DesignSystem MonetaNetworking NetworkingBridge Observability Auth Accounts Transactions Transfers Settings Insights Privacy)
 fi
 
 printf '%-18s %10s %10s %8s\n' Package "all" "logic" "tests"

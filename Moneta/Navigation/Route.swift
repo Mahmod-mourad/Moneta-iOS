@@ -7,4 +7,5 @@ enum Route: Hashable {
     case diagnostics
     case transaction(String)
     case ask
+    case privacy
 }

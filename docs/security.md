@@ -1,0 +1,32 @@
+# Security
+
+What was reviewed on 2026-12-24, by reading the code and running tests on the simulator. No outside penetration test was done, and
+nothing was checked on a real iPhone. File protection is not enforced on the simulator, so that part is by reading only.
+
+## Threats considered
+
+| Threat | What the app does | What is left |
+|---|---|---|
+| Someone picks up an unlocked phone | Optional app lock after 30 seconds, Face ID for each transfer, password for deleting the account | The lock is off until the person turns it on |
+| Someone looks at the app switcher | A cover hides the app and its sheets as soon as it is not active | The system's own share sheet and prompts are not ours to cover |
+| A stolen, locked phone | Keychain items stay on the device. Exports and accepted categories are encrypted while locked | Accounts, transactions and event counts can be read by the system after the first unlock since a restart |
+| A backup is read | A person's folder is left out of backups. Keychain items are for this device only | |
+| Another person signs in on the same phone | Folders are per person, and other folders are removed at sign-in | |
+| The network is watched | A release build accepts only HTTPS | No certificate pinning |
+| A stolen refresh token | Tokens are used once. Using one twice ends the whole session (mock API) | |
+| Guessing a password | 5 tries a minute at sign-in and when deleting the account (mock API) | The server is a mock |
+| Text from the server tries to change what the app does | Shop and account names are data: they cannot change how a question is read, and in an export they stay text | The model may pick a wrong category. The screen shows how the question was read |
+| Secrets in logs | Log lines are fixed texts. Requests are logged without bodies, query values or headers that hold secrets | |
+
+## Decisions worth knowing
+
+- **SwiftData files keep the iOS default protection**, "until the first unlock". Complete protection would make the database unreadable
+  while the phone is locked, and an open database can then fail in the middle of a write. This cannot be tested on the simulator,
+  so it was not changed without a device to test on.
+- **Deleting needs the password, not Face ID.** The server has to know that it is really the person, and Face ID only tells the phone.
+- **A wrong password for deleting is a 403.** A 401 means "the session ended", and the app would try to renew it.
+
+## Not covered
+
+Jailbroken phones, a debugger attached to the app, screen recording and screenshots, certificate pinning, third-party keyboards,
+and attacks on a real server.

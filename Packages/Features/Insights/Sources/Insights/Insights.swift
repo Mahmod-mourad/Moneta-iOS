@@ -110,6 +110,9 @@ public final class InsightsModule {
         .id(transactionID)
     }
 
+    /// Whether the person allows the on-device model, for the export of their data.
+    public var isModelAllowed: Bool { aiSetting.isOn }
+
     /// The switch that turns the on-device model off, for the Settings screen.
     public func makeSettingsSection() -> some View {
         AISettingView(viewModel: aiSetting)

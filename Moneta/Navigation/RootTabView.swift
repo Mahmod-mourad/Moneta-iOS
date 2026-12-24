@@ -65,6 +65,7 @@ struct RootTabView: View {
         case .settings:
             settings.makeView {
                 if flags.usesModel { session.insights.makeSettingsSection() }
+                session.privacy.makeEntry { router.push(.privacy, on: .settings) }
                 auth.makeAccountSection()
             }
         }
@@ -91,6 +92,7 @@ struct RootTabView: View {
                 }
             }
         case .ask: session.insights.makeAskScreen()
+        case .privacy: session.privacy.makeScreen { auth.makeDeleteAccount() }
         }
     }
 }

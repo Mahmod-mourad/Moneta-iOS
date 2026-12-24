@@ -27,6 +27,8 @@ packages:
     path: Packages/Features/Transfers
   Insights:
     path: Packages/Features/Insights
+  Privacy:
+    path: Packages/Features/Privacy
   MonetaNetworking:
     path: Packages/MonetaNetworking
   Observability:
@@ -59,6 +61,7 @@ targets:
       - package: Transactions
       - package: Transfers
       - package: Insights
+      - package: Privacy
       - package: Observability
     info:
       path: Moneta/Info.plist

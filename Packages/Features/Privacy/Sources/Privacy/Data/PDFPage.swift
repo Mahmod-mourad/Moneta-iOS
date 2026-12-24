@@ -1,0 +1,88 @@
+import UIKit
+
+/// Puts lines of text on A4 pages from top to bottom, and starts a new page when one is full.
+final class PDFPage {
+    struct Cell {
+        let text: String
+        /// Parts of the width between the margins.
+        let from: CGFloat
+        let to: CGFloat
+        var isAtEnd = false
+    }
+
+    static let size = CGRect(x: 0, y: 0, width: 595, height: 842)
+    private static let margin: CGFloat = 40
+    private static let gap: CGFloat = 6
+    private let context: UIGraphicsPDFRendererContext
+    private let isRightToLeft: Bool
+    private var top: CGFloat = 0
+    private var number = 0
+
+    init(_ context: UIGraphicsPDFRendererContext, isRightToLeft: Bool) {
+        self.context = context
+        self.isRightToLeft = isRightToLeft
+        startPage()
+    }
+
+    private func startPage() {
+        context.beginPage()
+        number += 1
+        top = Self.size.height - Self.margin + 8
+        draw([Cell(text: number.formatted(), from: 0, to: 1, isAtEnd: true)], font: .systemFont(ofSize: 8), height: 12)
+        top = Self.margin
+    }
+
+    /// Text that may take several lines.
+    func paragraph(_ text: String, font: UIFont, space: CGFloat = 6) {
+        let width = Self.size.width - 2 * Self.margin
+        let attributed = NSAttributedString(string: text, attributes: attributes(font, atEnd: false, wraps: true))
+        let bounds = attributed.boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude), options: .usesLineFragmentOrigin, context: nil
+        )
+        makeRoom(bounds.height)
+        attributed.draw(in: CGRect(x: Self.margin, y: top, width: width, height: ceil(bounds.height)))
+        top += ceil(bounds.height) + space
+    }
+
+    /// One line of a table. A text that does not fit is cut with "…". On a new page `header` is
+    /// repeated first.
+    func row(_ cells: [Cell], font: UIFont, header: [Cell]? = nil) {
+        let height = ceil(font.lineHeight) + 4
+        if makeRoom(height), let header { row(header, font: .boldSystemFont(ofSize: font.pointSize)) }
+        draw(cells, font: font, height: height)
+        top += height
+    }
+
+    func space(_ height: CGFloat) { top += height }
+
+    @discardableResult
+    private func makeRoom(_ height: CGFloat) -> Bool {
+        guard top + height > Self.size.height - Self.margin else { return false }
+        startPage()
+        return true
+    }
+
+    private func draw(_ cells: [Cell], font: UIFont, height: CGFloat) {
+        let width = Self.size.width - 2 * Self.margin
+        for cell in cells {
+            let start = isRightToLeft ? 1 - cell.to : cell.from
+            let frame = CGRect(
+                x: Self.margin + start * width + (isRightToLeft ? Self.gap : 0), y: top,
+                width: (cell.to - cell.from) * width - Self.gap, height: height
+            )
+            // A line break inside a name would hide the rest of it.
+            let line = cell.text.components(separatedBy: .newlines).joined(separator: " ")
+            // Isolated, so that "7 Eleven" keeps its order on an Arabic page.
+            let look = attributes(font, atEnd: cell.isAtEnd, wraps: false)
+            NSAttributedString(string: "\u{2068}\(line)\u{2069}", attributes: look).draw(in: frame)
+        }
+    }
+
+    private func attributes(_ font: UIFont, atEnd: Bool, wraps: Bool) -> [NSAttributedString.Key: Any] {
+        let style = NSMutableParagraphStyle()
+        style.baseWritingDirection = isRightToLeft ? .rightToLeft : .leftToRight
+        style.alignment = atEnd == isRightToLeft ? .left : .right
+        style.lineBreakMode = wraps ? .byWordWrapping : .byTruncatingTail
+        return [.font: font, .paragraphStyle: style, .foregroundColor: UIColor.black]
+    }
+}

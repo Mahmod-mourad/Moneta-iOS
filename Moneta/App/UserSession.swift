@@ -5,6 +5,7 @@ import Foundation
 import Insights
 import MonetaNetworking
 import Observability
+import Privacy
 import Transactions
 import Transfers
 
@@ -16,11 +17,12 @@ struct UserSession {
     let transactions: TransactionsModule
     let transfers: TransfersModule
     let insights: InsightsModule
+    let privacy: PrivacyModule
     let counts: SessionCounts
 
     init(
         user: SessionUser, folder: URL?, client: APIClient, connectivity: any ConnectivityMonitoring,
-        defaults: UserDefaults,
+        defaults: UserDefaults, about: PersonDetails,
         deviceOwner: @escaping @Sendable (String) async -> DeviceOwnerCheck
     ) {
         self.user = user
@@ -39,10 +41,15 @@ struct UserSession {
             try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) }
         }
         self.transactions = transactions
-        insights = Self.makeInsights(
+        let insights = Self.makeInsights(
             directory: directory, transactions: transactions, defaults: defaults, counts: counts
         )
+        self.insights = insights
         let balances = accounts.makeBalances()
+        privacy = PrivacyModule(source: PersonalDataCollector(
+            about: about, balances: balances, savedAccounts: directory, transactions: transactions,
+            insights: insights, counts: counts
+        ).collect)
         // Transfers asks the app, not Accounts or Auth, so it depends on neither (ADR 013).
         transfers = TransfersModule(
             client: client,
@@ -77,6 +84,7 @@ struct UserSession {
     }
 
     func erase() async {
+        privacy.erase()
         await counts.finish()
         await accounts.erase()
         await transactions.erase()
