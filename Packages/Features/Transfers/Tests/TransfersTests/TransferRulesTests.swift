@@ -32,7 +32,7 @@ struct TransferRulesTests {
 
     @Test(arguments: [("12,50", "12.50"), ("١٢٫٥٠", "12.50"), ("۱۲.۵۰", "12.50"), (" 1 000 ", "1000")])
     func readsAmountsTypedInOtherWays(text: String, expected: String) {
-        #expect(TransferRules.normalizedAmount(text) == expected)
+        #expect(AmountText.normalized(text) == expected)
         guard case let .valid(transfer) = TransferRules.validate(draft(amount: text)) else {
             Issue.record("not valid: \(text)")
             return
