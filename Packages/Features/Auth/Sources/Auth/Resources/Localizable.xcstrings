@@ -603,22 +603,22 @@
     "auth.account.logout.confirmMessage": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You will need to sign in again."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ستحتاج إلى تسجيل الدخول مرة أخرى."
+            "value": "ستُحذف من هذا الهاتف صور الإيصالات والتغييرات التي لم تُرسل بعد. ستحتاج إلى تسجيل الدخول مرة أخرى."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Du musst dich danach wieder anmelden."
+            "value": "Bilder von Belegen und Änderungen, die noch nicht gesendet wurden, werden von diesem iPhone gelöscht. Du musst dich danach wieder anmelden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pictures of receipts and changes that were not sent yet are deleted from this phone. You will need to sign in again."
           }
         }
       }

@@ -14,6 +14,8 @@ duties this project does not have.
 | Transactions | Same folder | Same | Same |
 | Notes, tags and own categories, and edits not sent yet | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Same. Edits that were not sent are lost then |
 | Budgets, alert choices and which alerts were given | SwiftData and a JSON file in the same folder | Encrypted until the first unlock. Not in backups | Same. Every notification, shown or waiting, is taken back at a log out, also from the lock screen, and when the session ends |
+| Receipts: shop, total, day, and which transaction | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Deleted by the person, log out, account deleted, another person signs in |
+| Pictures of receipts, without place and time of the photo | JPEG files in the same folder | Encrypted while the phone is locked. Not in backups | Same. There is no other copy ([ADR 034](adr/034-receipt-sync-without-pictures.md)) |
 | Totals for widgets and Siri: all accounts together, this month's spending, each budget's limit and what is spent, and which warnings were seen (ADR 031) | JSON in the folder shared with the widgets | Encrypted until the first unlock. Not in backups. Without any number when balances are hidden or the app lock is on | Log out, session ended, account deleted, another person signs in |
 | Event counts, 14 days, no text and no amounts (ADR 024) | JSON in the same folder | Encrypted until the first unlock. Not in backups | Same, or after 14 days |
 | Health reports from MetricKit, about the app and not a person | `Moneta/Diagnostics` | Same as the counts | Not at log out |
@@ -25,8 +27,9 @@ An expired session keeps the saved data, so the same person finds it again. It g
 
 ## What leaves the phone
 
-- Requests to the bank's server, which is the mock API in this project: sign-in, accounts, transactions, transfers, notes, tags and own categories, budgets, and the
+- Requests to the bank's server, which is the mock API in this project: sign-in, accounts, transactions, transfers, notes, tags and own categories, budgets, what receipts say (shop, total, day, transaction), and the
   password again when an account is deleted. A debug build talks plain HTTP to `localhost`. A release build accepts only HTTPS.
+- Pictures of receipts never leave the phone. Their text is read on it.
 - When notifications can be registered, iOS gives the app a device token. The app sends it nowhere.
 - The privacy manifest lists no collected data, because the only server is the mock on the same computer. A real bank would have to
   declare the email address, the payments and the notes.
@@ -45,6 +48,7 @@ no reader rounds them. The PDF has the profile, the accounts, the budgets and th
 - Transfers are in it as the transactions they made. Names and IBANs of recipients from the transfer records are not listed
   separately, because the app has no request for a list of transfers.
 - The PDF has category names in the language of the app. The JSON has the server's words.
+- Receipts are listed with shop, total and day. Their pictures are not in the export.
 - The alert choices (which alerts, quiet hours) are not listed.
 - Health reports and the app lock setting are not listed. A category the person chose is the category of its transaction.
 

@@ -130,3 +130,14 @@ The only public type of a feature. Everything else in the package is internal.
 
 **Composition root**
 The one place (`AppEnvironment`) that creates the objects and connects them. See ADR 002.
+
+## Receipts
+
+**Receipt**
+What a person kept from one piece of paper: the shop, the total and the day they confirmed, a picture, and the `Transaction` it belongs to, if there is one. It never changes a transaction and never moves money.
+
+**Candidate**
+A value that was read from a picture and may be right, with a certainty (clear, please check, only a guess). It becomes part of a receipt only when the person saves it.
+
+**Match**
+A transaction that fits a receipt by amount and day. It is offered and never chosen by the app.

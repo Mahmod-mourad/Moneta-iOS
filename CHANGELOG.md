@@ -4,6 +4,10 @@
 
 - Widgets: the total balance and the budgets on the Home Screen, what is left of a budget on the Lock Screen.
 - "Hide balances" in Settings covers the amounts in the app and leaves the numbers out of widgets and Siri. The app lock does the last part too.
+- Receipts: scan one or choose a photo. The shop, total, currency and date are read on the phone (English, Arabic, German) and offered
+  for checking, and so is the transaction that fits. The picture stays on the phone; what the receipt says is synced.
+- The question before logging out now says what is deleted from the phone.
+  Home and leaves the numbers out of widgets and Siri, and so does the app lock.
 - Shortcuts for Siri and Spotlight: the balance, this month's spending, and a note on the newest transaction.
 - Reports: a week, month, quarter or year with income, spending by category, day by day and by shop, next to the period before. Each can be
   shared as a PDF (English, Arabic, German) and as a CSV table.

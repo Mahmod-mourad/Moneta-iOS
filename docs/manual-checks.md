@@ -81,6 +81,15 @@ and the date. Nothing here has been done by the author's automated runs.
    app has no spoken Arabic name.
 5. Tap "Seen" on a budget that is close to its limit. The warning goes away in the widget and stays in the app.
 
+## Receipts
+
+1. On a phone: scan a real receipt with the camera, then one that is crumpled, one in Arabic, and something that is not a receipt. Write down
+   what was read wrong. Nothing about real receipts has been measured yet.
+2. Refuse the camera. The sheet says so and photos still work. Allow it in Settings and come back.
+3. Add a receipt to a transaction, open the picture and zoom, delete it.
+4. On a phone with a passcode: lock it and check in Xcode's device window that the JPEG files cannot be copied.
+5. With the mock running: add a receipt, then `GET /receipts`. There is no picture in the answer.
+
 ## Looks
 
 1. Dark mode: Home, Transfer review and result are readable and nothing is white on white.
