@@ -17,6 +17,30 @@ final class ScrollPerformanceUITests: XCTestCase {
         measureScroll(arguments: ["-swiftUIList"])
     }
 
+    /// The charts of a year. The same work with 120 and with 10,000 transactions means that scrolling does not depend on them.
+    func testScrollReportOfFewRows() { measureReport(rows: 120) }
+
+    func testScrollReportOfManyRows() { measureReport(rows: 10_000) }
+
+    private func measureReport(rows: Int) {
+        let app = launchSignedIn(extra: ["-standInReports", "-standInRows", "\(rows)"])
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "Not signed in")
+        let entry = app.buttons["reports.entry"]
+        for _ in 0..<8 where !(entry.exists && entry.isHittable) { app.swipeUp(velocity: .slow) }
+        entry.tap()
+        XCTAssertTrue(app.segmentedControls["reports.currency"].waitForExistence(timeout: 120), "No report")
+        let start = Date()
+        app.buttons["Year"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["2026"].firstMatch.waitForExistence(timeout: 60), "No year")
+        print("REPORT_SCROLL|\(rows)|year shown after \(Date().timeIntervalSince(start)) s")
+        let options = XCTMeasureOptions()
+        options.iterationCount = 5
+        measure(metrics: [XCTCPUMetric(application: app), XCTMemoryMetric(application: app)], options: options) {
+            for _ in 0..<2 { app.swipeUp(velocity: .fast) }
+            for _ in 0..<2 { app.swipeDown(velocity: .fast) }
+        }
+    }
+
     private func measureScroll(arguments: [String]) {
         let app = XCUIApplication()
         app.launchArguments = [
