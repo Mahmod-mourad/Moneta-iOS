@@ -11,8 +11,8 @@
 
     /// The bank's data in UI tests, so they do not depend on the mock API running.
     final class StandInBank: HTTPTransport {
-        /// With `-standInDownAfterFirstLoad` the bank answers normally until Home asks for the
-        /// accounts a second time. From then on it cannot be reached, like a stopped server.
+        /// With `-standInDownAfterFirstLoad` the bank answers normally until everything was asked for once and the
+        /// accounts are asked for again. From then on it cannot be reached, like a stopped server.
         private let goesDown: Bool
         /// `-standInDelay 3` makes every answer take 3 seconds, so the loading state can be seen.
         private let delay: Duration
@@ -23,7 +23,7 @@
         private let transfers: StandInTransfers
         /// Notes and budgets answer for themselves.
         private let parts: [any StandInPart]
-        private let accountRequests = Mutex(0)
+        private let answered = Mutex<Set<String>>([])
         private let isDown = Mutex(false)
 
         init(arguments: [String] = ProcessInfo.processInfo.arguments) {
@@ -53,7 +53,13 @@
             if delay > .zero { try await Task.sleep(for: delay) }
             if alwaysDown { throw URLError(.cannotConnectToHost) }
             if goesDown {
-                if path == "/accounts", accountRequests.withLock({ $0 += 1; return $0 }) == 2 {
+                let once = answered.withLock { answered in
+                    defer { answered.insert(path) }
+                    return answered
+                }
+                // The widgets ask for the accounts too, sometimes before the budgets were loaded.
+                let needed: Set = ["/accounts", "/accounts/acc_main/transactions", "/budgets"]
+                if path == "/accounts", once.isSuperset(of: needed) {
                     isDown.withLock { $0 = true }
                 }
                 if isDown.withLock({ $0 }) { throw URLError(.cannotConnectToHost) }
