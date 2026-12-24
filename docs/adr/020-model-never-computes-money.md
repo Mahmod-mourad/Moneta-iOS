@@ -35,14 +35,21 @@ guess.
 ## Update, 2026-12-24: names of shops and accounts
 
 A shop's name comes from the bank and is untrusted. A shop called "except" used to turn the refused question
-"how much did I spend except dining" into the total of that one shop. Now:
+"how much did I spend except dining" into the total of that one shop, and a shop called "Carrefour last month" took over
+the question "how much did I spend at Carrefour last month". The rule now is that a name may make a question be
+refused, but must not change the figure of one the rules can read:
 
-- A shop is read only after a place word, as in "at Carrefour" or "في كارفور". "How much did I pay Carrefour" is
-  not understood any more.
-- A shop or account name made only of numbers, words the rules know, or reserved words (exceptions, comparisons, dates) is
-  ignored.
-- **Rejected:** a list of reserved words alone. No list is complete, and the place word also stops the words it
-  misses.
+- A shop or an account is read only after a place word, as in "at Carrefour" or "from my savings". "How much did I
+  pay Carrefour" is not understood any more.
+- A name made only of numbers, words the rules know and reserved words (exceptions, comparisons, dates) is ignored.
+- A name that has a reserved word or a period in it, or that can also be read as another name plus known words, makes the
+  question refused. So a shop really called "Next Door" cannot be asked about by name.
+- **Rejected:** a list of reserved words alone. No list is complete, and the other rules also stop what it misses.
+- **Rejected:** taking the shorter name when both fit. "Blue Bottle Coffee" would become the shop "Blue Bottle" with
+  the category Dining, which is a different figure.
 
-**What is left:** the list of reserved words is not complete, so after a place word an unlisted date or event
-that is also a shop's name is read as the shop. The screen shows the shop under "I understood".
+**What is left:**
+
+- After a place word, any other word that is also a shop's name is read as that shop: "on weekdays", "in Nov" or
+  "on pizza". The answer shows the shop under "I understood".
+- A shop whose name is only words the rules know, such as "Coffee", is read as the category.

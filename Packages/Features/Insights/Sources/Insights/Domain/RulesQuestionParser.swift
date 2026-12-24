@@ -5,7 +5,7 @@ import Foundation
 struct RulesQuestionParser {
     private enum Meaning {
         case categories([String]), period(SpendingPeriod), aggregate(SpendingAggregate)
-        case merchant(String), account(String), topic, spending, unsupported, filler
+        case merchant(String), account(String), unclearName, topic, spending, unsupported, filler
     }
 
     static let longestQuestion = 200
@@ -23,10 +23,11 @@ struct RulesQuestionParser {
         add(RulesVocabulary.food.joined(separator: "|"), .categories(["Dining", "Groceries"]))
         for (period, words) in RulesVocabulary.periods { add(words, .period(period)) }
         for (aggregate, words) in RulesVocabulary.aggregates { add(words, .aggregate(aggregate)) }
-        let vocabulary = Set(phrases.keys.joined())
-        for account in context.accounts { addName(account.name, .account(account.name), besides: vocabulary) }
         // Sorted, so that of two spellings of one shop the same one is shown every time.
-        for merchant in context.merchants.sorted() { addName(merchant, .merchant(merchant), besides: vocabulary) }
+        addNames(
+            context.accounts.map { ($0.name, .account($0.name)) }
+                + context.merchants.sorted().map { ($0, .merchant($0)) }
+        )
     }
 
     /// Nil when the question is not understood in full, or needs a model to name a category.
@@ -68,7 +69,7 @@ struct RulesQuestionParser {
             case let .account(name): accounts.append(name)
             case .topic: topics += 1
             case .spending: asksForSpending = true
-            case .unsupported: return false
+            case .unsupported, .unclearName: return false
             case .filler: break
             }
             return true
@@ -113,11 +114,14 @@ struct RulesQuestionParser {
         return found
     }
 
-    /// A shop counts only after a place word, as in "at Carrefour". Anywhere else it may be a word of the
-    /// question that a shop happens to be called.
+    /// A name counts only after a place word, as in "at Carrefour" or "from my savings". Anywhere else it may
+    /// be a word of the question that a shop or an account happens to be called.
     private func meaning(of words: ArraySlice<String>, after before: ArraySlice<String>) -> Meaning? {
         guard let meaning = phrases[Array(words)] else { return nil }
-        guard case .merchant = meaning else { return meaning }
+        switch meaning {
+        case .merchant, .account, .unclearName: break
+        default: return meaning
+        }
         let previous = before.last { !Self.articles.contains($0) }
         return previous.map(Self.placeWords.contains) == true ? meaning : nil
     }
@@ -130,14 +134,37 @@ struct RulesQuestionParser {
         for words in Self.words(in: list) { phrases[words] = meaning }
     }
 
-    /// A shop or account name is untrusted. It counts only if it has a word that is not in the vocabulary, not
-    /// a number and not reserved, so it cannot change a question the rules read or stand for a word they refuse.
-    private mutating func addName(_ name: String, _ meaning: Meaning, besides vocabulary: Set<String>) {
-        let words = TextNormalizer.words(name)
-        let isName = words.contains { word in
-            !vocabulary.contains(word) && !Self.reserved.contains(word) && !word.allSatisfy(\.isNumber)
+    /// The name of a shop or an account is untrusted, so it may make a question be refused but must not change
+    /// the figure of one that the rules can read (ADR 020):
+    /// - made only of words the rules know, reserved words and numbers: ignored;
+    /// - with a reserved word or a period in it, or readable in another way as well: the question is refused.
+    private mutating func addNames(_ names: [(name: String, meaning: Meaning)]) {
+        let known = Set(phrases.keys.joined())
+        let periods = Self.words(in: RulesVocabulary.periods.map(\.1).joined(separator: "|"))
+        let all = Set(names.map { TextNormalizer.words($0.name) }).filter { words in
+            words.contains { !known.contains($0) && !Self.reserved.contains($0) && !$0.allSatisfy(\.isNumber) }
         }
-        guard isName, phrases[words] == nil else { return }
-        phrases[words] = meaning
+        var found: [[String]: Meaning] = [:]
+        for (name, meaning) in names {
+            let words = TextNormalizer.words(name)
+            guard all.contains(words), found[words] == nil else { continue }
+            let isUnclear = !Self.reserved.isDisjoint(with: words) || periods.contains { words.contains($0) }
+                || Self.isMade(of: known, and: all, words)
+            found[words] = isUnclear ? .unclearName : meaning
+        }
+        phrases.merge(found) { rule, _ in rule }
+    }
+
+    /// Whether the words can also be read as other names and words the rules know, one after the other.
+    private static func isMade(of known: Set<String>, and names: Set<[String]>, _ words: [String]) -> Bool {
+        // The positions that such a reading can reach from the first word.
+        var reached: Set<Int> = [words.startIndex]
+        for index in words.indices where reached.contains(index) {
+            if known.contains(words[index]) { reached.insert(index + 1) }
+            for end in index + 1...words.count where end - index < words.count {
+                if names.contains(Array(words[index..<end])) { reached.insert(end) }
+            }
+        }
+        return reached.contains(words.endIndex)
     }
 }

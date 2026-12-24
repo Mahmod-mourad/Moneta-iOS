@@ -44,7 +44,7 @@ struct RulesQuestionParserTests {
         #expect(parser.parse(question) == nil)
     }
 
-    /// It can never change a question that is readable without it.
+    /// These names are made of words the rules know, so they are ignored. See also `HostileNameTests`.
     @Test(arguments: [
         ("last month", "how much did I spend last month"), ("x|rent|y", "how much did I spend on rent"),
         ("Taxi", "how much did I spend on taxi"), ("food last month", "how much did I spend on food last month"),

@@ -36,7 +36,7 @@ Measured on 2026-12-22, iPhone 18 Pro simulator on iOS 27.2, Debug build, line c
 | Transactions | 37.1% | 97.5% | 58 (40 when the coverage was measured) |
 | Transfers | 51.8% | 98.2% | 89 |
 | Settings | 16.8% | 100.0% | 8 |
-| Insights (measured 2026-12-24) | 44.7% | 89.6% | 66 (64 when the coverage was measured) |
+| Insights (measured 2026-12-24) | 44.7% | 89.6% | 70 (64 when the coverage was measured) |
 
 Not measured: the `Moneta` app target (composition root, 28 unit tests) and the UI test run.
 
@@ -113,7 +113,7 @@ NetworkingBridge 4, Auth 185, Accounts 24, Transactions 58, Transfers 89, Settin
 passed and 3 in Insights are measurements that are skipped unless you ask for them (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`). Coverage of the logic layers in that run: Insights 89.6% (44.7% of all its files),
 Transactions 97.4%. The calls to Apple's model are the main part not covered, because no unit test calls a real model.
-Two tests were added to Insights after that run (66 now, all passing), which makes 644.
+Six tests were added to Insights after that run (70 now; the 3 measurements are skipped, the rest pass), which makes 648.
 `InsightsStatesUITests` shows every message of the Insights screens with a stand-in model that only debug builds have.
 
 For v1.0.0, `fastlane ios packages` (2026-12-22): Core 45, DesignSystem 19, MonetaNetworking 146,
@@ -129,6 +129,8 @@ and the largest-text run and the scrolled passes skip contrast. The rules work o
 not on one named element, so a real defect of the same kind on the same screen would be hidden. The
 suppressed findings are printed as `AUDIT-SUPPRESSED|...` in the test log. VoiceOver itself was not run.
 The last run of the audit (Xcode 27.3, 2026-12-24) printed 81 suppressed findings across the three tests, and zero reported ones.
+That was on the iPhone 18 Pro. On an iPhone 17e the Arabic test reported the "Clear text" button of the system search
+field as too small. That button is Apple's and was left as it is.
 
 `InsightsAppearanceUITests` (three tests: dark, Arabic, largest text) audits Ask Moneta, transaction details with a
 suggestion, and Settings in the same way. Its exceptions are listed in the file. It does not audit an answer, an
