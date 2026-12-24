@@ -21,6 +21,7 @@ enum ExportPDF {
             for key in warnings.compactMap(\.self) { page.paragraph(text(key, locale), font: bold) }
             drawProfile(data.profile, page, locale)
             drawAccounts(data.accounts, page, locale)
+            drawBudgets(data.budgets, page, locale)
             drawTransactions(data, page, locale, date)
             page.space(12)
             page.paragraph(text("privacy.pdf.rest", locale), font: body)
@@ -44,6 +45,17 @@ enum ExportPDF {
             page.row([
                 .init(text: account.name, from: 0, to: 0.7),
                 .init(text: account.balance.formatted(locale: locale), from: 0.7, to: 1, isAtEnd: true)
+            ], font: body)
+        }
+    }
+
+    private static func drawBudgets(_ budgets: [PersonalData.Budget], _ page: PDFPage, _ locale: Locale) {
+        guard !budgets.isEmpty else { return }
+        heading("privacy.pdf.budgets", page, locale)
+        for budget in budgets {
+            page.row([
+                .init(text: budget.category.title, from: 0, to: 0.7),
+                .init(text: budget.limit.formatted(locale: locale), from: 0.7, to: 1, isAtEnd: true)
             ], font: body)
         }
     }

@@ -16,6 +16,20 @@ struct BudgetMathTests {
         #expect(result?.level == .fine)
     }
 
+    /// A fraction that never ends, such as 83.1333, once came out as 0% and no alert was given.
+    @Test func thePercentageIsExactForEveryAmount() {
+        for limit in stride(from: 100, through: 250_000, by: 7_919) {
+            for spent in stride(from: 0, through: 300_000, by: 3_701) {
+                let value = BudgetProgress(
+                    budget: budget("Rent", "\(limit / 100).\(limit % 100 < 10 ? "0" : "")\(limit % 100)"),
+                    spent: Money(minorUnits: Int64(spent), currency: .eur)
+                )
+                #expect(value.percent == min(spent * 100 / limit, 9_999), "\(spent) of \(limit)")
+            }
+        }
+        #expect(progress("1870.50", of: "2250.00").level == .near)
+    }
+
     @Test func aRefundLowersTheSumButNeverBelowZero() {
         #expect(spent([entry("-30.00"), entry("10.00")])?.spent == money("20.00"))
         #expect(spent([entry("-30.00"), entry("50.00")])?.spent == money("0.00"))

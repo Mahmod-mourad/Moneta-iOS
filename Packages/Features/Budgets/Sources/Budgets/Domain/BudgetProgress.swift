@@ -26,14 +26,24 @@ struct BudgetProgress: Identifiable, Equatable, Sendable {
 
     /// Rounded down: 79.99% is not 80% yet, and 99.9% must not look like all of it.
     var percent: Int {
-        let exact = spent.amount * 100 / budget.limit.amount
-        return Int(truncating: NSDecimalNumber(decimal: min(exact, 9_999)))
+        var exact = min(spent.amount * 100 / budget.limit.amount, 9_999)
+        var whole = Decimal()
+        // Not left to the conversion to Int, which gives 0 for a decimal with many digits.
+        NSDecimalRound(&whole, &exact, 0, .down)
+        return NSDecimalNumber(decimal: whole).intValue
     }
 
     var level: Level {
         if spent.amount >= budget.limit.amount { return .reached }
         return percent >= budget.warnAt ? .near : .fine
     }
+}
+
+enum BudgetSyncState: Equatable, Sendable {
+    case synced
+    case pending
+    /// The server will not take the change. The person can drop it.
+    case refused
 }
 
 /// Every budget with what was spent on it in one month.
@@ -44,6 +54,10 @@ struct BudgetOverview: Equatable, Sendable {
     let isComplete: Bool
     /// True when the bank could not be reached and the transactions are the saved ones.
     let isStale: Bool
+    /// By category.
+    var states: [String: BudgetSyncState] = [:]
+
+    subscript(category: String) -> BudgetProgress? { items.first { $0.budget.category == category } }
 }
 
 /// Converts an amount with the demo rates. Nil when there is no rate.

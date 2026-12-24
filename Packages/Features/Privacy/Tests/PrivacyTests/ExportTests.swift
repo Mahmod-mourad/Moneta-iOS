@@ -23,6 +23,14 @@ struct ExportJSONTests {
         #expect((export["usageCounts"] as? [String: [String: Int]])?["2026-12-02"] == ["screen.home": 3])
     }
 
+    @Test func budgetsArePartOfIt() throws {
+        let row = try #require((try object(sample([]))["budgets"] as? [[String: Any]])?.first)
+        #expect(row["category"] as? String == "Rent")
+        #expect(row["limit"] as? String == "1200.00")
+        #expect(row["currency"] as? String == "AED")
+        #expect(row["warnAtPercent"] as? Int == 85)
+    }
+
     /// A JSON number may be read back as a Double, and then 0.1 is not 0.1.
     @Test(arguments: ["-12.50", "0.10", "1234567.89", "0.00", "5.00"])
     func amountsAreExactText(amount: String) throws {
@@ -68,6 +76,7 @@ struct ExportPDFTests {
         #expect(text.contains("Rewe"))
         #expect(text.contains("Paid by Sam"), "What the person wrote is missing")
         #expect(text.contains("family"))
+        #expect(text.contains("Miete"), "The budget is missing")
         #expect(!text.contains("privacy."), "A text is missing")
         #expect(text.contains("Lebensmittel"), "The PDF uses the category's name in the language of the app")
     }

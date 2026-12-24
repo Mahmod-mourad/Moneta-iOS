@@ -646,6 +646,29 @@
         }
       }
     },
+    "privacy.pdf.budgets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly budgets"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الميزانيات الشهرية"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Monatsbudgets"
+          }
+        }
+      }
+    },
     "privacy.pdf.category": {
       "extractionState": "manual",
       "localizations": {

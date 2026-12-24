@@ -13,6 +13,16 @@ enum DemoExchangeRates {
         rate(.egp, tenThousandths: 185)
     ]
 
+    /// Between any two currencies, by way of the base. Not rounded, so that a sum of many is rounded only once.
+    static func convert(_ money: Money, to currency: Currency) -> Money? {
+        guard money.currency != currency else { return money }
+        func perUnit(_ other: Currency) -> Decimal? {
+            other == base ? 1 : toBase.first { $0.from == other }?.rate
+        }
+        guard let from = perUnit(money.currency), let to = perUnit(currency) else { return nil }
+        return Money(amount: money.amount * from / to, currency: currency)
+    }
+
     private static func rate(_ currency: Currency, tenThousandths: Int) -> ExchangeRate {
         ExchangeRate(from: currency, to: base, rate: Decimal(tenThousandths) / 10_000)
     }

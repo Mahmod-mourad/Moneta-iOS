@@ -23,8 +23,8 @@ public actor SyncEngine {
     private nonisolated let closed = Mutex(false)
     private nonisolated var isClosed: Bool { closed.withLock { $0 } }
     private var failures = 0
-    private var status = SyncStatus()
-    private var listeners: [UUID: AsyncStream<SyncStatus>.Continuation] = [:]
+    private var phase = SyncStatus.Phase.idle
+    private var listeners: [UUID: (collection: String, stream: AsyncStream<SyncStatus>.Continuation)] = [:]
 
     /// - Parameter url: Where the unsent edits are kept. Nil keeps them in memory only.
     public init(url: URL?) {
@@ -93,12 +93,12 @@ public actor SyncEngine {
         }
     }
 
-    /// The current status first, then every change.
-    public func statuses() -> AsyncStream<SyncStatus> {
+    /// The current status first, then every change. The counts are about `collection`, the phase about the whole run.
+    public func statuses(of collection: String) -> AsyncStream<SyncStatus> {
         AsyncStream { continuation in
             let id = UUID()
-            listeners[id] = continuation
-            continuation.yield(status)
+            listeners[id] = (collection, continuation)
+            continuation.yield(SyncStatus(phase: phase))
             continuation.onTermination = { [weak self] _ in Task { await self?.forget(id) } }
             Task { await publish() }
         }
@@ -137,7 +137,7 @@ public actor SyncEngine {
             logger.error("The unsent edits could not be removed")
         }
         participants.withLock { $0 = [] }
-        for listener in listeners.values { listener.finish() }
+        for listener in listeners.values { listener.stream.finish() }
         listeners = [:]
     }
 
@@ -172,7 +172,7 @@ extension SyncEngine {
         repeat {
             runAgain = false
             failure = nil
-            status.phase = .syncing
+            phase = .syncing
             await publish()
             do {
                 for participant in participants.withLock({ $0 }) {
@@ -243,12 +243,12 @@ extension SyncEngine {
     private func finish(_ failure: (any Error)?) async {
         guard let failure, !(failure is CancellationError), !Task.isCancelled else {
             if failure == nil { failures = 0 }
-            status.phase = .idle
+            phase = .idle
             return await publish()
         }
         let error = failure as? AppError ?? .unknown
         logger.error("A sync failed: \(error.code, privacy: .public)")
-        status.phase = .waiting(error)
+        phase = .waiting(error)
         await publish()
         // Without a session every try fails the same way. Signing in starts a new engine.
         guard error != .sessionExpired, error != .unauthorized, !isClosed, run == nil else { return }
@@ -261,10 +261,12 @@ extension SyncEngine {
     }
 
     private func publish() async {
-        if let operations = try? await queue().all() {
-            status.pending = operations.count { $0.state == .pending }
-            status.needsAttention = operations.count - status.pending
+        guard !listeners.isEmpty else { return }
+        let operations = try? await queue().all()
+        for listener in listeners.values {
+            let own = (operations ?? []).filter { $0.collection == listener.collection }
+            let pending = own.count { $0.state == .pending }
+            listener.stream.yield(SyncStatus(phase: phase, pending: pending, needsAttention: own.count - pending))
         }
-        for listener in listeners.values { listener.yield(status) }
     }
 }

@@ -1,0 +1,194 @@
+import Core
+import DesignSystem
+import Foundation
+import MonetaNetworking
+import Sync
+import SwiftUI
+
+/// A transaction as the app hands it to this feature.
+public struct BudgetSpending: Sendable {
+    public struct Item: Sendable {
+        let category: String
+        let bookedAt: Date
+        let amount: Money
+
+        public init(category: String, bookedAt: Date, amount: Money) {
+            self.category = category
+            self.bookedAt = bookedAt
+            self.amount = amount
+        }
+    }
+
+    let items: [Item]
+    let isComplete: Bool
+    let isStale: Bool
+
+    /// - Parameters:
+    ///   - isComplete: False when more may have been spent than the items say.
+    ///   - isStale: True when the items are saved ones because the bank could not be reached.
+    public init(items: [Item], isComplete: Bool, isStale: Bool) {
+        self.items = items
+        self.isComplete = isComplete
+        self.isStale = isStale
+    }
+}
+
+/// What this feature asks the app for, so that it depends on no other feature.
+public struct BudgetSources: Sendable {
+    let spending: @Sendable (Date) async throws -> BudgetSpending
+    let convert: @Sendable (Money, Currency) -> Money?
+    let categoryName: @Sendable (String, Locale) -> String
+    /// The language of the app, for text in a notification.
+    let locale: @MainActor @Sendable () -> Locale
+
+    public init(
+        spending: @escaping @Sendable (Date) async throws -> BudgetSpending,
+        convert: @escaping @Sendable (Money, Currency) -> Money?,
+        categoryName: @escaping @Sendable (String, Locale) -> String,
+        locale: @escaping @MainActor @Sendable () -> Locale
+    ) {
+        self.spending = spending
+        self.convert = convert
+        self.categoryName = categoryName
+        self.locale = locale
+    }
+}
+
+/// A budget as other features may see it.
+public struct BudgetSummary: Equatable, Sendable {
+    public let category: String
+    public let limit: Money
+    public let warnAt: Int
+}
+
+/// The public entry point of the Budgets feature. One instance serves one signed-in person.
+@MainActor
+public final class BudgetsModule {
+    private let repository: SyncedBudgetsRepository
+    private let memory: AlertFile
+    private let center: any AlertCenter
+    private let check: CheckAlertsUseCase
+    private let budgets: BudgetsViewModel
+    private let alerts: AlertsViewModel
+    private let words: BudgetWords
+
+    /// - Parameters:
+    ///   - folder: Where the person's budgets and alert choices are saved. Nil keeps them in memory only.
+    ///   - sync: Sends the changes. Its file is deleted with the engine, not here.
+    public convenience init(client: APIClient, folder: URL?, sync: SyncEngine, sources: BudgetSources) {
+        self.init(client: client, folder: folder, sync: sync, sources: sources, center: SystemAlertCenter())
+    }
+
+    init(client: APIClient, folder: URL?, sync: SyncEngine, sources: BudgetSources, center: any AlertCenter) {
+        let url = folder?.appending(path: "budgets.store")
+        let store = Task.detached { try? BudgetStore.open(url: url) }
+        sync.register(BudgetParticipant(client: client, store: store))
+        let repository = SyncedBudgetsRepository(store: store, sync: sync)
+        let memory = AlertFile(url: folder?.appending(path: "budget-alerts.json"))
+        let load = LoadBudgetsUseCase(repository: repository, spending: { date in
+            let spending = try await sources.spending(date)
+            let entries = spending.items.map {
+                BudgetEntry(category: $0.category, bookedAt: $0.bookedAt, amount: $0.amount)
+            }
+            return SpendingHistory(entries: entries, isComplete: spending.isComplete, isStale: spending.isStale)
+        }, convert: sources.convert)
+        let words = BudgetWords(categoryName: sources.categoryName)
+        let check = CheckAlertsUseCase(load: load, memory: memory, center: center) { alert, progress in
+            words.alert(alert, progress, locale: sources.locale())
+        }
+        self.repository = repository
+        self.memory = memory
+        self.center = center
+        self.check = check
+        self.words = words
+        budgets = BudgetsViewModel(load: load, dropRefused: DropRefusedBudgetUseCase(repository: repository)) {
+            await sync.statuses(of: BudgetParticipant.name)
+        }
+        alerts = AlertsViewModel(manage: ManageAlertsUseCase(memory: memory, center: center)) {
+            await Self.run(check)
+        }
+    }
+
+    /// The row on Home that opens the list.
+    public func makeEntry(onOpen: @escaping () -> Void) -> some View {
+        Button(action: onOpen) { Text("budgets.title", bundle: .module) }
+            .buttonStyle(.ds(.secondary))
+            .accessibilityIdentifier("budgets.entry")
+    }
+
+    /// `onSelect` gets the category of the tapped budget.
+    public func makeList(
+        onSelect: @escaping (String) -> Void, onAlertSettings: @escaping () -> Void
+    ) -> some View {
+        BudgetsView(
+            viewModel: budgets, alerts: alerts, makeEditor: makeEditor, onSelect: onSelect,
+            onAlertSettings: onAlertSettings, onChange: refresh
+        )
+        .environment(\.budgetWords, words)
+    }
+
+    /// `onTransactions` shows what the money was spent on, since the start of the month that it gets.
+    public func makeDetail(category: String, onTransactions: @escaping (Date) -> Void) -> some View {
+        BudgetDetailView(
+            category: category, viewModel: budgets, alerts: alerts, makeEditor: makeEditor,
+            onTransactions: onTransactions, onChange: refresh
+        )
+        .environment(\.budgetWords, words)
+    }
+
+    public func makeAlertSettings() -> some View {
+        AlertSettingsView(viewModel: alerts)
+    }
+
+    /// Tells the person what is new about their budgets. Call it when transactions may have changed.
+    public func checkAlerts() async { await Self.run(check) }
+
+    /// Whether a check in the background could tell the person something.
+    public func wantsBackgroundChecks() async -> Bool {
+        guard await center.permission() == .allowed else { return false }
+        return await (try? repository.all().isEmpty) == false
+    }
+
+    /// Every budget on this phone, for the export of a person's data.
+    public func list() async throws -> [BudgetSummary] {
+        try await repository.all().map {
+            BudgetSummary(category: $0.budget.category, limit: $0.budget.limit, warnAt: $0.budget.warnAt)
+        }
+    }
+
+    /// Takes back the notifications and removes what this feature saved, before the person's folder is deleted.
+    public func erase() async {
+        await check.stop()
+        await memory.erase()
+        try? await repository.store.value?.replace(with: [])
+    }
+
+    /// Someone else signed in. The notifications name this person's categories, so they go too.
+    public func close() {
+        Task { await check.stop() }
+    }
+
+    private func makeEditor(_ budget: Budget?) -> BudgetEditorViewModel {
+        BudgetEditorViewModel(
+            budget: budget, categories: budgets.freeCategories, save: SaveBudgetUseCase(repository: repository),
+            remove: RemoveBudgetUseCase(repository: repository)
+        )
+    }
+
+    private func refresh() async {
+        await budgets.load()
+        await checkAlerts()
+    }
+
+    private static func run(_ check: CheckAlertsUseCase) async {
+        do {
+            try await check.execute()
+        } catch is CancellationError {
+            return
+        } catch {
+            // Tried again the next time the app is opened.
+            let code = (error as? AppError ?? .unknown).code
+            AppLogger.make(category: "budgets").error("The budgets could not be checked: \(code, privacy: .public)")
+        }
+    }
+}

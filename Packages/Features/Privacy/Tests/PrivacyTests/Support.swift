@@ -24,7 +24,9 @@ func sample(_ transactions: [PersonalData.Transaction], isComplete: Bool = true,
     PersonalData(
         profile: .init(name: "Layla Hassan", email: "demo@moneta.test", memberSince: moment("2023-03-14T00:00:00Z")),
         accounts: [.init(id: "acc_main", name: "Main Account", kind: "current", balance: money("4820.35"))],
-        transactions: transactions, isComplete: isComplete, isStale: isStale,
+        transactions: transactions,
+        budgets: [.init(category: .init(name: "Rent", title: "Miete"), limit: money("1200.00", .aed), warnAt: 85)],
+        isComplete: isComplete, isStale: isStale,
         settings: ["language": "de"], usageCounts: ["2026-12-02": ["screen.home": 3]]
     )
 }

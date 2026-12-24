@@ -110,6 +110,11 @@ public final class AccountsModule {
         }
     }
 
+    /// Converts with the same fixed demo rates as the total on Home. Not rounded.
+    public nonisolated static func convert(_ money: Money, to currency: Currency) -> Money? {
+        DemoExchangeRates.convert(money, to: currency)
+    }
+
     /// Loads the accounts again, for after money moved.
     public func reload() async {
         await home.load()

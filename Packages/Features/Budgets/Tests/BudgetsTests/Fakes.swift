@@ -1,0 +1,113 @@
+import Core
+import Foundation
+import Synchronization
+@testable import Budgets
+
+final class FakeBudgets: BudgetsRepository {
+    struct Broken: Error {}
+    private let state: Mutex<(budgets: [SavedBudget], isBroken: Bool)>
+
+    init(_ budgets: [Budget] = []) {
+        state = Mutex((budgets.map { SavedBudget(budget: $0, state: .synced) }, false))
+    }
+
+    func setBroken(_ isBroken: Bool) { state.withLock { $0.isBroken = isBroken } }
+
+    func put(_ saved: SavedBudget) {
+        state.withLock { state in
+            state.budgets.removeAll { $0.budget.id == saved.budget.id }
+            state.budgets.append(saved)
+        }
+    }
+
+    func all() async throws -> [SavedBudget] {
+        try state.withLock { state in
+            if state.isBroken { throw Broken() }
+            return state.budgets.sorted { $0.budget.category < $1.budget.category }
+        }
+    }
+
+    func set(_ budget: Budget?, for category: String) async throws {
+        try state.withLock { state in
+            if state.isBroken { throw Broken() }
+            state.budgets.removeAll { $0.budget.category == category }
+            if let budget { state.budgets.append(SavedBudget(budget: budget, state: .pending)) }
+        }
+    }
+
+    func dropUnsent(for category: String) async throws {
+        state.withLock { $0.budgets.removeAll { $0.budget.category == category && $0.state != .synced } }
+    }
+}
+
+/// What the app hands over about spending. Counts how often it is asked.
+final class FakeSpending: Sendable {
+    private struct State {
+        var history = SpendingHistory(entries: [], isComplete: true, isStale: false)
+        var isBroken = false
+        var reads = 0
+    }
+
+    private let state = Mutex(State())
+    var reads: Int { state.withLock { $0.reads } }
+
+    func set(_ entries: [BudgetEntry], isComplete: Bool = true, isStale: Bool = false) {
+        state.withLock { $0.history = SpendingHistory(entries: entries, isComplete: isComplete, isStale: isStale) }
+    }
+
+    func setBroken(_ isBroken: Bool) { state.withLock { $0.isBroken = isBroken } }
+
+    var source: SpendingSource {
+        { [self] _ in
+            try state.withLock { state in
+                state.reads += 1
+                if state.isBroken { throw AppError.offline }
+                return state.history
+            }
+        }
+    }
+}
+
+/// The phone's notifications without the phone.
+final class FakeAlertCenter: AlertCenter {
+    struct Posted: Equatable { let id: String, date: Date? }
+    private struct State {
+        var permission = AlertPermission.allowed
+        var answer = AlertPermission.allowed
+        var questions = 0
+        var isBroken = false
+        /// Every one that was given, also those that are gone.
+        var posted: [Posted] = []
+        var visible: Set<String> = []
+    }
+
+    private let state = Mutex(State())
+    var posted: [Posted] { state.withLock { $0.posted } }
+    var visible: Set<String> { state.withLock { $0.visible } }
+    var questions: Int { state.withLock { $0.questions } }
+
+    func set(_ permission: AlertPermission, answer: AlertPermission = .allowed) {
+        state.withLock { ($0.permission, $0.answer) = (permission, answer) }
+    }
+
+    func permission() async -> AlertPermission { state.withLock { $0.permission } }
+
+    func askForPermission() async -> AlertPermission {
+        state.withLock { state in
+            if state.permission == .notAsked {
+                state.permission = state.answer
+                state.questions += 1
+            }
+            return state.permission
+        }
+    }
+
+    func post(_ message: AlertMessage, at date: Date?) async throws {
+        state.withLock { state in
+            state.posted.append(Posted(id: message.id, date: date))
+            state.visible.insert(message.id)
+        }
+    }
+
+    func remove(_ ids: [String]) async { state.withLock { $0.visible.subtract(ids) } }
+}

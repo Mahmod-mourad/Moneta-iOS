@@ -29,19 +29,33 @@ public struct PersonalData: Sendable {
         }
     }
 
-    public struct Transaction: Sendable {
-        public struct Category: Sendable {
-            /// The server's word, for the JSON file.
-            let name: String
-            /// In the language of the app, for the PDF.
-            let title: String
+    public struct Category: Sendable {
+        /// The server's word, for the JSON file.
+        let name: String
+        /// In the language of the app, for the PDF.
+        let title: String
 
-            public init(name: String, title: String) {
-                self.name = name
-                self.title = title
-            }
+        public init(name: String, title: String) {
+            self.name = name
+            self.title = title
         }
+    }
 
+    /// A limit per month for one category.
+    public struct Budget: Sendable {
+        let category: Category
+        let limit: Money
+        /// The percentage from which the person is told.
+        let warnAt: Int
+
+        public init(category: Category, limit: Money, warnAt: Int) {
+            self.category = category
+            self.limit = limit
+            self.warnAt = warnAt
+        }
+    }
+
+    public struct Transaction: Sendable {
         public struct Texts: Sendable {
             let merchant: String
             /// The bank's own line about the transaction.
@@ -78,6 +92,7 @@ public struct PersonalData: Sendable {
     let profile: Profile
     let accounts: [Account]
     let transactions: [Transaction]
+    let budgets: [Budget]
     /// False when some accounts or rows could not be loaded or read. The export then says so.
     let isComplete: Bool
     /// True when the server could not be asked and the rows are the ones saved on this phone.
@@ -87,12 +102,14 @@ public struct PersonalData: Sendable {
     let usageCounts: [String: [String: Int]]
 
     public init(
-        profile: Profile, accounts: [Account], transactions: [Transaction], isComplete: Bool, isStale: Bool,
+        profile: Profile, accounts: [Account], transactions: [Transaction], budgets: [Budget],
+        isComplete: Bool, isStale: Bool,
         settings: [String: String], usageCounts: [String: [String: Int]]
     ) {
         self.profile = profile
         self.accounts = accounts
         self.transactions = transactions
+        self.budgets = budgets
         self.isComplete = isComplete
         self.isStale = isStale
         self.settings = settings

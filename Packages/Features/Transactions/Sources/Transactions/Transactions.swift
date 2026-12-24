@@ -51,7 +51,7 @@ public final class TransactionsModule {
             searchRows: SearchTransactionsUseCase(repository: repository, accounts: provider),
             loadHistory: LoadHistoryUseCase(repository: repository),
             annotateRows: AnnotateRowsUseCase(repository: repository.annotations),
-            syncStatuses: { await sync.statuses() },
+            syncStatuses: { await sync.statuses(of: AnnotationParticipant.name) },
             connectivity: connectivity
         )
     }
@@ -99,13 +99,19 @@ public final class TransactionsModule {
         await list.load()
     }
 
+    /// Makes the list show one category since a date, instead of what the person searched or filtered before.
+    public func show(category: String, since date: Date) {
+        list.query = ""
+        list.filter = TransactionFilter(from: date, categories: [category])
+    }
+
     /// Every account's rows back to `date`, loading older pages when needed.
     public func history(since date: Date) async throws -> TransactionsHistory {
         TransactionsHistory(try await historySince.execute(date))
     }
 
     /// A category in `locale`'s language, for text outside a view. An unknown one keeps the server's word.
-    public static func categoryName(_ category: String, locale: Locale) -> String {
+    public nonisolated static func categoryName(_ category: String, locale: Locale) -> String {
         CategoryStyle.name(category, locale: locale)
     }
 

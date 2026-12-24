@@ -12,6 +12,8 @@ enum ExportJSON {
             let tags: [String]
         }
 
+        struct Budget: Encodable { let category, limit, currency: String; let warnAtPercent: Int }
+
         let format = "moneta-export"
         let version = 1
         let exportedAt: String
@@ -20,6 +22,7 @@ enum ExportJSON {
         let profile: Profile
         let accounts: [Account]
         let transactions: [Transaction]
+        let budgets: [Budget]
         let settings: [String: String]
         let usageCounts: [String: [String: Int]]
     }
@@ -43,6 +46,12 @@ enum ExportJSON {
                     merchant: $0.texts.merchant, description: $0.texts.description, category: $0.category.name,
                     amount: text($0.amount), currency: $0.amount.currency.rawValue,
                     note: $0.texts.note, tags: $0.texts.tags
+                )
+            },
+            budgets: data.budgets.map {
+                .init(
+                    category: $0.category.name, limit: text($0.limit), currency: $0.limit.currency.rawValue,
+                    warnAtPercent: $0.warnAt
                 )
             },
             settings: data.settings, usageCounts: data.usageCounts

@@ -144,7 +144,7 @@ struct SyncEngineTests {
     @Test func theStatusCountsWhatWaitsAndWhatNeedsThePerson() async throws {
         server.answer(.success(.refused), .failure(.offline))
         let engine = engine()
-        var statuses = await engine.statuses().makeAsyncIterator()
+        var statuses = await engine.statuses(of: "notes").makeAsyncIterator()
         #expect(await statuses.next() == SyncStatus())
         try await engine.add([edit("1"), edit("2", of: "b")])
         let expected = SyncStatus(phase: .waiting(.offline), pending: 1, needsAttention: 1)
