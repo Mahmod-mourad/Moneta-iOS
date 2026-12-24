@@ -30,11 +30,10 @@ struct RootTabView: View {
             }
         }
         .onChange(of: router.selectedTab, initial: true) { _, tab in session.counts.count(AnalyticsEvent(tab)) }
-        // Also on the first launch, for what was left unsent the last time.
+        // Also on the first launch, for what was left unsent the last time. A run may bring payments and categories.
         .task(id: scenePhase == .active) {
             guard scenePhase == .active else { return }
-            await session.sync.sync()
-            await session.budgets.checkAlerts()
+            await session.triggers.syncAndWatch { await session.budgets.checkAlerts() }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { Task { await session.scheduleBackgroundSync() } }
