@@ -68,7 +68,7 @@ public enum DeviceOwnerCheck: Equatable, Sendable {
 @MainActor
 public final class AuthModule {
     let session: SessionViewModel
-    private let login: LoginViewModel
+    let login: LoginViewModel
     private let account: AccountSectionViewModel
     private let lock: AppLockViewModel
     private let deletion: DeleteAccountViewModel

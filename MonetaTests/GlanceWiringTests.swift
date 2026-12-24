@@ -25,6 +25,13 @@ struct GlanceWiringTests {
         )
     }
 
+    /// Without a token the bank answers nothing, and there would be no numbers to publish.
+    private func signIn(to environment: AppEnvironment) async {
+        environment.auth.login.email = "demo@moneta.test"
+        environment.auth.login.password = "moneta-demo-pass"
+        await environment.auth.login.submit()
+    }
+
     @Test func withoutASessionNothingIsPublished() async {
         await environment().publishGlance()
         #expect(saved == nil)
@@ -52,6 +59,7 @@ struct GlanceWiringTests {
     /// The person may come back, so the session is kept. It must not publish in the meantime.
     @Test func afterTheServerEndedTheSessionNothingIsPublished() async throws {
         let environment = environment()
+        await signIn(to: environment)
         _ = environment.session(for: SessionUser(id: "a-\(UUID().uuidString)"))
         try GlanceStore(folder: folder).write(shown)
         environment.auth.session.onExpired?()
@@ -61,15 +69,17 @@ struct GlanceWiringTests {
         #expect(saved == nil)
     }
 
-    /// In the moment between the request to publish and its start.
-    @Test func aSessionThatEndsBeforeItStartsPublishesNothing() async {
+    /// In the moment between the request to publish and its start. Somebody is signed in, or there would be no numbers
+    /// anyway: the second case shows that there are some.
+    @Test(arguments: [true, false]) func aSessionThatEndsBeforeItStartsPublishesNothing(ends: Bool) async {
         let environment = environment()
+        await signIn(to: environment)
         _ = environment.session(for: SessionUser(id: "a-\(UUID().uuidString)"))
         let publishing = Task { await environment.publishGlance() }
-        let ending = Task { environment.auth.session.onExpired?() }
+        let ending = Task { if ends { environment.auth.session.onExpired?() } }
         await ending.value
         await publishing.value
-        #expect(saved == nil)
+        #expect((saved == nil) == ends)
     }
 
     private var shown: Glance {
