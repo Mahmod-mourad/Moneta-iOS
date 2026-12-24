@@ -23,3 +23,10 @@ func entry(
 }
 
 let context = QuestionContext(merchants: ["Carrefour"], accounts: [LedgerAccount(id: "a", name: "Savings")])
+
+struct OneRowLedger: LedgerRepository {
+    func ledger(since date: Date) async throws -> Ledger {
+        Ledger(entries: [entry("1", "2026-12-02", "-4.00", merchant: "Carrefour")], isComplete: true, isStale: false)
+    }
+    func accounts() async throws -> [LedgerAccount] { [] }
+}

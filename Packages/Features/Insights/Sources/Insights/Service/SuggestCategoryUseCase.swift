@@ -5,12 +5,16 @@ protocol ModelCategorizer: Sendable {
 
 struct SuggestCategoryUseCase: Sendable {
     var model: (any ModelCategorizer)?
+    var setting: (any AISettingRepository)?
+    var modelLimit = Deadline.model
 
     func execute(merchant: String, current: String) async throws -> CategorySuggestion? {
         let text = String(merchant.prefix(80))
         var modelCategory: String?
         do {
-            modelCategory = try await model?.category(for: text)
+            if let model, setting?.isOn ?? true {
+                modelCategory = try await Deadline.run(modelLimit) { try await model.category(for: text) }
+            }
         } catch {
             try Task.checkCancellation()
         }

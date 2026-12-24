@@ -5,4 +5,7 @@ enum ModelStatus: Equatable, Sendable {
     case turnedOff
     case notReady
     case languageUnsupported
+    /// The person turned AI off in this app's settings.
+    case switchedOff
+    case tookTooLong
 }

@@ -14,13 +14,15 @@ final class AppEnvironment {
     let auth: AuthModule
     private let storage: UserStorage
     private let connectivity: any ConnectivityMonitoring
+    private let defaults: UserDefaults
     /// Built for the signed-in person, and dropped when they log out.
     private var session: UserSession?
 
     init(
         router: AppRouter, settings: SettingsModule, auth: AuthModule, storage: UserStorage,
-        connectivity: any ConnectivityMonitoring = NetworkPathConnectivity()
+        connectivity: any ConnectivityMonitoring = NetworkPathConnectivity(), defaults: UserDefaults = .standard
     ) {
+        self.defaults = defaults
         self.connectivity = connectivity
         self.router = router
         self.settings = settings
@@ -41,7 +43,7 @@ final class AppEnvironment {
         let folder = try? storage.directory(for: user.id)
         let session = UserSession(
             user: user, folder: folder, client: auth.apiClient, connectivity: connectivity,
-            deviceOwner: auth.makeDeviceOwnerCheck()
+            defaults: defaults, deviceOwner: auth.makeDeviceOwnerCheck()
         )
         self.session = session
         return session
@@ -71,7 +73,8 @@ final class AppEnvironment {
             settings: SettingsModule(defaults: defaults),
             auth: AuthModule(configuration: authConfiguration(for: arguments)),
             storage: storage(for: arguments),
-            connectivity: connectivity(for: arguments)
+            connectivity: connectivity(for: arguments),
+            defaults: defaults
         )
     }
 

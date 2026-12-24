@@ -18,7 +18,7 @@ struct UserSession {
 
     init(
         user: SessionUser, folder: URL?, client: APIClient, connectivity: any ConnectivityMonitoring,
-        deviceOwner: @escaping @Sendable (String) async -> DeviceOwnerCheck
+        defaults: UserDefaults, deviceOwner: @escaping @Sendable (String) async -> DeviceOwnerCheck
     ) {
         self.user = user
         let accounts = AccountsModule(
@@ -34,7 +34,7 @@ struct UserSession {
             try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) }
         }
         self.transactions = transactions
-        insights = Self.makeInsights(directory: directory, transactions: transactions)
+        insights = Self.makeInsights(directory: directory, transactions: transactions, defaults: defaults)
         let balances = accounts.makeBalances()
         // Transfers asks the app, not Accounts or Auth, so it depends on neither (ADR 013).
         transfers = TransfersModule(
@@ -48,7 +48,8 @@ struct UserSession {
 
     /// Insights asks the app, so it depends on neither Accounts nor Transactions.
     private static func makeInsights(
-        directory: @escaping @Sendable () async throws -> [AccountSummary], transactions: TransactionsModule
+        directory: @escaping @Sendable () async throws -> [AccountSummary], transactions: TransactionsModule,
+        defaults: UserDefaults
     ) -> InsightsModule {
         InsightsModule(
             history: { date in
@@ -61,7 +62,8 @@ struct UserSession {
                 }
                 return InsightsHistory(transactions: rows, isComplete: history.isComplete, isStale: history.isStale)
             },
-            accounts: { try await directory().map { InsightsAccount(id: $0.id, name: $0.name) } }
+            accounts: { try await directory().map { InsightsAccount(id: $0.id, name: $0.name) } },
+            defaults: defaults
         )
     }
 

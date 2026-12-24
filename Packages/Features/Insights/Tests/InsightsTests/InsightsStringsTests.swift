@@ -47,6 +47,7 @@ struct InsightsStringsTests {
     func everyStateIsAnnouncedInWords(language: String) {
         let states: [AskViewModel.State] = [
             .loading, .failed, .done(.incomplete), .done(.unclear(.turnedOff)), .done(.unclear(.notReady)),
+            .done(.unclear(.switchedOff)), .done(.unclear(.tookTooLong)),
             .done(.unclear(.deviceNotEligible)), .done(.unclear(.languageUnsupported)),
             .done(.answer(answer(.average))), .done(.answer(answer(.largest, empty: true)))
         ]

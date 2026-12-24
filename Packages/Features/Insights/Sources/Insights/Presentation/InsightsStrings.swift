@@ -31,6 +31,8 @@ enum InsightsStrings {
         case .turnedOff: "insights.model.turnedOff"
         case .notReady: "insights.model.notReady"
         case .languageUnsupported: "insights.model.language"
+        case .switchedOff: "insights.model.switchedOff"
+        case .tookTooLong: "insights.model.tookTooLong"
         }
     }
 

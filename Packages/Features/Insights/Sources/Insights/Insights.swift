@@ -50,18 +50,25 @@ public struct InsightsAccount: Sendable {
 public final class InsightsModule {
     private let ask: AskViewModel
     private let summary: SummaryViewModel
-    private let suggest = SuggestCategoryUseCase(model: OnDeviceCategorizer())
+    private let suggest: SuggestCategoryUseCase
+    private let aiSetting: AISettingViewModel
 
     public init(
         history: @escaping @Sendable (Date) async throws -> InsightsHistory,
-        accounts: @escaping @Sendable () async throws -> [InsightsAccount]
+        accounts: @escaping @Sendable () async throws -> [InsightsAccount],
+        defaults: UserDefaults = .standard
     ) {
+        let setting = UserDefaultsAISettingRepository(defaults: defaults)
+        let model = OnDeviceInterpreter()
+        aiSetting = AISettingViewModel(manage: ManageAISettingUseCase(repository: setting, model: model))
+        suggest = SuggestCategoryUseCase(model: OnDeviceCategorizer(), setting: setting)
         let repository = ClosureLedgerRepository(history: history, directory: accounts)
         summary = SummaryViewModel(summarize: SummarizeMonthUseCase(repository: repository))
         ask = AskViewModel(answer: AnswerSpendingQuestionUseCase(
             repository: repository,
             rules: RulesInterpreter(),
-            model: OnDeviceInterpreter()
+            model: model,
+            setting: setting
         ))
     }
 
@@ -90,6 +97,11 @@ public final class InsightsModule {
             suggest: suggest, merchant: merchant, current: category, accept: accept
         ))
         .id(transactionID)
+    }
+
+    /// The switch that turns the on-device model off, for the Settings screen.
+    public func makeSettingsSection() -> some View {
+        AISettingView(viewModel: aiSetting)
     }
 
     public func makeAskScreen() -> some View {

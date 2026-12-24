@@ -867,6 +867,91 @@
           }
         }
       }
+    },
+    "insights.ai.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart features"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الميزات الذكية"
+          }
+        }
+      }
+    },
+    "insights.ai.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Apple's on-device model"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام نموذج Apple المحلي"
+          }
+        }
+      }
+    },
+    "insights.ai.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helps read questions in English and suggest categories. It runs on this device, and your questions are not sent anywhere. When it is off, fixed rules are used."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يساعد في فهم الأسئلة بالإنجليزية واقتراح التصنيفات. يعمل على هذا الجهاز، ولا تُرسل أسئلتك إلى أي مكان. عند إيقافه تُستخدم قواعد ثابتة."
+          }
+        }
+      }
+    },
+    "insights.model.switchedOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device model is turned off in Moneta's settings, so only fixed question forms work."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النموذج المحلي مغلق من إعدادات Moneta، لذلك تعمل صيغ أسئلة محددة فقط."
+          }
+        }
+      }
+    },
+    "insights.model.tookTooLong": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device model took too long. Try again, or use one of the examples."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استغرق النموذج المحلي وقتًا طويلًا. حاول مرة أخرى أو استخدم أحد الأمثلة."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -2,13 +2,6 @@ import Foundation
 import Testing
 @testable import Insights
 
-private struct EmptyLedger: LedgerRepository {
-    func ledger(since date: Date) async throws -> Ledger {
-        Ledger(entries: [entry("1", "2026-12-02", "-4.00", merchant: "Carrefour")], isComplete: true, isStale: false)
-    }
-    func accounts() async throws -> [LedgerAccount] { [] }
-}
-
 private struct ScriptedModel: ModelInterpreter {
     var state = ModelStatus.available
     var result: Result<[String]?, any Error> = .success(["Rent"])
@@ -19,7 +12,7 @@ private struct ScriptedModel: ModelInterpreter {
 struct ModelFallbackTests {
     private func outcome(_ question: String, _ model: ScriptedModel) async throws -> AskOutcome {
         var useCase = AnswerSpendingQuestionUseCase(
-            repository: EmptyLedger(), rules: RulesInterpreter(), model: model
+            repository: OneRowLedger(), rules: RulesInterpreter(), model: model
         )
         useCase.now = { day("2026-12-23") }
         useCase.calendar = utc

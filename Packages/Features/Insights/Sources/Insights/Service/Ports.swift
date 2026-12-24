@@ -12,6 +12,12 @@ protocol LedgerRepository: Sendable {
     func accounts() async throws -> [LedgerAccount]
 }
 
+/// Whether the person lets the app use a model. On until they turn it off.
+protocol AISettingRepository: Sendable {
+    var isOn: Bool { get }
+    func setOn(_ isOn: Bool)
+}
+
 /// A language model that can name the categories in a question. What it returns is untrusted.
 protocol ModelInterpreter: Sendable {
     func status(for question: String) -> ModelStatus

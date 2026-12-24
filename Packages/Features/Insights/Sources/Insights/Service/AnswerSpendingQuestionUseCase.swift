@@ -20,6 +20,8 @@ struct AnswerSpendingQuestionUseCase: Sendable {
     let repository: any LedgerRepository
     let rules: any QuestionInterpreter
     var model: (any ModelInterpreter)?
+    var setting: (any AISettingRepository)?
+    var modelLimit = Deadline.model
     var now: @Sendable () -> Date = { Date() }
     var calendar = Calendar.spending
 
@@ -32,7 +34,7 @@ struct AnswerSpendingQuestionUseCase: Sendable {
         let validator = QueryValidator(context: context, resolver: PeriodResolver(now: today, calendar: calendar))
         let read = try await interpret(question, context: context)
         guard let proposal = read.proposal, let query = validator.query(from: proposal) else {
-            return .unclear(model?.status(for: question) ?? .available)
+            return .unclear(read.status)
         }
         let ledger = try await repository.ledger(since: query.range.lowerBound)
         try Task.checkCancellation()
@@ -43,19 +45,30 @@ struct AnswerSpendingQuestionUseCase: Sendable {
         ))
     }
 
+    private struct Reading {
+        var proposal: QueryProposal?
+        var usedModel = false
+        var status = ModelStatus.available
+    }
+
+    private func status(for question: String) -> ModelStatus {
+        guard let model else { return .available }
+        return setting?.isOn ?? true ? model.status(for: question) : .switchedOff
+    }
+
     /// Fixed rules first. The model only names categories for everyday words in a question that code has
     /// read in full otherwise. Its failure means "unclear".
-    private func interpret(
-        _ question: String, context: QuestionContext
-    ) async throws -> (proposal: QueryProposal?, usedModel: Bool) {
-        if let proposal = try await rules.interpret(question, context: context) { return (proposal, false) }
-        guard let model, model.status(for: question) == .available,
-              let draft = RulesQuestionParser(context: context).draft(question) else { return (nil, false) }
+    private func interpret(_ question: String, context: QuestionContext) async throws -> Reading {
+        if let proposal = try await rules.interpret(question, context: context) { return Reading(proposal: proposal) }
+        let status = status(for: question)
+        guard let model, status == .available,
+              let draft = RulesQuestionParser(context: context).draft(question) else { return Reading(status: status) }
         do {
-            return (try await model.categories(in: question).flatMap(draft.completed), true)
+            let categories = try await Deadline.run(modelLimit) { try await model.categories(in: question) }
+            return Reading(proposal: categories.flatMap(draft.completed), usedModel: true)
         } catch {
             try Task.checkCancellation()
-            return (nil, false)
+            return Reading(status: error is Deadline.Passed ? .tookTooLong : .available)
         }
     }
 }

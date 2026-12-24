@@ -71,3 +71,14 @@ Measured again on the new design (iOS 27.2 simulator, one run, the same question
 
 The money questions that were not answered got "I did not understand". These sets were seen before this
 design was made, so they are no longer a blind test.
+
+## Third update, 2026-12-24: a switch and a time limit
+
+- **A switch in Settings** turns the model off. It is on by default, because nothing leaves the device. When
+  it is off the model is never called: the rules still answer, suggestions come from keywords only, and the
+  Ask screen says why a question was not understood. The choice is kept per phone, not per person.
+- **A 10 second limit** on each model request. After it the app stops waiting, even if the request ignores
+  cancellation, and says the model took too long. A suggestion falls back to keywords.
+
+Rejected: a task group for the limit. It waits for all its children, so a stuck request would still block.
+Not verified: whether an abandoned request keeps using power after the app stops waiting for it.
