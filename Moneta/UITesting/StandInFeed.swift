@@ -42,10 +42,12 @@
         /// `-standInMixed` is the same mix, all in the last minutes, so that it is in this month.
         private static let isMixed = ProcessInfo.processInfo.arguments.contains("-standInMixed")
 
+        /// Newest first, as a bank gives them: the app stops asking when it is past the date it wants. A long history
+        /// has more rows per day, so that it covers the same two years.
         private static func date(_ index: Int) -> Date {
             if isMixed { return launch.addingTimeInterval(-Double(index)) }
             return coversMonths
-                ? launch.addingTimeInterval(-Double(index % 1_000) * 19 * 3600)
+                ? launch.addingTimeInterval(-Double(index) * 19 * 3600 * min(1, 1_000 / Double(count)))
                 : Date(timeIntervalSince1970: 1_797_700_000 - Double(index) * 3600)
         }
 
@@ -71,7 +73,7 @@
             let spending = spending(index)
             let amount = hasUnreadableRow && index == 2 ? "unreadable" : spending.amount
             let category = index == 0 && uncategorized ? "Uncategorized" : spending.category
-            let date = date(index)
+            let date = date(isTravel ? index - 1_000 : index)
                 .formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
             let (account, currency) = isTravel ? ("acc_travel", "USD") : ("acc_main", "EUR")
             let id = isTravel ? "tx_travel_\(index)" : "tx_\(index)"

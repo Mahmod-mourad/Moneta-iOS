@@ -133,8 +133,8 @@ simulator, Debug build, 2026-12-24, while another simulator was running tests):
 
 | Transactions in the app | CPU time | Instructions | Peak memory | Tap on "Year" until it is shown |
 |---|---|---|---|---|
-| 120 | 1.92 s (deviation 5.4%) | 6.54 billion | 65 MB (5.1%) | 3.0 s |
-| 10,000 | 1.88 s (2.6%) | 6.54 billion | 59 MB (9.9%) | 3.0 s |
+| 120 | 1.91 s (deviation 5.4%) | 6.53 billion | 68 MB (0.1%) | 3.2 s |
+| 10,000 | 1.95 s (3.7%) | 6.52 billion | 63 MB (6.2%) | 3.3 s |
 
 So the number of transactions does not change what scrolling costs: the charts draw one bar per category, day or month. The last column has the
 waiting time of the UI test in it. Whether frames are dropped on a phone was not measured.
