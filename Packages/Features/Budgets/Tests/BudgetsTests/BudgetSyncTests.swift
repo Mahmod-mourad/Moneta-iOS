@@ -151,6 +151,18 @@ struct BudgetSyncTests {
         #expect(try await phone.budgets.all() == [SavedBudget(budget: budget("Dining", "10.00"), state: .synced)])
     }
 
+    @Test func aNewChangeAfterARefusedOneIsSent() async throws {
+        let phone = try launch()
+        server.refuse(with: 400)
+        try await phone.budgets.set(budget("Dining", "77.00"), for: "Dining")
+        await phone.sync.sync()
+        server.refuse(with: nil)
+        try await phone.budgets.set(budget("Dining", "50.00"), for: "Dining")
+        await phone.sync.sync()
+        #expect(server.entry("Dining")?.limit == "50.00")
+        #expect(try await phone.budgets.all() == [SavedBudget(budget: budget("Dining", "50.00"), state: .synced)])
+    }
+
     @Test func aRefusedRemovalShowsTheBudgetAndCanBeDropped() async throws {
         let phone = try launch()
         server.change("Dining", limit: "10.00")

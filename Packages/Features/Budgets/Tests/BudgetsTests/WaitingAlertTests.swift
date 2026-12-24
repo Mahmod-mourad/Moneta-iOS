@@ -90,10 +90,9 @@ struct WaitingAlertTests {
         #expect(await Set(center.waiting().keys) == [near])
         set(.good)
         try await check().execute()
-        #expect(center.posted.last == .init(id: near, date: nil))
-        #expect(await center.waiting().isEmpty)
+        #expect(await center.waiting() == [near: moment("2026-12-15T23:30:00Z")])
         try await check().execute()
-        #expect(center.posted.count == 2)
+        #expect(center.posted.count == 1 && center.moves == 1)
     }
 
     /// It is due, and the system has not shown it yet. Giving it again would ring twice.
@@ -112,7 +111,20 @@ struct WaitingAlertTests {
         #expect(await center.waiting() == [reached: moment("2027-01-01T10:00:00Z")])
         try await save { $0.quietHours.isOn = false }
         try await check(at: "2027-01-01T00:40:00Z").execute()
-        #expect(center.posted.last == .init(id: reached, date: nil))
+        #expect(await center.waiting() == [reached: moment("2027-01-01T00:40:00Z")])
+        #expect(center.posted.count == 1, "Written again, it would have the numbers of January")
+    }
+
+    /// The app goes to the background while the system is asked.
+    @Test func oneThatCouldNotBeMovedCanStillBeSwitchedOff() async throws {
+        try await oneWaits()
+        try await save { $0.quietHours.isOn = false }
+        center.refuse(near)
+        await #expect(throws: AppError.unknown) { try await check().execute() }
+        #expect(await center.waiting().count == 1)
+        try await save { $0.isNearOn = false }
+        try await check().execute()
+        #expect(await center.waiting().isEmpty)
     }
 
     /// iOS keeps the words, what a tap opens and the time.

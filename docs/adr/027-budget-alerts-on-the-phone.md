@@ -9,8 +9,8 @@ phone. There is no paid Apple Developer account, so no server can send a push to
 
 ## Decision
 
-- **The phone compares and tells.** `CheckAlertsUseCase` runs after a sync when the app opens, after a budget or a setting changes, after a
-  transfer, and in a background refresh. It uses the same `BudgetCalculator` as the screen, so a notification never says something
+- **The phone compares and tells.** `CheckAlertsUseCase` runs after every sync while the app is open (so also after a new category), after a
+  budget or a setting changes, after a transfer, and in a background refresh. It uses the same `BudgetCalculator` as the screen, so a notification never says something
   else than the app.
 - **Each alert is given once per budget, month and level.** The alerts that are true now are kept in a file in the person's folder
   and compared the next time. What stops being true, for example after a refund, is taken off the notification list and can come
@@ -47,7 +47,7 @@ phone. There is no paid Apple Developer account, so no server can send a push to
 
 - A payment made elsewhere is noticed when the app is opened, or when iOS allows a background refresh. That may be hours later. This is
   the price of the decision, and the README says so.
-- A notification that waits for the quiet hours keeps the language it was written in.
+- A notification that waits for the quiet hours keeps its words: the language and the percentage of the moment in which it was written.
 - Everything is converted with fixed demo rates, so a budget in another currency is approximate.
 - The months are Gregorian, in the time zone of the phone. Someone who flies across time zones on the first of a month can see a payment
   move to the other month.

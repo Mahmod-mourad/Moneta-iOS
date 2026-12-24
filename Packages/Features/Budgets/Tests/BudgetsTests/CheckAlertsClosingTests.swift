@@ -47,9 +47,8 @@ struct CheckAlertsClosingTests {
         #expect(await center.waiting() == [near: moment("2026-12-16T09:00:00Z")])
         try await save { $0.quietHours.isOn = false }
         try await check.execute()
-        #expect(center.posted.last == .init(id: near, date: nil))
-        #expect(center.posted.count == 2)
-        #expect(await center.waiting().isEmpty)
+        #expect(await center.waiting() == [near: moment("2026-12-15T23:30:00Z")])
+        #expect(center.posted.count == 1)
     }
 
     @Test func aWaitingAlertThatIsSwitchedOffDoesNotCome() async throws {

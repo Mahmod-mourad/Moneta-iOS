@@ -149,7 +149,8 @@ final class FakeAlertCenter: AlertCenter {
     }
 
     func move(_ id: String, to date: Date) async throws {
-        state.withLock { state in
+        try state.withLock { state in
+            if state.refused == id { throw AppError.unknown }
             guard state.waiting[id] != nil else { return }
             state.waiting[id] = date
             state.moves += 1

@@ -34,6 +34,10 @@ struct SyncedBudgetsRepository: BudgetsRepository {
 
     func set(_ budget: Budget?, for category: String) async throws {
         let payload = try JSONEncoder().encode(BudgetEdit(budget))
+        // The server did not take an older change, which would hold this one back.
+        let refused = try await sync.operations(in: BudgetParticipant.name)
+            .filter { $0.documentID == category && $0.state == .refused }
+        if !refused.isEmpty { try await sync.discard(refused.map(\.id)) }
         try await sync.add([SyncEdit(collection: BudgetParticipant.name, documentID: category, payload: payload)])
     }
 

@@ -73,10 +73,13 @@ actor CheckAlertsUseCase {
         try await memory.remember(plan.known)
         let now = load.now()
         let date = settings.quietHours.delivery(at: now, calendar: load.calendar())
-        let isEarly = { (alert: BudgetAlert) in waiting[alert.id].map { $0 > now } ?? false }
-        // The quiet hours are over sooner than planned, so what still waits is told now.
-        let early = date == nil ? plan.known.subtracting(plan.post).filter(isEarly).sorted { $0.id < $1.id } : []
-        try await give(plan.post + early, of: overview, at: date, known: plan.known)
+        try await give(plan.post, of: overview, at: date, known: plan.known)
+        guard date == nil else { return }
+        // The quiet hours are over sooner than planned, so what still waits is told now. It keeps its words: an alert of
+        // last month is not about the numbers of this one.
+        for alert in plan.known.subtracting(plan.post) {
+            if let planned = waiting[alert.id], planned > now { try await move(alert, to: now) }
+        }
     }
 
     private func give(
@@ -114,11 +117,14 @@ actor CheckAlertsUseCase {
         }
         // When they are over already, it is told once the transactions show that it is still true.
         guard let date = settings.quietHours.delivery(at: load.now(), calendar: load.calendar()) else { return }
-        for alert in held.subtracting(back) where waiting[alert.id] != date {
-            try checkOpen()
-            try await center.move(alert.id, to: date)
-            if isClosed { await center.remove([alert.id]) }
-        }
+        for alert in held.subtracting(back) where waiting[alert.id] != date { try await move(alert, to: date) }
+    }
+
+    /// It stays known: if this fails, the system still has it at the old time.
+    private func move(_ alert: BudgetAlert, to date: Date) async throws {
+        try checkOpen()
+        try await center.move(alert.id, to: date)
+        if isClosed { await center.remove([alert.id]) }
     }
 
     private func checkOpen() throws {
