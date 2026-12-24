@@ -47,11 +47,12 @@ enum AnnotationEndpoints {
     }
 
     static func edit(
-        _ transactionID: String, from server: ServerAnnotation, to new: Annotation
+        _ transactionID: String, from server: ServerAnnotation, to new: Annotation, editID: UUID
     ) -> Endpoint<AnnotationDTO> {
         var endpoint = Endpoint<AnnotationDTO>(method: .patch, path: "/transactions/\(transactionID)")
         endpoint.body = AnnotationChangeDTO(from: server.annotation, to: new)
-        endpoint.headers = ["If-Match": "\"\(server.version)\""]
+        // The server remembers the id, so an edit whose answer was lost is not applied again on top of a later change.
+        endpoint.headers = ["If-Match": "\"\(server.version)\"", "Idempotency-Key": editID.uuidString]
         return endpoint
     }
 }

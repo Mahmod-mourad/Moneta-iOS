@@ -5,6 +5,8 @@ import Observation
 @Observable
 final class AnnotationViewModel {
     private(set) var problem: AnnotationProblem?
+    /// The other version changed while the person was choosing, so they are asked again.
+    private(set) var changedAgain = false
     private(set) var isBusy = false
     /// The last save or decision did not reach the phone's storage.
     var failed = false
@@ -30,7 +32,8 @@ final class AnnotationViewModel {
 
     func decide(_ choice: AnnotationChoice) async {
         guard let problem else { return }
-        _ = await run { try await problems.resolve(problem, for: transactionID, keeping: choice) }
+        changedAgain = false
+        _ = await run { changedAgain = try await !problems.resolve(problem, for: transactionID, keeping: choice) }
         await load()
     }
 

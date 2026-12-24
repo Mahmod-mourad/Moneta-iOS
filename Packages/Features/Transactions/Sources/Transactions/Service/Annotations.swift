@@ -27,7 +27,10 @@ protocol AnnotationsRepository: Sendable {
     /// Returns once the edit is saved on the phone.
     func save(_ edit: AnnotationEdit, for transactionID: String) async throws
     func problem(for transactionID: String) async throws -> AnnotationProblem?
-    func resolve(_ problem: AnnotationProblem, for transactionID: String, keeping choice: AnnotationChoice) async throws
+    /// False when nothing was done, because the other version is not the one in `problem` any more.
+    func resolve(
+        _ problem: AnnotationProblem, for transactionID: String, keeping choice: AnnotationChoice
+    ) async throws -> Bool
 }
 
 /// Lays the newest notes, tags and categories over rows that are already on screen.
@@ -49,7 +52,7 @@ struct AnnotationProblemUseCase: Sendable {
 
     func resolve(
         _ problem: AnnotationProblem, for transactionID: String, keeping choice: AnnotationChoice
-    ) async throws {
+    ) async throws -> Bool {
         try await repository.resolve(problem, for: transactionID, keeping: choice)
     }
 }

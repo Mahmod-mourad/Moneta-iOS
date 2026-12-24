@@ -38,7 +38,7 @@ struct AnnotationParticipant: SyncParticipant {
             case let .send(new):
                 do {
                     let saved = try await client.send(
-                        AnnotationEndpoints.edit(operation.documentID, from: server, to: new)
+                        AnnotationEndpoints.edit(operation.documentID, from: server, to: new, editID: operation.id)
                     )
                     try await store.save([saved.transactionId: saved.copy])
                     return .sent

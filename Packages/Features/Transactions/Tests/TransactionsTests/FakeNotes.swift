@@ -5,7 +5,11 @@ import Synchronization
 
 /// The server's side of notes, tags and categories: versions, conflicts and a list of changes, like the mock API.
 final class FakeNotes: Sendable {
-    struct Entry { var note = "", tags: [String] = [], category: String?, version = 0, sequence = 0 }
+    struct Entry {
+        var note = "", tags: [String] = [], category: String?, version = 0, sequence = 0
+        /// The ids of the edits that were saved.
+        var applied: Set<String> = []
+    }
 
     private struct State {
         var entries: [String: Entry] = [:]
@@ -76,6 +80,8 @@ final class FakeNotes: Sendable {
     private static func edit(_ request: URLRequest, _ id: String, _ state: inout State) throws -> HTTPResponse {
         if let status = state.refusesWith { return HTTPResponse(status: status) }
         var entry = state.entries[id] ?? Entry()
+        let key = request.value(forHTTPHeaderField: "Idempotency-Key") ?? ""
+        if entry.applied.contains(key) { return json(200, body(id, entry)) }
         guard request.value(forHTTPHeaderField: "If-Match") == "\"\(entry.version)\"" else {
             return json(409, ["error": ["code": "version_conflict", "message": "", "requestId": ""]])
         }
@@ -83,6 +89,7 @@ final class FakeNotes: Sendable {
         if let note = object["note"] as? String { entry.note = note }
         if let tags = object["tags"] as? [String] { entry.tags = tags }
         if let category = object["category"] { entry.category = category as? String }
+        entry.applied.insert(key)
         store(entry, id, in: &state)
         state.edits += 1
         if state.losesNextAnswer {
@@ -111,6 +118,8 @@ final class FakeAnnotations: AnnotationsRepository {
         var problem: AnnotationProblem?
         var choices: [AnnotationChoice] = []
         var isBroken = false
+        /// The other version changed since the problem was read.
+        var isOutdated = false
     }
 
     struct Broken: Error {}
@@ -139,7 +148,11 @@ final class FakeAnnotations: AnnotationsRepository {
 
     func resolve(
         _ problem: AnnotationProblem, for transactionID: String, keeping choice: AnnotationChoice
-    ) async throws {
-        state.withLock { ($0.problem, $0.choices) = (nil, $0.choices + [choice]) }
+    ) async throws -> Bool {
+        state.withLock { state in
+            guard !state.isOutdated else { return false }
+            (state.problem, state.choices) = (nil, state.choices + [choice])
+            return true
+        }
     }
 }

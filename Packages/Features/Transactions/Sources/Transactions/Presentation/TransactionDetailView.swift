@@ -1,9 +1,11 @@
 import DesignSystem
+import Sync
 import SwiftUI
 
 struct TransactionDetailView<Accessory: View>: View {
     let transaction: Transaction
     let accountName: String?
+    let syncStatus: SyncStatus
     @State var viewModel: AnnotationViewModel
     /// Scrolls with the details, so that large text can never push its buttons off the screen.
     @ViewBuilder let accessory: Accessory
@@ -37,7 +39,8 @@ struct TransactionDetailView<Accessory: View>: View {
                     .listRowBackground(Color.clear)
             }
         }
-        .task(id: transaction) { await viewModel.load() }
+        // Also after every sync: the other version of a conflict can change while this row looks the same.
+        .task(id: ProblemRequest(transaction: transaction, status: syncStatus)) { await viewModel.load() }
     }
 
     private func line(_ label: LocalizedStringKey, _ value: Text) -> some View {
@@ -49,4 +52,9 @@ struct TransactionDetailView<Accessory: View>: View {
         }
         .accessibilityElement(children: .combine)
     }
+}
+
+private struct ProblemRequest: Equatable {
+    let transaction: Transaction
+    let status: SyncStatus
 }

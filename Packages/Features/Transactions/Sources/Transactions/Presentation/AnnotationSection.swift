@@ -62,7 +62,8 @@ struct AnnotationProblemSection: View {
         case nil: EmptyView()
         case let .conflict(mine, theirs):
             Section {
-                explanation("transactions.conflict.title", "transactions.conflict.message")
+                explanation("transactions.conflict.title", viewModel.changedAgain
+                    ? "transactions.conflict.changedAgain" : "transactions.conflict.message")
                 version("transactions.conflict.mine", mine)
                 version("transactions.conflict.theirs", theirs)
                 choice("transactions.conflict.keepMine", .mine)

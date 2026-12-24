@@ -1841,6 +1841,29 @@
         }
       }
     },
+    "transactions.conflict.changedAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The other version has just changed again. Look at it before you choose."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّرت النسخة الأخرى للتو مرة أخرى. اطّلع عليها قبل أن تختار."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die andere Version hat sich gerade noch einmal geändert. Sieh sie dir an, bevor du wählst."
+          }
+        }
+      }
+    },
     "transactions.conflict.keepMine": {
       "extractionState": "manual",
       "localizations": {

@@ -23,7 +23,7 @@ struct AnnotationConflictTests {
         let problem = try #require(try await phone.notes.problem(for: "a-100"))
         #expect(problem.kind == .conflict(mine: Annotation(note: "Mine"), theirs: Annotation(note: "Theirs")))
 
-        try await phone.notes.resolve(problem, for: "a-100", keeping: choice)
+        #expect(try await phone.notes.resolve(problem, for: "a-100", keeping: choice))
         await phone.sync.sync()
         #expect(bank.notes.entry("a-100")?.note == expected)
         #expect(await phone.row("a-100")?.annotation.note == expected)
@@ -40,7 +40,7 @@ struct AnnotationConflictTests {
         #expect(await phone.row("a-100")?.annotation.note == "Mine")
         let problem = try #require(try await phone.notes.problem(for: "a-100"))
         #expect(problem.kind == .refused)
-        try await phone.notes.resolve(problem, for: "a-100", keeping: .theirs)
+        #expect(try await phone.notes.resolve(problem, for: "a-100", keeping: .theirs))
         #expect(await phone.row("a-100")?.annotation == Annotation())
         #expect(await phone.row("a-100")?.syncState == .synced)
     }
@@ -72,7 +72,7 @@ struct AnnotationConflictTests {
         let problem = try #require(try await phone.notes.problem(for: "a-100"))
         let mine = Annotation(note: "Mine, longer", tags: ["later"])
         #expect(problem.kind == .conflict(mine: mine, theirs: Annotation(note: "Theirs")))
-        try await phone.notes.resolve(problem, for: "a-100", keeping: choice)
+        #expect(try await phone.notes.resolve(problem, for: "a-100", keeping: choice))
         await phone.sync.sync()
         #expect(try await phone.notes.problem(for: "a-100") == nil)
         #expect(bank.notes.entry("a-100")?.note == expected)

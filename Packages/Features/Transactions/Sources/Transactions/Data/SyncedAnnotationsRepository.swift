@@ -64,15 +64,19 @@ struct SyncedAnnotationsRepository: AnnotationsRepository {
 
     func resolve(
         _ problem: AnnotationProblem, for transactionID: String, keeping choice: AnnotationChoice
-    ) async throws {
-        // Read again: the server's copy may have moved while the person was choosing.
+    ) async throws -> Bool {
         let operations = try await edits(for: transactionID).filter { problem.operationIDs.contains($0.id) }
         let ids = operations.map(\.id)
         let theirs = try await copy(for: transactionID)
+        // A sync may have brought in another version while the person was choosing. They have to see it first.
+        if case let .conflict(_, shown) = problem.kind, shown != theirs { return false }
         let edit = Self.joined(operations)
         let next = switch (problem.kind, choice) {
         case (.refused, .theirs): AnnotationEdit(from: theirs, to: theirs)
-        case (_, .mine): edit.keepingMine(over: theirs)
+        // As it was, based on what the person saw when they wrote it. If someone else changed the same since, the merge
+        // finds that and asks, because this question did not show the other version.
+        case (.refused, .mine): edit
+        case (.conflict, .mine): edit.keepingMine(over: theirs)
         case (.conflict, .theirs): edit.keepingTheirs(over: theirs)
         }
         if next.isEmpty {
@@ -80,6 +84,7 @@ struct SyncedAnnotationsRepository: AnnotationsRepository {
         } else {
             try await sync.resolve(ids, with: try JSONEncoder().encode(next))
         }
+        return true
     }
 
     static func queued(_ edit: AnnotationEdit, for transactionID: String) throws -> SyncEdit {

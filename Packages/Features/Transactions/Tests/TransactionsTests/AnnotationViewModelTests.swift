@@ -39,4 +39,20 @@ struct AnnotationViewModelTests {
         #expect(viewModel.problem == nil)
         #expect(repository.state.withLock { $0.choices } == [.theirs])
     }
+
+    @Test func whenTheOtherVersionChangedTheQuestionStaysAndSaysSo() async {
+        let viewModel = viewModel()
+        repository.state.withLock {
+            $0.problem = AnnotationProblem(operationIDs: [UUID()], kind: .refused)
+            $0.isOutdated = true
+        }
+        await viewModel.load()
+        await viewModel.decide(.mine)
+        #expect(viewModel.changedAgain)
+        #expect(viewModel.problem != nil)
+        repository.state.withLock { $0.isOutdated = false }
+        await viewModel.decide(.mine)
+        #expect(!viewModel.changedAgain)
+        #expect(viewModel.problem == nil)
+    }
 }
