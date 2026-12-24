@@ -68,4 +68,20 @@ The failing states of the app lock and Log out are in `docs/screenshots/` too (`
 |---|---|---|
 | ![Last month in Arabic](screenshots/12-summary-ar.png) | ![Suggestion in Arabic](screenshots/12-suggestion-ar.png) | ![Suggestion, largest text](screenshots/12-suggestion-large.png) |
 
-These Ask Moneta and suggestion states have no picture: device cannot run the model, Apple Intelligence turned off, model not ready, language not supported, took too long, history incomplete, saved rows only, nothing found, loading failed, and a suggestion that could not be saved.
+The states below use a stand-in model in a debug build, because a test cannot choose the state of Apple's model.
+
+| Read by the model | Suggested by the model | Not saved |
+|---|---|---|
+| ![Answer with the AI label](screenshots/12-state-ai-answer.png) | ![Suggestion with the AI label](screenshots/12-state-ai-suggestion.png) | ![Not saved](screenshots/12-state-not-saved.png) |
+
+| Device cannot run the model | Apple Intelligence off | Model not ready |
+|---|---|---|
+| ![Not eligible](screenshots/12-state-deviceNotEligible.png) | ![Apple Intelligence off](screenshots/12-state-turnedOff.png) | ![Not ready](screenshots/12-state-notReady.png) |
+
+| Language not supported | Took too long | Nothing found |
+|---|---|---|
+| ![Language](screenshots/12-state-language.png) | ![Too long](screenshots/12-state-too-long.png) | ![Nothing found](screenshots/12-state-nothing.png) |
+
+| History incomplete | Saved rows only | Loading failed |
+|---|---|---|
+| ![Incomplete](screenshots/12-state-incomplete.png) | ![Saved rows](screenshots/12-state-saved.png) | ![Failed](screenshots/12-state-failed.png) |

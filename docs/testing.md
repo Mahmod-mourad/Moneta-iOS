@@ -33,9 +33,10 @@ Measured on 2026-12-22, iPhone 18 Pro simulator on iOS 27.2, Debug build, line c
 | NetworkingBridge | 100.0% | 100.0% | 4 |
 | Auth | 41.5% | 73.4% | 185 (179 when the coverage was measured) |
 | Accounts | 46.6% | 96.5% | 24 (23 when the coverage was measured) |
-| Transactions | 37.1% | 97.5% | 44 (40 when the coverage was measured) |
+| Transactions | 37.1% | 97.5% | 58 (40 when the coverage was measured) |
 | Transfers | 51.8% | 98.2% | 89 |
 | Settings | 16.8% | 100.0% | 8 |
+| Insights (measured 2026-12-24) | 44.7% | 89.6% | 66 (64 when the coverage was measured) |
 
 Not measured: the `Moneta` app target (composition root, 28 unit tests) and the UI test run.
 
@@ -60,7 +61,7 @@ These are the ones to read first.
 
 ## Known gaps
 
-- Landscape is covered only on the lock screen. Dark mode is covered only by the component snapshots. The largest text size is covered by the accessibility audit and by the snapshots.
+- Landscape is covered only on the lock screen. Dark mode is covered by the component snapshots and, for Ask Moneta, a suggestion and Settings, by `InsightsAppearanceUITests`; other screens were not checked in it. The largest text size is covered by the accessibility audit and by the snapshots.
 - No test checks that a screenshot matches its state. A human looked at each one.
 - UI tests wait on real time in places (five app lock tests sleep 31 seconds) and share simulator state.
 - Nothing has run on a real device or on iOS 26.
@@ -108,10 +109,12 @@ Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` f
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
 Last full run of every package (2026-12-24, `scripts/coverage.sh`): Core 45, DesignSystem 19, MonetaNetworking 146,
-NetworkingBridge 4, Auth 185, Accounts 24, Transactions 58, Transfers 89, Settings 8, Insights 64. That is 642: 639
+NetworkingBridge 4, Auth 185, Accounts 24, Transactions 58, Transfers 89, Settings 8, Insights 64. That was 642: 639
 passed and 3 in Insights are measurements that are skipped unless you ask for them (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`). Coverage of the logic layers in that run: Insights 89.6% (44.7% of all its files),
 Transactions 97.4%. The calls to Apple's model are the main part not covered, because no unit test calls a real model.
+Two tests were added to Insights after that run (66 now, all passing), which makes 644.
+`InsightsStatesUITests` shows every message of the Insights screens with a stand-in model that only debug builds have.
 
 For v1.0.0, `fastlane ios packages` (2026-12-22): Core 45, DesignSystem 19, MonetaNetworking 146,
 NetworkingBridge 4, Auth 185, Accounts 24, Transactions 44, Transfers 89, Settings 8. That is 564, all passing.

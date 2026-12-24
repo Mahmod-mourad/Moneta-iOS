@@ -59,9 +59,13 @@ public final class InsightsModule {
         defaults: UserDefaults = .standard
     ) {
         let setting = UserDefaultsAISettingRepository(defaults: defaults)
-        let model = OnDeviceInterpreter()
+        var model: any ModelInterpreter = OnDeviceInterpreter()
+        var categorizer: any ModelCategorizer = OnDeviceCategorizer()
+        #if DEBUG
+            if let standIn = StandInModel.requested() { (model, categorizer) = (standIn, standIn) }
+        #endif
         aiSetting = AISettingViewModel(manage: ManageAISettingUseCase(repository: setting, model: model))
-        suggest = SuggestCategoryUseCase(model: OnDeviceCategorizer(), setting: setting)
+        suggest = SuggestCategoryUseCase(model: categorizer, setting: setting)
         let repository = ClosureLedgerRepository(history: history, directory: accounts)
         summary = SummaryViewModel(summarize: SummarizeMonthUseCase(repository: repository))
         ask = AskViewModel(answer: AnswerSpendingQuestionUseCase(
@@ -93,8 +97,12 @@ public final class InsightsModule {
         category: String,
         accept: @escaping @MainActor (String) async throws -> Void
     ) -> some View {
-        SuggestionCard(viewModel: SuggestionViewModel(
-            suggest: suggest, merchant: merchant, current: category, accept: accept
+        var save = accept
+        #if DEBUG
+            if StandInModel.failsToSave() { save = { _ in throw CocoaError(.fileWriteUnknown) } }
+        #endif
+        return SuggestionCard(viewModel: SuggestionViewModel(
+            suggest: suggest, merchant: merchant, current: category, accept: save
         ))
         .id(transactionID)
     }

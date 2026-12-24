@@ -16,8 +16,7 @@ struct OnDeviceCategorizer: ModelCategorizer {
 
     func category(for merchant: String) async throws -> String? {
         let model = SystemLanguageModel.default
-        let isArabic = merchant.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }
-        guard model.availability == .available, !isArabic else { return nil }
+        guard model.availability == .available, !OnDeviceInterpreter.isArabic(merchant) else { return nil }
         let session = LanguageModelSession(instructions: Self.instructions)
         let answer = try await session.respond(to: "Merchant: \(merchant)", generating: GeneratedCategory.self)
         return answer.content.category == "Unknown" ? nil : answer.content.category

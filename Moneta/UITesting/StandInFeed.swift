@@ -46,6 +46,9 @@
             return kinds[index % kinds.count]
         }
 
+        /// `-standInUnreadable` gives the third row an amount that cannot be read, so no total can be shown.
+        private static let hasUnreadableRow = ProcessInfo.processInfo.arguments.contains("-standInUnreadable")
+
         private static func merchant(_ index: Int) -> String {
             if index == 0 { return uncategorized ? "Blue Bottle Coffee" : "Blue Bottle" }
             return "Shop \(index)"
@@ -53,12 +56,13 @@
 
         private static func row(_ index: Int) -> String {
             let spending = spending(index)
+            let amount = hasUnreadableRow && index == 2 ? "unreadable" : spending.amount
             let category = index == 0 && uncategorized ? "Uncategorized" : spending.category
             let date = date(index)
                 .formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
             return """
             {"id":"tx_\(index)","accountId":"acc_main","bookedAt":"\(date)","description":"Card payment",\
-            "merchant":"\(merchant(index))","category":"\(category)","amount":"\(spending.amount)","currency":"EUR"}
+            "merchant":"\(merchant(index))","category":"\(category)","amount":"\(amount)","currency":"EUR"}
             """
         }
     }
