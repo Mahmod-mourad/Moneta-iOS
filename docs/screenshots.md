@@ -234,6 +234,10 @@ The receipts are pictures that `scripts/make-sample-receipts.swift` draws. The r
 |---|---|---|---|
 | ![Unreadable](screenshots/10-unreadable.png) | ![Not a receipt](screenshots/10-not-a-receipt.png) | ![Wrong total](screenshots/10-wrong-total.png) | ![Denied](screenshots/10-camera-denied.png) |
 
+| Before a scan is thrown away | Full screen with the frames |
+|---|---|
+| ![Discard](screenshots/10-discard.png) | ![Frames](screenshots/10-zoom-frames.png) |
+
 | Arabic | German | Dark mode | Largest text |
 |---|---|---|---|
 | ![Arabic](screenshots/10-ar.png) | ![German](screenshots/10-de.png) | ![Dark mode](screenshots/10-dark.png) | ![Largest text](screenshots/10-large.png) |
