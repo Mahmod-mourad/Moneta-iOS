@@ -36,7 +36,7 @@ struct TransactionsView: View {
             )) {
                 await viewModel.completeHistory()
             }
-            .task(id: viewModel.trimmedQuery) { await viewModel.runSearch() }
+            .task(id: viewModel.settledQuery) { await viewModel.runSearch() }
     }
 
     /// The baseline the UIKit list is measured against (ADR 011). Debug builds only.

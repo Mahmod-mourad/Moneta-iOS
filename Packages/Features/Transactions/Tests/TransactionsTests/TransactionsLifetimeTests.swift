@@ -50,7 +50,7 @@ struct TransactionsLifetimeTests {
                 searchRows: SearchTransactionsUseCase(repository: repository, accounts: accounts),
                 loadHistory: LoadHistoryUseCase(repository: repository),
                 connectivity: connectivity,
-                debounce: {}
+                settling: { $0 }
             )
             released = viewModel
             watcher = Task { await viewModel.watchConnectivity() }

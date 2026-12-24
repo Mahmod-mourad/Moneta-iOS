@@ -1,3 +1,4 @@
+import Combine
 import Core
 import Foundation
 import Observation
@@ -20,7 +21,9 @@ final class TransactionsViewModel {
     private(set) var search: SearchResult? { didSet { rebuild() } }
     private(set) var searchFailure: AppError?
     private(set) var isSearching = false
-    var query = "" { didSet { rebuild() } }
+    var query = "" { didSet { typed(after: oldValue) } }
+    /// The text to search for. Nil while the person is still typing, which also cancels an older search.
+    private(set) var settledQuery: String? = ""
     private(set) var accounts: [FeedAccount] = []
 
     private let loadFeed: LoadTransactionsUseCase
@@ -29,7 +32,8 @@ final class TransactionsViewModel {
     private let connectivity: any ConnectivityMonitoring
     private let calendar: Calendar
     private let searchRows: SearchTransactionsUseCase
-    private let debounce: @Sendable () async throws -> Void
+    private let typing = PassthroughSubject<String, Never>()
+    private var settling: AnyCancellable?
     private var generation = 0
 
     init(
@@ -39,7 +43,7 @@ final class TransactionsViewModel {
         loadHistory: LoadHistoryUseCase,
         connectivity: any ConnectivityMonitoring,
         calendar: Calendar = .current,
-        debounce: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .milliseconds(300)) }
+        settling: Settling = TransactionsViewModel.pause
     ) {
         self.loadFeed = loadFeed
         self.loadMore = loadMore
@@ -47,7 +51,18 @@ final class TransactionsViewModel {
         self.loadHistory = loadHistory
         self.connectivity = connectivity
         self.calendar = calendar
-        self.debounce = debounce
+        // Delivered on the main queue, by `pause` or by the test.
+        self.settling = settling(typing.eraseToAnyPublisher()).sink { [weak self] text in
+            MainActor.assumeIsolated { self?.settle(on: text) }
+        }
+    }
+
+    /// Decides when typed text is worth searching for (ADR 010).
+    typealias Settling = (AnyPublisher<String, Never>) -> AnyPublisher<String, Never>
+
+    /// 300 ms without a new letter.
+    static let pause: @Sendable (AnyPublisher<String, Never>) -> AnyPublisher<String, Never> = { typing in
+        typing.debounce(for: .milliseconds(300), scheduler: DispatchQueue.main).eraseToAnyPublisher()
     }
 
     var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -83,6 +98,23 @@ final class TransactionsViewModel {
     private func rebuild() {
         let base = (trimmedQuery.isEmpty ? feed?.rows : search?.rows) ?? []
         rows = filter.apply(to: base, calendar: calendar)
+    }
+
+    private func typed(after old: String) {
+        rebuild()
+        guard trimmedQuery != old.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+        searchFailure = nil
+        guard !trimmedQuery.isEmpty else {
+            (search, isSearching, settledQuery) = (nil, false, "")
+            return
+        }
+        (isSearching, settledQuery) = (true, nil)
+        typing.send(trimmedQuery)
+    }
+
+    private func settle(on text: String) {
+        // The text may have been cleared or changed since.
+        if text == trimmedQuery { settledQuery = text }
     }
 
     func load() async {
@@ -153,17 +185,11 @@ final class TransactionsViewModel {
         }
     }
 
-    /// Run in a task keyed by the query, so a newer query cancels this one.
+    /// Run in a task keyed by `settledQuery`, so that more typing cancels this one.
     func runSearch() async {
-        let text = trimmedQuery
-        searchFailure = nil
-        guard !text.isEmpty else {
-            (search, isSearching) = (nil, false)
-            return
-        }
-        isSearching = true
+        guard let text = settledQuery, !text.isEmpty else { return }
+        (searchFailure, isSearching) = (nil, true)
         do {
-            try await debounce()
             let result = try await searchRows.execute(text)
             // A late answer to an older query must not replace a newer one.
             guard !Task.isCancelled, text == trimmedQuery else { return }

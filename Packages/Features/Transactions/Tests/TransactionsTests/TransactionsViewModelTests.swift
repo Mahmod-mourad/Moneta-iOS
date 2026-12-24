@@ -1,3 +1,4 @@
+import Combine
 import Core
 import Foundation
 import Synchronization
@@ -69,7 +70,8 @@ private struct FixedConnectivity: ConnectivityMonitoring {
 struct TransactionsViewModelTests {
     private let repository = ScriptedRepository()
 
-    private func viewModel(debounce: @escaping @Sendable () async throws -> Void = {}) -> TransactionsViewModel {
+    /// Typing settles at once unless the test says otherwise.
+    private func viewModel(settling: @escaping TransactionsViewModel.Settling = { $0 }) -> TransactionsViewModel {
         let accounts: AccountsProvider = { [FeedAccount(id: "a", name: "Main")] }
         return TransactionsViewModel(
             loadFeed: LoadTransactionsUseCase(repository: repository, accounts: accounts),
@@ -77,7 +79,7 @@ struct TransactionsViewModelTests {
             searchRows: SearchTransactionsUseCase(repository: repository, accounts: accounts),
             loadHistory: LoadHistoryUseCase(repository: repository),
             connectivity: FixedConnectivity(),
-            debounce: debounce
+            settling: settling
         )
     }
 
@@ -164,14 +166,45 @@ struct TransactionsViewModelTests {
         #expect(!viewModel.isSearching)
     }
 
-    @Test func aQueryReplacedDuringTheDebounceIsNeverSent() async {
-        let viewModel = viewModel { try await Task.sleep(for: .seconds(60)) }
+    @Test func nothingIsSentWhileThePersonIsStillTyping() async {
+        let settled = PassthroughSubject<String, Never>()
+        let viewModel = viewModel { _ in settled.eraseToAnyPublisher() }
         viewModel.query = "c"
-        let task = Task { await viewModel.runSearch() }
-        await Task.yield()
-        task.cancel()
-        await task.value
+        #expect(viewModel.settledQuery == nil)
+        #expect(viewModel.isSearching, "it must not say that nothing was found yet")
+        await viewModel.runSearch()
         #expect(repository.searched.isEmpty)
+        viewModel.query = "co"
+        settled.send("c")
+        #expect(viewModel.settledQuery == nil, "an older text settled")
+        settled.send("co")
+        #expect(viewModel.settledQuery == "co")
+    }
+
+    /// The real pause, with the real clock: three quick letters are one search.
+    @Test(.timeLimit(.minutes(1))) func quickTypingSettlesOnceOnTheLastText() async throws {
+        let viewModel = viewModel(settling: TransactionsViewModel.pause)
+        var settled: [String] = []
+        for text in ["c", "co", "cof"] {
+            viewModel.query = text
+            if let now = viewModel.settledQuery { settled.append(now) }
+        }
+        #expect(settled.isEmpty)
+        while viewModel.settledQuery == nil { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(viewModel.settledQuery == "cof")
+    }
+
+    @Test func clearingTheTextEndsTheSearchAtOnce() async {
+        let settled = PassthroughSubject<String, Never>()
+        let viewModel = viewModel { _ in settled.eraseToAnyPublisher() }
+        await viewModel.load()
+        viewModel.query = "co"
+        viewModel.query = " "
+        #expect(viewModel.settledQuery?.isEmpty == true)
+        #expect(!viewModel.isSearching)
+        settled.send("co")
+        #expect(viewModel.settledQuery?.isEmpty == true)
+        #expect(viewModel.rows.map(\.id) == ["new"])
     }
 
     @Test func offlineSearchLooksInSavedRowsAndSaysSo() async {
@@ -229,17 +262,23 @@ struct TransactionsViewModelTests {
         #expect(viewModel.rows.map(\.id) == ["new"])
     }
 
-    /// Five letters typed 20 ms apart, with a real 200 ms wait. The view cancels the old search
-    /// each time the text changes (`.task(id:)`), so only the last word reaches the repository.
+    /// Five letters typed 20 ms apart, with a real 200 ms pause. Runs a search whenever `settledQuery` changes,
+    /// as the view does with `.task(id:)`, so only the last word reaches the repository.
     @Test func fastTypingSendsOneRequest() async throws {
-        let viewModel = viewModel { try await Task.sleep(for: .milliseconds(200)) }
+        let viewModel = viewModel { typing in
+            typing.debounce(for: .milliseconds(200), scheduler: DispatchQueue.main).eraseToAnyPublisher()
+        }
         var running: Task<Void, Never>?
         for word in ["c", "co", "cof", "coff", "coffe"] {
-            running?.cancel()
             viewModel.query = word
-            running = Task { await viewModel.runSearch() }
+            if viewModel.settledQuery != nil {
+                running?.cancel()
+                running = Task { await viewModel.runSearch() }
+            }
             try await Task.sleep(for: .milliseconds(20))
         }
+        while viewModel.settledQuery == nil { try await Task.sleep(for: .milliseconds(20)) }
+        running = Task { await viewModel.runSearch() }
         await waitForSearch("coffe")
         repository.answer("coffe", with: [row("hit", at: 1, summary: "Coffee")])
         await running?.value
