@@ -9,7 +9,10 @@ final class MockAPIReportTests: XCTestCase {
 
     func testLastMonthMatchesTheBank() async throws {
         let device = try await OtherDevice(server: try XCTUnwrap(URL(string: "http://localhost:3000")))
-        let expected = try await device.spendingLastMonth(currency: "EUR")
+        var expected: [String: Decimal] = [:]
+        for currency in ["EUR", "USD", "AED"] {
+            expected[currency] = try await device.spendingLastMonth(currency: currency)
+        }
         print("REPORT-CHECK|spending by hand|\(expected)")
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -21,8 +24,15 @@ final class MockAPIReportTests: XCTestCase {
         entry.tap()
         XCTAssertTrue(app.buttons["reports.previous"].waitForExistence(timeout: 10))
         app.buttons["reports.previous"].tap()
-        let shown = expected.formatted(.currency(code: "EUR").locale(Locale(identifier: "en_US")))
-        XCTAssertTrue(element(app, shown).waitForExistence(timeout: 20), "\(shown) is not on the screen")
+        for (currency, total) in expected {
+            let button = app.segmentedControls["reports.currency"].buttons[currency]
+            XCTAssertTrue(button.waitForExistence(timeout: 20), "There is no \(currency)")
+            button.tap()
+            let shown = total.formatted(.currency(code: currency).locale(Locale(identifier: "en_US")))
+            // The app puts a fixed space after AED, or none, so only the digits are compared.
+            let digits = shown.filter { $0.isNumber || ",.".contains($0) }
+            XCTAssertTrue(element(app, digits).waitForExistence(timeout: 5), "\(shown) is not on the screen")
+        }
         shot("08-live-last-month")
     }
 }

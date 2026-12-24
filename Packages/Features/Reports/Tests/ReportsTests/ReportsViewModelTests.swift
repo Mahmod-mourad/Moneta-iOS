@@ -59,6 +59,19 @@ struct ReportsViewModelTests {
         #expect([Int]().step(1, from: nil) == nil)
     }
 
+    /// November has more payments in pounds, which would come first there.
+    @Test func theCurrencyDoesNotChangeByItselfBetweenMonths() async {
+        let model = model([
+            Fixtures.entry("2026-12-02", "-5"), Fixtures.entry("2026-11-02", "-5"),
+            Fixtures.entry("2026-11-03", "-9", currency: .egp), Fixtures.entry("2026-11-04", "-9", currency: .egp)
+        ])
+        await model.show()
+        model.step(by: -1)
+        await model.show()
+        #expect(model.currencies.first == .egp)
+        #expect(model.report?.currency == .eur)
+    }
+
     @Test func theChosenCurrencyStaysWhenItCan() async {
         let model = model([
             Fixtures.entry("2026-12-02", "-5"), Fixtures.entry("2026-12-02", "-9", currency: .egp),

@@ -12,7 +12,8 @@ final class ReportsViewModel {
 
     private(set) var state: State = .loading
     private(set) var period: ReportPeriod
-    /// The one the person chose. It stays when another period has it too.
+    /// The one the person chose, or saw first. It stays when another period has it too, so that going from month to
+    /// month never compares one currency with another.
     private var chosenCurrency: Currency?
 
     private var requests = 0
@@ -65,7 +66,9 @@ final class ReportsViewModel {
         do {
             let result = try await load.execute(wanted, now: now(), calendar: calendar())
             // Only the newest request counts, also when an older one for the same period ends after it.
-            if mine == requests { state = .loaded(result) }
+            guard mine == requests else { return }
+            state = .loaded(result)
+            if chosenCurrency == nil { chosenCurrency = currencies.first }
         } catch is CancellationError {
             return
         } catch {
