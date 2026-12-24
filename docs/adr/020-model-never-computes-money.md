@@ -31,3 +31,18 @@ guess.
 - **A row the app cannot read** (an unknown currency, a malformed amount) makes every period that reaches
   back to it incomplete, so no total is shown. Rejected: showing the total with a warning, because the
   number would be known to be wrong.
+
+## Update, 2026-12-24: names of shops and accounts
+
+A shop's name comes from the bank and is untrusted. A shop called "except" used to turn the refused question
+"how much did I spend except dining" into the total of that one shop. Now:
+
+- A shop is read only after a place word, as in "at Carrefour" or "في كارفور". "How much did I pay Carrefour" is
+  not understood any more.
+- A shop or account name made only of numbers, words the rules know, or reserved words (exceptions, comparisons, dates) is
+  ignored.
+- **Rejected:** a list of reserved words alone. No list is complete, and the place word also stops the words it
+  misses.
+
+**What is left:** the list of reserved words is not complete, so after a place word an unlisted date or event
+that is also a shop's name is read as the shop. The screen shows the shop under "I understood".

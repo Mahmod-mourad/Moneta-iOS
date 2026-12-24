@@ -10,6 +10,9 @@ struct RulesQuestionParser {
 
     static let longestQuestion = 200
     private var phrases: [[String]: Meaning] = [:]
+    private static let reserved = Set(words(in: RulesVocabulary.reserved).joined())
+    private static let placeWords = Set(words(in: RulesVocabulary.placeWords).joined())
+    private static let articles: Set<String> = ["the", "my"]
 
     init(context: QuestionContext) {
         add(RulesVocabulary.filler, .filler)
@@ -101,26 +104,40 @@ struct RulesQuestionParser {
         var index = 0
         while index < words.count {
             let sizes = stride(from: min(longest, words.count - index), to: 0, by: -1)
-            guard let size = sizes.first(where: { phrases[Array(words[index..<index + $0])] != nil }),
-                  let meaning = phrases[Array(words[index..<index + size])] else { return nil }
+            let before = words[..<index]
+            guard let size = sizes.first(where: { meaning(of: words[index..<index + $0], after: before) != nil }),
+                  let meaning = meaning(of: words[index..<index + size], after: before) else { return nil }
             found.append(meaning)
             index += size
         }
         return found
     }
 
-    private mutating func add(_ list: String, _ meaning: Meaning) {
-        for phrase in list.split(separator: "|") {
-            let words = TextNormalizer.words(String(phrase))
-            if !words.isEmpty { phrases[words] = meaning }
-        }
+    /// A shop counts only after a place word, as in "at Carrefour". Anywhere else it may be a word of the
+    /// question that a shop happens to be called.
+    private func meaning(of words: ArraySlice<String>, after before: ArraySlice<String>) -> Meaning? {
+        guard let meaning = phrases[Array(words)] else { return nil }
+        guard case .merchant = meaning else { return meaning }
+        let previous = before.last { !Self.articles.contains($0) }
+        return previous.map(Self.placeWords.contains) == true ? meaning : nil
     }
 
-    /// A shop or account name is untrusted. It counts only if it has a word the rules do not know, so it
-    /// can never change a question that they can already read.
+    private static func words(in list: String) -> [[String]] {
+        list.split(separator: "|").map { TextNormalizer.words(String($0)) }.filter { !$0.isEmpty }
+    }
+
+    private mutating func add(_ list: String, _ meaning: Meaning) {
+        for words in Self.words(in: list) { phrases[words] = meaning }
+    }
+
+    /// A shop or account name is untrusted. It counts only if it has a word that is not in the vocabulary, not
+    /// a number and not reserved, so it cannot change a question the rules read or stand for a word they refuse.
     private mutating func addName(_ name: String, _ meaning: Meaning, besides vocabulary: Set<String>) {
         let words = TextNormalizer.words(name)
-        guard words.contains(where: { !vocabulary.contains($0) }), phrases[words] == nil else { return }
+        let isName = words.contains { word in
+            !vocabulary.contains(word) && !Self.reserved.contains(word) && !word.allSatisfy(\.isNumber)
+        }
+        guard isName, phrases[words] == nil else { return }
         phrases[words] = meaning
     }
 }

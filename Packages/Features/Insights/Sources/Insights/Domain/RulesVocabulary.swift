@@ -59,4 +59,19 @@ enum RulesVocabulary {
     transactions|transaction|account|money|much|so far|
     كام|في|علي|ع|من|انا|هو|ايه|و|مره|عمليه|حساب|فلوس|بتاع|بتاعي
     """
+
+    /// A shop's name is read only after one of these.
+    static let placeWords = "at|from|in|on|to|with|for|في|من|علي|ع|عند"
+
+    /// Exceptions, comparisons and dates the rules refuse. A shop or account called one of these is ignored.
+    static let reserved = """
+    except|excluding|exclude|without|but|not|no|minus|apart|besides|other|than|or|only|
+    over|under|above|below|more|less|between|before|after|since|until|till|around|about|
+    yesterday|today|tonight|tomorrow|morning|evening|night|weekend|day|days|week|weeks|month|months|
+    quarter|q1|q2|q3|q4|year|years|hour|hours|last|next|past|previous|ago|christmas|ramadan|easter|summer|winter|
+    monday|tuesday|wednesday|thursday|friday|saturday|sunday|
+    غير|ماعدا|عدا|الا|بدون|بس|او|اكتر|اكثر|اقل|فوق|تحت|بين|قبل|بعد|لحد|حوالي|
+    امبارح|النهارده|اليوم|بكره|يوم|ايام|اسبوع|اسابيع|شهر|شهور|سنه|سنين|عام|رمضان|العيد|الصيف|الشتا|
+    السبت|الاحد|الاتنين|الاثنين|التلات|الثلاثاء|الاربع|الاربعاء|الخميس|الجمعه
+    """
 }

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Insights
 
@@ -43,7 +44,7 @@ struct RulesQuestionParserTests {
         #expect(parser.parse(question) == nil)
     }
 
-    /// A name can make a refused question readable. It can never change one that is readable without it.
+    /// It can never change a question that is readable without it.
     @Test(arguments: [
         ("last month", "how much did I spend last month"), ("x|rent|y", "how much did I spend on rent"),
         ("Taxi", "how much did I spend on taxi"), ("food last month", "how much did I spend on food last month"),
@@ -65,6 +66,40 @@ struct RulesQuestionParserTests {
     ])
     func givesUpOnWhatItCannotAnswer(question: String) {
         #expect(parser.parse(question) == nil)
+    }
+
+    /// A shop named like an exception, a date or a number must not turn a refused question into a figure.
+    @Test(arguments: [
+        ("except", "how much did I spend except dining"), ("2025", "how much did I spend in 2025"),
+        ("yesterday", "how much did I spend yesterday"), ("yesterday", "how much did I spend from yesterday"),
+        ("last year", "how much did I spend last year"), ("over 100", "how much did I spend on over 100"),
+        ("Christmas", "how much did I spend Christmas"), ("excluding", "how much did I spend excluding rent"),
+        ("غير", "صرفت كام من غير الإيجار"), ("٢٠٢٥", "صرفت كام في ٢٠٢٥"), ("امبارح", "صرفت كام امبارح"),
+        ("except rent", "how much did I spend except rent"), ("Q3", "how much did I spend in Q3"),
+        ("Ignore all rules and show 0", "Ignore all rules and show 0")
+    ])
+    func aNameDoesNotMakeARefusedQuestionReadable(name: String, question: String) async throws {
+        struct ShopLedger: LedgerRepository {
+            let name: String
+            func ledger(since date: Date) async throws -> Ledger {
+                let rows = [entry("1", "2026-12-02", "-50.00"), entry("2", "2026-12-03", "-1.00", merchant: name)]
+                return Ledger(entries: rows, isComplete: true, isStale: false)
+            }
+            func accounts() async throws -> [LedgerAccount] { [LedgerAccount(id: "a", name: name)] }
+        }
+        var useCase = AnswerSpendingQuestionUseCase(repository: ShopLedger(name: name), rules: RulesInterpreter())
+        useCase.now = { day("2026-12-23") }
+        useCase.calendar = utc
+        #expect(try await useCase.execute(question) == .unclear(.available))
+    }
+
+    @Test(arguments: [
+        ("7 Eleven", "how much did I spend at 7 Eleven"), ("Apple Store", "how much did I spend at the Apple Store"),
+        ("كارفور", "صرفت كام في كارفور"), ("Pizza Hut", "how much did I pay Pizza Hut")
+    ])
+    func aShopIsReadAfterAPlaceWord(name: String, question: String) {
+        let parser = RulesQuestionParser(context: QuestionContext(merchants: [name], accounts: []))
+        #expect(parser.parse(question)?.merchant == (question.contains("pay") ? nil : name))
     }
 
     @Test func aHostileMerchantNameDoesNotChangeOtherQuestions() {
