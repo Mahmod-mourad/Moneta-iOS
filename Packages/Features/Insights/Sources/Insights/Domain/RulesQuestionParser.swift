@@ -21,7 +21,9 @@ struct RulesQuestionParser {
     private var names: [[String]: [Meaning]] = [:]
     private static let reserved = Set(words(in: RulesVocabulary.reserved).joined())
     private static let placeWords = Set(words(in: RulesVocabulary.placeWords).joined())
-    private static let articles: Set<String> = ["the", "my"]
+    private static let articles: Set<String> = [
+        "the", "my", "der", "die", "das", "dem", "den", "meinem", "meinen", "meiner"
+    ]
 
     init(context: QuestionContext) {
         add(RulesVocabulary.filler, .filler)
@@ -101,7 +103,7 @@ struct RulesQuestionParser {
         /// False when the question is one that cannot be answered.
         mutating func take(_ meaning: Meaning) -> Bool {
             switch meaning {
-            case let .categories(names): categories += names
+            case let .categories(names): categories += names.filter { !categories.contains($0) }
             case let .period(period): periods.append(period)
             case let .aggregate(aggregate): aggregates.append(aggregate)
             // Two shops or two accounts is a comparison, which this cannot do.

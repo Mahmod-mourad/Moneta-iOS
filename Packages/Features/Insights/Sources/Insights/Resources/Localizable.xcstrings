@@ -15,6 +15,12 @@
             "state": "translated",
             "value": "اسأل Moneta"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Moneta fragen"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "سؤالك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Frage"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state": "translated",
             "value": "اسأل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fragen"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "صرفت كام على الأكل الشهر اللي فات؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wie viel habe ich letzten Monat für Essen ausgegeben?"
           }
         }
       }
@@ -83,6 +107,12 @@
             "state": "translated",
             "value": "دفعت كام إيجار الشهر ده؟"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wie viel Miete habe ich diesen Monat gezahlt?"
+          }
         }
       }
     },
@@ -99,6 +129,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "إيه أكبر عملية تسوق السنة دي؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Was war meine größte Zahlung für Shopping dieses Jahr?"
           }
         }
       }
@@ -117,6 +153,12 @@
             "state": "translated",
             "value": "تعذر تحميل المعاملات. حاول مرة أخرى."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Umsätze konnten nicht geladen werden. Versuche es noch einmal."
+          }
         }
       }
     },
@@ -133,6 +175,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "لم أفهم السؤال. جرّب أحد الأمثلة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ich habe die Frage nicht verstanden. Probiere eines der Beispiele."
           }
         }
       }
@@ -151,6 +199,12 @@
             "state": "translated",
             "value": "تعذر تحميل كل المعاملات القديمة، لذلك لا يوجد إجمالي."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nicht alle älteren Umsätze konnten geladen werden, deshalb gibt es keine Summe."
+          }
         }
       }
     },
@@ -167,6 +221,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "بناءً على المعاملات المحفوظة. تعذر الوصول إلى الخادم."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beruht auf gespeicherten Umsätzen. Der Server war nicht erreichbar."
           }
         }
       }
@@ -185,6 +245,12 @@
             "state": "translated",
             "value": "لا توجد معاملات مطابقة."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keine passenden Umsätze."
+          }
         }
       }
     },
@@ -201,6 +267,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "فهمت:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verstanden habe ich:"
           }
         }
       }
@@ -219,6 +291,12 @@
             "state": "translated",
             "value": "كل المصروفات"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle Ausgaben"
+          }
         }
       }
     },
@@ -235,6 +313,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "كل الحسابات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle Konten"
           }
         }
       }
@@ -253,6 +337,12 @@
             "state": "translated",
             "value": "الإجمالي"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Summe"
+          }
         }
       }
     },
@@ -269,6 +359,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "عدد المعاملات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Anzahl der Umsätze"
           }
         }
       }
@@ -287,6 +383,12 @@
             "state": "translated",
             "value": "المتوسط"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Durchschnitt"
+          }
         }
       }
     },
@@ -303,6 +405,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "الأكبر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Größter Betrag"
           }
         }
       }
@@ -321,6 +429,12 @@
             "state": "translated",
             "value": "بقالة"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lebensmittel"
+          }
         }
       }
     },
@@ -337,6 +451,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "مطاعم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Restaurants"
           }
         }
       }
@@ -355,6 +475,12 @@
             "state": "translated",
             "value": "مواصلات"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verkehr"
+          }
         }
       }
     },
@@ -371,6 +497,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تسوق"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Shopping"
           }
         }
       }
@@ -389,6 +521,12 @@
             "state": "translated",
             "value": "اشتراكات"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abos"
+          }
         }
       }
     },
@@ -405,6 +543,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "صحة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gesundheit"
           }
         }
       }
@@ -423,6 +567,12 @@
             "state": "translated",
             "value": "ترفيه"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Unterhaltung"
+          }
         }
       }
     },
@@ -439,6 +589,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "مرافق"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nebenkosten"
           }
         }
       }
@@ -457,6 +613,12 @@
             "state": "translated",
             "value": "سفر"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reisen"
+          }
         }
       }
     },
@@ -473,6 +635,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "دخل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Einkommen"
           }
         }
       }
@@ -491,6 +659,12 @@
             "state": "translated",
             "value": "إيجار"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Miete"
+          }
         }
       }
     },
@@ -507,6 +681,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحويل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisung"
           }
         }
       }
@@ -525,6 +705,12 @@
             "state": "translated",
             "value": "الذكاء الاصطناعي هو من فهم سؤالك. راجع ما فهمه."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Frage wurde von einer KI gelesen. Prüfe, was verstanden wurde."
+          }
         }
       }
     },
@@ -541,6 +727,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "هذا الجهاز لا يشغّل نموذج Apple المحلي، لذلك تعمل صيغ أسئلة محددة فقط."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Auf diesem Gerät läuft Apples Modell nicht. Deshalb gehen nur feste Frageformen."
           }
         }
       }
@@ -559,6 +751,12 @@
             "state": "translated",
             "value": "Apple Intelligence مغلق من الإعدادات، لذلك تعمل صيغ أسئلة محددة فقط."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple Intelligence ist in den Einstellungen ausgeschaltet. Deshalb gehen nur feste Frageformen."
+          }
         }
       }
     },
@@ -575,6 +773,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "النموذج المحلي غير جاهز بعد. حاول لاحقًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Modell auf dem Gerät ist noch nicht bereit. Versuche es später noch einmal."
           }
         }
       }
@@ -593,6 +797,12 @@
             "state": "translated",
             "value": "النموذج المحلي لا يدعم هذه اللغة، لذلك تعمل صيغ أسئلة محددة فقط."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Modell auf dem Gerät unterstützt diese Sprache nicht. Deshalb gehen nur feste Frageformen."
+          }
         }
       }
     },
@@ -609,6 +819,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "فئة مقترحة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vorgeschlagene Kategorie"
           }
         }
       }
@@ -627,6 +843,12 @@
             "state": "translated",
             "value": "درجة الثقة: عالية"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sicherheit: hoch"
+          }
         }
       }
     },
@@ -643,6 +865,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "درجة الثقة: متوسطة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sicherheit: mittel"
           }
         }
       }
@@ -661,6 +889,12 @@
             "state": "translated",
             "value": "من الذكاء الاصطناعي، راجعها"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Von einer KI, bitte prüfen"
+          }
         }
       }
     },
@@ -677,6 +911,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "استخدم هذه الفئة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kategorie übernehmen"
           }
         }
       }
@@ -695,6 +935,12 @@
             "state": "translated",
             "value": "لا، شكرًا"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nein danke"
+          }
         }
       }
     },
@@ -711,6 +957,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذر الحفظ. حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das konnte nicht gespeichert werden. Versuche es noch einmal."
           }
         }
       }
@@ -729,6 +981,12 @@
             "state": "translated",
             "value": "الشهر الماضي"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Letzter Monat"
+          }
         }
       }
     },
@@ -745,6 +1003,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "المصروف"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ausgegeben"
           }
         }
       }
@@ -763,6 +1027,12 @@
             "state": "translated",
             "value": "الشهر الأسبق"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Monat davor"
+          }
         }
       }
     },
@@ -779,6 +1049,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "صرفت أكثر من الشهر الأسبق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du hast mehr ausgegeben als im Monat davor."
           }
         }
       }
@@ -797,6 +1073,12 @@
             "state": "translated",
             "value": "صرفت أقل من الشهر الأسبق."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du hast weniger ausgegeben als im Monat davor."
+          }
         }
       }
     },
@@ -813,6 +1095,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "صرفت مثل الشهر الأسبق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du hast gleich viel ausgegeben wie im Monat davor."
           }
         }
       }
@@ -831,6 +1119,12 @@
             "state": "translated",
             "value": "لا يوجد شهر أسبق للمقارنة."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es gibt keinen früheren Monat zum Vergleich."
+          }
         }
       }
     },
@@ -847,6 +1141,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "جارٍ البحث في معاملاتك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Umsätze werden durchsucht"
           }
         }
       }
@@ -865,6 +1165,12 @@
             "state": "translated",
             "value": "تم تغيير الفئة إلى"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kategorie geändert in"
+          }
         }
       }
     },
@@ -881,6 +1187,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "الميزات الذكية"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Intelligente Funktionen"
           }
         }
       }
@@ -899,6 +1211,12 @@
             "state": "translated",
             "value": "استخدام نموذج Apple المحلي"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apples Modell auf dem Gerät nutzen"
+          }
         }
       }
     },
@@ -915,6 +1233,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "يساعد في فهم الأسئلة بالإنجليزية واقتراح الفئات. يعمل على هذا الجهاز، ولا تُرسل أسئلتك إلى أي مكان. عند إيقافه تُستخدم قواعد ثابتة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hilft, Fragen auf Englisch zu lesen, und schlägt Kategorien vor. Es läuft auf diesem Gerät, und deine Fragen werden nirgendwohin gesendet. Wenn es aus ist, gelten feste Regeln."
           }
         }
       }
@@ -933,6 +1257,12 @@
             "state": "translated",
             "value": "النموذج المحلي مغلق من إعدادات Moneta، لذلك تعمل صيغ أسئلة محددة فقط."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Modell auf dem Gerät ist in den Einstellungen von Moneta ausgeschaltet. Deshalb gehen nur feste Frageformen."
+          }
         }
       }
     },
@@ -950,6 +1280,12 @@
             "state": "translated",
             "value": "استغرق النموذج المحلي وقتًا طويلًا. حاول مرة أخرى أو استخدم أحد الأمثلة."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Modell auf dem Gerät hat zu lange gebraucht. Versuche es noch einmal oder nimm eines der Beispiele."
+          }
         }
       }
     },
@@ -966,6 +1302,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تم تجاهل الاقتراح"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vorschlag verworfen"
           }
         }
       }

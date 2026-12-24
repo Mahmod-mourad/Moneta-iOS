@@ -5,12 +5,13 @@ enum AppLanguage: String, CaseIterable, Sendable {
     case system
     case english = "en"
     case arabic = "ar"
+    case german = "de"
 
     /// The locale the app should use for text, numbers and dates.
     var locale: Locale {
         switch self {
         case .system: .autoupdatingCurrent
-        case .english, .arabic: Locale(identifier: rawValue)
+        case .english, .arabic, .german: Locale(identifier: rawValue)
         }
     }
 

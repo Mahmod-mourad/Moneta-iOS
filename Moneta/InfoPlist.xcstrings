@@ -16,6 +16,12 @@
             "state": "translated",
             "value": "يستخدم Moneta خاصية Face ID لفتح التطبيق وتأكيد التحويلات."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Moneta nutzt Face ID, um die App zu entsperren und Überweisungen zu bestätigen."
+          }
         }
       }
     }

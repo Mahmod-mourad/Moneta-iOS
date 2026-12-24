@@ -48,7 +48,7 @@ struct InsightsStringsTests {
     }
 
     /// A missing translation would read its key out loud.
-    @Test(arguments: ["en", "ar"])
+    @Test(arguments: ["en", "ar", "de"])
     func everyStateIsAnnouncedInWords(language: String) {
         let states: [AskViewModel.State] = [
             .loading, .failed, .done(.incomplete), .done(.unclear(.turnedOff)), .done(.unclear(.notReady)),

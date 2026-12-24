@@ -16,6 +16,12 @@
             "state": "translated",
             "value": "الرئيسية"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Start"
+          }
         }
       }
     },
@@ -32,6 +38,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "المعاملات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Umsätze"
           }
         }
       }
@@ -50,6 +62,12 @@
             "state": "translated",
             "value": "تحويل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisen"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "الإعدادات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Einstellungen"
           }
         }
       }
@@ -84,6 +108,12 @@
             "state": "translated",
             "value": "بيانات تجريبية وليست حقيقية"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beispieldaten, nicht echt"
+          }
         }
       }
     },
@@ -100,6 +130,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "عرض حالة التحميل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ladezustand zeigen"
           }
         }
       }
@@ -118,6 +154,12 @@
             "state": "translated",
             "value": "عرض حالة الخطأ"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fehlerzustand zeigen"
+          }
         }
       }
     },
@@ -134,6 +176,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا توجد معاملات بعد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch keine Umsätze"
           }
         }
       }
@@ -152,6 +200,12 @@
             "state": "translated",
             "value": "ستظهر معاملاتك هنا."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Umsätze erscheinen hier."
+          }
         }
       }
     },
@@ -168,6 +222,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "إضافة معاملة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Umsatz hinzufügen"
           }
         }
       }
@@ -186,6 +246,12 @@
             "state": "translated",
             "value": "مثال للتحميل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beispiel wird geladen"
+          }
         }
       }
     },
@@ -203,6 +269,12 @@
             "state": "translated",
             "value": "حدث خطأ ما"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Etwas ist schiefgelaufen"
+          }
         }
       }
     },
@@ -219,6 +291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحقق من اتصالك وحاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prüfe deine Verbindung und versuche es noch einmal."
           }
         }
       }

@@ -61,6 +61,7 @@ private struct LanguageRow: View {
         case .system: Text("settings.language.system", bundle: .module)
         case .english: Text(verbatim: "English")
         case .arabic: Text(verbatim: "العربية")
+        case .german: Text(verbatim: "Deutsch")
         }
     }
 }

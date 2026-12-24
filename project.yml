@@ -69,7 +69,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen:
           UIColorName: LaunchBackground
-        CFBundleLocalizations: [en, ar]
+        CFBundleLocalizations: [en, ar, de]
         # Asked for by the app lock. The Arabic text is in Moneta/InfoPlist.xcstrings.
         NSFaceIDUsageDescription: Moneta uses Face ID to unlock the app and to confirm transfers.
         # The bank's server, set per configuration below.
