@@ -50,6 +50,13 @@ struct DeleteAccountUseCaseTests {
         let (result, _) = try await run(.init(clear: .failure(FakeStorageFailure())), lock: lock)
         #expect(result == .deleted)
     }
+
+    /// The next person must not get the lock of the last one.
+    @Test func theLockIsTurnedOffEvenWhenTheSessionCannotBeCleared() async throws {
+        let lock = FakeAppLockRepository(enabled: true)
+        _ = try await run(.init(clear: .failure(FakeStorageFailure())), lock: lock)
+        #expect(!lock.enabled)
+    }
 }
 
 struct RemoteDeleteAccountTests {

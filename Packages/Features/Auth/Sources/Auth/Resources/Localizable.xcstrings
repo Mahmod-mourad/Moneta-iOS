@@ -951,19 +951,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deletes your account and everything the bank and this phone keep about you."
+            "value": "Deletes your account, and your data at the bank and on this phone. Only app settings such as the language stay."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يحذف حسابك وكل ما يحتفظ به البنك وهذا الهاتف عنك."
+            "value": "يحذف حسابك وبياناتك لدى البنك وعلى هذا الهاتف. تبقى إعدادات التطبيق فقط، مثل اللغة."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Löscht dein Konto und alles, was die Bank und dieses Telefon über dich speichern."
+            "value": "Löscht dein Konto und deine Daten bei der Bank und auf diesem Telefon. Nur App-Einstellungen wie die Sprache bleiben."
           }
         }
       }

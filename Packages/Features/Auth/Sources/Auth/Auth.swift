@@ -123,8 +123,8 @@ public final class AuthModule {
         _ delete: DeleteAccountUseCase, session: SessionViewModel, login: LoginViewModel, observer: LogoutObserver
     ) -> DeleteAccountViewModel {
         DeleteAccountViewModel(delete: delete) { confirmed in
-            // Not confirmed means the session had ended, and the sign-in screen already says that.
-            if confirmed { session.loggedOut() }
+            // Not confirmed means the session had ended, and the sign-in screen says that.
+            if confirmed { session.loggedOut() } else { session.expired() }
             login.reset()
             observer.handler?()
         }

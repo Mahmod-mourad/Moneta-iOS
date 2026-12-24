@@ -21,11 +21,16 @@ struct DeleteAccountView: View {
             Text("auth.delete.message", bundle: .module)
                 .font(DSFont.body)
                 .foregroundStyle(DSColor.textSecondary)
-            Button { isOpen = true } label: { Text("auth.delete.open", bundle: .module) }
+            Button {
+                // The view may have gone away with the sheet open, for example when the app locked.
+                viewModel.reset()
+                isOpen = true
+            } label: { Text("auth.delete.open", bundle: .module) }
                 .buttonStyle(.ds(.secondary))
                 .accessibilityIdentifier("privacy.delete.open")
         }
         .dsSheet(isPresented: $isOpen, onDismiss: viewModel.reset) { DeleteAccountSheet(viewModel: viewModel) }
+        .onDisappear { viewModel.reset() }
     }
 }
 

@@ -34,11 +34,13 @@ struct DeleteAccountUseCase {
 
     /// The tokens are worthless by now. A Keychain that cannot remove them must not read as "not deleted".
     private func clearDevice() async {
-        do {
-            try await repository.clearSession()
-            try lock.setEnabled(false)
-        } catch {
-            AppLogger.make(category: "auth").error("The Keychain could not be cleared after an account was deleted")
+        let logger = AppLogger.make(category: "auth")
+        do { try await repository.clearSession() } catch {
+            logger.error("The session could not be cleared after an account was deleted")
+        }
+        // On its own, so that the next person never gets the lock of the last one.
+        do { try lock.setEnabled(false) } catch {
+            logger.error("The app lock could not be turned off after an account was deleted")
         }
     }
 }

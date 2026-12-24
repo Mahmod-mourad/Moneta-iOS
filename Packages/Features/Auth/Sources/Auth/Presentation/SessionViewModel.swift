@@ -33,9 +33,14 @@ final class SessionViewModel {
         let expirations = observeExpiry.execute()
         await restore()
         for await _ in expirations {
-            state = state.applying(.expired)
-            refreshFailure = nil
+            expired()
         }
+    }
+
+    /// The server does not know the session any more.
+    func expired() {
+        state = state.applying(.expired)
+        refreshFailure = nil
     }
 
     func restore() async {
