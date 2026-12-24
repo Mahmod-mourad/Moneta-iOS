@@ -1,0 +1,63 @@
+import Core
+import Foundation
+
+/// Reads `1,234.50`, `1.234,50` and `1234.5`. Text must be normalized first.
+enum AmountReader {
+    struct Amount: Equatable {
+        let value: Decimal
+        /// With cents written out. "3" may be a number of things, "3.00" is money.
+        let hasDecimals: Bool
+        /// False for `1.234`, which is one thousand in one country and one and a bit in another.
+        let isCertain: Bool
+    }
+
+    static func amounts(in text: String) -> [Amount] {
+        DigitText.tokens(in: text).compactMap { token in
+            // The whole token, so that no part of a date, a time or a telephone number is taken for money.
+            let money = /\d{1,3}(?:[.,']\d{3})+(?:[.,]\d{1,2})?|\d{1,7}(?:[.,]\d{1,2})?/
+            return token.wholeMatch(of: money) == nil ? nil : amount(token)
+        }
+    }
+
+    private static func amount(_ text: String) -> Amount? {
+        let parts = text.split(whereSeparator: { ".,'".contains($0) }).map(String.init)
+        guard let last = parts.last else { return nil }
+        // Money has two decimals or none, so three digits after a mark are thousands.
+        let hasDecimals = parts.count > 1 && last.count < 3
+        let whole = (hasDecimals ? parts.dropLast() : parts[...]).joined()
+        let plain = hasDecimals ? "\(whole).\(last)" : whole
+        guard let value = Decimal(string: plain, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
+        return Amount(value: value, hasDecimals: hasDecimals, isCertain: hasDecimals || parts.count != 2)
+    }
+}
+
+enum CurrencyReader {
+    private static let marks: [(Currency, [String])] = [
+        (.egp, ["egp", "e£", "l.e", "ج.م", "جنيه"]), (.aed, ["aed", "dhs", "dh", "د.إ", "درهم"]),
+        (.sar, ["sar", "s.r", "sr", "ر.س", "ريال", "﷼"]), (.eur, ["eur", "€"]), (.usd, ["usd", "us$", "$"])
+    ]
+
+    /// The currencies that a line names.
+    static func currencies(in text: String) -> [Currency] {
+        let text = text.lowercased()
+        return marks.compactMap { currency, words in
+            let isNamed = words.contains { has($0, in: text) }
+            // "LE" is also a French word, so it counts only next to a number.
+            let isPounds = currency == .egp && text.contains(/\d\s*le\b|\ble\s*\d/)
+            return isNamed || isPounds ? currency : nil
+        }
+    }
+
+    /// Letters must stand alone, so that "sr" is not found in "israel".
+    private static func has(_ mark: String, in text: String) -> Bool {
+        guard mark.unicodeScalars.contains(where: CharacterSet.letters.contains) else { return text.contains(mark) }
+        var rest = text[...]
+        while let range = rest.range(of: mark) {
+            let before = range.lowerBound > text.startIndex ? text[text.index(before: range.lowerBound)] : " "
+            let after = range.upperBound < text.endIndex ? text[range.upperBound] : " "
+            if !before.isLetter, !after.isLetter { return true }
+            rest = text[range.upperBound...]
+        }
+        return false
+    }
+}
