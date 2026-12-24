@@ -31,6 +31,13 @@ final class InsightsAppearanceUITests: XCTestCase {
         visit(app, "ar")
     }
 
+    func testGerman() {
+        let app = launch()
+        app.tabBars.buttons.element(boundBy: 3).tap()
+        app.buttons["Deutsch"].tap()
+        visit(app, "de")
+    }
+
     func testLargestText() {
         visit(launch(extra: large), "large")
     }

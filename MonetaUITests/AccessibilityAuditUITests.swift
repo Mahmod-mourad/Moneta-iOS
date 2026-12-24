@@ -1,7 +1,7 @@
 import XCTest
 
-/// Runs Apple's accessibility audit on every main screen, in English, in Arabic and with the
-/// largest text size. The audit checks contrast, hit areas, clipped text, missing labels and
+/// Runs Apple's accessibility audit on every main screen, in English, Arabic and German, and in English and
+/// German with the largest text size. The audit checks contrast, hit areas, clipped text, missing labels and
 /// Dynamic Type. A failure lists the element. A few findings are suppressed because they come from
 /// the system and not from our views; each rule is listed in `isSystemArtifact` with its reason,
 /// and every suppressed finding is still printed as `AUDIT-SUPPRESSED|...` so it can be reviewed.
@@ -125,7 +125,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         // The result moves from "being processed" to "completed" on its own. Audit it after that
         // change and its animation, because contrast measured mid-transition is noise.
         let completed = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Transfer completed' OR label CONTAINS 'تم التحويل'"))
+            .matching(NSPredicate(format: "label CONTAINS 'Transfer completed' OR label CONTAINS 'تم التحويل' "
+                + "OR label CONTAINS 'Überweisung abgeschlossen'"))
             .firstMatch
         XCTAssertTrue(completed.waitForExistence(timeout: 25), "The transfer never completed")
         sleep(2)
@@ -149,5 +150,22 @@ final class AccessibilityAuditUITests: XCTestCase {
         open(.settings, in: app)
         app.buttons["العربية"].tap()
         auditEveryScreen(app, "Arabic")
+    }
+
+    func testEveryScreenInGerman() {
+        let app = launch(largestText: false)
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "No tab bar")
+        open(.settings, in: app)
+        app.buttons["Deutsch"].tap()
+        auditEveryScreen(app, "German")
+    }
+
+    /// The hardest case for the layout: the longest words at the largest size.
+    func testEveryScreenInGermanWithTheLargestText() {
+        let app = launch(largestText: true)
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "No tab bar")
+        open(.settings, in: app)
+        app.buttons["Deutsch"].tap()
+        auditEveryScreen(app, "German, largest text")
     }
 }
