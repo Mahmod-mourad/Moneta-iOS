@@ -10,9 +10,10 @@ struct RulesVocabulary {
     let aggregates: [(SpendingAggregate, String)]
     /// Words that ask about money going out.
     let spending: String
-    /// "Paid" and "spent": words for spending that has happened.
+    /// "Paid" and "spent": words for spending that has happened, not for a kind of cost.
     let paid: String
-    /// "I have", which asks what is there and not what was paid, unless a word from `paid` or for income is there too.
+    /// "I have", "money" and "account", which ask what is there and not what was paid, unless a word from `paid` or
+    /// for income is there too. "How much money have I for expenses" is a balance or a budget.
     let having: String
     /// Questions about a balance, a budget, a debt or a city, made of words that are harmless one by one.
     let unsupported: String
@@ -43,6 +44,7 @@ struct RulesVocabulary {
             "Transfer": "transfers|transfer|تحويلات|تحويل"
         ],
         food: "food|اكل",
+        // "may" alone is a verb as well: "How much may the rent cost" is not about the month.
         periods: [
             (.thisMonth, "this month|الشهر ده|هذا الشهر|الشهر الحالي"),
             (.lastMonth, "last month|الشهر اللي فات|الشهر الماضي|الشهر السابق"),
@@ -50,7 +52,7 @@ struct RulesVocabulary {
             (.lastDays(7), "last week|last 7 days|اخر اسبوع|اخر 7 ايام"),
             (.lastDays(30), "last 30 days|اخر 30 يوم"),
             (.month(1), "january|يناير"), (.month(2), "february|فبراير"), (.month(3), "march|مارس"),
-            (.month(4), "april|ابريل"), (.month(5), "may|مايو"), (.month(6), "june|يونيو"),
+            (.month(4), "april|ابريل"), (.month(5), "in may|for may|في may|مايو"), (.month(6), "june|يونيو"),
             (.month(7), "july|يوليو"), (.month(8), "august|اغسطس"), (.month(9), "september|سبتمبر"),
             (.month(10), "october|اكتوبر"), (.month(11), "november|نوفمبر"), (.month(12), "december|ديسمبر")
         ],
@@ -61,13 +63,14 @@ struct RulesVocabulary {
             (.largest, "largest|biggest|most expensive|اكبر|اغلي")
         ],
         spending: """
-        spend|spent|spending|cost|costs|pay|paid|expenses|purchases|purchase|payments|payment|
-        صرفت|دفعت|كلفتني|كلفني|مصاريف|مصروف|صرف
+        spend|spending|cost|costs|pay|expenses|purchases|purchase|payments|payment|مصاريف|مصروف|صرف
         """,
-        // Only needed where "have" has a meaning of its own.
-        paid: "",
-        having: "",
-        unsupported: "do i have|have to|have i to|may i|to spend|to pay",
+        paid: "spent|paid|i spend|i pay|cost me|صرفت|دفعت|كلفتني|كلفني",
+        having: "have|money|account|فلوس|حساب",
+        unsupported: """
+        do i have|have to|have i to|to spend|to pay|
+        is for spending|is for expenses|is for payments|is for payment|is for purchases|is for purchase
+        """,
         topics: """
         flat|house|apartment|landlord|cafe|cafes|lunch|dinner|takeaway|train|trains|fuel|petrol|
         getting around|getting around town|medicine|medicines|dentist|film|films|concert|concerts|games|
@@ -75,9 +78,9 @@ struct RulesVocabulary {
         trip|trips|holiday|holidays|hotel|hotels
         """,
         filler: """
-        how much|    i|did|do|have|has|my|me|the|a|an|on|in|at|for|of|to|from|with|what|was|is|are|and|times|
-        transactions|transaction|account|money|much|so far|
-        كام|في|علي|ع|من|انا|هو|ايه|و|مره|عمليه|حساب|فلوس|بتاع|بتاعي
+        how much|    i|did|do|has|my|me|the|a|an|on|in|at|for|of|to|from|with|what|was|is|are|and|times|
+        transactions|transaction|much|so far|
+        كام|في|علي|ع|من|انا|هو|ايه|و|مره|عمليه|بتاع|بتاعي
         """,
         placeWords: "at|from|in|on|to|with|for|في|من|علي|ع|عند",
         articles: "the|my"

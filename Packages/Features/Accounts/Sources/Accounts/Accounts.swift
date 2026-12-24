@@ -22,7 +22,7 @@ public struct AccountSummary: Sendable {
 /// Every account, with what is known about the list itself.
 public struct AccountsList: Sendable {
     public let accounts: [AccountSummary]
-    /// False when the server sent an account this app cannot read. Its transactions are missing too.
+    /// False when the server sent an account this app cannot read or save. Its transactions are missing too.
     public let isComplete: Bool
     /// True when the server could not be asked and these are the saved ones.
     public let isStale: Bool
@@ -71,6 +71,16 @@ public final class AccountsModule {
                 try await repository.refresh().accounts
             }
             return accounts.map(AccountSummary.init)
+        }
+    }
+
+    /// Whether `makeDirectory` gives every account. False when one could not be read or saved, so that a total
+    /// over their transactions would be too small.
+    public func makeCompleteness() -> @Sendable () async throws -> Bool {
+        let repository = repository
+        return {
+            if let saved = await repository.cached() { return saved.isComplete }
+            return try await repository.refresh().isComplete
         }
     }
 

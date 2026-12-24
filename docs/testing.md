@@ -35,14 +35,14 @@ The two tools count lines in slightly different ways, so do not compare a small 
 | NetworkingBridge | 100.0% | 100.0% | 4 |
 | Observability | 92.2% | 92.2% | 15 |
 | Auth | 45.2% | 75.2% | 202 |
-| Accounts | 51.4% | 97.0% | 29 (28 when the coverage was measured) |
+| Accounts | 51.4% | 97.0% | 30 (28 when the coverage was measured) |
 | Transactions | 42.8% | 97.6% | 68 |
 | Transfers | 51.6% | 98.2% | 93 |
 | Settings | 16.4% | 100.0% | 9 |
-| Insights | 47.7% | 87.5% | 80 (78 when the coverage was measured) |
+| Insights | 47.7% | 87.5% | 83 (78 when the coverage was measured) |
 | Privacy | 57.5% | 95.0% | 18 |
 
-Together 733. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+Together 737. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`). The rest passed.
 
 Not measured: the `Moneta` app target (composition root, 37 unit tests) and the UI test run.

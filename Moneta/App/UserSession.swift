@@ -42,7 +42,7 @@ struct UserSession {
         }
         self.transactions = transactions
         let insights = Self.makeInsights(
-            directory: directory, transactions: transactions, defaults: defaults, counts: counts
+            accounts: accounts, transactions: transactions, defaults: defaults, counts: counts
         )
         self.insights = insights
         let balances = accounts.makeBalances()
@@ -63,10 +63,11 @@ struct UserSession {
 
     /// Insights asks the app, so it depends on neither Accounts nor Transactions.
     private static func makeInsights(
-        directory: @escaping @Sendable () async throws -> [AccountSummary], transactions: TransactionsModule,
-        defaults: UserDefaults, counts: SessionCounts
+        accounts: AccountsModule, transactions: TransactionsModule, defaults: UserDefaults, counts: SessionCounts
     ) -> InsightsModule {
-        InsightsModule(
+        let directory = accounts.makeDirectory()
+        let hasEveryAccount = accounts.makeCompleteness()
+        return InsightsModule(
             history: { date in
                 let history = try await transactions.history(since: date)
                 let rows = history.rows.map {
@@ -75,7 +76,11 @@ struct UserSession {
                         merchant: $0.merchant, category: $0.category, amount: $0.amount
                     )
                 }
-                return InsightsHistory(transactions: rows, isComplete: history.isComplete, isStale: history.isStale)
+                // Without one of the accounts, a total would be too small and look right.
+                let isEveryAccountHere = try await hasEveryAccount()
+                return InsightsHistory(
+                    transactions: rows, isComplete: history.isComplete && isEveryAccountHere, isStale: history.isStale
+                )
             },
             accounts: { try await directory().map { InsightsAccount(id: $0.id, name: $0.name) } },
             defaults: defaults,

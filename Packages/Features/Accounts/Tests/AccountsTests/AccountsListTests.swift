@@ -55,8 +55,24 @@ struct AccountsListTests {
         {"id":"big","name":"Big","type":"current","currency":"EUR","balance":"99999999999999999999.00"}
         ]}
         """)
-        let list = try await module().list()
+        let module = module()
+        let list = try await module.list()
         #expect(list.accounts.map(\.id) == ["a", "big"])
         #expect(!list.isComplete)
+        #expect(try await module.makeCompleteness()() == false)
+
+        // Offline the account is gone from the list, so this is the only sign of it.
+        server.fail(.notConnectedToInternet)
+        let saved = try await module.list()
+        #expect(saved.accounts.map(\.id) == ["a"])
+        #expect(!saved.isComplete)
+    }
+
+    @Test func aListThatWasSavedInFullIsComplete() async throws {
+        let module = module()
+        #expect(try await module.makeCompleteness()())
+        server.fail(.notConnectedToInternet)
+        #expect(try await module.makeCompleteness()())
+        #expect(try await module.list().isComplete)
     }
 }

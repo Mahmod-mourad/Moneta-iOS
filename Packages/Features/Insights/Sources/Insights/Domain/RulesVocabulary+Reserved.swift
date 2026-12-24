@@ -7,7 +7,7 @@ extension RulesVocabulary {
     except|excluding|exclude|without|but|not|no|minus|apart|besides|other|than|or|only|
     over|under|above|below|more|less|between|before|after|since|until|till|around|about|
     yesterday|today|tonight|tomorrow|morning|evening|night|weekend|day|days|week|weeks|month|months|
-    quarter|q1|q2|q3|q4|year|years|hour|hours|last|next|past|previous|ago|christmas|ramadan|easter|summer|winter|
+    may|quarter|q1|q2|q3|q4|year|years|hour|hours|last|next|past|previous|ago|christmas|ramadan|easter|summer|winter|
     monday|tuesday|wednesday|thursday|friday|saturday|sunday|
     غير|ماعدا|عدا|الا|بدون|بس|او|اكتر|اكثر|اقل|فوق|تحت|بين|قبل|بعد|لحد|حوالي|
     امبارح|النهارده|اليوم|بكره|يوم|ايام|اسبوع|اسابيع|شهر|شهور|سنه|سنين|عام|رمضان|العيد|الصيف|الشتا|

@@ -110,7 +110,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 
 ## Tests
 
-733 package tests (4 of them are measurements that only run by hand), 37 app unit tests, UI tests in English, Arabic and German, and 107 tests in the mock API (not published). Measured coverage of the logic layers (domain, service, data) is 75% to 100% in the feature packages and in the networking packages. `Core` is 70% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 49%, because it is mostly views. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
+737 package tests (4 of them are measurements that only run by hand), 37 app unit tests, UI tests in English, Arabic and German, and 107 tests in the mock API (not published). Measured coverage of the logic layers (domain, service, data) is 75% to 100% in the feature packages and in the networking packages. `Core` is 70% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 49%, because it is mostly views. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
 
 ## Known limitations
 

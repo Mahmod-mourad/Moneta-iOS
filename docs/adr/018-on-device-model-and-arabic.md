@@ -124,3 +124,14 @@ word for paying or earning, because "Wie viele Abos habe ich?" asks what there i
 The module check then found budget questions that were answered with past spending: "How much may I spend on food?" was read as the
 month of May, and "Wie viel Geld habe ich für Ausgaben" as spending. "may I", "have I to", "to spend" and "to pay" are refused
 now, and with "habe ich" only a word for something already paid or earned counts.
+
+## Sixth update, 2026-12-24: balance words need a payment
+
+That list of phrases was too narrow: "How much may the rent cost" and "How much money is in my account for spending" were still
+answered. Two rules replace most of it. "May" is a month only after "in", "for" or "في". And "have", "money", "account", the name
+of an account and their Arabic and German counterparts ask what is there, so the question also needs a word for something paid,
+such as "spent" or "صرفت". "Expenses" is not such a word.
+
+The cost is that some fair questions are refused, such as "Wie viele Ausgaben habe ich im Mai" or "my payments from my account".
+Refusing is the safe side. The rules are tested on examples and are no proof: another wording may still be misread, which is why
+the answer always shows how the question was read.

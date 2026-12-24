@@ -67,14 +67,19 @@ actor AccountStore {
         )
     }
 
-    /// The server's list replaces the saved one, so a closed account disappears.
+    /// The server's list replaces the saved one, so a closed account disappears. An account whose balance does not
+    /// fit is left out, and the saved list says that it is not complete.
     func replace(with snapshot: AccountsSnapshot) throws {
         try removeEverything()
+        var isComplete = snapshot.isComplete
         for (position, account) in snapshot.accounts.enumerated() {
-            guard let minor = account.balance.minorUnits else { continue }
+            guard let minor = account.balance.minorUnits else {
+                isComplete = false
+                continue
+            }
             modelContext.insert(AccountRecord(account: account, balanceMinor: minor, position: position))
         }
-        modelContext.insert(AccountsSyncRecord(updatedAt: snapshot.updatedAt, isComplete: snapshot.isComplete))
+        modelContext.insert(AccountsSyncRecord(updatedAt: snapshot.updatedAt, isComplete: isComplete))
         try modelContext.save()
     }
 

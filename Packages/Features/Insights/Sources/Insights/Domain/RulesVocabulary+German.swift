@@ -34,15 +34,18 @@ extension RulesVocabulary {
         ],
         spending: "kosten|ausgaben|zahlung|zahlungen",
         paid: "ausgegeben|bezahlt|gezahlt|gekostet",
-        having: "habe|hab|haben|hat",
-        unsupported: "in essen|in der essen|bei essen|aus essen|von essen",
+        having: "habe|hab|haben|hat|geld|konto",
+        unsupported: """
+        in essen|in der essen|bei essen|aus essen|von essen|
+        ist für ausgaben|ist für kosten|ist für zahlungen|ist für zahlung|ist für die zahlung
+        """,
         topics: """
         wohnung|mittagessen|abendessen|zug|benzin|tanken|medikamente|zahnarzt|film|filme|konzert|konzerte|spiele|
         wasser|urlaub|cafe|cafes|hotel|hotels|internet|gas|streaming
         """,
         filler: """
         wie viel|wieviel|was|ich|mein|meine|meinen|meinem|meiner|der|die|das|den|dem|ein|eine|einen|war|waren|
-        ist|sind|und|für|in|bei|beim|im|am|von|vom|aus|mit|auf|geld|konto|transaktionen|bisher
+        ist|sind|und|für|in|bei|beim|im|am|von|vom|aus|mit|auf|transaktionen|bisher
         """,
         placeWords: "für|in|bei|beim|im|am|von|vom|aus|mit|auf",
         articles: "der|die|das|dem|den|meinem|meinen|meiner"

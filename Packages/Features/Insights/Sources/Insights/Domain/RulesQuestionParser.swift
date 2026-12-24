@@ -76,6 +76,7 @@ struct RulesQuestionParser {
                 return merchants.count == 1
             case let .account(name):
                 accounts.append(name)
+                asksWhatIsThere = true
                 return accounts.count == 1
             case .topic: topics += 1
             case let .spending(isPaid): (asksForSpending, asksWhatWasPaid) = (true, asksWhatWasPaid || isPaid)
