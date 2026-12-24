@@ -52,12 +52,13 @@ struct CachedTransactionsRepository: TransactionsRepository, CategorySaving {
         return await cached()
     }
 
-    func backfill() async throws -> Bool {
+    func backfill() async throws -> FeedReach {
         let store = try await openStore()
         for window in try await store.windows() where !window.reachedEnd {
             try await appendOlderPage(to: window, in: store, limit: TransactionsEndpoints.largestPage)
         }
-        return try await store.windows().contains { !$0.reachedEnd }
+        let windows = try await store.windows()
+        return FeedReach(hasMore: windows.contains { !$0.reachedEnd }, oldest: Feed.horizon(windows))
     }
 
     /// Answers with the first page of each account. Where one account has more, the merged list is

@@ -103,7 +103,7 @@ struct CachedTransactionsRepositoryTests {
         let repository = repository()
         _ = try await repository.refresh(accountIDs: ["a"])
         var updates: [FeedSnapshot] = []
-        let useCase = LoadHistoryUseCase(repository: repository, pagesPerUpdate: 2)
+        let useCase = LoadHistoryUseCase(repository: repository, pagesBeforeFirstUpdate: 2)
         for try await snapshot in useCase.execute() { updates.append(snapshot) }
         #expect(updates.last?.rows.count == 10)
         #expect(updates.last?.hasMore == false)

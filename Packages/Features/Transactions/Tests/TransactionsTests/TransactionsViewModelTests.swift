@@ -39,10 +39,10 @@ private final class ScriptedRepository: TransactionsRepository {
         return FeedSnapshot(rows: [row("new", at: 2), row("old", at: 1)], hasMore: false)
     }
 
-    func backfill() async throws -> Bool {
+    func backfill() async throws -> FeedReach {
         state.withLock { $0.backfillCalls += 1 }
         if let failure = state.withLock({ $0.failure }) { throw failure }
-        return false
+        return FeedReach(hasMore: false, oldest: nil)
     }
 
     func search(_ text: String, accountIDs: [String]) async throws -> SearchResult {

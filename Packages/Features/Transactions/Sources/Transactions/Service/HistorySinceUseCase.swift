@@ -28,17 +28,29 @@ struct HistorySinceUseCase: Sendable {
         }
         var pages = 0
         while !reaches(date, snapshot), !isStale, pages < mostPages {
-            try Task.checkCancellation()
-            do {
-                _ = try await repository.backfill()
-            } catch {
-                try Task.checkCancellation()
-                break
-            }
+            let isDone = try await loadPages(back: date, &pages)
             snapshot = await repository.cached()
-            pages += 1
+            if isDone { break }
         }
         return HistorySince(rows: snapshot.rows, isComplete: isComplete(date, snapshot), isStale: isStale)
+    }
+
+    /// Pages back past the date without reading the saved list, which gets longer with every page.
+    /// Returns true when there is no point in trying again.
+    private func loadPages(back date: Date, _ pages: inout Int) async throws -> Bool {
+        while pages < mostPages {
+            try Task.checkCancellation()
+            do {
+                pages += 1
+                let reach = try await repository.backfill()
+                if !reach.hasMore { return true }
+                if let oldest = reach.oldest, oldest < date { return false }
+            } catch {
+                try Task.checkCancellation()
+                return true
+            }
+        }
+        return true
     }
 
     private func isComplete(_ date: Date, _ snapshot: FeedSnapshot) -> Bool {

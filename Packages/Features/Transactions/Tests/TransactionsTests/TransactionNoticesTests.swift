@@ -57,6 +57,6 @@ private struct IdleRepository: TransactionsRepository {
     func cached() async -> FeedSnapshot { FeedSnapshot(rows: [], hasMore: false) }
     func refresh(accountIDs: [String]) async throws -> FeedSnapshot { throw AppError.offline }
     func loadMore() async throws -> FeedSnapshot { throw AppError.offline }
-    func backfill() async throws -> Bool { throw AppError.offline }
+    func backfill() async throws -> FeedReach { throw AppError.offline }
     func search(_ text: String, accountIDs: [String]) async throws -> SearchResult { throw AppError.offline }
 }
