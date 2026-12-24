@@ -75,7 +75,7 @@ public final class TransactionsModule {
         if let row = list.transaction(id) {
             TransactionDetailView(
                 transaction: row, accountName: list.accountName(row.accountID),
-                syncStatus: list.syncStatus,
+                syncStatus: list.syncStatus, endedSyncs: list.endedSyncs,
                 viewModel: AnnotationViewModel(
                     transactionID: id,
                     edit: EditAnnotationUseCase(repository: repository.annotations),

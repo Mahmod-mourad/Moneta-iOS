@@ -75,7 +75,6 @@ final class SyncUITests: XCTestCase {
         writeNote(app, note: "Coffee with Sam", tag: nil)
         sleep(5)
         XCUIDevice.shared.press(.home)
-        // Back within half a second, the app may not notice that it was away, and then it does not sync.
         sleep(2)
         app.activate()
         for _ in 0..<4 { app.swipeDown() }

@@ -27,6 +27,8 @@ final class TransactionsViewModel {
     private(set) var settledQuery: String? = ""
     private(set) var accounts: [FeedAccount] = []
     private(set) var syncStatus = SyncStatus()
+    /// Goes up when a run ends. A fast run starts and ends between two frames, and then the status looks unchanged.
+    private(set) var endedSyncs = 0
 
     private let loadFeed: LoadTransactionsUseCase
     private let loadMore: LoadMoreTransactionsUseCase
@@ -228,7 +230,9 @@ extension TransactionsViewModel {
             syncStatus = status
             let counts = (status.pending, status.needsAttention) != (before.pending, before.needsAttention)
             // A finished run may have brought in changes from elsewhere.
-            if counts || (before.phase == .syncing && status.phase == .idle) { await annotateAgain() }
+            let hasEnded = before.phase == .syncing && status.phase != .syncing
+            if counts || hasEnded { await annotateAgain() }
+            if hasEnded { endedSyncs += 1 }
         }
     }
 }

@@ -16,7 +16,7 @@ private struct Offline: ConnectivityMonitoring {
 
 @MainActor
 struct TransactionNoticesTests {
-    private func viewModel(network: [Bool] = [], status: SyncStatus = SyncStatus()) -> TransactionsViewModel {
+    private func viewModel(network: [Bool] = [], statuses: [SyncStatus] = []) -> TransactionsViewModel {
         let repository = IdleRepository()
         let accounts: AccountsProvider = { [] }
         return TransactionsViewModel(
@@ -25,19 +25,24 @@ struct TransactionNoticesTests {
             searchRows: SearchTransactionsUseCase(repository: repository, accounts: accounts),
             loadHistory: LoadHistoryUseCase(repository: repository),
             annotateRows: AnnotateRowsUseCase(repository: FakeAnnotations()),
-            syncStatuses: { [status] in AsyncStream { $0.yield(status); $0.finish() } },
+            syncStatuses: { [statuses] in
+                AsyncStream { continuation in
+                    statuses.forEach { continuation.yield($0) }
+                    continuation.finish()
+                }
+            },
             connectivity: Offline(values: network)
         )
     }
 
     @Test func unsentEditsAndDecisionsAreSaid() async {
-        let viewModel = viewModel(status: SyncStatus(phase: .waiting(.offline), pending: 2, needsAttention: 1))
+        let viewModel = viewModel(statuses: [SyncStatus(phase: .waiting(.offline), pending: 2, needsAttention: 1)])
         await viewModel.watchSync()
         #expect(viewModel.notices == [.needsAttention(1, first: nil), .unsent(2, isSending: false)])
     }
 
     @Test func aFailedReadIsSaidWhenNothingIsUnsent() async {
-        let viewModel = viewModel(status: SyncStatus(phase: .waiting(.serverUnavailable)))
+        let viewModel = viewModel(statuses: [SyncStatus(phase: .waiting(.serverUnavailable))])
         await viewModel.watchSync()
         #expect(viewModel.notices == [.notesNotUpdated])
     }
@@ -46,6 +51,17 @@ struct TransactionNoticesTests {
         let notices: [TransactionNotice] = [.offline, .needsAttention(1, first: "x")]
         let content = CollectionContent([], groupedByDay: false, notices: notices, footer: nil, calendar: .current)
         #expect(content.sections.flatMap(\.ids).map(content.transactionToOpen) == [nil, "x"])
+    }
+
+    /// The status is the same before and after, so a screen that only compares it would keep showing an old conflict.
+    @Test(arguments: [SyncStatus.Phase.idle, .waiting(.offline)])
+    func everyRunThatEndsIsNoticed(phase: SyncStatus.Phase) async {
+        let around = SyncStatus(phase: phase, needsAttention: 1)
+        let running = SyncStatus(phase: .syncing, needsAttention: 1)
+        let viewModel = viewModel(statuses: [around, running, around, running, around])
+        await viewModel.watchSync()
+        #expect(viewModel.syncStatus == around)
+        #expect(viewModel.endedSyncs == 2)
     }
 
     @Test func nothingToSayWhenAllIsWell() {

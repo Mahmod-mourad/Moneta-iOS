@@ -6,6 +6,7 @@ struct TransactionDetailView<Accessory: View>: View {
     let transaction: Transaction
     let accountName: String?
     let syncStatus: SyncStatus
+    let endedSyncs: Int
     @State var viewModel: AnnotationViewModel
     /// Scrolls with the details, so that large text can never push its buttons off the screen.
     @ViewBuilder let accessory: Accessory
@@ -40,7 +41,9 @@ struct TransactionDetailView<Accessory: View>: View {
             }
         }
         // Also after every sync: the other version of a conflict can change while this row looks the same.
-        .task(id: ProblemRequest(transaction: transaction, status: syncStatus)) { await viewModel.load() }
+        .task(id: ProblemRequest(transaction: transaction, status: syncStatus, endedSyncs: endedSyncs)) {
+            await viewModel.load()
+        }
     }
 
     private func line(_ label: LocalizedStringKey, _ value: Text) -> some View {
@@ -57,4 +60,5 @@ struct TransactionDetailView<Accessory: View>: View {
 private struct ProblemRequest: Equatable {
     let transaction: Transaction
     let status: SyncStatus
+    let endedSyncs: Int
 }
