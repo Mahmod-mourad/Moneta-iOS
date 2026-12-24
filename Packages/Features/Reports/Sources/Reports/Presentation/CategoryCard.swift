@@ -78,7 +78,7 @@ struct CategoryChart: View {
         }
         .chartYAxis {
             // Beside the bars. By itself the PDF puts the names on top of them.
-            AxisMarks(preset: .aligned, position: .leading) { value in
+            AxisMarks(preset: .extended, position: .leading) { value in
                 AxisValueLabel {
                     if let name = value.as(String.self) {
                         Text(verbatim: name).font(DSFont.caption).foregroundStyle(labels)

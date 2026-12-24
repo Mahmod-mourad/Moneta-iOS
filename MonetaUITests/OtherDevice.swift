@@ -5,6 +5,8 @@ import XCTest
 struct OtherDevice {
     struct Row: Decodable { let id, merchant, bookedAt: String }
     struct Written: Decodable { let transactionId, note: String; let tags: [String]; let version: Int }
+    private struct Payment: Decodable { let bookedAt, category, amount, currency: String }
+    private struct Page: Decodable { let items: [Payment]; let nextCursor: String? }
     private struct Items<Item: Decodable>: Decodable { let items: [Item] }
     private struct Account: Decodable { let id: String }
     private struct Session: Decodable { let accessToken: String }
@@ -24,6 +26,35 @@ struct OtherDevice {
             rows += try await decode(Items<Row>.self, send("GET", "accounts/\(account.id)/transactions")).items
         }
         return try XCTUnwrap(rows.max { $0.bookedAt < $1.bookedAt })
+    }
+
+    /// Every payment of last month in one currency, added up without the app's code.
+    func spendingLastMonth(currency: String) async throws -> Decimal {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let thisMonth = try XCTUnwrap(calendar.dateInterval(of: .month, for: .now)?.start)
+        let last = try XCTUnwrap(calendar.date(byAdding: .month, value: -1, to: thisMonth))
+        let format = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+        var total = Decimal.zero
+        for account in try await decode(Items<Account>.self, send("GET", "accounts")).items {
+            for row in try await payments(account.id) where row.currency == currency {
+                let (date, amount) = (try format.parse(row.bookedAt), try XCTUnwrap(Decimal(string: row.amount)))
+                guard date >= last, date < thisMonth, amount < 0, row.category != "Transfer" else { continue }
+                total -= amount
+            }
+        }
+        return total
+    }
+
+    private func payments(_ account: String) async throws -> [Payment] {
+        var (rows, cursor): ([Payment], String?) = ([], nil)
+        repeat {
+            let next = cursor.map { [URLQueryItem(name: "cursor", value: $0)] } ?? []
+            let page = try await decode(Page.self, send("GET", "accounts/\(account)/transactions", query: next))
+            rows += page.items
+            cursor = page.nextCursor
+        } while cursor != nil
+        return rows
     }
 
     func annotation(_ id: String) async throws -> Written? {
@@ -52,9 +83,10 @@ struct OtherDevice {
     }
 
     private func send(
-        _ method: String, _ path: String, _ json: String? = nil, version: Int? = nil
+        _ method: String, _ path: String, _ json: String? = nil, version: Int? = nil,
+        query: [URLQueryItem] = []
     ) async throws -> Data {
-        var request = URLRequest(url: server.appending(path: path))
+        var request = URLRequest(url: server.appending(path: path).appending(queryItems: query))
         request.httpMethod = method
         if !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "authorization") }
         if let version { request.setValue("\"\(version)\"", forHTTPHeaderField: "if-match") }

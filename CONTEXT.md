@@ -72,6 +72,17 @@ A notification about one budget, one level and one month. Given once, and taken 
 **Quiet hours**
 The part of the day in which no alert is shown. One that comes up then waits for the end.
 
+## Reports
+
+**Period**
+A week, month, quarter or year of the calendar. One that is going on ends today and is compared with the same days of the one before.
+
+**Left over**
+Income plus refunds minus spending. Transfers count in none of them.
+
+**Refund**
+Money that comes back in a category other than Income and Transfer. It is a line of its own.
+
 ## Sign-in and security
 
 **Session**

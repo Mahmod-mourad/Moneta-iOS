@@ -116,6 +116,18 @@ The network is not in these numbers. With a real one, 50 pages of waiting would 
 The rest is the system: UIKit, SwiftUI and the accessibility calls that a UI test causes, which a person's use would
 not. Nothing else stood out as worth changing. This was recorded after the change above, not before it.
 
+### Working out a report (module 8)
+
+`LoadReportTests` with `TEST_RUNNER_REPORT_PERF=1`: all totals, months, days and shops of one period from made-up rows over two years, median of
+20 runs, iPhone 18 Pro simulator, Debug build, 2026-12-24. It runs in an actor, away from the main thread, and is kept until the data changes.
+
+| Rows | Month | Year |
+|---|---|---|
+| 10,000 | 6.6 ms | 33.6 ms |
+| 50,000 | 30.8 ms | 148 ms |
+
+Reading the rows from the store or the bank is not in these numbers.
+
 ## What was not done
 
 - No Allocations trace. `xctrace record --attach` cannot find a simulator process. Recording all processes works, and is
