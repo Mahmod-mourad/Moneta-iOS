@@ -213,3 +213,27 @@ The first two rows are the simulator's Home Screen, the app and Apple's Shortcut
 | Lock Screen: left of the fullest budget | More than a day old | Balances hidden |
 |---|---|---|
 | ![Ring](screenshots/09-draw-ring.png) | ![Old](screenshots/09-draw-ring-old.png) | ![Hidden](screenshots/09-draw-ring-hidden.png) |
+
+## Receipts (after v1.0.0)
+
+The receipts are pictures that `scripts/make-sample-receipts.swift` draws. The recognition is real.
+
+| No receipts yet | Scan or choose | What was read, and where | Every value can be changed |
+|---|---|---|---|
+| ![Empty](screenshots/10-empty.png) | ![Choose](screenshots/10-choose.png) | ![Review](screenshots/10-review.png) | ![Review, further down](screenshots/10-review-2.png) |
+
+| Transactions that fit | From a transaction with another amount | Full screen | The list |
+|---|---|---|---|
+| ![Matches](screenshots/10-match.png) | ![Other amount](screenshots/10-from-transaction.png) | ![Zoom](screenshots/10-zoom.png) | ![List](screenshots/10-list.png) |
+
+| A kept receipt | Under its transaction | From another phone, without its picture |
+|---|---|---|
+| ![Receipt](screenshots/10-receipt.png) | ![Transaction](screenshots/10-transaction.png) | ![No picture](screenshots/10-elsewhere.png) |
+
+| Not a picture | Not a receipt | A wrong total | The camera is not allowed |
+|---|---|---|---|
+| ![Unreadable](screenshots/10-unreadable.png) | ![Not a receipt](screenshots/10-not-a-receipt.png) | ![Wrong total](screenshots/10-wrong-total.png) | ![Denied](screenshots/10-camera-denied.png) |
+
+| Arabic | German | Dark mode | Largest text |
+|---|---|---|---|
+| ![Arabic](screenshots/10-ar.png) | ![German](screenshots/10-de.png) | ![Dark mode](screenshots/10-dark.png) | ![Largest text](screenshots/10-large.png) |

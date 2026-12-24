@@ -143,6 +143,10 @@ in English and partly in Arabic, and fails if any label has a currency sign besi
 `WidgetUITests` puts both widgets on the real Home Screen of the simulator, hides the balances and looks again. `ShortcutsUITests` runs the
 three shortcuts in Apple's Shortcuts app. Both leave the app and change the simulator, so they are skipped unless `TEST_RUNNER_WIDGETS=1` is
 set, and the app has to be uninstalled first. `WidgetPictureTests` draws the widgets in three languages and at the largest text size.
+`ReceiptsUITests` (13 tests) hands a drawn receipt to the real recognition and checks what is kept, in three languages, in dark mode and with
+the largest text, with Apple's accessibility audit. `MockAPIReceiptTests` needs the real mock (`TEST_RUNNER_MOCK_API=1`): a receipt is synced, and
+the server has no picture. `MemoryTests` measures the memory while large pictures are made smaller and only runs with
+`TEST_RUNNER_RECEIPT_MEMORY=1`.
 `ObservabilityUITests` (two tests: flags turn features off, and a transfer leaves only a count) is run by name, not by a lane.
 `InsightsStatesUITests` shows every message of the Insights screens with a stand-in model that only debug builds have.
 
