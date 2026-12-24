@@ -27,7 +27,11 @@ final class AskUITests: XCTestCase {
     private func openAsk(_ app: XCUIApplication) {
         let entry = app.buttons["insights.entry"]
         XCTAssertTrue(entry.waitForExistence(timeout: 15), "No way to Ask on Home")
-        if !entry.isHittable { app.swipeUp() }
+        if !entry.isHittable {
+            app.swipeUp()
+            // A tap on a list that is still moving only stops it.
+            Thread.sleep(forTimeInterval: 1)
+        }
         entry.tap()
     }
 
