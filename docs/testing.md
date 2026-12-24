@@ -41,11 +41,11 @@ changes with it.
 | Transfers | 51.1% | 98.4% | 93 |
 | Settings | 16.4% | 100.0% | 9 |
 | Insights | 47.7% | 87.4% | 83 |
-| Budgets | 42.9% | 91.0% | 89 |
+| Budgets | 44.1% | 90.4% | 97 |
 | Privacy | 53.2% | 96.9% | 19 |
 | Reports | 38.6% | 95.6% | 53 |
 
-The packages that modules 7 and 8 changed were measured again after their last fixes. Together 942. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+The packages that modules 7 and 8 changed were measured again after their last fixes. Together 950. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
 Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`). The rest passed.
 
@@ -122,7 +122,7 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 942 tests on 2026-12-24, some of the packages in a second run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
+The last full run of every package is the table under "Coverage, measured": 950 tests on 2026-12-24, some of the packages in a second run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
 Insights is at 87.4% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
@@ -130,9 +130,10 @@ Arabic, German and with the largest text; the audit runs on the first conflict s
 `BudgetsUITests` (eleven tests: create, edit, remove, links, refused, alert choices, three languages, dark mode, largest text; five of them run
 Apple's accessibility audit) and `BudgetProblemsUITests` (a transaction that cannot be read, saved numbers, never loaded) use the stand-in
 bank. `MockAPIBudgetTests` needs the real mock on port 3000 and `TEST_RUNNER_MOCK_API=1`: a payment passes the limit, the notification
-comes, the app is closed, and a tap opens the budget. `AlertHistoryTests` plays 300 made-up months of 25 random amounts, some with missing
-transactions, and checks after each step that nothing is told twice and nothing false stays. Settings, quiet hours and closing have
-tests of their own.
+comes, the app is closed, and opening the notification opens the budget. The test uses the Open button behind a swipe, because a tap that a
+test makes in that list does nothing in the simulator. `AlertHistoryTests` plays 300 made-up months of 25 random amounts, some with missing
+transactions, and checks after each step that nothing is told twice and nothing false stays. Closing has tests of its own, and
+`WaitingAlertTests` changes the settings and the budgets while an alert waits, with a connection, with saved rows and without either.
 `ReportsUITests` (9 tests: periods, currencies, choosing in a chart, sharing, a missing transaction, sideways, three languages, dark mode and
 largest text, with Apple's accessibility audit) use the stand-in bank. `MockAPIReportTests` needs the real mock and adds up one month by itself.
 `SampleReportTests` writes the PDFs in `docs/samples` when `TEST_RUNNER_REPORT_SAMPLES` names a folder.
