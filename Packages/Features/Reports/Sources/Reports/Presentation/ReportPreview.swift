@@ -50,6 +50,8 @@ struct ReportPreview: View {
                             .accessibilityIdentifier("reports.share.csv")
                     }
                     .padding(DSSpacing.md)
+                    // Larger buttons would leave no room for the report. Holding one shows its text large.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
                 .background(DSColor.background)
                 .navigationTitle(text("reports.export.title"))
@@ -68,6 +70,7 @@ struct ReportPreview: View {
         ShareLink(item: file) {
             Label { Text(verbatim: text(key)) } icon: { Image(systemName: icon) }
         }
+        .accessibilityShowsLargeContentViewer()
     }
 }
 

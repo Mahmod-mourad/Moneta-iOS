@@ -237,7 +237,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المصروفات أقل بنسبة %1$@ من الفترة السابقة (%2$@)."
+            "value": "المصروفات أقل بنسبة %1$@ من مصروفات الفترة السابقة (%2$@)."
           }
         },
         "de": {
@@ -260,7 +260,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المصروفات أقل بنسبة %1$@ من الأيام نفسها في الفترة السابقة (%2$@)."
+            "value": "المصروفات أقل بنسبة %1$@ من مصروفات الأيام نفسها في الفترة السابقة (%2$@)."
           }
         },
         "de": {
@@ -283,7 +283,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المصروفات أعلى بنسبة %1$@ من الفترة السابقة (%2$@)."
+            "value": "المصروفات أعلى بنسبة %1$@ من مصروفات الفترة السابقة (%2$@)."
           }
         },
         "de": {
@@ -306,7 +306,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المصروفات أعلى بنسبة %1$@ من الأيام نفسها في الفترة السابقة (%2$@)."
+            "value": "المصروفات أعلى بنسبة %1$@ من مصروفات الأيام نفسها في الفترة السابقة (%2$@)."
           }
         },
         "de": {
@@ -352,7 +352,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المصروفات مقاربة للفترة السابقة (%@)."
+            "value": "المصروفات مقاربة لمصروفات الفترة السابقة (%@)."
           }
         },
         "de": {
@@ -375,7 +375,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المصروفات مقاربة للأيام نفسها من الفترة السابقة (%@)."
+            "value": "المصروفات مقاربة لمصروفات الأيام نفسها في الفترة السابقة (%@)."
           }
         },
         "de": {
@@ -519,7 +519,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Prüfe deine Verbindung und versuche es erneut."
+            "value": "Prüfe deine Verbindung und versuche es noch einmal."
           }
         },
         "en": {
@@ -588,7 +588,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Der Bericht konnte nicht erstellt werden. Versuche es erneut."
+            "value": "Der Bericht konnte nicht erstellt werden. Versuche es noch einmal."
           }
         },
         "en": {
@@ -628,19 +628,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مشاركة الجدول (CSV)"
+            "value": "مشاركة CSV"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Tabelle teilen (CSV)"
+            "value": "CSV teilen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share the table (CSV)"
+            "value": "Share CSV"
           }
         }
       }
@@ -1203,7 +1203,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أكثر المتاجر إنفاقًا"
+            "value": "المتاجر التي أنفقت فيها أكثر"
           }
         },
         "de": {
@@ -1249,13 +1249,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذر الاتصال بالبنك. هذه هي المعاملات المحفوظة."
+            "value": "تعذر الوصول إلى البنك. هذه هي المعاملات المحفوظة."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Die Bank ist nicht erreichbar. Das sind die gespeicherten Umsätze."
+            "value": "Deine Bank war nicht erreichbar. Das sind die gespeicherten Umsätze."
           }
         },
         "en": {

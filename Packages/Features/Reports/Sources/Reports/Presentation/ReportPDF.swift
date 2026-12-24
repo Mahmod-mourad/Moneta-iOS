@@ -62,7 +62,8 @@ enum ReportPDF {
                 .init(text: text.shortDay(payment.bookedAt), from: 0, to: 0.15),
                 .init(text: payment.merchant, from: 0.15, to: 0.5),
                 .init(text: text.category(payment.category), from: 0.5, to: 0.7),
-                .init(text: payment.amount.formatted(locale: text.locale), from: 0.7, to: 1, isAtEnd: true)
+                // Without a minus, as all other spending here.
+                .init(text: payment.amount.negated.formatted(locale: text.locale), from: 0.7, to: 1, isAtEnd: true)
             ], font: body)
         }
     }
@@ -87,7 +88,7 @@ enum ReportPDF {
     private static func chart(_ report: Report, _ page: PDFPage, _ text: ReportText) {
         let isRightToLeft = text.locale.language.characterDirection == .rightToLeft
         // More would not fit on a page. The table has them all.
-        let view = CategoryChart(slices: Array(report.categories.prefix(15)), text: text)
+        let view = CategoryChart(slices: Array(report.categories.prefix(15)), text: text, isPrinted: true)
             .frame(width: PDFPage.width)
             .environment(\.colorScheme, .light)
             .environment(\.locale, text.locale)

@@ -82,8 +82,16 @@ final class ReportsUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
         sleep(2)
-        app.swipeUp()
-        shot("08-landscape")
+        let window = app.windows.firstMatch.frame
+        for name in ["category", "months", "trend"] {
+            let chart = app.descendants(matching: .any)["reports.\(name).chart"].firstMatch
+            scroll(app, to: chart)
+            sleep(1)
+            XCTAssertTrue(chart.isHittable, "\(name) is not on screen")
+            XCTAssertGreaterThanOrEqual(chart.frame.minX, window.minX, name)
+            XCTAssertLessThanOrEqual(chart.frame.maxX, window.maxX, name)
+            shot("08-landscape-\(name)")
+        }
     }
 
     func testInArabic() { look("ar", language: "العربية") }

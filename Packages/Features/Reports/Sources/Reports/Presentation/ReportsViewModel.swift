@@ -76,6 +76,19 @@ final class ReportsViewModel {
         }
     }
 
+    /// What is on screen after another period was chosen. Nil while it is loading.
+    func spokenResult(_ text: ReportText) -> String? {
+        let title = text.title(of: period)
+        switch state {
+        case .loading: return nil
+        case .failed: return "\(title). \(text("reports.error.title"))"
+        case let .loaded(set):
+            guard set.isComplete else { return "\(title). \(text("reports.incomplete.title"))" }
+            guard let report else { return "\(title). \(text("reports.empty.title"))" }
+            return "\(title). \(text("reports.spending")): \(report.spending.formatted(locale: text.locale))"
+        }
+    }
+
     /// Reads the transactions again.
     func refresh() async {
         // Built again from its middle, which is in the same month in every time zone, in case the phone has travelled.

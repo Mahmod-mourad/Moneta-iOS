@@ -7,6 +7,7 @@ struct TrendCard: View {
     let report: Report
     let text: ReportText
     @State private var selected: Date?
+    @ScaledMetric(relativeTo: .caption) private var height: CGFloat = 200
 
     var body: some View {
         ReportCard(
@@ -18,6 +19,9 @@ struct TrendCard: View {
                     title: text("reports.trend.until", text.day(day.day)),
                     values: [day.total.formatted(locale: text.locale)]
                 )
+                .chartSteps { step in
+                    if let next = report.days.step(step * stride, from: day) { selected = next.day }
+                }
                 .accessibilityIdentifier("reports.trend.callout")
             }
             chart
@@ -29,14 +33,18 @@ struct TrendCard: View {
         return report.days.last { $0.day <= selected } ?? report.days.first
     }
 
+    /// VoiceOver goes through a year in about 30 steps and not in 366.
+    private var stride: Int { max(1, report.days.count / 30) }
+
     private var chart: some View {
         Chart {
-            ForEach(report.days) { day in
+            ForEach(Array(report.days.enumerated()), id: \.element.id) { index, day in
                 LineMark(
                     x: .value(text("reports.day"), day.day), y: .value(text("reports.amount"), day.total.plotted)
                 )
                 .interpolationMethod(.stepEnd)
                 .foregroundStyle(DSColor.accent)
+                .accessibilityHidden(index % stride != 0 && index != report.days.count - 1)
                 .accessibilityLabel(text.day(day.day))
                 .accessibilityValue(day.total.formatted(locale: text.locale))
             }
@@ -66,7 +74,9 @@ struct TrendCard: View {
         .chartGesture { chart in
             SpatialTapGesture().onEnded { chart.selectXValue(at: $0.location.x) }
         }
-        .frame(height: 200)
+        .frame(height: height)
+        // The words of the axes would leave no room for the line. The number is over it at full size.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityIdentifier("reports.trend.chart")
     }
 }

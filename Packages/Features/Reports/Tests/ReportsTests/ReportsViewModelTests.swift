@@ -39,6 +39,26 @@ struct ReportsViewModelTests {
         #expect(model.period.start == Fixtures.date("2026-12-01"), "The rest of this year is in the future")
     }
 
+    @Test func anotherPeriodIsSaidAloudWithItsSpending() async {
+        let text = ReportText(locale: Locale(identifier: "en"), timeZone: Fixtures.cairo.timeZone) { name, _ in name }
+        let model = model([Fixtures.entry("2026-12-02", "-5")])
+        #expect(model.spokenResult(text) == nil, "It is still loading")
+        await model.show()
+        #expect(model.spokenResult(text) == "December 2026. Spending: €5.00")
+        for _ in 0..<12 { model.step(by: -1) }
+        await model.show()
+        #expect(model.spokenResult(text) == "December 2025. Nothing in this period")
+    }
+
+    @Test func aStepInAChartStopsAtBothEnds() {
+        let items = [1, 2, 3]
+        #expect(items.step(1, from: 1) == 2)
+        #expect(items.step(5, from: 2) == 3)
+        #expect(items.step(-1, from: 1) == 1)
+        #expect(items.step(1, from: nil) == 1)
+        #expect([Int]().step(1, from: nil) == nil)
+    }
+
     @Test func theChosenCurrencyStaysWhenItCan() async {
         let model = model([
             Fixtures.entry("2026-12-02", "-5"), Fixtures.entry("2026-12-02", "-9", currency: .egp),

@@ -25,7 +25,11 @@ struct ReportsView: View {
         .task(id: scenePhase == .active) { if scenePhase == .active { await viewModel.refresh() } }
         .onChange(of: viewModel.period) {
             export.discard()
-            Task { await viewModel.show() }
+            Task {
+                await viewModel.show()
+                // The focus stays on the arrow, so VoiceOver would say nothing about what is there now.
+                if let result = viewModel.spokenResult(text) { AccessibilityNotification.Announcement(result).post() }
+            }
         }
         .dsSheet(isPresented: $export.isShown) { ReportPreview(viewModel: export, text: text) }
         .onChange(of: export.failures) {
