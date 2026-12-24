@@ -27,6 +27,8 @@ protocol ReceiptsRepository: Sendable {
 enum ReceiptProblem: Error, Equatable {
     /// Not a picture, damaged, or far too large.
     case unreadableImage
+    /// The person's folder could not be made.
+    case nowhereToKeep
 }
 
 /// Loads transactions from a date on.

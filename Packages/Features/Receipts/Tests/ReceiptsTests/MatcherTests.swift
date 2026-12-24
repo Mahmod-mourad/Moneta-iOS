@@ -21,7 +21,7 @@ struct MatcherTests {
         let details = ReceiptDetails(
             merchant: merchant,
             total: total.flatMap { Decimal(string: $0) }.map { Money(amount: $0, currency: .eur) },
-            date: date.flatMap(ReceiptFixture.date)
+            day: date.flatMap { ReceiptDay($0) }
         )
         return ReceiptMatcher.matches(for: details, in: transactions, calendar: ReceiptFixture.calendar).map(\.id)
     }
@@ -62,5 +62,29 @@ struct MatcherTests {
 
     @Test func atMostThreeAreOffered() {
         #expect(ids((0..<9).map { transaction("\($0)", "-10.66") }).count == 3)
+    }
+}
+
+struct DetailsTests {
+    /// Kept in Cairo and sent from London. The paper says the same in both.
+    @Test func theDayIsTheSameInEveryTimeZone() throws {
+        var (cairo, london) = (Calendar(identifier: .gregorian), Calendar(identifier: .gregorian))
+        cairo.timeZone = try #require(TimeZone(identifier: "Africa/Cairo"))
+        london.timeZone = try #require(TimeZone(identifier: "Europe/London"))
+        let printed = try #require(cairo.date(from: DateComponents(year: 2026, month: 12, day: 5)))
+        #expect(london.component(.day, from: printed) == 4, "The moment is another day there")
+        let day = ReceiptDay(printed, calendar: cairo)
+        #expect(day.text == "2026-12-05")
+        #expect(ReceiptDay(day.text) == day)
+        #expect(london.component(.day, from: day.date(in: london)) == 5)
+        #expect(ReceiptDay("2026-02-30") == nil && ReceiptDay("soon") == nil)
+    }
+
+    @Test func aNameFitsWhatTheServerAllows() throws {
+        let long = String(repeating: "👨‍👩‍👧‍👦", count: 80)
+        let details = try SaveReceiptUseCase.details(merchant: "Café\nNord", totalText: "", currency: .eur, day: nil)
+        #expect(details.merchant == "Café Nord")
+        let cut = try SaveReceiptUseCase.details(merchant: long, totalText: "", currency: .eur, day: nil).merchant
+        #expect(cut.utf16.count <= 80 && !cut.isEmpty && long.hasPrefix(cut))
     }
 }

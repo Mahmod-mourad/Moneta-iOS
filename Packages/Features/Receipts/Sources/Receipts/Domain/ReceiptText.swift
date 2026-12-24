@@ -103,12 +103,19 @@ enum DigitText {
             case 0x00A0, 0x202F: result.append(" ")
             case 0x2019: result.append("'")
             case 0x2212: result.append("-")
-            case 0x061C, 0x200E, 0x200F, 0x202A...0x202E, 0x2066...0x2069: continue
-            default: result.append(scalar)
+            default: if !turnsText(scalar) { result.append(scalar) }
             }
         }
         // The Arabic comma is also read in the place of the decimal mark. After a word it stays a comma.
         return String(result).replacing(/(\d)\u{060C}(\d)/) { "\($0.output.1).\($0.output.2)" }
+    }
+
+    /// Marks that make text read in another direction than it is stored in.
+    static func turnsText(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x061C, 0x200E, 0x200F, 0x202A...0x202E, 0x2066...0x2069: true
+        default: false
+        }
     }
 
     /// Runs of digits with the marks between them, such as an amount, a date or a time.

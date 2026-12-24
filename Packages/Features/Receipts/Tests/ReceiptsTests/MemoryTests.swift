@@ -18,10 +18,38 @@ struct MemoryTests {
         return result == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : 0
     }
 
+    /// The most memory that was used while `work` ran, above what was there before.
+    private static func peak(during work: @Sendable () async throws -> Void) async rethrows -> Double {
+        let start = footprint()
+        let watch = Task.detached {
+            var most = start
+            while !Task.isCancelled {
+                most = max(most, footprint())
+                try? await Task.sleep(for: .milliseconds(2))
+            }
+            return most
+        }
+        try await work()
+        watch.cancel()
+        return await watch.value - start
+    }
+
+    /// A PNG has to be unpacked line by line, and one that is all white is a small file at any size.
+    @Test(arguments: [(8064, 6048), (14000, 14000)]) func aLargePNG(width: Int, height: Int) async throws {
+        let png = try Pictures.png(width: width, height: height)
+        let peak = await Self.peak { _ = try? await ImagePreparer().prepare(png) }
+        print("RECEIPT-MEMORY|png \(width)x\(height), \(png.count / 1024) KB|\(Int(peak))")
+        let photo = try Pictures.jpeg(width: 8064, height: 6048)
+        let usual = await Self.peak { _ = try? await ImagePreparer().prepare(photo) }
+        print("RECEIPT-MEMORY|jpeg 8064x6048|\(Int(usual))")
+        // Unpacked in full, the larger one would be 748 MB.
+        #expect(peak < 200)
+    }
+
     /// Ten photos of 48 megapixels, read and kept one after the other, as a person would add them.
     @Test func tenReceiptsDoNotPileUp() async throws {
         let photo = try Pictures.jpeg(width: 8064, height: 6048)
-        let store = LocalReceiptsRepository(folder: nil)
+        let store = LocalReceiptsRepository(folder: .newFolder())
         let read = ReadReceiptUseCase(
             images: ImagePreparer(), recognizer: VisionTextRecognizer(),
             parser: ReceiptParser(calendar: ReceiptFixture.calendar), now: { Date() }

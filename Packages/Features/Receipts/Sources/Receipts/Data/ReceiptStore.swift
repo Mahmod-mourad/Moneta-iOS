@@ -13,7 +13,8 @@ final class ReceiptRecord {
     var merchant: String
     var totalMinor: Int64?
     var currency: String?
-    var date: Date?
+    /// `2026-12-05`. Not a moment, which would be another day in another time zone.
+    var day: String?
     var addedAt: Date
     var hasPicture: Bool
     /// The server does not have the last change yet, so what it says about this receipt is older.
@@ -27,7 +28,7 @@ final class ReceiptRecord {
         merchant = receipt.details.merchant
         totalMinor = receipt.details.total?.minorUnits
         currency = receipt.details.total?.currency.rawValue
-        date = receipt.details.date
+        day = receipt.details.day?.text
         addedAt = receipt.addedAt
         hasPicture = receipt.hasPicture
         self.isUnsent = isUnsent
@@ -38,7 +39,7 @@ final class ReceiptRecord {
         merchant = receipt.details.merchant
         totalMinor = receipt.details.total?.minorUnits
         currency = receipt.details.total?.currency.rawValue
-        date = receipt.details.date
+        day = receipt.details.day?.text
     }
 
     var receipt: Receipt {
@@ -47,8 +48,8 @@ final class ReceiptRecord {
         }
         return Receipt(
             id: id, transactionID: transactionID,
-            details: ReceiptDetails(merchant: merchant, total: total, date: date), addedAt: addedAt,
-            hasPicture: hasPicture
+            details: ReceiptDetails(merchant: merchant, total: total, day: day.flatMap(ReceiptDay.init)),
+            addedAt: addedAt, hasPicture: hasPicture
         )
     }
 }
@@ -67,16 +68,13 @@ enum ReceiptsMigrationPlan: SchemaMigrationPlan {
 ///
 /// This is the only copy. A store that cannot be opened is reported and never reset, unlike the caches.
 actor LocalReceiptsRepository: ReceiptsRepository {
-    private let folder: URL
-    private let isInMemory: Bool
+    private let folder: URL?
     private var context: ModelContext?
-    private var files: ReceiptFiles { ReceiptFiles(folder: folder.appending(path: "receipts")) }
+    private var files: ReceiptFiles? { folder.map { ReceiptFiles(folder: $0.appending(path: "receipts")) } }
 
-    /// - Parameter folder: The person's folder. Nil keeps the rows in memory and the pictures in a temporary folder.
-    init(folder: URL?) {
-        isInMemory = folder == nil
-        self.folder = folder ?? .temporaryDirectory.appending(path: "receipts-\(UUID().uuidString)")
-    }
+    /// - Parameter folder: The person's folder. Without one nothing can be added: a receipt that is gone at the next
+    ///   start, because it was only in memory, must not look kept.
+    init(folder: URL?) { self.folder = folder }
 
     func all() throws -> [Receipt] {
         try open().fetch(FetchDescriptor<ReceiptRecord>(
@@ -85,6 +83,7 @@ actor LocalReceiptsRepository: ReceiptsRepository {
     }
 
     func add(_ receipt: Receipt, jpeg: Data) throws {
+        guard let files else { throw ReceiptProblem.nowhereToKeep }
         let context = try open()
         try files.write(jpeg, id: receipt.id)
         context.insert(ReceiptRecord(receipt, isUnsent: true))
@@ -108,24 +107,27 @@ actor LocalReceiptsRepository: ReceiptsRepository {
     func delete(_ id: UUID) throws {
         try change(id) { $0.isRemoved = true }
         do {
-            try files.delete(id)
+            try files?.delete(id)
         } catch {
             AppLogger.make(category: "receipts").error("The picture of a deleted receipt is removed at the next start")
         }
     }
 
-    func image(_ id: UUID, pixels: Int) throws -> CGImage { try files.image(id, pixels: pixels) }
+    func image(_ id: UUID, pixels: Int) throws -> CGImage {
+        guard let files else { throw ReceiptProblem.unreadableImage }
+        return try files.image(id, pixels: pixels)
+    }
 
+    /// Also when nothing was opened yet. The files go even if the rows cannot be read.
     func erase() {
-        if let context {
-            do {
-                try context.delete(model: ReceiptRecord.self)
-                try context.save()
-            } catch {
-                AppLogger.make(category: "receipts").error("The receipts could not be erased")
-            }
+        do {
+            let context = try open()
+            try context.delete(model: ReceiptRecord.self)
+            try context.save()
+        } catch {
+            AppLogger.make(category: "receipts").error("The receipts could not be erased")
         }
-        files.deleteAll(except: [])
+        files?.deleteAll(except: [])
     }
 
     private func change(_ id: UUID, _ work: (ReceiptRecord) -> Void) throws {
@@ -135,11 +137,11 @@ actor LocalReceiptsRepository: ReceiptsRepository {
         try save(context)
     }
 
-    fileprivate func record(_ id: UUID) throws -> ReceiptRecord? {
+    func record(_ id: UUID) throws -> ReceiptRecord? {
         try open().fetch(FetchDescriptor<ReceiptRecord>(predicate: #Predicate { $0.id == id })).first
     }
 
-    fileprivate func save(_ context: ModelContext) throws {
+    func save(_ context: ModelContext) throws {
         do {
             try context.save()
         } catch {
@@ -148,54 +150,17 @@ actor LocalReceiptsRepository: ReceiptsRepository {
         }
     }
 
-    fileprivate func open() throws -> ModelContext {
+    func open() throws -> ModelContext {
         if let context { return context }
-        let configuration = isInMemory
-            ? ModelConfiguration(isStoredInMemoryOnly: true)
-            : ModelConfiguration(url: folder.appending(path: "receipts.store"))
+        let configuration = folder.map { ModelConfiguration(url: $0.appending(path: "receipts.store")) }
+            ?? ModelConfiguration(isStoredInMemoryOnly: true)
         let new = ModelContext(try ModelContainer(
             for: Schema(versionedSchema: ReceiptsSchemaV1.self), migrationPlan: ReceiptsMigrationPlan.self,
             configurations: configuration
         ))
         let kept = try new.fetch(FetchDescriptor<ReceiptRecord>(predicate: #Predicate { !$0.isRemoved }))
-        files.deleteAll(except: Set(kept.map(\.id)))
+        files?.deleteAll(except: Set(kept.map(\.id)))
         context = new
         return new
-    }
-}
-
-/// What the sync needs.
-extension LocalReceiptsRepository {
-    /// Takes over the server's list. A receipt with a change that was not sent stays as it is, and one whose picture is
-    /// on this phone is never removed because of the server: the picture is the only copy.
-    ///
-    /// - Parameter ids: Everything the server has, also what this version of the app cannot read.
-    func merge(_ receipts: [Receipt], ids: Set<UUID>) throws {
-        let context = try open()
-        let records = try context.fetch(FetchDescriptor<ReceiptRecord>())
-        for record in records where !record.isUnsent && !record.isRemoved && !record.hasPicture {
-            if !ids.contains(record.id) { context.delete(record) }
-        }
-        let known = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0) })
-        for receipt in receipts {
-            guard let record = known[receipt.id] else {
-                context.insert(ReceiptRecord(receipt, isUnsent: false))
-                continue
-            }
-            if !record.isUnsent, !record.isRemoved { record.update(from: receipt) }
-        }
-        try save(context)
-    }
-
-    /// The server has `value`, or has refused it for good. Nil is a removal. A newer change stays unsent.
-    func markSent(_ id: UUID, _ value: ReceiptValueDTO?) throws {
-        guard let record = try record(id) else { return }
-        let context = try open()
-        if value == nil {
-            context.delete(record)
-        } else if ReceiptValueDTO(record.receipt) == value {
-            record.isUnsent = false
-        }
-        try save(context)
     }
 }

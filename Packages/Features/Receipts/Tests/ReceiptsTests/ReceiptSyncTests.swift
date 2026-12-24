@@ -3,85 +3,7 @@ import Foundation
 import MonetaNetworking
 @testable import Receipts
 import Sync
-import Synchronization
 import Testing
-
-/// The server's side of receipts, like the mock API: the last change wins and a deleted one stays deleted.
-final class FakeReceiptServer: HTTPTransport {
-    private struct State {
-        var entries: [String: [String: any Sendable]] = [:]
-        var removed: Set<String> = []
-        var bodies: [Data] = []
-        var failure: URLError.Code?
-        var refusesWith: Int?
-        var losesNextAnswer = false
-    }
-
-    private let state = Mutex(State())
-
-    var ids: [String] { state.withLock { $0.entries.keys.sorted() } }
-    var bodies: [Data] { state.withLock { $0.bodies } }
-    func value(_ id: UUID, _ field: String) -> String? {
-        state.withLock { $0.entries[id.uuidString.lowercased()]?[field] as? String }
-    }
-
-    func fail(_ code: URLError.Code?) { state.withLock { $0.failure = code } }
-    func refuse(with status: Int?) { state.withLock { $0.refusesWith = status } }
-    func loseNextAnswer() { state.withLock { $0.losesNextAnswer = true } }
-    func removeElsewhere(_ id: UUID) {
-        state.withLock {
-            $0.entries[id.uuidString.lowercased()] = nil
-            $0.removed.insert(id.uuidString.lowercased())
-        }
-    }
-
-    func addElsewhere(_ id: UUID, _ changes: [String: any Sendable] = [:]) {
-        let entry: [String: any Sendable] = [
-            "id": id.uuidString.lowercased(), "transactionId": NSNull(), "merchant": "Bakery", "total": "4.80",
-            "currency": "EUR", "date": "2026-12-20", "addedAt": "2026-12-20T09:00:00Z"
-        ]
-        state.withLock { $0.entries[id.uuidString.lowercased()] = entry.merging(changes) { $1 } }
-    }
-
-    var client: APIClient {
-        var configuration = APIClientConfiguration(baseURL: URL(filePath: "/"))
-        configuration.retryPolicy.maxAttempts = 1
-        return APIClient(configuration: configuration, transport: self)
-    }
-
-    func send(_ request: URLRequest) async throws -> HTTPResponse {
-        try state.withLock { state in
-            if let failure = state.failure { throw URLError(failure) }
-            let id = request.url?.lastPathComponent ?? ""
-            switch request.httpMethod {
-            case "GET": return try Self.json(["items": Array(state.entries.values)])
-            case "DELETE":
-                state.entries[id] = nil
-                state.removed.insert(id)
-                return HTTPResponse(status: 204)
-            default:
-                if let status = state.refusesWith { return HTTPResponse(status: status) }
-                if state.removed.contains(id) { return HTTPResponse(status: 410) }
-                let body = request.httpBody ?? Data()
-                state.bodies.append(body)
-                var entry: [String: any Sendable] = ["id": id]
-                for (key, value) in try JSONSerialization.jsonObject(with: body) as? [String: Any] ?? [:] {
-                    entry[key] = value as? String ?? NSNull()
-                }
-                state.entries[id] = entry
-                if state.losesNextAnswer {
-                    state.losesNextAnswer = false
-                    throw URLError(.networkConnectionLost)
-                }
-                return try Self.json(entry)
-            }
-        }
-    }
-
-    private static func json(_ object: [String: Any]) throws -> HTTPResponse {
-        HTTPResponse(status: 200, data: try JSONSerialization.data(withJSONObject: object))
-    }
-}
 
 /// Phones against the fake server, through the real store, queue and engine.
 struct ReceiptSyncTests {
@@ -105,9 +27,9 @@ struct ReceiptSyncTests {
 
     private func receipt(_ total: String? = "10.66", _ currency: Currency = .usd) throws -> Receipt {
         let money = try total.map { try #require(Money(decimalString: $0, currency: currency)) }
-        let day = try #require(Calendar.receipts.date(from: DateComponents(year: 2026, month: 12, day: 22)))
         return Receipt(
-            id: UUID(), transactionID: nil, details: ReceiptDetails(merchant: "Café", total: money, date: day),
+            id: UUID(), transactionID: nil,
+            details: ReceiptDetails(merchant: "Café", total: money, day: ReceiptDay("2026-12-22")),
             addedAt: Date(timeIntervalSince1970: 1_797_000_000.25)
         )
     }
@@ -221,15 +143,54 @@ struct ReceiptSyncTests {
         #expect(await !one.sync.hasUnsentEdits())
     }
 
-    @Test(arguments: [400, 403, 404]) func aReceiptTheServerDoesNotTakeStaysOnThePhone(status: Int) async throws {
+    /// A pull after it must not undo what the person did, and a later change is sent again.
+    @Test(arguments: [400, 403, 404]) func whatTheServerDoesNotTakeStaysOnThePhone(status: Int) async throws {
         let one = try phone()
-        server.refuse(with: status)
         let kept = try receipt()
         try await one.receipts.add(kept, jpeg: try picture())
         await one.sync.sync()
+        server.refuse(with: status)
+        try await one.receipts.link(kept.id, to: "t1")
         await one.sync.sync()
-        #expect(try await one.receipts.all().map(\.id) == [kept.id])
-        #expect(await !one.sync.hasUnsentEdits())
+        await one.sync.sync()
+        #expect(try await one.receipts.all().map(\.transactionID) == ["t1"])
+        #expect(server.value(kept.id, "transactionId") == nil)
+        #expect(await !one.sync.hasUnsentEdits(), "It is not sent for ever")
+        server.refuse(with: nil)
+        try await one.receipts.link(kept.id, to: "t2")
+        await one.sync.sync()
+        #expect(server.value(kept.id, "transactionId") == "t2")
+    }
+
+    @Test func aRefusedDeletionDoesNotBringItBack() async throws {
+        let one = try phone()
+        let kept = try receipt()
+        try await one.receipts.add(kept, jpeg: try picture())
+        await one.sync.sync()
+        server.refuseDeletions(with: 403)
+        try await one.receipts.delete(kept.id)
+        await one.sync.sync()
+        await one.sync.sync()
+        #expect(server.ids.count == 1)
+        #expect(try await one.receipts.all().isEmpty)
+    }
+
+    /// The queue cannot be written, or the app is stopped before it is. The next start sends it.
+    @Test func aChangeThatMissedTheQueueIsSentAtTheNextStart() async throws {
+        let one = try phone()
+        let (deleted, added) = (try receipt(), try receipt())
+        try await one.receipts.add(deleted, jpeg: try picture())
+        await one.sync.sync()
+        one.sync.close()
+        try await one.receipts.delete(deleted.id)
+        try await one.receipts.add(added, jpeg: try picture())
+        #expect(try await one.sync.operations(in: ReceiptParticipant.name).isEmpty)
+        let again = try phone()
+        await again.receipts.sendWhatWasMissed()
+        await again.sync.sync()
+        #expect(server.ids == [added.id.uuidString.lowercased()])
+        await again.receipts.sendWhatWasMissed()
+        #expect(try await again.sync.operations(in: ReceiptParticipant.name).isEmpty, "Once is enough")
     }
 
     /// A value this app does not know: showing the rest would look like the whole receipt.
@@ -244,11 +205,15 @@ struct ReceiptSyncTests {
         #expect(try await one.receipts.all().map(\.id) == [good])
     }
 
-    @Test func aNameFitsWhatTheServerAllows() throws {
-        let long = String(repeating: "👨‍👩‍👧‍👦", count: 80)
-        let details = try SaveReceiptUseCase.details(merchant: "Café\nNord", totalText: "", currency: .eur, date: nil)
-        #expect(details.merchant == "Café Nord")
-        let cut = try SaveReceiptUseCase.details(merchant: long, totalText: "", currency: .eur, date: nil).merchant
-        #expect(cut.utf16.count <= 80 && !cut.isEmpty && long.hasPrefix(cut))
+    /// It would read backwards, also next to other text.
+    @Test func marksThatTurnTextAroundAreTakenOut() async throws {
+        let typed = "Ca\u{202E}fé \u{2066}Nord\u{2069}"
+        #expect(try SaveReceiptUseCase.details(
+            merchant: typed, totalText: "", currency: .eur, day: nil
+        ).merchant == "Café Nord")
+        let one = try phone()
+        server.addElsewhere(UUID(), ["merchant": typed])
+        await one.sync.sync()
+        #expect(try await one.receipts.all().first?.details.merchant == "Café Nord")
     }
 }

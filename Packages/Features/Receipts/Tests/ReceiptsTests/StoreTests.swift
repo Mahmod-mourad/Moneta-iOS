@@ -4,11 +4,27 @@ import Foundation
 import ImageIO
 @testable import Receipts
 import Testing
+import UIKit
 import UniformTypeIdentifiers
+
+extension URL {
+    /// An empty folder, as each person has one.
+    static func newFolder() -> URL {
+        let folder = URL.temporaryDirectory.appending(path: "ReceiptsTests-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+}
 
 enum Pictures {
     /// A plain picture with a place written into it, as a phone would.
     static func jpeg(width: Int, height: Int, orientation: Int = 1) throws -> Data {
+        try file(.jpeg, width: width, height: height, orientation: orientation)
+    }
+
+    static func png(width: Int, height: Int) throws -> Data { try file(.png, width: width, height: height) }
+
+    private static func file(_ type: UTType, width: Int, height: Int, orientation: Int = 1) throws -> Data {
         let context = try #require(CGContext(
             data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
@@ -17,7 +33,7 @@ enum Pictures {
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         let image = try #require(context.makeImage())
         let data = NSMutableData()
-        let target = try #require(CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil))
+        let target = try #require(CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil))
         CGImageDestinationAddImage(target, image, [
             kCGImagePropertyOrientation: orientation,
             kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 30.04, kCGImagePropertyGPSLatitudeRef: "N"]
@@ -55,6 +71,21 @@ struct ImagePreparerTests {
         #expect(kept[kCGImagePropertyPixelHeight] as? Int == 6000)
     }
 
+    /// The total is on the second part.
+    @Test func allScannedPagesBecomeOnePicture() async throws {
+        func page(_ width: Int, _ height: Int) throws -> UIImage {
+            try #require(UIImage(data: Pictures.jpeg(width: width, height: height)))
+        }
+        let both = try Pictures.properties(try await ReceiptPages.jpeg([page(1000, 1500), page(500, 1000)]))
+        #expect(both[kCGImagePropertyPixelWidth] as? Int == 1000)
+        #expect(both[kCGImagePropertyPixelHeight] as? Int == 3500)
+        let six = Array(repeating: try page(1500, 2000), count: 6)
+        let many = try Pictures.properties(try await ReceiptPages.jpeg(six))
+        let pixels = (many[kCGImagePropertyPixelWidth] as? Int ?? 0) * (many[kCGImagePropertyPixelHeight] as? Int ?? 0)
+        #expect((5_900_000...6_050_000).contains(pixels))
+        await #expect(throws: ReceiptProblem.unreadableImage) { try await ReceiptPages.jpeg([]) }
+    }
+
     @Test func whatIsNotAPictureIsRefused() async throws {
         let photo = try Pictures.jpeg(width: 300, height: 200)
         for data in [Data(), Data("Total 5.00".utf8), photo.prefix(40)] {
@@ -64,19 +95,17 @@ struct ImagePreparerTests {
 }
 
 struct StoreTests {
-    private let folder = URL.temporaryDirectory.appending(path: "ReceiptsTests-\(UUID().uuidString)")
+    private let folder = URL.newFolder()
     private var pictures: [String] {
         ((try? FileManager.default.contentsOfDirectory(atPath: folder.appending(path: "receipts").path)) ?? []).sorted()
     }
-
-    init() throws { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
 
     private func receipt(_ transaction: String? = nil, age: TimeInterval = 0) -> Receipt {
         Receipt(
             id: UUID(), transactionID: transaction,
             details: ReceiptDetails(
                 merchant: "Café", total: Money(amount: Decimal(string: "10.66") ?? 0, currency: .usd),
-                date: Date(timeIntervalSince1970: 1_797_000_000)
+                day: ReceiptDay("2026-12-11")
             ),
             addedAt: Date(timeIntervalSince1970: 1_797_000_000 - age)
         )
@@ -120,6 +149,21 @@ struct StoreTests {
         #expect(pictures.count == 2)
         _ = try await LocalReceiptsRepository(folder: folder).all()
         #expect(pictures == ["\(kept.id.uuidString).jpg"])
+    }
+
+    /// In memory only it would look kept and be gone at the next start.
+    @Test func withoutAFolderNothingIsKeptAndThatIsSaid() async throws {
+        let store = LocalReceiptsRepository(folder: nil)
+        let jpeg = try Pictures.jpeg(width: 80, height: 40)
+        await #expect(throws: ReceiptProblem.nowhereToKeep) { try await store.add(receipt(), jpeg: jpeg) }
+        #expect(try await store.all().isEmpty)
+    }
+
+    @Test func everythingIsErasedAlsoWhenItWasNeverOpened() async throws {
+        try await LocalReceiptsRepository(folder: folder).add(receipt(), jpeg: Pictures.jpeg(width: 80, height: 40))
+        await LocalReceiptsRepository(folder: folder).erase()
+        #expect(pictures.isEmpty)
+        #expect(try await LocalReceiptsRepository(folder: folder).all().isEmpty)
     }
 
     /// It is the only copy, so it is not deleted as a cache would be.

@@ -7,7 +7,7 @@ import Testing
 @MainActor
 struct ViewModelTests {
     private let now: Date
-    private let repository = LocalReceiptsRepository(folder: nil)
+    private let repository = LocalReceiptsRepository(folder: .newFolder())
     private let cafe: ReceiptTransaction
 
     init() throws {
@@ -53,7 +53,7 @@ struct ViewModelTests {
         let model = try review()
         #expect(model.totalText == "10.66")
         #expect(model.currency == .usd)
-        #expect(model.regions.count == 3)
+        #expect(model.marks.map(\.field) == ["receipts.shop", "receipts.total", "receipts.date"])
         await model.findMatches()
         #expect(model.matches.map(\.id) == ["t1"])
         #expect(model.chosen == nil)
@@ -71,6 +71,25 @@ struct ViewModelTests {
         #expect(model.shownTotal == nil, "The person's own number has no guess to be sure of")
     }
 
+    /// The person accepted another category for it on this screen.
+    @Test func aChoiceStaysWhenItsCategoryChanges() async throws {
+        let model = try review()
+        model.chosen = ReceiptTransaction(
+            id: cafe.id, merchant: cafe.merchant, bookedAt: cafe.bookedAt, amount: cafe.amount, category: "Other"
+        )
+        model.merchant = "Blue Bottle"
+        await model.findMatches()
+        #expect(model.chosen == cafe)
+    }
+
+    @Test func aCurrencyThatWasNotReadIsNotASilentGuess() throws {
+        let model = try review("Grand total after service")
+        #expect(model.currency == .eur && model.currencyCertainty == .low)
+        model.currency = .usd
+        #expect(model.currencyCertainty == nil, "The person chose it")
+        #expect(try review().currencyCertainty == .high)
+    }
+
     @Test func fromATransactionItIsLinkedAndADifferenceIsSaid() async throws {
         let model = try review(for: cafe)
         #expect(!model.hasOtherAmount)
@@ -82,7 +101,9 @@ struct ViewModelTests {
         #expect(kept.details.total == Money(amount: 9, currency: .usd))
     }
 
-    @Test(arguments: ["abc", "0", "-5", "1.234", "1.2.3"]) func aWrongTotalIsNotSaved(text: String) async throws {
+    @Test(arguments: [
+        "abc", "0", "-5", "1.234", "1.2.3", "1000000000000", "99999999999999999999"
+    ]) func aWrongTotalIsNotSaved(text: String) async throws {
         let model = try review()
         model.totalText = text
         #expect(await model.save() == false)

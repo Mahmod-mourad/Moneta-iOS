@@ -24,7 +24,7 @@ public final class ReceiptsModule {
     private let flow: AddReceiptFlow
 
     /// - Parameters:
-    ///   - folder: The person's folder. Nil keeps receipts only until the app is closed.
+    ///   - folder: The person's folder. Without one nothing can be added, and the person is told.
     ///   - sync: Sends what the receipts say. Its file is deleted with the engine, not here.
     ///   - transactions: The person's transactions from a date on.
     public init(
@@ -35,6 +35,7 @@ public final class ReceiptsModule {
         sync.register(ReceiptParticipant(client: client, local: local))
         let repository = SyncedReceiptsRepository(local: local, sync: sync)
         self.repository = repository
+        Task { await repository.sendWhatWasMissed() }
         let find = FindMatchesUseCase(transactions: transactions, calendar: .receipts, now: { Date() })
         list = ReceiptsViewModel(repository: repository, find: find) {
             await sync.statuses(of: ReceiptParticipant.name)
@@ -75,7 +76,7 @@ public final class ReceiptsModule {
         try await repository.all().map {
             SavedReceipt(
                 transactionID: $0.transactionID, merchant: $0.details.merchant, total: $0.details.total,
-                date: $0.details.date, addedAt: $0.addedAt
+                date: $0.details.day?.date(in: .receipts), addedAt: $0.addedAt
             )
         }
     }

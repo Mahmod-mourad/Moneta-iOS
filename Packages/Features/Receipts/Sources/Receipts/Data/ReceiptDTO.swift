@@ -21,7 +21,7 @@ struct ReceiptValueDTO: Codable, Equatable, Sendable {
             .number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(.fractionLength(2))
         )
         currency = receipt.details.total?.currency.rawValue
-        date = receipt.details.date?.formatted(ReceiptDay.style)
+        date = receipt.details.day?.text
         addedAt = receipt.addedAt.formatted(.iso8601)
     }
 
@@ -39,26 +39,18 @@ struct ReceiptValueDTO: Codable, Equatable, Sendable {
     /// Nil when it cannot be read: a receipt with half of its values would look like all of it.
     func receipt(id: UUID) -> Receipt? {
         guard let addedAt = try? Date(addedAt, strategy: .iso8601) else { return nil }
-        var details = ReceiptDetails(merchant: merchant)
+        // Cleaned again: another version of the app may have sent it.
+        var details = ReceiptDetails(merchant: SaveReceiptUseCase.name(merchant))
         if let total {
             guard let currency = currency.flatMap(Currency.init(rawValue:)),
                   let money = Money(decimalString: total, currency: currency), money.amount > 0 else { return nil }
             details.total = money
         }
         if let date {
-            guard let day = try? Date(date, strategy: ReceiptDay.style.parseStrategy) else { return nil }
-            details.date = day
+            guard let day = ReceiptDay(date) else { return nil }
+            details.day = day
         }
         return Receipt(id: id, transactionID: transactionId, details: details, addedAt: addedAt, hasPicture: false)
-    }
-}
-
-private enum ReceiptDay {
-    static var style: Date.VerbatimFormatStyle {
-        .init(
-            format: "\(year: .padded(4))-\(month: .twoDigits)-\(day: .twoDigits)",
-            locale: Locale(identifier: "en_US_POSIX"), timeZone: .current, calendar: .receipts
-        )
     }
 }
 

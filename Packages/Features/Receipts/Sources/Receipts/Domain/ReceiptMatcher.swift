@@ -24,7 +24,8 @@ enum ReceiptMatcher {
             let more = -amount.amount - total.amount
             guard more >= 0, more <= total.amount * tip else { return nil }
             let isSame = more == 0
-            guard let time = closeness(transaction.bookedAt, to: details.date, calendar) else { return nil }
+            let day = details.day?.date(in: calendar)
+            guard let time = closeness(transaction.bookedAt, to: day, calendar) else { return nil }
             let hasSameShop = sharesWord(transaction.merchant, details.merchant)
             // Another amount is only worth showing when the shop is right.
             guard isSame || hasSameShop else { return nil }

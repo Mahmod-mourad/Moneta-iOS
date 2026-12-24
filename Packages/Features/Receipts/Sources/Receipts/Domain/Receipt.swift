@@ -22,7 +22,7 @@ public struct ReceiptTransaction: Identifiable, Hashable, Sendable {
 struct ReceiptDetails: Equatable, Sendable {
     var merchant = ""
     var total: Money?
-    var date: Date?
+    var day: ReceiptDay?
 }
 
 /// A kept picture. It never moves money and never changes a transaction.
