@@ -25,6 +25,25 @@ extension View {
     }
 }
 
+extension View {
+    /// Use this instead of `.fullScreenCover`, for the same reasons.
+    public func dsCover(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> some View) -> some View {
+        modifier(DSCover(isPresented: isPresented, cover: content))
+    }
+}
+
+private struct DSCover<Cover: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    @ViewBuilder let cover: () -> Cover
+    @Environment(\.layoutDirection) private var direction
+
+    func body(content: Content) -> some View {
+        content.fullScreenCover(isPresented: $isPresented) {
+            CoveredWhenInactive(content: cover()).environment(\.layoutDirection, direction)
+        }
+    }
+}
+
 private struct DSSheet<Sheet: View>: ViewModifier {
     @Binding var isPresented: Bool
     let onDismiss: (() -> Void)?
