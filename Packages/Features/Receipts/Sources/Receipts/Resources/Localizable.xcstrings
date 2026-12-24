@@ -168,19 +168,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تتم قراءة النص على هاتفك، ولا تُرسل الصورة إلى أي مكان."
+            "value": "تتم قراءة النص على هاتفك، ولا تُرسل الصورة إلى أي مكان. تتم مزامنة المتجر والإجمالي والتاريخ التي تحفظها مع حسابك."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Der Text wird auf deinem iPhone gelesen. Das Bild wird nirgendwohin gesendet."
+            "value": "Der Text wird auf deinem iPhone gelesen, und das Bild wird nirgendwohin gesendet. Geschäft, Summe und Datum, die du sicherst, werden mit deinem Konto synchronisiert."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The text is read on your phone. The picture is not sent anywhere."
+            "value": "The text is read on your phone, and the picture is not sent anywhere. The shop, total and date that you save are synced with your account."
           }
         }
       }
@@ -1065,19 +1065,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "امسح إيصالًا أو اختر صورة. تبقى على هذا الهاتف."
+            "value": "امسح إيصالًا أو اختر صورة. تبقى الصورة على هذا الهاتف."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Scanne einen Beleg oder wähle ein Foto aus. Es bleibt auf diesem iPhone."
+            "value": "Scanne einen Beleg oder wähle ein Foto aus. Das Bild bleibt auf diesem iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan one or choose a photo. It stays on this phone."
+            "value": "Scan one or choose a photo. The picture stays on this phone."
           }
         }
       }
@@ -1124,6 +1124,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "They were not deleted. Try again, or restart the app."
+          }
+        }
+      }
+    },
+    "receipts.picture.elsewhere": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصورة ليست على هذا الهاتف. تتم مزامنة المتجر والإجمالي والتاريخ فقط."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Bild ist nicht auf diesem iPhone. Nur Geschäft, Summe und Datum werden synchronisiert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The picture is not on this phone. Only the shop, the total and the date are synced."
+          }
+        }
+      }
+    },
+    "receipts.delete.messageElsewhere": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى أي صورة على هاتف آخر هناك، وتبقى المعاملة أيضًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ein Bild auf einem anderen Gerät bleibt dort. Auch der Umsatz bleibt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A picture on another phone stays there. The transaction stays too."
           }
         }
       }

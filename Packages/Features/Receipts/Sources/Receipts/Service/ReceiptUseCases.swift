@@ -50,8 +50,18 @@ struct SaveReceiptUseCase: Sendable {
                   money.rounded() == money else { throw .total }
             total = money
         }
-        let name = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
-        return ReceiptDetails(merchant: String(name.prefix(longestMerchant)), total: total, date: date)
+        return ReceiptDetails(merchant: name(merchant), total: total, date: date)
+    }
+
+    /// Without line breaks and control characters, and never longer than the server allows. It counts in UTF-16.
+    private static func name(_ text: String) -> String {
+        // Not `CharacterSet.controlCharacters`: that has the joiners inside emoji and Persian words too.
+        let words = text.unicodeScalars.split {
+            $0.properties.generalCategory == .control || CharacterSet.newlines.contains($0)
+        }
+        var name = words.map(String.init).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        while name.utf16.count > longestMerchant { name.removeLast() }
+        return name
     }
 
     func execute(_ details: ReceiptDetails, jpeg: Data, transactionID: String?) async throws {

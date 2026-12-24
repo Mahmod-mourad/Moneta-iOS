@@ -58,7 +58,7 @@ struct UserSession {
         let budgets = BudgetsModule(client: client, folder: folder, sync: sync, sources: sources)
         self.budgets = budgets
         reports = Self.makeReports(accounts: accounts, transactions: transactions, budgets: budgets)
-        let receipts = Self.makeReceipts(folder: folder, transactions: transactions)
+        let receipts = Self.makeReceipts(client: client, folder: folder, sync: sync, transactions: transactions)
         self.receipts = receipts
         let balances = accounts.makeBalances()
         privacy = PrivacyModule(source: PersonalDataCollector(

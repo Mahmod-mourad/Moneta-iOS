@@ -21,7 +21,7 @@
         /// `-standInDown` is a bank that cannot be reached from the first request.
         private let alwaysDown: Bool
         private let transfers: StandInTransfers
-        /// Notes and budgets answer for themselves.
+        /// Notes, budgets and receipts answer for themselves.
         private let parts: [any StandInPart]
         private let answered = Mutex<Set<String>>([])
         private let isDown = Mutex(false)
@@ -31,7 +31,10 @@
             isEmpty = arguments.contains("-standInEmpty")
             alwaysDown = arguments.contains("-standInDown")
             transfers = StandInTransfers(arguments: arguments)
-            parts = [StandInNotes(arguments: arguments), StandInBudgets(arguments: arguments)]
+            parts = [
+                StandInNotes(arguments: arguments), StandInBudgets(arguments: arguments),
+                StandInReceipts(arguments: arguments)
+            ]
             let seconds = arguments.firstIndex(of: "-standInDelay")
                 .flatMap { arguments.indices.contains($0 + 1) ? Double(arguments[$0 + 1]) : nil }
             delay = .seconds(seconds ?? 0)

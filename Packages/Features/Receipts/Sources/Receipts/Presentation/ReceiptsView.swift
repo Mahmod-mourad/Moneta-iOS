@@ -22,7 +22,10 @@ struct ReceiptsView: View {
                     .accessibilityIdentifier("receipts.add")
                 }
             }
-            .task { await viewModel.load() }
+            .task {
+                await viewModel.load()
+                await viewModel.follow()
+            }
             .addsReceipt($adding, viewModel: viewModel, hint: hint)
             .showsReceipt($opened, viewModel: viewModel)
     }
@@ -72,7 +75,7 @@ private struct ReceiptRowView: View {
 
     var body: some View {
         HStack(spacing: DSSpacing.md) {
-            Thumbnail(id: receipt.id, viewModel: viewModel).frame(width: 48, height: 64)
+            Thumbnail(receipt: receipt, viewModel: viewModel).frame(width: 48, height: 64)
             AdaptiveRow {
                 VStack(alignment: .leading, spacing: DSSpacing.xs) {
                     ShopName(receipt: receipt).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
@@ -100,7 +103,7 @@ struct ShopName: View {
 
 /// Decoded at the size it is shown, and gone from memory with its row.
 struct Thumbnail: View {
-    let id: UUID
+    let receipt: Receipt
     let viewModel: ReceiptsViewModel
     @State private var image: CGImage?
     @State private var isMissing = false
@@ -112,14 +115,15 @@ struct Thumbnail: View {
                 if let image {
                     Image(decorative: image, scale: 1).resizable().scaledToFill()
                 } else if isMissing {
-                    Image(systemName: "photo.badge.exclamationmark").foregroundStyle(DSColor.textSecondary)
+                    Image(systemName: receipt.hasPicture ? "photo.badge.exclamationmark" : "doc.text")
+                        .foregroundStyle(DSColor.textSecondary)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: DSRadius.sm))
             .overlay(RoundedRectangle(cornerRadius: DSRadius.sm).stroke(DSColor.border))
             .accessibilityHidden(true)
-            .task(id: id) {
-                image = await viewModel.image(id, pixels: 300)
+            .task(id: receipt.id) {
+                image = receipt.hasPicture ? await viewModel.image(receipt.id, pixels: 300) : nil
                 isMissing = image == nil
             }
     }

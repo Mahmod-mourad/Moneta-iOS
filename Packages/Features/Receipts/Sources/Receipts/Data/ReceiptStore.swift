@@ -15,8 +15,13 @@ final class ReceiptRecord {
     var currency: String?
     var date: Date?
     var addedAt: Date
+    var hasPicture: Bool
+    /// The server does not have the last change yet, so what it says about this receipt is older.
+    var isUnsent: Bool
+    /// Deleted here, and kept without its picture until the server knows. Otherwise the next pull brings it back.
+    var isRemoved = false
 
-    init(_ receipt: Receipt) {
+    init(_ receipt: Receipt, isUnsent: Bool) {
         id = receipt.id
         transactionID = receipt.transactionID
         merchant = receipt.details.merchant
@@ -24,6 +29,16 @@ final class ReceiptRecord {
         currency = receipt.details.total?.currency.rawValue
         date = receipt.details.date
         addedAt = receipt.addedAt
+        hasPicture = receipt.hasPicture
+        self.isUnsent = isUnsent
+    }
+
+    func update(from receipt: Receipt) {
+        transactionID = receipt.transactionID
+        merchant = receipt.details.merchant
+        totalMinor = receipt.details.total?.minorUnits
+        currency = receipt.details.total?.currency.rawValue
+        date = receipt.details.date
     }
 
     var receipt: Receipt {
@@ -32,7 +47,8 @@ final class ReceiptRecord {
         }
         return Receipt(
             id: id, transactionID: transactionID,
-            details: ReceiptDetails(merchant: merchant, total: total, date: date), addedAt: addedAt
+            details: ReceiptDetails(merchant: merchant, total: total, date: date), addedAt: addedAt,
+            hasPicture: hasPicture
         )
     }
 }
@@ -63,14 +79,15 @@ actor LocalReceiptsRepository: ReceiptsRepository {
     }
 
     func all() throws -> [Receipt] {
-        try open().fetch(FetchDescriptor<ReceiptRecord>(sortBy: [SortDescriptor(\.addedAt, order: .reverse)]))
-            .map(\.receipt)
+        try open().fetch(FetchDescriptor<ReceiptRecord>(
+            predicate: #Predicate { !$0.isRemoved }, sortBy: [SortDescriptor(\.addedAt, order: .reverse)]
+        )).map(\.receipt)
     }
 
     func add(_ receipt: Receipt, jpeg: Data) throws {
         let context = try open()
         try files.write(jpeg, id: receipt.id)
-        context.insert(ReceiptRecord(receipt))
+        context.insert(ReceiptRecord(receipt, isUnsent: true))
         do {
             try context.save()
         } catch {
@@ -81,12 +98,15 @@ actor LocalReceiptsRepository: ReceiptsRepository {
     }
 
     func link(_ id: UUID, to transactionID: String?) throws {
-        try change(id) { _, record in record.transactionID = transactionID }
+        try change(id) { record in
+            record.transactionID = transactionID
+            record.isUnsent = true
+        }
     }
 
     /// The row first: a picture without a row is cleaned up later, a row without a picture would stay broken.
     func delete(_ id: UUID) throws {
-        try change(id) { context, record in context.delete(record) }
+        try change(id) { $0.isRemoved = true }
         do {
             try files.delete(id)
         } catch {
@@ -108,11 +128,18 @@ actor LocalReceiptsRepository: ReceiptsRepository {
         files.deleteAll(except: [])
     }
 
-    private func change(_ id: UUID, _ work: (ModelContext, ReceiptRecord) -> Void) throws {
+    private func change(_ id: UUID, _ work: (ReceiptRecord) -> Void) throws {
         let context = try open()
-        let found = try context.fetch(FetchDescriptor<ReceiptRecord>(predicate: #Predicate { $0.id == id }))
-        guard let record = found.first else { throw AppError.notFound }
-        work(context, record)
+        guard let record = try record(id), !record.isRemoved else { throw AppError.notFound }
+        work(record)
+        try save(context)
+    }
+
+    fileprivate func record(_ id: UUID) throws -> ReceiptRecord? {
+        try open().fetch(FetchDescriptor<ReceiptRecord>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    fileprivate func save(_ context: ModelContext) throws {
         do {
             try context.save()
         } catch {
@@ -121,7 +148,7 @@ actor LocalReceiptsRepository: ReceiptsRepository {
         }
     }
 
-    private func open() throws -> ModelContext {
+    fileprivate func open() throws -> ModelContext {
         if let context { return context }
         let configuration = isInMemory
             ? ModelConfiguration(isStoredInMemoryOnly: true)
@@ -130,9 +157,45 @@ actor LocalReceiptsRepository: ReceiptsRepository {
             for: Schema(versionedSchema: ReceiptsSchemaV1.self), migrationPlan: ReceiptsMigrationPlan.self,
             configurations: configuration
         ))
-        let ids = try new.fetch(FetchDescriptor<ReceiptRecord>()).map(\.id)
-        files.deleteAll(except: Set(ids))
+        let kept = try new.fetch(FetchDescriptor<ReceiptRecord>(predicate: #Predicate { !$0.isRemoved }))
+        files.deleteAll(except: Set(kept.map(\.id)))
         context = new
         return new
+    }
+}
+
+/// What the sync needs.
+extension LocalReceiptsRepository {
+    /// Takes over the server's list. A receipt with a change that was not sent stays as it is, and one whose picture is
+    /// on this phone is never removed because of the server: the picture is the only copy.
+    ///
+    /// - Parameter ids: Everything the server has, also what this version of the app cannot read.
+    func merge(_ receipts: [Receipt], ids: Set<UUID>) throws {
+        let context = try open()
+        let records = try context.fetch(FetchDescriptor<ReceiptRecord>())
+        for record in records where !record.isUnsent && !record.isRemoved && !record.hasPicture {
+            if !ids.contains(record.id) { context.delete(record) }
+        }
+        let known = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0) })
+        for receipt in receipts {
+            guard let record = known[receipt.id] else {
+                context.insert(ReceiptRecord(receipt, isUnsent: false))
+                continue
+            }
+            if !record.isUnsent, !record.isRemoved { record.update(from: receipt) }
+        }
+        try save(context)
+    }
+
+    /// The server has `value`, or has refused it for good. Nil is a removal. A newer change stays unsent.
+    func markSent(_ id: UUID, _ value: ReceiptValueDTO?) throws {
+        guard let record = try record(id) else { return }
+        let context = try open()
+        if value == nil {
+            context.delete(record)
+        } else if ReceiptValueDTO(record.receipt) == value {
+            record.isUnsent = false
+        }
+        try save(context)
     }
 }

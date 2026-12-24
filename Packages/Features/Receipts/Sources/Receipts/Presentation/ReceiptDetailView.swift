@@ -43,11 +43,14 @@ struct ReceiptDetailView: View {
                 }
                 Button(role: .cancel) {} label: { Text("receipts.cancel", bundle: .module) }
             } message: {
-                Text("receipts.delete.message", bundle: .module)
+                Text(
+                    receipt.hasPicture ? "receipts.delete.message" : "receipts.delete.messageElsewhere", bundle: .module
+                )
             }
             .alert(Text("receipts.changeFailed", bundle: .module), isPresented: $viewModel.showsChangeProblem) {}
         }
         .task {
+            guard receipt.hasPicture else { return }
             image = await viewModel.image(receipt.id, pixels: ImagePreparer.longestSide)
             isMissing = image == nil
         }
@@ -69,9 +72,11 @@ struct ReceiptDetailView: View {
             .accessibilityLabel(Text("receipts.picture", bundle: .module))
             .accessibilityHint(Text("receipts.picture.hint", bundle: .module))
             .accessibilityIdentifier("receipts.picture")
-        } else if isMissing {
-            Label { Text("receipts.picture.missing", bundle: .module) } icon: {
-                Image(systemName: "photo.badge.exclamationmark")
+        } else if isMissing || !receipt.hasPicture {
+            Label {
+                Text(receipt.hasPicture ? "receipts.picture.missing" : "receipts.picture.elsewhere", bundle: .module)
+            } icon: {
+                Image(systemName: receipt.hasPicture ? "photo.badge.exclamationmark" : "doc.text")
             }
             .foregroundStyle(DSColor.textSecondary)
             .padding(DSSpacing.md)

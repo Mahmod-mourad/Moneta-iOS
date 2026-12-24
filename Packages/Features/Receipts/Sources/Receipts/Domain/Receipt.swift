@@ -32,6 +32,8 @@ struct Receipt: Identifiable, Equatable, Sendable {
     var transactionID: String?
     let details: ReceiptDetails
     let addedAt: Date
+    /// False for one that was added on another phone, or before a log out: only what it says is synced.
+    var hasPicture = true
 }
 
 /// A picture that was read and not kept yet.

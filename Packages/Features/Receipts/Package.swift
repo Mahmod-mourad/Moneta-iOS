@@ -10,14 +10,17 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../Core"),
-        .package(path: "../../DesignSystem")
+        .package(path: "../../DesignSystem"),
+        .package(path: "../../MonetaNetworking"),
+        .package(path: "../../NetworkingBridge"),
+        .package(path: "../../Sync")
     ],
     targets: [
         .target(
             name: "Receipts",
-            dependencies: ["Core", "DesignSystem"],
+            dependencies: ["Core", "DesignSystem", "MonetaNetworking", "NetworkingBridge", "Sync"],
             resources: [.process("Resources")]
         ),
-        .testTarget(name: "ReceiptsTests", dependencies: ["Receipts", "Core"])
+        .testTarget(name: "ReceiptsTests", dependencies: ["Receipts", "Core", "MonetaNetworking", "Sync"])
     ]
 )

@@ -132,6 +132,21 @@ final class ReceiptsUITests: XCTestCase {
         shot("10-linked")
     }
 
+    func testAReceiptFromAnotherPhoneSaysThatItHasNoPicture() {
+        let app = open("receipt-cafe-usd", ["-standInReceipts"])
+        openList(app)
+        let row = app.buttons["receipts.row"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "What the other phone added is not here")
+        row.tap()
+        XCTAssertTrue(element(app, "The picture is not on this phone").waitForExistence(timeout: 5))
+        shot("10-elsewhere")
+        audit(app, "elsewhere")
+        for _ in 0..<5 where !app.buttons["receipts.delete"].isHittable { app.swipeUp() }
+        app.buttons["receipts.delete"].tap()
+        app.alerts.buttons["Delete the receipt"].tap()
+        XCTAssertTrue(app.staticTexts["No receipts yet"].waitForExistence(timeout: 10))
+    }
+
     func testAFileThatIsNotAPictureSaysSo() {
         let app = open("missing")
         openList(app)

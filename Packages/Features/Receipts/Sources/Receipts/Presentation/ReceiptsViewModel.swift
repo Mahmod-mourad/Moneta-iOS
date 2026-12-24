@@ -2,6 +2,7 @@ import Core
 import CoreGraphics
 import Foundation
 import Observation
+import Sync
 
 /// The kept receipts of one person. One instance serves every screen, so a deleted one is gone everywhere.
 @MainActor
@@ -15,10 +16,15 @@ final class ReceiptsViewModel {
     var showsChangeProblem = false
     private let repository: any ReceiptsRepository
     private let find: FindMatchesUseCase
+    private let statuses: @Sendable () async -> AsyncStream<SyncStatus>
 
-    init(repository: any ReceiptsRepository, find: FindMatchesUseCase) {
+    init(
+        repository: any ReceiptsRepository, find: FindMatchesUseCase,
+        statuses: @escaping @Sendable () async -> AsyncStream<SyncStatus> = { AsyncStream { $0.finish() } }
+    ) {
         self.repository = repository
         self.find = find
+        self.statuses = statuses
     }
 
     var waiting: [Receipt] { receipts?.filter { $0.transactionID == nil } ?? [] }
@@ -36,6 +42,11 @@ final class ReceiptsViewModel {
             AppLogger.make(category: "receipts").error("The receipts could not be read")
             hasFailed = true
         }
+    }
+
+    /// Reads again after every sync, which may have brought receipts from another phone.
+    func follow() async {
+        for await status in await statuses() where status.phase != .syncing { await load() }
     }
 
     /// Nil when the file is gone or damaged.

@@ -1,7 +1,9 @@
 import Core
 import DesignSystem
 import Foundation
+import MonetaNetworking
 import SwiftUI
+import Sync
 
 /// A kept receipt as the export of the person's data sees it. The picture is not part of it.
 public struct SavedReceipt: Sendable {
@@ -14,7 +16,7 @@ public struct SavedReceipt: Sendable {
 
 /// The public entry point of the Receipts feature. One instance serves one signed-in person.
 ///
-/// Pictures are read on the phone and kept on the phone. Nothing here can move money or change what the bank booked.
+/// Pictures are read on the phone and never leave it. The shop, the total, the day and the transaction are synced. Nothing here can move money or change what the bank booked.
 @MainActor
 public final class ReceiptsModule {
     private let repository: any ReceiptsRepository
@@ -23,14 +25,20 @@ public final class ReceiptsModule {
 
     /// - Parameters:
     ///   - folder: The person's folder. Nil keeps receipts only until the app is closed.
+    ///   - sync: Sends what the receipts say. Its file is deleted with the engine, not here.
     ///   - transactions: The person's transactions from a date on.
     public init(
-        folder: URL?, transactions: @escaping @Sendable (Date) async throws -> [ReceiptTransaction]
+        client: APIClient, folder: URL?, sync: SyncEngine,
+        transactions: @escaping @Sendable (Date) async throws -> [ReceiptTransaction]
     ) {
-        let repository = LocalReceiptsRepository(folder: folder)
+        let local = LocalReceiptsRepository(folder: folder)
+        sync.register(ReceiptParticipant(client: client, local: local))
+        let repository = SyncedReceiptsRepository(local: local, sync: sync)
         self.repository = repository
         let find = FindMatchesUseCase(transactions: transactions, calendar: .receipts, now: { Date() })
-        list = ReceiptsViewModel(repository: repository, find: find)
+        list = ReceiptsViewModel(repository: repository, find: find) {
+            await sync.statuses(of: ReceiptParticipant.name)
+        }
         flow = AddReceiptFlow(
             read: ReadReceiptUseCase(
                 images: ImagePreparer(), recognizer: VisionTextRecognizer(),

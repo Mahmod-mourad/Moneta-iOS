@@ -42,7 +42,7 @@ struct ReceiptSection: View {
 
     private func thumbnail(_ receipt: Receipt) -> some View {
         Button { opened = receipt } label: {
-            Thumbnail(id: receipt.id, viewModel: viewModel).frame(width: 84, height: 112)
+            Thumbnail(receipt: receipt, viewModel: viewModel).frame(width: 84, height: 112)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label(receipt))
