@@ -29,6 +29,9 @@ private struct SummarySection: View {
         ("hand.raised", "privacy.summary.none")
     ]
 
+    /// One width for every icon, so that the texts start on one line.
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 28
+
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.md) {
             SectionTitle(key: "privacy.summary.title")
@@ -40,7 +43,7 @@ private struct SummarySection: View {
                                 .font(DSFont.body)
                                 .foregroundStyle(DSColor.textPrimary)
                         } icon: {
-                            Image(systemName: fact.icon).foregroundStyle(DSColor.accent)
+                            Image(systemName: fact.icon).foregroundStyle(DSColor.accent).frame(width: iconWidth)
                         }
                     }
                 }
