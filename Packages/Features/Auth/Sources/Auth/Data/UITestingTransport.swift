@@ -32,6 +32,10 @@
         case lockSaveFails
         /// Nothing can be removed from the Keychain, so Log out fails.
         case logoutFails
+        /// Deleting the account is refused, because a transfer is on its way.
+        case deletionWaitsForTransfer
+        /// The server fails when the account should be deleted.
+        case deletionFails
     }
 
     /// A stand-in for the bank's server in UI tests, so they do not depend on the mock API running.
@@ -63,7 +67,13 @@
 
         private func deletion(_ request: URLRequest) -> HTTPResponse {
             let body = request.httpBody.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: String] }
-            return HTTPResponse(status: body?["password"] == Self.password ? 204 : 403)
+            guard body?["password"] == Self.password else { return HTTPResponse(status: 403) }
+            switch scenario {
+            case .deletionWaitsForTransfer:
+                return HTTPResponse(status: 409, data: Data(#"{"error":{"code":"transfer_pending"}}"#.utf8))
+            case .deletionFails: return HTTPResponse(status: 500)
+            default: return HTTPResponse(status: 204)
+            }
         }
 
         private func refresh() -> HTTPResponse {

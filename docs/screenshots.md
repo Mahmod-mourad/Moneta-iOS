@@ -107,3 +107,11 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 | Review (German) | Review (German, largest text) | An open sheet in the app switcher |
 |---|---|---|
 | ![Review in German](screenshots/11-review-de.png) | ![Review in German, largest text](screenshots/11-review-large-de.png) | ![Covered sheet](screenshots/11-app-switcher-sheet.png) |
+
+| Export failed | Export with something missing | Export from saved rows |
+|---|---|---|
+| ![Failed](screenshots/11-export-failed-en.png) | ![Incomplete](screenshots/11-export-incomplete-en.png) | ![Saved rows](screenshots/11-export-stale-en.png) |
+
+| Deletion waits for a transfer | Deletion not confirmed |
+|---|---|
+| ![Pending transfer](screenshots/11-delete-pending-en.png) | ![Not confirmed](screenshots/11-delete-unconfirmed-en.png) |

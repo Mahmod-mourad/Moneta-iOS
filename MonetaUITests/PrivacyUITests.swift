@@ -9,6 +9,9 @@ final class PrivacyUITests: XCTestCase {
 
     private func openPrivacy(language: String? = nil, extra: [String] = []) -> XCUIApplication {
         let app = launchSignedIn(extra: extra)
+        // Loads the list, so that there are saved rows if the bank goes away later.
+        app.tabBars.buttons.element(boundBy: 1).tap()
+        sleep(2)
         app.tabBars.buttons.element(boundBy: 3).tap()
         if let language { app.buttons[language].tap() }
         let entry = app.buttons["privacy.entry"]
@@ -52,6 +55,44 @@ final class PrivacyUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["privacy.entry"].tap()
         XCTAssertTrue(app.buttons["privacy.export"].waitForExistence(timeout: 10))
+    }
+
+    /// What the screen says when an export is not possible, or is not everything.
+    func testAnExportThatIsNotWholeSaysSo() {
+        let cases = [
+            ("failed", "-standInDown", "The export could not be made."),
+            ("incomplete", "-standInUnreadable", "Some accounts or transactions are missing"),
+            ("stale", "-standInDownAfterFirstLoad", "The bank could not be reached.")
+        ]
+        for (name, bank, text) in cases {
+            let app = openPrivacy(extra: [bank])
+            let export = app.buttons["privacy.export"]
+            XCTAssertTrue(export.waitForExistence(timeout: 10))
+            reveal(export, in: app)
+            export.tap()
+            let notice = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
+            XCTAssertTrue(notice.waitForExistence(timeout: 30), "\(name): nothing was said")
+            XCTAssertEqual(app.buttons["privacy.share.pdf"].exists, name != "failed", name)
+            reveal(notice, in: app)
+            shot("11-export-\(name)-en")
+            app.terminate()
+        }
+    }
+
+    func testADeletionThatDidNotHappenSaysSo() {
+        let cases = [
+            ("pending", "deletionWaitsForTransfer", "A transfer is still on its way."),
+            ("unconfirmed", "deletionFails", "The bank did not confirm it")
+        ]
+        for (name, scenario, text) in cases {
+            let app = openPrivacy(extra: ["-uiTestingScenario", scenario])
+            openDeletion(app, password: "moneta-demo-pass")
+            app.buttons["privacy.delete.confirm"].tap()
+            let notice = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
+            XCTAssertTrue(notice.waitForExistence(timeout: 20), "\(name): nothing was said")
+            shot("11-delete-\(name)-en")
+            app.terminate()
+        }
     }
 
     func testAWrongPasswordDeletesNothing() {
