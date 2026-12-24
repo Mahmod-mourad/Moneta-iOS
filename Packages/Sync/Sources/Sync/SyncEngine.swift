@@ -175,11 +175,10 @@ extension SyncEngine {
             phase = .syncing
             await publish()
             do {
-                for participant in participants.withLock({ $0 }) {
-                    try checkOpen()
-                    try await participant.pull()
-                }
-                failure = try await sendEverything()
+                failure = try await SyncRun(
+                    participants: participants.withLock { $0 }, queue: try queue(),
+                    checkOpen: { [self] in try checkOpen() }, onProgress: { [self] in await publish() }
+                ).execute()
             } catch {
                 failure = error
             }
@@ -192,52 +191,9 @@ extension SyncEngine {
         }
     }
 
-    private func checkOpen() throws {
+    private nonisolated func checkOpen() throws {
         try Task.checkCancellation()
         if isClosed { throw CancellationError() }
-    }
-
-    /// Returns the last failure of a single edit, which does not stop the others.
-    private func sendEverything() async throws -> (any Error)? {
-        var failure: (any Error)?
-        // Later edits of a document build on earlier ones, so they wait together.
-        var blocked: Set<[String]> = []
-        for operation in try await queue().all() {
-            try checkOpen()
-            let document = [operation.collection, operation.documentID]
-            guard !blocked.contains(document) else { continue }
-            guard operation.state == .pending,
-                  let participant = participants.withLock({ all in
-                      all.first { $0.collection == operation.collection }
-                  })
-            else {
-                blocked.insert(document)
-                continue
-            }
-            do {
-                if try await send(operation, to: participant) == false { blocked.insert(document) }
-            } catch let error as AppError where error == .unknown || error == .serverUnavailable {
-                // It may be about this one edit, which must not hold back the rest for ever.
-                try await queue().countAttempt(operation.id)
-                blocked.insert(document)
-                failure = error
-            } catch {
-                if !(error is CancellationError) { try await queue().countAttempt(operation.id) }
-                throw error
-            }
-        }
-        return failure
-    }
-
-    private func send(_ operation: SyncOperation, to participant: any SyncParticipant) async throws -> Bool {
-        let result = try await participant.push(operation)
-        switch result {
-        case .sent: try await queue().remove([operation.id])
-        case .needsDecision: try await queue().set(.needsDecision, for: operation.id)
-        case .refused: try await queue().set(.refused, for: operation.id)
-        }
-        await publish()
-        return result == .sent
     }
 
     private func finish(_ failure: (any Error)?) async {

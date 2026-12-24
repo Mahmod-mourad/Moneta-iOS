@@ -19,8 +19,10 @@ final class FakeParticipant: SyncParticipant {
         var ignoresCancellation = false
     }
 
-    let collection = "notes"
+    let collection: String
     let state = Mutex(State())
+
+    init(collection: String = "notes") { self.collection = collection }
 
     var log: [String] { state.withLock { $0.log } }
 

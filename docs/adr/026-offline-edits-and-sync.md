@@ -32,6 +32,10 @@ then both change the same transaction before they meet. Until now an accepted ca
 - **`Packages/Sync` knows nothing about notes.** It depends on `Core` only. A feature registers a `SyncParticipant` that can pull and
   push its own kind of document. Budgets (module 7) will be the second one.
 
+- **One feature that cannot be read does not stop the others** (added with budgets, module 7). Before, a server without `/budgets` would
+  have kept every note from being sent. A feature whose changes could not be read sends nothing in that run. Without a connection or a
+  session the whole run ends.
+
 ## Rejected
 
 - **Last writer wins for notes.** It needs no screen, but it silently deletes a text that someone wrote.
