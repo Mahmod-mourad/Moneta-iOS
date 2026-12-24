@@ -106,3 +106,36 @@ final class AppSwitcherUITests: XCTestCase {
         shot("11-app-switcher-sheet")
     }
 }
+
+/// The same against the real mock API, with the real Keychain and network. Skipped unless `MOCK_API=1` is set, see
+/// `MockAPIFlowTests`. The demo person is gone afterwards: restart the mock.
+@MainActor
+final class MockAPIDeletionTests: XCTestCase {
+    override func setUp() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["MOCK_API"] == "1", "Needs the mock API: set MOCK_API=1")
+        continueAfterFailure = false
+    }
+
+    func testExportThenDeleteThenTheSignInIsRefused() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        signIn(app)
+        XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 15), "Did not reach Home")
+        app.tabBars.buttons["Settings"].tap()
+        for _ in 0..<5 where !app.buttons["privacy.entry"].isHittable { app.swipeUp() }
+        app.buttons["privacy.entry"].tap()
+        app.buttons["privacy.export"].tap()
+        XCTAssertTrue(app.buttons["privacy.share.json"].waitForExistence(timeout: 60), "No export")
+        shot("11-live-export")
+        for _ in 0..<5 where !app.buttons["privacy.delete.open"].isHittable { app.swipeUp() }
+        app.buttons["privacy.delete.open"].tap()
+        app.secureTextFields.firstMatch.tap()
+        app.secureTextFields.firstMatch.typeText("moneta-demo-pass")
+        app.buttons["privacy.delete.confirm"].tap()
+        XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 15), "No sign-in screen")
+        signIn(app)
+        XCTAssertTrue(app.staticTexts["Wrong email or password."].waitForExistence(timeout: 10), "Not deleted")
+        shot("11-live-refused")
+    }
+}
