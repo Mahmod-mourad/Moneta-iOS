@@ -1,5 +1,6 @@
 import Accounts
 import Auth
+import Budgets
 import Core
 import Foundation
 import Insights
@@ -10,6 +11,7 @@ import Transactions
 struct PersonDetails: Sendable {
     let profile: @MainActor @Sendable () -> AccountProfile?
     let language: @MainActor @Sendable () -> String
+    let locale: @MainActor @Sendable () -> Locale
 }
 
 /// Asks every feature for what it knows about the person. Privacy depends on none of them.
@@ -19,6 +21,7 @@ struct PersonalDataCollector {
     let accounts: AccountsModule
     let transactions: TransactionsModule
     let insights: InsightsModule
+    let budgets: BudgetsModule
     let counts: SessionCounts
 
     func collect() async throws -> PersonalData {
@@ -41,6 +44,14 @@ struct PersonalDataCollector {
                         name: $0.category, title: TransactionsModule.categoryName($0.category, locale: locale)
                     ),
                     amount: $0.amount
+                )
+            },
+            budgets: try await budgets.list().map {
+                .init(
+                    category: .init(
+                        name: $0.category, title: TransactionsModule.categoryName($0.category, locale: locale)
+                    ),
+                    limit: $0.limit, warnAt: $0.warnAt
                 )
             },
             isComplete: list.isComplete && history.isComplete, isStale: list.isStale || history.isStale,

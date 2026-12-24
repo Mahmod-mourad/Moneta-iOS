@@ -4,7 +4,7 @@
     import Synchronization
 
     /// Notes, tags and categories in UI tests, with versions like the mock API.
-    final class StandInNotes: Sendable {
+    final class StandInNotes: StandInPart {
         private struct State {
             var entries: [String: [String: any Sendable]] = [:]
             var conflictedAt: Date?

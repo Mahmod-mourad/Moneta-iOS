@@ -34,14 +34,18 @@
         private static let coversMonths = ProcessInfo.processInfo.arguments.contains("-standInMonths")
         private static let launch = Date()
 
+        /// `-standInMixed` is the same mix, all in the last minutes, so that it is in this month.
+        private static let isMixed = ProcessInfo.processInfo.arguments.contains("-standInMixed")
+
         private static func date(_ index: Int) -> Date {
-            coversMonths
+            if isMixed { return launch.addingTimeInterval(-Double(index)) }
+            return coversMonths
                 ? launch.addingTimeInterval(-Double(index) * 19 * 3600)
                 : Date(timeIntervalSince1970: 1_797_700_000 - Double(index) * 3600)
         }
 
         private static func spending(_ index: Int) -> (category: String, amount: String) {
-            guard coversMonths else { return ("Dining", "-4.50") }
+            guard coversMonths || isMixed else { return ("Dining", "-4.50") }
             let kinds = [("Groceries", "-62.35"), ("Dining", "-18.90"), ("Transport", "-7.20"), ("Rent", "-95.00")]
             return kinds[index % kinds.count]
         }

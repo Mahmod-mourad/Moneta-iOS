@@ -1,8 +1,10 @@
+import Budgets
 import SwiftUI
 
 @main
 struct MonetaApp: App {
-    @State private var environment = AppEnvironment.make()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    private var environment: AppEnvironment { delegate.environment }
 
     var body: some Scene {
         WindowGroup {
@@ -13,11 +15,15 @@ struct MonetaApp: App {
                     telemetry: environment.telemetry)
             }
             .task { environment.telemetry.start() }
+            // Opens behind the sign-in or the lock, and is there after it.
+            .onOpenURL { url in
+                if let link = BudgetLink(url) { environment.router.open(link) }
+            }
             .environment(\.locale, environment.settings.locale)
             .environment(\.layoutDirection, environment.settings.layoutDirection)
         }
         // Only for the person whose session is still in memory. When the system started the app again for this,
         // nobody is signed in yet, and it ends at once.
-        .backgroundTask(.appRefresh(BackgroundSync.taskID)) { await environment.syncInBackground() }
+        .backgroundTask(.appRefresh(BackgroundSync.taskID)) { _ = await environment.syncInBackground() }
     }
 }

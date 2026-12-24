@@ -1,0 +1,40 @@
+# ADR 027: Budget alerts are worked out on the phone
+
+Date: 2026-12-24. Status: accepted.
+
+## Context
+
+A person wants to know when a budget is nearly used up. Someone has to compare the transactions with the limits: the server or the
+phone. There is no paid Apple Developer account, so no server can send a push to this app.
+
+## Decision
+
+- **The phone compares and tells.** `CheckAlertsUseCase` runs after a sync when the app opens, after a budget or a setting changes, after a
+  transfer, and in a background refresh. It uses the same `BudgetCalculator` as the screen, so a notification never says something
+  else than the app.
+- **Each alert is given once per budget, month and level.** The alerts that are true now are kept in a file in the person's folder
+  and compared the next time. What stops being true, for example after a refund, is taken off the notification list and can come
+  again. Reaching the limit replaces the earlier warning.
+- **Nothing is said when transactions are missing.** An unread page or an account the app cannot read makes the overview incomplete, and
+  then no alert is given or taken back.
+- **The list of given alerts is saved before the notification is posted.** If the app is stopped in between, one alert is lost. The other
+  order could give the same one on every launch.
+- **A notification has the category and the percentage, never an amount**, because anyone can read a locked screen.
+- **During quiet hours** an alert is scheduled for their end.
+- **The last change to a budget wins** when two phones change it. It is one number that the person sees and can change back. An edit that
+  is sent again after a lost answer is not applied twice (ADR 026).
+
+## Rejected
+
+- **The server compares and pushes.** Better in a real bank: it knows about a payment at once, also when the app is closed. It needs the
+  Apple account, and here it would only be a mock deciding about mock data. The server would also have to know the demo rates.
+- **Scheduling both alerts ahead of time.** A local notification can wait for a time or a place, not for a payment.
+- **Remembering only the last percentage.** It cannot tell a refund followed by a payment from no change.
+
+## Consequences
+
+- A payment made elsewhere is noticed when the app is opened, or when iOS allows a background refresh. That may be hours later. This is
+  the price of the decision, and the README says so.
+- Everything is converted with fixed demo rates, so a budget in another currency is approximate.
+- The months are Gregorian, in the time zone of the phone. Someone who flies across time zones on the first of a month can see a payment
+  move to the other month.

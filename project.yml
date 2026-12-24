@@ -27,6 +27,8 @@ packages:
     path: Packages/Features/Transfers
   Insights:
     path: Packages/Features/Insights
+  Budgets:
+    path: Packages/Features/Budgets
   Privacy:
     path: Packages/Features/Privacy
   MonetaNetworking:
@@ -64,6 +66,7 @@ targets:
       - package: Transfers
       - package: Insights
       - package: Privacy
+      - package: Budgets
       - package: Observability
       - package: Sync
     info:
@@ -74,8 +77,12 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # The short sync in the background (BackgroundSync.swift).
-        UIBackgroundModes: [fetch]
+        UIBackgroundModes: [fetch, remote-notification]
         BGTaskSchedulerPermittedIdentifiers: [com.moneta.app.sync]
+        # Links such as moneta://budgets/Groceries (BudgetLink.swift).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.moneta.app
+            CFBundleURLSchemes: [moneta]
         UILaunchScreen:
           UIColorName: LaunchBackground
         CFBundleLocalizations: [en, ar, de]
@@ -116,6 +123,7 @@ targets:
       - package: Core
       - package: Observability
       - package: Accounts
+      - package: Budgets
       - package: Insights
       - package: MonetaNetworking
       - package: Sync

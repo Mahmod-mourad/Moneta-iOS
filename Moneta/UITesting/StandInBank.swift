@@ -3,6 +3,12 @@
     import MonetaNetworking
     import Synchronization
 
+    /// One part of the bank, for the paths it handles.
+    protocol StandInPart: Sendable {
+        func handles(_ path: String) -> Bool
+        func respond(to request: URLRequest) throws -> HTTPResponse
+    }
+
     /// The bank's data in UI tests, so they do not depend on the mock API running.
     final class StandInBank: HTTPTransport {
         /// With `-standInDownAfterFirstLoad` the bank answers normally until Home asks for the
@@ -15,7 +21,8 @@
         /// `-standInDown` is a bank that cannot be reached from the first request.
         private let alwaysDown: Bool
         private let transfers: StandInTransfers
-        private let notes: StandInNotes
+        /// Notes and budgets answer for themselves.
+        private let parts: [any StandInPart]
         private let accountRequests = Mutex(0)
         private let isDown = Mutex(false)
 
@@ -24,7 +31,7 @@
             isEmpty = arguments.contains("-standInEmpty")
             alwaysDown = arguments.contains("-standInDown")
             transfers = StandInTransfers(arguments: arguments)
-            notes = StandInNotes(arguments: arguments)
+            parts = [StandInNotes(arguments: arguments), StandInBudgets(arguments: arguments)]
             let seconds = arguments.firstIndex(of: "-standInDelay")
                 .flatMap { arguments.indices.contains($0 + 1) ? Double(arguments[$0 + 1]) : nil }
             delay = .seconds(seconds ?? 0)
@@ -51,7 +58,7 @@
                 }
                 if isDown.withLock({ $0 }) { throw URLError(.cannotConnectToHost) }
             }
-            if notes.handles(path) { return try notes.respond(to: request) }
+            if let part = parts.first(where: { $0.handles(path) }) { return try part.respond(to: request) }
             if transfers.handles(path) { return try transfers.respond(to: request) }
             if path == "/accounts", isEmpty { return HTTPResponse(status: 200, data: Data(#"{"items":[]}"#.utf8)) }
             if path == "/accounts" { return HTTPResponse(status: 200, data: Data(accounts.utf8)) }

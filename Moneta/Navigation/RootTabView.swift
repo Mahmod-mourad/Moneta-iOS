@@ -31,9 +31,13 @@ struct RootTabView: View {
         }
         .onChange(of: router.selectedTab, initial: true) { _, tab in session.counts.count(AnalyticsEvent(tab)) }
         // Also on the first launch, for what was left unsent the last time.
-        .task(id: scenePhase == .active) { if scenePhase == .active { await session.sync.sync() } }
+        .task(id: scenePhase == .active) {
+            guard scenePhase == .active else { return }
+            await session.sync.sync()
+            await session.budgets.checkAlerts()
+        }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { Task { await BackgroundSync.schedule(for: session.sync) } }
+            if phase == .background { Task { await session.scheduleBackgroundSync() } }
         }
         .task { await session.triggers.watchConnectivity() }
         .environment(\.locale, settings.locale)
@@ -56,6 +60,7 @@ struct RootTabView: View {
             session.accounts.makeHome(
                 header: auth.makeProfileCard(),
                 footer: VStack(spacing: DSSpacing.md) {
+                    session.budgets.makeEntry { router.push(.budgets, on: .home) }
                     if flags.isOn(.askMoneta) {
                         session.insights.makeEntry {
                             session.counts.count(.screen(.ask))
@@ -98,6 +103,17 @@ struct RootTabView: View {
                     )
                 }
             }
+        case .budgets:
+            session.budgets.makeList(
+                onSelect: { router.push(.budget($0), on: .home) },
+                onAlertSettings: { router.push(.budgetAlerts, on: .home) }
+            )
+        case let .budget(category):
+            session.budgets.makeDetail(category: category) { month in
+                session.transactions.show(category: category, since: month)
+                router.showRoot(of: .transactions)
+            }
+        case .budgetAlerts: session.budgets.makeAlertSettings()
         case .ask: session.insights.makeAskScreen()
         case .privacy: session.privacy.makeScreen { auth.makeDeleteAccount() }
         }

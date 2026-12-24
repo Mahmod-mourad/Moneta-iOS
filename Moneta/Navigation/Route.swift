@@ -8,4 +8,8 @@ enum Route: Hashable {
     case transaction(String)
     case ask
     case privacy
+    case budgets
+    /// With the server's name of its category.
+    case budget(String)
+    case budgetAlerts
 }

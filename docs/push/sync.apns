@@ -1,0 +1,4 @@
+{
+  "Simulator Target Bundle": "com.moneta.app",
+  "aps": { "content-available": 1 }
+}

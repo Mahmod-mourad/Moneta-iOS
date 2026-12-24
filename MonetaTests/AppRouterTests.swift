@@ -1,3 +1,4 @@
+import Budgets
 import Foundation
 import Testing
 
@@ -18,6 +19,18 @@ struct AppRouterTests {
         router.push(.errorSample, on: .home)
         #expect(router.path(for: .home).wrappedValue == [.errorSample])
         #expect(router.path(for: .transfer).wrappedValue.isEmpty)
+    }
+
+    /// Whatever was open, a notification shows its budget, with the list to go back to.
+    @Test func aBudgetLinkReplacesWhatIsOpenOnHome() {
+        let router = AppRouter()
+        router.push(.ask, on: .home)
+        router.selectedTab = .settings
+        router.open(.budget("Rent"))
+        #expect(router.selectedTab == .home)
+        #expect(router.path(for: .home).wrappedValue == [.budgets, .budget("Rent")])
+        router.open(.list)
+        #expect(router.path(for: .home).wrappedValue == [.budgets])
     }
 
     @Test func bindingWritesBackToTheRouter() {

@@ -52,6 +52,7 @@ final class AppEnvironment {
         // sent as if it were the new person's.
         session?.counts.close()
         session?.sync.close()
+        session?.budgets.close()
         do {
             try storage.removeAll(except: user.id)
         } catch {
@@ -60,7 +61,8 @@ final class AppEnvironment {
         // Without a folder the data is kept in memory, and the app still works.
         let folder = try? storage.directory(for: user.id)
         let details = PersonDetails(
-            profile: { [auth] in auth.profile }, language: { [settings] in settings.languageCode }
+            profile: { [auth] in auth.profile }, language: { [settings] in settings.languageCode },
+            locale: { [settings] in settings.locale }
         )
         let session = UserSession(
             user: user, folder: folder, client: auth.apiClient, connectivity: connectivity,
@@ -72,10 +74,13 @@ final class AppEnvironment {
     }
 
     /// Stops early when the system takes the time back: that cancels the task, and with it the run.
-    func syncInBackground() async {
-        guard let sync = session?.sync else { return }
-        await sync.sync()
-        await BackgroundSync.schedule(for: sync)
+    /// False when nobody is signed in.
+    func syncInBackground() async -> Bool {
+        guard let session else { return false }
+        await session.sync.sync()
+        await session.budgets.checkAlerts()
+        await session.scheduleBackgroundSync()
+        return true
     }
 
     /// A chosen log out leaves nothing behind. An expired session keeps the cache.

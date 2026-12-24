@@ -1,3 +1,4 @@
+import Budgets
 import Observation
 import SwiftUI
 
@@ -19,6 +20,21 @@ final class AppRouter {
     func reset() {
         selectedTab = .home
         paths = [:]
+    }
+
+    /// Shows a budget from a notification or a link. The list is under it, so Back goes somewhere.
+    func open(_ link: BudgetLink) {
+        selectedTab = .home
+        switch link {
+        case .list: paths[.home] = [.budgets]
+        case let .budget(category): paths[.home] = [.budgets, .budget(category)]
+        }
+    }
+
+    /// The first screen of a tab.
+    func showRoot(of tab: AppTab) {
+        paths[tab] = []
+        selectedTab = tab
     }
 
     func push(_ route: Route, on tab: AppTab) {

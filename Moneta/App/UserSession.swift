@@ -1,5 +1,6 @@
 import Accounts
 import Auth
+import Budgets
 import Core
 import Foundation
 import Insights
@@ -18,6 +19,7 @@ struct UserSession {
     let transactions: TransactionsModule
     let transfers: TransfersModule
     let insights: InsightsModule
+    let budgets: BudgetsModule
     let privacy: PrivacyModule
     let counts: SessionCounts
     let sync: SyncEngine
@@ -49,22 +51,26 @@ struct UserSession {
             try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) }
         }
         self.transactions = transactions
-        let insights = Self.makeInsights(
+        insights = Self.makeInsights(
             accounts: accounts, transactions: transactions, defaults: defaults, counts: counts
         )
-        self.insights = insights
+        let sources = Self.budgetSources(accounts: accounts, transactions: transactions, locale: about.locale)
+        let budgets = BudgetsModule(client: client, folder: folder, sync: sync, sources: sources)
+        self.budgets = budgets
         let balances = accounts.makeBalances()
         privacy = PrivacyModule(source: PersonalDataCollector(
             about: about, accounts: accounts, transactions: transactions,
-            insights: insights, counts: counts
+            insights: insights, budgets: budgets, counts: counts
         ).collect)
         // Transfers asks the app, not Accounts or Auth, so it depends on neither (ADR 013).
         transfers = TransfersModule(
             client: client,
             accounts: { try await balances().map { TransferAccount(id: $0.id, name: $0.name, balance: $0.balance) } },
             confirmOwner: { reason in await OwnerCheckResult(deviceOwner(reason)) },
-            // Money moved, so Home and the list load again. This is the only place the three meet.
-            onBalancesChanged: { await accounts.reload(); await transactions.reload() },
+            // Money moved, so Home and the list load again and a budget may be used up. This is the only place they meet.
+            onBalancesChanged: {
+                await accounts.reload(); await transactions.reload(); await budgets.checkAlerts()
+            },
             onResult: { counts.count(AnalyticsEvent($0)) }
         )
     }
@@ -102,9 +108,44 @@ struct UserSession {
         }
     }
 
+    private static func budgetSources(
+        accounts: AccountsModule, transactions: TransactionsModule, locale: @escaping @MainActor @Sendable () -> Locale
+    ) -> BudgetSources {
+        BudgetSources(
+            spending: budgetSpending(accounts: accounts, transactions: transactions),
+            convert: { AccountsModule.convert($0, to: $1) },
+            categoryName: { TransactionsModule.categoryName($0, locale: $1) },
+            locale: locale
+        )
+    }
+
+    /// The rows that budgets are compared with. Also here a missing account makes the total too small.
+    static func budgetSpending(
+        accounts: AccountsModule, transactions: TransactionsModule
+    ) -> @Sendable (Date) async throws -> BudgetSpending {
+        let hasEveryAccount = accounts.makeCompleteness()
+        return { date in
+            let history = try await transactions.history(since: date)
+            let isEveryAccountHere = try await hasEveryAccount()
+            return BudgetSpending(
+                items: history.rows.map { .init(category: $0.category, bookedAt: $0.bookedAt, amount: $0.amount) },
+                isComplete: history.isComplete && isEveryAccountHere, isStale: history.isStale
+            )
+        }
+    }
+
+    /// Asks the system for time later, when there is something to send or a budget to watch.
+    func scheduleBackgroundSync() async {
+        let hasUnsentEdits = await sync.hasUnsentEdits()
+        let watchesBudgets = await budgets.wantsBackgroundChecks()
+        if hasUnsentEdits || watchesBudgets { BackgroundSync.schedule() }
+    }
+
     func erase() async {
         privacy.erase()
         await counts.finish()
+        // Before the caches are empty, or it would think that every budget is fine again.
+        await budgets.erase()
         await sync.erase()
         await accounts.erase()
         await transactions.erase()
