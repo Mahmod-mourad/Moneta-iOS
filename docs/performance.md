@@ -79,13 +79,41 @@ On a busy Mac the same requests took up to 17 s, which is longer than the app wa
 for a suggestion, ADR 018). In two of those
 earlier runs the first question also failed, with "Simulator is not supported" from Apple's safety model in the log.
 
+### Loading a long history (module 14, before and after)
+
+Asking about a year of spending, or sorting by oldest, pages in the whole history. The code read the **whole** saved
+list again after every page (questions) or every fifth page (the list), so the time grew faster than the history.
+Now the pager only asks how far back it got, and the list is updated after 5, 10, 20, 40... pages.
+
+`HistoryPerformance` (`TEST_RUNNER_HISTORY_PERF=1`), iPhone 18 Pro simulator, Debug build, a new store on disk, a fake
+bank that answers at once, 100 rows a page, median of 3 runs, 2026-12-24:
+
+| Rows | Question, before | Question, after | List, before | List, after | Paging alone |
+|---|---|---|---|---|---|
+| 1,000 | 0.25 s | 0.13 s | 0.15 s | 0.15 s | 0.14 s |
+| 2,500 | 1.08 s | 0.33 s | 0.46 s | 0.42 s | 0.33 s |
+| 5,000 | 3.69 s | 0.66 s | 1.24 s | 0.86 s | 0.67 s |
+
+The network is not in these numbers. With a real one, 50 pages of waiting would matter more than either column.
+`HistoryReadsTests` counts the reads, so the old behaviour cannot come back unnoticed.
+
+### Time Profiler on the running app (module 14)
+
+`bash scripts/time-profile.sh` records Time Profiler while a UI test signs in, loads 10,000 rows and starts to scroll.
+40 seconds, Debug build, simulator, 2026-12-24:
+
+- The app used 20.2 s of CPU, 13.3 s of it on the main thread. Very little of that is Moneta's own code.
+- Loading the history: 2.0 s, off the main thread. About half of it is SwiftData saving pages.
+- Giving the list its rows (`TransactionCollectionCoordinator.show`): 0.58 s on the main thread, over all updates.
+- In an earlier 12-second recording of mostly scrolling, Moneta's own row code took about 10 ms.
+
+The rest is the system: UIKit, SwiftUI and the accessibility calls that a UI test causes, which a person's use would
+not. Nothing else stood out as worth changing. This was recorded after the change above, not before it.
+
 ## What was not done
 
-- No Time Profiler or Allocations trace of the app doing real work. `xctrace record --launch` works on the
-  simulator and I recorded one, but of an idle launch to the sign-in screen, which says nothing useful.
-  `xctrace record --attach` to the running app failed ("Cannot find process") for the simulator, so the traces
-  could not be taken while the UI test drove the app. A person can do it in Instruments by hand.
-- No before and after: nothing was changed because of a profile or a measurement.
+- No Allocations trace. `xctrace record --attach` cannot find a simulator process. Recording all processes works, and is
+  what `scripts/time-profile.sh` does for Time Profiler.
 - No frame-hitch numbers. `XCTHitchMetric` ran on the long list but the result bundle holds no metric values on
   the simulator, so there is nothing to report.
 - No device.

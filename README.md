@@ -2,7 +2,7 @@
 
 A demo iOS app in the style of a digital bank (mock data only), built with Swift 6 and SwiftUI: accounts, transactions, and money transfers with Face ID.
 
-[![iOS CI](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml/badge.svg)](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml) It covers lint, size and architecture only, not the tests.
+[![iOS CI](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml/badge.svg)](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml) On the published branch it covers lint, size and architecture only, not the tests.
 
 **Status:** a portfolio project. All data is mock data. There are no real bank connections or payments, and there is no installable release: v1.0.0 is a source release on GitHub (see [docs/release.md](docs/release.md)).
 
@@ -92,6 +92,10 @@ iPhone 18 Pro simulator (iOS 27.2), Debug build, `ScrollPerformanceUITests`: 10,
 
 Memory is the difference, about a fifth less. The CPU time gap is within run-to-run noise.
 
+### Loading a long history
+
+A question over 5,000 rows took 3.69 s of the app's own time and now takes 0.66 s, because the saved list is no longer read again after every page. Simulator, Debug build, no network. Numbers, method and a Time Profiler recording are in [docs/performance.md](docs/performance.md).
+
 ## Run it
 
 You need Xcode 27.2 or later, XcodeGen and Node 26. Everything was built on 27.2; on 2026-12-22 the packages (564 tests), the app tests, the 21 UI tests and the accessibility audit were run again on Xcode 27.3 and passed.
@@ -104,7 +108,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 
 ## Tests
 
-668 package tests (3 of them are measurements that only run by hand), 34 app unit tests, UI tests in English and Arabic, and 101 tests in the mock API (not published). Measured coverage of the logic layers (domain, service, data) is 73% to 100% in the feature packages and in the networking packages. `Core` is 66% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 7%, because it is mostly views and is covered by the snapshots instead. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
+674 package tests (4 of them are measurements that only run by hand), 34 app unit tests, UI tests in English and Arabic, and 101 tests in the mock API (not published). Measured coverage of the logic layers (domain, service, data) is 73% to 100% in the feature packages and in the networking packages. `Core` is 66% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 7%, because it is mostly views and is covered by the snapshots instead. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
 
 ## Known limitations
 
@@ -121,7 +125,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - A filter or a sort may first download the whole history.
 - Exchange rates are fixed demo values.
 - Offline banners and new error banners are not announced to VoiceOver.
-- CI: on GitHub, lint, size limits, architecture rules and a secret scan run on pushes to `main` and `ci/**` and on pull requests. They passed on `main` (last completed run 2026-12-22). The build and tests do **not** run there: the hosted macOS runners only have Xcode up to 26.6 and this project needs 27.2, so that job is manual and has never passed. Tests run locally through Fastlane. The mock API's workflow is written but has never run.
+- CI: on GitHub, lint, size limits, architecture rules and a secret scan run on pushes to `main` and `ci/**` and on pull requests. They passed on `main` (last completed run 2026-12-22). A build and test job is set up for GitHub's `xcode-27` runners, which have the Xcode and simulator this project needs, but it **has not run there yet**. Tests run locally through Fastlane. The mock API's workflow is written but has never run.
 - No TestFlight or App Store build, because there is no paid Apple Developer membership. [docs/release.md](docs/release.md) says what is missing.
 - The component snapshots match only on the iPhone 18 Pro simulator with iOS 27.2. `DSTextField` and the loading spinners are not in them.
 - Ask Moneta understands few ways of asking, on purpose: a word it does not know means "I did not understand" and no figure. In the last measurement (one run in the simulator, on questions I wrote and had already seen before the final design, so not a blind test; `ModelEvaluation`, [ADR 018](docs/adr/018-on-device-model-and-arabic.md)) the rules and the model together answered 6 of 21 money questions, refused the 9 other requests, and gave no wrong answer. Code refused all 9 before the model was asked. Arabic uses the fixed rules only, because Apple's model does not list Arabic.

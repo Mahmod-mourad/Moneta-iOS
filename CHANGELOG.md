@@ -7,6 +7,7 @@
 - Category suggestions that change nothing until accepted, and last month's figures.
 - A switch in Settings that turns the on-device model off, and a time limit on every request to it.
 - Event counts without any text or amount, MetricKit summaries and two feature flags. Nothing leaves the phone.
+- Faster: questions and filters over a long history (5,000 rows: 3.7 s to 0.7 s for a question, on the simulator).
 - Fixed: the values on the transaction details screen were too light to read comfortably (under 4.5:1).
 
 ## 1.0.0 (2026-12-23)
