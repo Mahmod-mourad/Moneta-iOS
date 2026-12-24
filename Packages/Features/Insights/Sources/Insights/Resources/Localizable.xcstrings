@@ -191,19 +191,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not all older transactions could be loaded, so there is no total to show."
+            "value": "Some accounts or transactions could not be loaded, so there is no total to show."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذر تحميل كل المعاملات القديمة، لذلك لا يوجد إجمالي."
+            "value": "تعذر تحميل بعض الحسابات أو المعاملات، لذلك لا يوجد إجمالي."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nicht alle älteren Umsätze konnten geladen werden, deshalb gibt es keine Summe."
+            "value": "Einige Konten oder Umsätze konnten nicht geladen werden, deshalb gibt es keine Summe."
           }
         }
       }

@@ -36,7 +36,12 @@ struct Transaction: Identifiable, Hashable, Sendable {
     }
 
     func matches(_ text: String) -> Bool {
-        ([summary, merchant, category, annotation.note] + annotation.tags)
+        [summary, merchant, category].contains { $0.localizedCaseInsensitiveContains(text) } || annotationMatches(text)
+    }
+
+    /// Only in what the person added, which the server's search does not know.
+    func annotationMatches(_ text: String) -> Bool {
+        ([annotation.note] + annotation.tags + [annotation.category].compactMap(\.self))
             .contains { $0.localizedCaseInsensitiveContains(text) }
     }
 }

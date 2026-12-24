@@ -34,7 +34,9 @@ struct PersonalDataCollector {
             transactions: history.rows.map {
                 .init(
                     id: $0.id, accountID: $0.accountID, bookedAt: $0.bookedAt,
-                    texts: .init(merchant: $0.merchant, description: $0.summary),
+                    texts: .init(
+                        merchant: $0.merchant, description: $0.summary, note: $0.note, tags: $0.tags
+                    ),
                     category: .init(
                         name: $0.category, title: TransactionsModule.categoryName($0.category, locale: locale)
                     ),

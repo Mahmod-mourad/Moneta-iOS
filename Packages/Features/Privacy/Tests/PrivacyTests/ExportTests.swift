@@ -27,12 +27,14 @@ struct ExportJSONTests {
     @Test(arguments: ["-12.50", "0.10", "1234567.89", "0.00", "5.00"])
     func amountsAreExactText(amount: String) throws {
         let export = try object(sample([transaction("t1", amount, .aed)]))
-        let row = try #require((export["transactions"] as? [[String: String]])?.first)
-        #expect(row["amount"] == amount)
-        #expect(row["currency"] == "AED")
-        #expect(row["category"] == "Groceries")
-        #expect(row["description"] == "Card payment 4711")
-        #expect(row["bookedAt"] == "2026-12-02T10:30:00Z")
+        let row = try #require((export["transactions"] as? [[String: Any]])?.first)
+        #expect(row["amount"] as? String == amount)
+        #expect(row["currency"] as? String == "AED")
+        #expect(row["category"] as? String == "Groceries")
+        #expect(row["description"] as? String == "Card payment 4711")
+        #expect(row["bookedAt"] as? String == "2026-12-02T10:30:00Z")
+        #expect(row["note"] as? String == "Paid by Sam")
+        #expect(row["tags"] as? [String] == ["family", "عيد"])
     }
 
     @Test func saysWhenSomethingIsMissing() throws {
@@ -44,10 +46,10 @@ struct ExportJSONTests {
     @Test func aStrangeMerchantNameStaysText() throws {
         let name = #"","amount":"999" </script> \u0000"#
         let export = try object(sample([transaction("t1", "-1.00", merchant: name)]))
-        let rows = try #require(export["transactions"] as? [[String: String]])
+        let rows = try #require(export["transactions"] as? [[String: Any]])
         #expect(rows.count == 1)
-        #expect(rows.first?["merchant"] == name)
-        #expect(rows.first?["amount"] == "-1.00")
+        #expect(rows.first?["merchant"] as? String == name)
+        #expect(rows.first?["amount"] as? String == "-1.00")
     }
 }
 
@@ -64,6 +66,8 @@ struct ExportPDFTests {
         let text = try #require(try document(sample([transaction("t1", "-12.50")]), language).string)
         #expect(text.contains("demo@moneta.test"))
         #expect(text.contains("Rewe"))
+        #expect(text.contains("Paid by Sam"), "What the person wrote is missing")
+        #expect(text.contains("family"))
         #expect(!text.contains("privacy."), "A text is missing")
         #expect(text.contains("Lebensmittel"), "The PDF uses the category's name in the language of the app")
     }
@@ -78,7 +82,7 @@ struct ExportPDFTests {
             locale: Locale(identifier: language), timeZone: .gmt
         )
         Attachment.record(bytes, named: "export-\(language).pdf")
-        #expect(PDFDocument(data: bytes)?.pageCount == 2)
+        #expect(PDFDocument(data: bytes)?.pageCount ?? 0 > 1)
     }
 
     @Test func germanUsesGermanNumbers() throws {

@@ -66,6 +66,10 @@ enum ExportPDF {
             let amount = row.amount.formatted(locale: locale)
             let texts = [date(row.bookedAt), row.texts.merchant, row.category.title, account, amount]
             page.row(cells(texts), font: body, header: header)
+            // The person's own words are never cut, unlike a long shop name.
+            let own = [row.texts.note, row.texts.tags.formatted(.list(type: .and, width: .narrow).locale(locale))]
+                .filter { !$0.isEmpty }
+            if !own.isEmpty { page.paragraph(own.joined(separator: " · "), font: body) }
         }
     }
 

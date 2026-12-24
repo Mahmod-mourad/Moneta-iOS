@@ -8,7 +8,9 @@ func transaction(_ id: String, _ amount: String, _ currency: Currency = .eur, me
     -> PersonalData.Transaction {
     PersonalData.Transaction(
         id: id, accountID: "acc_main", bookedAt: moment("2026-12-02T10:30:00Z"),
-        texts: .init(merchant: merchant, description: "Card payment 4711"),
+        texts: .init(
+            merchant: merchant, description: "Card payment 4711", note: "Paid by Sam", tags: ["family", "عيد"]
+        ),
         category: .init(name: "Groceries", title: "Lebensmittel"), amount: money(amount, currency)
     )
 }

@@ -154,6 +154,14 @@ struct AnnotationSyncTests {
         #expect(rows.filter { $0.matches("FAMILY") }.map(\.id) == ["a-90"])
     }
 
+    /// The server searches the bank's words, not what the person wrote.
+    @Test func searchingOnlineFindsTheRowOnceByAWordInANote() async throws {
+        let phone = try await launch()
+        try await phone.write("a-90") { $0.note = "Birthday" }
+        let search = SearchTransactionsUseCase(repository: phone.transactions) { [FeedAccount(id: "a", name: "A")] }
+        #expect(try await search.execute("birthday").rows.filter { $0.id == "a-90" }.count == 1)
+    }
+
     /// Version 1.0 kept accepted categories in a file. They must not be lost in the update.
     @Test func categoriesFromBeforeTheSyncBecomeEdits() async throws {
         let file = folder.appending(path: "category-overrides.json")

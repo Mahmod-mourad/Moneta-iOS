@@ -23,6 +23,7 @@ struct AnnotationEditor: View {
                 tagSection
                 categorySection
             }
+            .tint(DSColor.accent)
             .navigationTitle(Text("transactions.note.editTitle", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -32,6 +33,7 @@ struct AnnotationEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button { save() } label: { Text("transactions.note.save", bundle: .module) }
                         .disabled(viewModel.isBusy)
+                        .accessibilityIdentifier("transaction.note.save")
                 }
             }
         }
@@ -90,6 +92,8 @@ struct AnnotationEditor: View {
             } label: {
                 Text("transactions.detail.category", bundle: .module)
             }
+            // A menu cuts the chosen name at the largest text sizes.
+            .pickerStyle(.navigationLink)
         }
     }
 

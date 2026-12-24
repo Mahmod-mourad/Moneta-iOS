@@ -46,10 +46,15 @@ public struct PersonalData: Sendable {
             let merchant: String
             /// The bank's own line about the transaction.
             let description: String
+            /// What the person added.
+            let note: String
+            let tags: [String]
 
-            public init(merchant: String, description: String) {
+            public init(merchant: String, description: String, note: String = "", tags: [String] = []) {
                 self.merchant = merchant
                 self.description = description
+                self.note = note
+                self.tags = tags
             }
         }
 

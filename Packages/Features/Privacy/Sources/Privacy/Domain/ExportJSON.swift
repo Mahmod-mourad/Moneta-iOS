@@ -8,7 +8,8 @@ enum ExportJSON {
         struct Profile: Encodable { let name, email, memberSince: String }
         struct Account: Encodable { let id, name, kind, balance, currency: String }
         struct Transaction: Encodable {
-            let id, accountId, bookedAt, merchant, description, category, amount, currency: String
+            let id, accountId, bookedAt, merchant, description, category, amount, currency, note: String
+            let tags: [String]
         }
 
         let format = "moneta-export"
@@ -40,7 +41,8 @@ enum ExportJSON {
                 .init(
                     id: $0.id, accountId: $0.accountID, bookedAt: $0.bookedAt.formatted(.iso8601),
                     merchant: $0.texts.merchant, description: $0.texts.description, category: $0.category.name,
-                    amount: text($0.amount), currency: $0.amount.currency.rawValue
+                    amount: text($0.amount), currency: $0.amount.currency.rawValue,
+                    note: $0.texts.note, tags: $0.texts.tags
                 )
             },
             settings: data.settings, usageCounts: data.usageCounts

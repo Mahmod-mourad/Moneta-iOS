@@ -11,6 +11,9 @@ public struct TransactionsHistoryRow: Sendable {
     public let summary: String
     public let category: String
     public let amount: Money
+    /// What the person wrote.
+    public let note: String
+    public let tags: [String]
 }
 
 public struct TransactionsHistory: Sendable {
@@ -26,7 +29,8 @@ extension TransactionsHistoryRow {
     init(_ row: Transaction) {
         self.init(
             id: row.id, accountID: row.accountID, bookedAt: row.bookedAt,
-            merchant: row.merchant, summary: row.summary, category: row.category, amount: row.amount
+            merchant: row.merchant, summary: row.summary, category: row.category, amount: row.amount,
+            note: row.annotation.note, tags: row.annotation.tags
         )
     }
 }

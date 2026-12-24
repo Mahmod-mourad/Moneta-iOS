@@ -14,6 +14,7 @@ struct AnnotationSection: View {
             Button { isEditing = true } label: {
                 Text("transactions.note.edit", bundle: .module).font(DSFont.body)
             }
+            .tint(DSColor.accent)
             .accessibilityIdentifier("transaction.note.edit")
             // On the button: on the section, the list would attach one sheet to every row in it.
             .dsSheet(isPresented: $isEditing) {
@@ -28,6 +29,7 @@ struct AnnotationSection: View {
 struct AnnotationText: View {
     let annotation: Annotation
     let emptyNote: LocalizedStringKey
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
@@ -38,7 +40,7 @@ struct AnnotationText: View {
             }
             if !annotation.tags.isEmpty {
                 LabeledContent {
-                    Text(verbatim: annotation.tags.formatted(.list(type: .and, width: .narrow)))
+                    Text(verbatim: annotation.tags.formatted(.list(type: .and, width: .narrow).locale(locale)))
                         .foregroundStyle(DSColor.textSecondary)
                 } label: {
                     Text("transactions.note.tags", bundle: .module)
@@ -101,6 +103,7 @@ struct AnnotationProblemSection: View {
         Button { Task { await viewModel.decide(choice) } } label: {
             Text(title, bundle: .module).font(DSFont.body)
         }
+        .tint(DSColor.accent)
         .disabled(viewModel.isBusy)
     }
 }
