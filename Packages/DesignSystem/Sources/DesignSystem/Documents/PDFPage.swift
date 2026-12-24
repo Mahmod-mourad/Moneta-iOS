@@ -97,17 +97,28 @@ public final class PDFPage {
             )
             // A line break inside a name would hide the rest of it.
             let line = cell.text.components(separatedBy: .newlines).joined(separator: " ")
-            // Isolated, so that "7 Eleven" keeps its order on an Arabic page.
+            // In the direction of its own first letter, so that "7 Eleven" keeps its order on an Arabic page. Direction
+            // marks would do the same, but they split off the last character when the text is copied.
             let look = attributes(font, atEnd: cell.isAtEnd, wraps: false)
-            NSAttributedString(string: "\u{2068}\(line)\u{2069}", attributes: look).draw(in: frame)
+            NSAttributedString(string: line, attributes: look).draw(in: frame)
         }
     }
 
     private func attributes(_ font: UIFont, atEnd: Bool, wraps: Bool) -> [NSAttributedString.Key: Any] {
         let style = NSMutableParagraphStyle()
-        style.baseWritingDirection = isRightToLeft ? .rightToLeft : .leftToRight
+        style.baseWritingDirection = wraps ? (isRightToLeft ? .rightToLeft : .leftToRight) : .natural
         style.alignment = atEnd == isRightToLeft ? .left : .right
         style.lineBreakMode = wraps ? .byWordWrapping : .byTruncatingTail
-        return [.font: font, .paragraphStyle: style, .foregroundColor: UIColor.black]
+        return [.font: Self.searchable(font), .paragraphStyle: style, .foregroundColor: UIColor.black]
+    }
+
+    /// Arabic letters come from Geeza Pro. The system's Arabic font looks right on the page, but what a PDF keeps of its
+    /// letters cannot be searched or copied.
+    private static func searchable(_ font: UIFont) -> UIFont {
+        let isBold = font.fontDescriptor.symbolicTraits.contains(.traitBold)
+        let arabic = UIFontDescriptor(name: isBold ? "GeezaPro-Bold" : "GeezaPro", size: font.pointSize)
+        return UIFont(
+            descriptor: font.fontDescriptor.addingAttributes([.cascadeList: [arabic]]), size: font.pointSize
+        )
     }
 }

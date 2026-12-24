@@ -63,6 +63,9 @@ struct ExportTests {
         let words = plain(document.string)
         #expect(!words.contains("reports."))
         #expect(!words.contains("Spending"))
+        // What a person would type to find it.
+        let known = language == "de" ? ["Ausgaben", "1.300,00"] : ["المصروفات", "مطعم النيل"]
+        for word in known { #expect(!document.findString(word, withOptions: []).isEmpty, "\(word)") }
         if language == "de" { #expect(words.contains("1.300,00€")) }
         #expect(document.documentAttributes?[PDFDocumentAttribute.titleAttribute] is String)
     }
@@ -95,6 +98,20 @@ struct ExportTests {
         model.isShown = false
         #expect(!FileManager.default.fileExists(atPath: files.folder.path))
         #expect(!model.isShown)
+    }
+
+    @Test func savedRowsAreNamedInBothFiles() async throws {
+        let load = LoadReportUseCase(
+            rows: { [rows] _ in ReportRows(entries: rows, isComplete: true, isStale: true) },
+            budgets: { _ in ReportBudgets(items: [], isStale: false) }
+        )
+        let (set, report) = try await month(load)
+        let made = try await ExportReportUseCase(draw: ReportPDF.data, files: files)
+            .execute(set, report, text: text("en"), calendar: Fixtures.cairo)
+        #expect(made.pdf.lastPathComponent.contains("-saved") && made.csv.lastPathComponent.contains("-saved"))
+        let document = try #require(PDFDocument(url: made.pdf))
+        #expect(plain(document.string).contains(plain(text("en")("reports.stale"))))
+        files.removeAll()
     }
 
     @Test func leavingWhileItIsMadeLeavesNoFiles() async throws {
