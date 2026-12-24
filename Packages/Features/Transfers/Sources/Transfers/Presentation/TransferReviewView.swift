@@ -57,12 +57,7 @@ struct TransferReviewView: View {
     }
 
     private func row(_ key: LocalizedStringKey, _ value: some View) -> some View {
-        LabeledContent {
-            value.multilineTextAlignment(.trailing).foregroundStyle(DSColor.textPrimary)
-        } label: {
-            Text(key, bundle: .module)
-        }
-        .accessibilityElement(children: .combine)
+        AdaptiveRow { Text(key, bundle: .module) } value: { value.foregroundStyle(DSColor.textPrimary) }
     }
 
     private func rateText(_ rate: Decimal) -> String {

@@ -26,7 +26,7 @@ struct TransactionsView: View {
                     bundle: .module
                 ))
             }
-            .sheet(isPresented: $isFiltering) {
+            .dsSheet(isPresented: $isFiltering) {
                 FilterSheet(accounts: viewModel.accounts, filter: viewModel.filter) { viewModel.filter = $0 }
             }
             .task { await viewModel.load() }

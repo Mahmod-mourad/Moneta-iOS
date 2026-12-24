@@ -5,11 +5,12 @@ import SwiftUI
 struct TransferFlowView: View {
     @Bindable var viewModel: TransferFlowViewModel
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     var body: some View {
         content
             .background(DSColor.background)
-            .animation(.default, value: viewModel.state.name)
+            .animation(reducesMotion ? nil : .default, value: viewModel.state.name)
             // VoiceOver must hear that the screen changed, and what a new notice says.
             .onChange(of: viewModel.state.name) { AccessibilityNotification.ScreenChanged().post() }
             .onChange(of: viewModel.notice) { _, notice in

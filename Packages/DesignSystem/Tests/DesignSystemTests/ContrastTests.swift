@@ -35,6 +35,22 @@ struct ContrastTests {
         #expect(pair.text.dark.contrastRatio(with: pair.background.dark) >= 4.5)
     }
 
+    /// With Increase Contrast on, the edge of a field or a card must be visible too: WCAG asks for 3:1.
+    @Test func withIncreasedContrastBordersCanBeSeen() {
+        for background in [Palette.background, Palette.surface] {
+            #expect(Palette.border.increased.light.contrastRatio(with: background.light) >= 3)
+            #expect(Palette.border.increased.dark.contrastRatio(with: background.dark) >= 3)
+        }
+    }
+
+    /// 7:1 is the stricter level, AAA.
+    @Test func withIncreasedContrastSecondaryTextIsStronger() {
+        for background in [Palette.background, Palette.surface] {
+            #expect(Palette.textSecondary.increased.light.contrastRatio(with: background.light) >= 7)
+            #expect(Palette.textSecondary.increased.dark.contrastRatio(with: background.dark) >= 7)
+        }
+    }
+
     @Test func blackOnWhiteIsTwentyOne() {
         let ratio = RGB(hex: 0x000000).contrastRatio(with: RGB(hex: 0xFFFFFF))
         #expect(abs(ratio - 21) < 0.01)

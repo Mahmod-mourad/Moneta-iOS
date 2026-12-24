@@ -46,7 +46,7 @@ struct SummaryCard: View {
     private func row(_ title: Text, _ value: String) -> some View {
         AdaptiveRow {
             title.font(DSFont.body).foregroundStyle(DSColor.textSecondary)
-        } amount: {
+        } value: {
             Text(verbatim: value).font(DSFont.amount)
         }
     }

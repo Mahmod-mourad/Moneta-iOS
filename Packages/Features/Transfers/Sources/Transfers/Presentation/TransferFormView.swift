@@ -5,6 +5,7 @@ import SwiftUI
 struct TransferFormView: View {
     @Bindable var viewModel: TransferFlowViewModel
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
@@ -39,23 +40,49 @@ struct TransferFormView: View {
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.textSecondary)
                     .accessibilityHidden(true)
-                Picker(selection: accountBinding) {
-                    ForEach(viewModel.accounts) { account in
-                        Text(verbatim: "\(account.name) · \(account.balance.formatted(locale: locale))").tag(account.id)
-                    }
-                } label: {
-                    Text("transfers.form.from", bundle: .module)
-                }
-                .pickerStyle(.menu)
-                .frame(minHeight: DSTarget.minimum)
-                .accessibilityIdentifier("transfer.account")
+                accountMenu
                 issueLine(.account)
             }
         }
     }
 
+    /// A menu with its own label: the label of a menu `Picker` is cut to one line at large text sizes, and then the
+    /// balance is gone.
+    private var accountMenu: some View {
+        Menu {
+            Picker(selection: accountBinding) {
+                ForEach(viewModel.accounts) { Text(verbatim: title(of: $0)).tag($0.id) }
+            } label: {
+                Text("transfers.form.from", bundle: .module)
+            }
+        } label: {
+            HStack(spacing: DSSpacing.xs) {
+                Text(verbatim: selectedAccountTitle).multilineTextAlignment(.leading)
+                Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
+            }
+            .foregroundStyle(DSColor.accent)
+            .frame(minHeight: DSTarget.minimum)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text("transfers.form.from", bundle: .module))
+        .accessibilityValue(Text(verbatim: selectedAccountTitle))
+        .accessibilityIdentifier("transfer.account")
+    }
+
+    private var selectedAccountTitle: String {
+        viewModel.accounts.first { $0.id == viewModel.draft.fromAccountID }.map(title(of:)) ?? ""
+    }
+
+    private func title(of account: TransferAccount) -> String {
+        "\(account.name) · \(account.balance.formatted(locale: locale))"
+    }
+
+    /// Side by side there is no room for the currency at accessibility text sizes.
     private var amountSection: some View {
-        HStack(alignment: .top, spacing: DSSpacing.sm) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DSSpacing.md))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: DSSpacing.sm))
+        return layout {
             DSTextField(
                 title: Text("transfers.form.amount", bundle: .module), text: $viewModel.draft.amountText,
                 kind: .decimal, error: error(.amount)

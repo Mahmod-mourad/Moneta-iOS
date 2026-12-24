@@ -116,11 +116,6 @@ struct TransferReceiptCard: View {
     }
 
     private func line(_ key: LocalizedStringKey, _ value: Text) -> some View {
-        LabeledContent {
-            value.foregroundStyle(DSColor.textPrimary)
-        } label: {
-            Text(key, bundle: .module)
-        }
-        .accessibilityElement(children: .combine)
+        AdaptiveRow { Text(key, bundle: .module) } value: { value.foregroundStyle(DSColor.textPrimary) }
     }
 }

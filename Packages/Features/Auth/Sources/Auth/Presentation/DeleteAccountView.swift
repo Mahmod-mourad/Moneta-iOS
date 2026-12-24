@@ -25,7 +25,7 @@ struct DeleteAccountView: View {
                 .buttonStyle(.ds(.secondary))
                 .accessibilityIdentifier("privacy.delete.open")
         }
-        .sheet(isPresented: $isOpen, onDismiss: viewModel.reset) { DeleteAccountSheet(viewModel: viewModel) }
+        .dsSheet(isPresented: $isOpen, onDismiss: viewModel.reset) { DeleteAccountSheet(viewModel: viewModel) }
     }
 }
 

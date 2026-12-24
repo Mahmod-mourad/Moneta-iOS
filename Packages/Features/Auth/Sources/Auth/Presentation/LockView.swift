@@ -59,16 +59,6 @@ struct LockView: View {
     }
 }
 
-/// Covers the content in the app switcher.
-struct PrivacyCover: View {
-    var body: some View {
-        LockIcon()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(DSColor.background)
-            .ignoresSafeArea()
-    }
-}
-
 private struct LockIcon: View {
     var body: some View {
         Image(systemName: "lock.fill")

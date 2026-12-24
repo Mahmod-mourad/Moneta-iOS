@@ -18,7 +18,7 @@ struct AnswerView: View {
                         Text(verbatim: row.merchant).font(DSFont.body)
                         caption(Text(row.bookedAt, format: .dateTime.day().month().year()))
                     }
-                } amount: {
+                } value: {
                     AmountLabel(row.amount)
                 }
             }
