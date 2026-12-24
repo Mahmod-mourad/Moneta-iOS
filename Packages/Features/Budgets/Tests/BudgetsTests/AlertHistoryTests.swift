@@ -36,9 +36,9 @@ struct AlertHistoryTests {
         center.deliver()
         spending.set([entry("-120.00")])
         try await check().execute()
-        #expect(await center.waiting() == [reached])
+        #expect(await Set(center.waiting().keys) == [reached])
         try await save { $0.isReachedOn = false }
-        try await check().executeAfterNewSettings()
+        try await check().execute()
         #expect(center.posted.count { $0.id == near } == 1)
         #expect(await center.waiting().isEmpty)
     }
@@ -50,10 +50,10 @@ struct AlertHistoryTests {
         try await check().execute()
         spending.set([entry("-10.00")], isComplete: isComplete, isStale: isStale)
         try await save { $0.quietHours.end = 9 * 60 }
-        try await check().executeAfterNewSettings()
-        #expect(await center.waiting() == [near])
+        try await check().execute()
+        #expect(await Set(center.waiting().keys) == [near])
         try await save { $0.isNearOn = false }
-        try await check().executeAfterNewSettings()
+        try await check().execute()
         #expect(await center.waiting().isEmpty, "It was switched off and would still come")
     }
 
@@ -83,11 +83,11 @@ struct AlertHistoryTests {
         spending.set([entry("-85.00")])
         try await check().execute()
         try await save { $0.isNearOn = false }
-        try await check().executeAfterNewSettings()
+        try await check().execute()
         try await check().execute()
         try await save { $0.isNearOn = true }
-        try await check().executeAfterNewSettings()
-        #expect(await center.waiting() == [near])
+        try await check().execute()
+        #expect(await Set(center.waiting().keys) == [near])
     }
 
     /// The log out comes while the system is taking the alert.

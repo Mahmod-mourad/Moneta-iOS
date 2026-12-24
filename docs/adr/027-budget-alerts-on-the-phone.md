@@ -16,14 +16,18 @@ phone. There is no paid Apple Developer account, so no server can send a push to
   and compared the next time. What stops being true, for example after a refund, is taken off the notification list and can come
   again. Reaching the limit replaces the earlier warning.
 - **Nothing is said when transactions are missing.** An unread page, an account the app cannot read, or only saved rows because the bank
-  cannot be reached: then no alert is given, and none is taken back except one the person has just switched off.
+  cannot be reached: then no alert is given and none is taken back. The next point is about the ones nobody has seen yet.
 - **"No budgets yet" is only said when the bank said so.** The store remembers whether the server's list was ever read. If it was not and the
   bank cannot be reached, the screen shows an error, and an export says that it is not complete.
 - **The list of given alerts is saved before the notification is posted.** If the app is stopped in between, one alert is lost. The other
   order could give the same one on every launch.
 - **A notification has the category and the percentage, never an amount**, because anyone can read a locked screen.
-- **During quiet hours** an alert is scheduled for their end. Until then nobody has seen it, so new settings decide again
-  about it, and it does not count as told. An alert that was switched off is told when it is switched on again and still true. An alert names
+- **During quiet hours** an alert is scheduled for their end. Until then nobody has seen it, so it does not count as told. Every check
+  starts with these alerts, before it reads a transaction: one that is switched off or whose budget was removed is taken back, and the
+  others move to the end of the current quiet hours. So this works without a connection, and also when the app was closed right after
+  the choice. The first version did it after reading, and only when it was told that the settings had changed. Two reviews found alerts
+  that came although they were switched off. If the quiet hours are switched off, the alert keeps its time until the transactions show
+  that it is still true. An alert that was switched off is told when it is switched on again and still true. An alert names
   its month, because one from the last evening of a month arrives in the next.
 - **The end of a session takes every notification back**, with one call that needs no list and no signed-in person. A person can log out
   on the lock screen, where their features were never built. The first version removed only what the running session knew, and two

@@ -13,7 +13,7 @@ final class MockAPIBudgetTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testAPaymentPastEightyPercentNotifiesAndTheTapOpensTheBudget() async throws {
+    func testAPaymentPastEightyPercentNotifiesAndOpensTheBudget() async throws {
         let device = try await OtherDevice(server: server)
         let app = launch()
         signIn(app)
@@ -51,7 +51,7 @@ final class MockAPIBudgetTests: XCTestCase {
         let open = springboard.buttons["Open"].firstMatch
         if open.waitForExistence(timeout: 3) { open.tap() }
         _ = app.wait(for: .runningForeground, timeout: 20)
-        XCTAssertEqual(app.state, .runningForeground, "The tap did not start the app")
+        XCTAssertEqual(app.state, .runningForeground, "The notification did not start the app")
         XCTAssertTrue(app.buttons["budget.transactions"].waitForExistence(timeout: 20), "The budget did not open")
         XCTAssertTrue(app.navigationBars["Travel"].exists)
         shot("07-live-cold-start")

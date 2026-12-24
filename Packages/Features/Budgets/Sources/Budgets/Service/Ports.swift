@@ -42,8 +42,10 @@ protocol AlertCenter: Sendable {
     func post(_ message: AlertMessage, at date: Date?) async throws
     /// Also the ones that are already in the notification list.
     func remove(_ ids: [String]) async
-    /// The ones that wait for the end of the quiet hours.
-    func waiting() async -> Set<String>
+    /// The ids of the ones that wait for the end of the quiet hours, and when they come.
+    func waiting() async -> [String: Date]
+    /// Gives a waiting one at another time, with the same words. Does nothing if it does not wait any more.
+    func move(_ id: String, to date: Date) async throws
     /// Everything, at once and without knowing what was given.
     func removeAll()
 }

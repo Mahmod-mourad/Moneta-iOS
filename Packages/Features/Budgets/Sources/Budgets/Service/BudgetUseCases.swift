@@ -31,6 +31,11 @@ struct LoadBudgetsUseCase: Sendable {
             states: Dictionary(uniqueKeysWithValues: saved.map { ($0.budget.category, $0.state) })
         )
     }
+
+    /// The categories that have a budget on this phone. Nil when they cannot be read.
+    func savedCategories() async -> Set<String>? {
+        await (try? repository.all()).map { Set($0.map(\.budget.category)) }
+    }
 }
 
 /// Creates a budget or changes the one of its category.

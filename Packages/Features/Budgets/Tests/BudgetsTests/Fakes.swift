@@ -97,7 +97,8 @@ final class FakeAlertCenter: AlertCenter {
         /// Every one that was given, also those that are gone.
         var posted: [Posted] = []
         var visible: Set<String> = []
-        var waiting: Set<String> = []
+        var moves = 0
+        var waiting: [String: Date] = [:]
         /// The one that the system will not take.
         var refused: String?
         var whenPosted: @Sendable () -> Void = {}
@@ -106,12 +107,13 @@ final class FakeAlertCenter: AlertCenter {
     private let state = Mutex(State())
     var posted: [Posted] { state.withLock { $0.posted } }
     var visible: Set<String> { state.withLock { $0.visible } }
+    var moves: Int { state.withLock { $0.moves } }
     var questions: Int { state.withLock { $0.questions } }
 
     func refuse(_ id: String?) { state.withLock { $0.refused = id } }
     func whenPosted(_ action: @escaping @Sendable () -> Void) { state.withLock { $0.whenPosted = action } }
     /// The end of the quiet hours came.
-    func deliver() { state.withLock { $0.waiting = [] } }
+    func deliver() { state.withLock { $0.waiting = [:] } }
 
     func set(_ permission: AlertPermission, answer: AlertPermission = .allowed) {
         state.withLock { ($0.permission, $0.answer) = (permission, answer) }
@@ -134,7 +136,7 @@ final class FakeAlertCenter: AlertCenter {
             if state.refused == message.id { throw AppError.unknown }
             state.posted.append(Posted(id: message.id, date: date))
             state.visible.insert(message.id)
-            if date != nil { state.waiting.insert(message.id) }
+            state.waiting[message.id] = date
         }
         state.withLock { $0.whenPosted }()
     }
@@ -142,10 +144,18 @@ final class FakeAlertCenter: AlertCenter {
     func remove(_ ids: [String]) async {
         state.withLock { state in
             state.visible.subtract(ids)
-            state.waiting.subtract(ids)
+            for id in ids { state.waiting[id] = nil }
         }
     }
 
-    func waiting() async -> Set<String> { state.withLock { $0.waiting } }
-    func removeAll() { state.withLock { ($0.visible, $0.waiting) = ([], []) } }
+    func move(_ id: String, to date: Date) async throws {
+        state.withLock { state in
+            guard state.waiting[id] != nil else { return }
+            state.waiting[id] = date
+            state.moves += 1
+        }
+    }
+
+    func waiting() async -> [String: Date] { state.withLock { $0.waiting } }
+    func removeAll() { state.withLock { ($0.visible, $0.waiting) = ([], [:]) } }
 }

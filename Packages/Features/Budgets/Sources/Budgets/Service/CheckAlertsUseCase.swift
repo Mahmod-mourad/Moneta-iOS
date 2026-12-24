@@ -25,11 +25,16 @@ actor CheckAlertsUseCase {
         self.write = write
     }
 
-    /// Waits for a check that is going on, and then does its own: that one may have read older transactions.
-    func execute() async throws { try await enqueue(settingsChanged: false) }
-
-    /// Also decides again about the alerts that wait for the end of the quiet hours.
-    func executeAfterNewSettings() async throws { try await enqueue(settingsChanged: true) }
+    /// Waits for a check that is going on, and then does its own: that one may have read older transactions or choices.
+    func execute() async throws {
+        let before = running
+        let task = Task {
+            _ = await before?.result
+            try await check()
+        }
+        running = task
+        try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+    }
 
     /// Nothing is given from now on, until `reopen()`.
     nonisolated func close() { closed.withLock { $0 = true } }
@@ -48,40 +53,41 @@ actor CheckAlertsUseCase {
         try? await memory.remember([])
     }
 
-    private func enqueue(settingsChanged: Bool) async throws {
-        let before = running
-        let task = Task {
-            _ = await before?.result
-            try await check(settingsChanged: settingsChanged)
-        }
-        running = task
-        try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
-    }
-
-    private func check(settingsChanged: Bool) async throws {
+    private func check() async throws {
         // Without permission nothing is remembered as given, so what is true then is told once it is there.
         guard !isClosed, await center.permission() == .allowed else { return }
+        try await settleWaiting()
         let overview = try await load.execute()
-        let settings = await memory.settings()
         // A missing refund would give a false alarm, and a missing payment would take a true one back. Saved rows may
         // miss both.
-        let isTrusted = overview.isComplete && !overview.isStale
-        if settingsChanged { try await takeBackWaiting(isTrusted ? overview.month : nil, settings) }
-        guard isTrusted else { return }
+        guard overview.isComplete, !overview.isStale else { return }
+        // Asked again, because reading the transactions can take a while.
+        let settings = await memory.settings()
+        let waiting = await center.waiting()
         let plan = AlertRules.plan(
-            for: overview, known: await memory.known(), settings: settings, waiting: await center.waiting()
+            for: overview, known: await memory.known(), settings: settings, waiting: Set(waiting.keys)
         )
         try checkOpen()
         await center.remove(plan.remove.map(\.id))
         // Remembered first. If the app is stopped in between, one alert is lost, which is better than one every time.
         try await memory.remember(plan.known)
-        let date = settings.quietHours.delivery(at: load.now(), calendar: load.calendar())
-        for (index, alert) in plan.post.enumerated() {
+        let now = load.now()
+        let date = settings.quietHours.delivery(at: now, calendar: load.calendar())
+        let isEarly = { (alert: BudgetAlert) in waiting[alert.id].map { $0 > now } ?? false }
+        // The quiet hours are over sooner than planned, so what still waits is told now.
+        let early = date == nil ? plan.known.subtracting(plan.post).filter(isEarly).sorted { $0.id < $1.id } : []
+        try await give(plan.post + early, of: overview, at: date, known: plan.known)
+    }
+
+    private func give(
+        _ alerts: [BudgetAlert], of overview: BudgetOverview, at date: Date?, known: Set<BudgetAlert>
+    ) async throws {
+        for (index, alert) in alerts.enumerated() {
             do {
                 try checkOpen()
                 try await center.post(await write(alert, overview[alert.category]), at: date)
             } catch {
-                try? await memory.remember(plan.known.subtracting(plan.post[index...]))
+                try? await memory.remember(known.subtracting(alerts[index...]))
                 throw error
             }
             // Closed while the system was taking it.
@@ -89,17 +95,30 @@ actor CheckAlertsUseCase {
         }
     }
 
-    /// Forgets the waiting alerts that are not wanted any more, and those of `month`, so that they are given again as the
-    /// person wants it now. Without a month nothing could be given again, so the others stay as they are.
-    private func takeBackWaiting(_ month: BudgetMonth?, _ settings: AlertSettings) async throws {
-        let known = await memory.known()
+    /// The alerts that wait for the end of the quiet hours follow what the person wants now. This needs no transactions,
+    /// so it also works offline, and after the app was closed right after a new choice.
+    private func settleWaiting() async throws {
         let waiting = await center.waiting()
-        let back = known.filter { waiting.contains($0.id) && ($0.month == month?.key || !settings.wants($0.kind)) }
-        guard !back.isEmpty else { return }
-        try checkOpen()
-        await center.remove(back.map(\.id))
-        // Only these. A weaker one that was told in the afternoon stays told.
-        try await memory.remember(known.subtracting(back))
+        let known = await memory.known()
+        let held = known.filter { waiting[$0.id] != nil }
+        guard !held.isEmpty else { return }
+        let settings = await memory.settings()
+        // Nil when the budgets cannot be read. Then none of them counts as removed.
+        let budgets = await load.savedCategories()
+        let back = held.filter { !settings.wants($0.kind) || budgets?.contains($0.category) == false }
+        if !back.isEmpty {
+            try checkOpen()
+            await center.remove(back.map(\.id))
+            // Only these. A weaker one that was told in the afternoon stays told.
+            try await memory.remember(known.subtracting(back))
+        }
+        // When they are over already, it is told once the transactions show that it is still true.
+        guard let date = settings.quietHours.delivery(at: load.now(), calendar: load.calendar()) else { return }
+        for alert in held.subtracting(back) where waiting[alert.id] != date {
+            try checkOpen()
+            try await center.move(alert.id, to: date)
+            if isClosed { await center.remove([alert.id]) }
+        }
     }
 
     private func checkOpen() throws {

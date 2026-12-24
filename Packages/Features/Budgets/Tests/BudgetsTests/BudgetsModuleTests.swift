@@ -41,7 +41,9 @@ struct BudgetsModuleTests {
         await sync.erase()
         await module.erase()
         server.fail(.notConnectedToInternet)
-        #expect(try await module.list().budgets.isEmpty)
+        let rest = try await module.list()
+        #expect(rest.budgets.isEmpty)
+        #expect(!rest.isComplete, "It still counts as read, so the next person would hear that they have no budgets")
         #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "budget-alerts.json").path))
     }
 

@@ -34,7 +34,7 @@ struct CheckAlertsClosingTests {
         spending.set([entry("-120.00", on: "2026-12-31T20:00:00Z")])
         try await check(at: "2026-12-31T23:00:00Z").execute()
         try await check(at: "2027-01-01T00:30:00Z").execute()
-        #expect(await center.waiting() == [reached])
+        #expect(await Set(center.waiting().keys) == [reached])
     }
 
     @Test func aWaitingAlertFollowsTheNewQuietHours() async throws {
@@ -43,12 +43,13 @@ struct CheckAlertsClosingTests {
         let check = check()
         try await check.execute()
         try await save { $0.quietHours.end = 9 * 60 }
-        try await check.executeAfterNewSettings()
-        #expect(center.posted.last == .init(id: near, date: moment("2026-12-16T09:00:00Z")))
+        try await check.execute()
+        #expect(await center.waiting() == [near: moment("2026-12-16T09:00:00Z")])
         try await save { $0.quietHours.isOn = false }
-        try await check.executeAfterNewSettings()
+        try await check.execute()
         #expect(center.posted.last == .init(id: near, date: nil))
-        #expect(center.posted.count == 3)
+        #expect(center.posted.count == 2)
+        #expect(await center.waiting().isEmpty)
     }
 
     @Test func aWaitingAlertThatIsSwitchedOffDoesNotCome() async throws {
@@ -57,7 +58,7 @@ struct CheckAlertsClosingTests {
         let check = check()
         try await check.execute()
         try await save { $0.isNearOn = false }
-        try await check.executeAfterNewSettings()
+        try await check.execute()
         #expect(center.visible.isEmpty)
         #expect(center.posted.count == 1)
     }
@@ -69,7 +70,7 @@ struct CheckAlertsClosingTests {
         try await check.execute()
         center.deliver()
         try await save { $0.quietHours.isOn = false }
-        try await check.executeAfterNewSettings()
+        try await check.execute()
         #expect(center.posted.count == 1)
     }
 

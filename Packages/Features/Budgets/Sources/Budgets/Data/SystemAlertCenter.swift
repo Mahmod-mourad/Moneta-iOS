@@ -30,10 +30,30 @@ struct SystemAlertCenter: AlertCenter {
         content.sound = .default
         content.threadIdentifier = "budgets"
         content.userInfo = BudgetLink.userInfo(for: message.category)
-        let seconds = date.map { max($0.timeIntervalSinceNow, 1) }
-        let trigger = seconds.map { UNTimeIntervalNotificationTrigger(timeInterval: $0, repeats: false) }
-        try await center.add(UNNotificationRequest(identifier: message.id, content: content, trigger: trigger))
+        try await center.add(Self.request(message.id, content, at: date))
     }
+
+    func move(_ id: String, to date: Date) async throws {
+        guard let old = await center.pendingNotificationRequests().first(where: { $0.identifier == id }) else { return }
+        // The same identifier replaces the old one.
+        try await center.add(Self.request(id, old.content, at: date))
+    }
+
+    static func request(_ id: String, _ content: UNNotificationContent, at date: Date?) -> UNNotificationRequest {
+        guard let date, let content = content.mutableCopy() as? UNMutableNotificationContent else {
+            return UNNotificationRequest(identifier: id, content: content, trigger: nil)
+        }
+        // A trigger with an interval only tells when it would come if it started now.
+        content.userInfo[dateKey] = date
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(date.timeIntervalSinceNow, 1), repeats: false)
+        return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+    }
+
+    static func date(of request: UNNotificationRequest) -> Date {
+        request.content.userInfo[dateKey] as? Date ?? .distantPast
+    }
+
+    private static let dateKey = "date"
 
     func remove(_ ids: [String]) async {
         guard !ids.isEmpty else { return }
@@ -41,7 +61,10 @@ struct SystemAlertCenter: AlertCenter {
         center.removeDeliveredNotifications(withIdentifiers: ids)
     }
 
-    func waiting() async -> Set<String> { Set(await center.pendingNotificationRequests().map(\.identifier)) }
+    func waiting() async -> [String: Date] {
+        let requests = await center.pendingNotificationRequests()
+        return Dictionary(requests.map { ($0.identifier, Self.date(of: $0)) }) { $1 }
+    }
 
     func removeAll() {
         center.removeAllPendingNotificationRequests()

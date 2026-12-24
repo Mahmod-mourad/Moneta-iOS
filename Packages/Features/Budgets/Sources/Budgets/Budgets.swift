@@ -119,7 +119,7 @@ public final class BudgetsModule {
             await sync.statuses(of: BudgetParticipant.name)
         }
         alerts = AlertsViewModel(manage: ManageAlertsUseCase(memory: memory, center: center)) {
-            await Self.run(check.executeAfterNewSettings)
+            await Self.run(check.execute)
         }
     }
 
