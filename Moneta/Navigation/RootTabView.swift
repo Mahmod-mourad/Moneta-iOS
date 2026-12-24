@@ -37,9 +37,10 @@ struct RootTabView: View {
         // Also on the first launch, for what was left unsent the last time. A run may bring payments and categories.
         .task(id: scenePhase == .active) {
             guard scenePhase == .active else { return }
-            await session.sync.sync()
-            await session.budgets.checkAlerts()
-            await publish()
+            await session.triggers.syncAndWatch {
+                await session.budgets.checkAlerts()
+                await publish()
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .background else { return }
