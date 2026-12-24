@@ -75,6 +75,26 @@ struct ReportScopeTests {
         #expect(scope.days.last == Fixtures.date("2026-10-31", berlin))
     }
 
+    /// Its first day begins at 01:00. A payment at 00:30 a week later is in one week only.
+    @Test func aWeekThatBeginsWithAClockChangeEndsAtMidnight() {
+        let calendar = Fixtures.calendar("Africa/Cairo", firstWeekday: 6)
+        let week = ReportPeriod(.week, containing: Fixtures.date("2026-04-25"), calendar: calendar)
+        let next = week.moved(by: 1, calendar: calendar)
+        #expect(week.start == Fixtures.date("2026-04-24 01:00"))
+        #expect(week.end == Fixtures.date("2026-05-01") && next.start == week.end)
+        #expect(next.moved(by: -1, calendar: calendar) == week)
+        let scope = ReportScope(period: week, now: Fixtures.date("2026-06-01"), calendar: calendar)
+        #expect(scope.days.count == 7)
+        #expect(scope.days.dropFirst().allSatisfy { calendar.component(.hour, from: $0) == 0 })
+    }
+
+    /// Two days more would be compared with two days fewer if whole months were counted.
+    @Test(arguments: [("2026-05-31", "2026-03-03"), ("2026-06-01", "2026-03-04"), ("2026-06-30", "2026-04-01")])
+    func aQuarterIsComparedWithAsManyDays(now: String, end: String) {
+        let scope = scope(.quarter, now, now: "\(now) 09:00")
+        #expect(scope.previous == Fixtures.date("2026-01-01")..<Fixtures.date(end))
+    }
+
     /// In Cairo the clocks go from midnight to 01:00 on 24 April 2026.
     @Test func daysAfterTheClocksChangeStartAtMidnight() {
         let calendar = Fixtures.cairo

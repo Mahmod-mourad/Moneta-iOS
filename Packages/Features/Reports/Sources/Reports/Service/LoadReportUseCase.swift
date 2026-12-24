@@ -31,6 +31,8 @@ actor LoadReportUseCase {
     private var finished: [Key: ReportSet] = [:]
     /// Goes up when the data changes, so that an answer that was on its way is not kept.
     private var generation = 0
+    /// Goes up when newer rows arrive, so that a period that waited for its budgets is not kept with the old ones.
+    private var reads = 0
 
     init(rows: @escaping ReportRowsSource, budgets: @escaping ReportBudgetsSource) {
         self.rows = rows
@@ -43,6 +45,7 @@ actor LoadReportUseCase {
         let started = generation
         let scope = ReportScope(period: period, now: now, calendar: calendar)
         let history = try await history(since: scope.historyStart)
+        let read = reads
         let limits = period.length == .month && history.isComplete ? try? await budgets(period.start) : nil
         try Task.checkCancellation()
         let result = ReportSet(
@@ -53,7 +56,7 @@ actor LoadReportUseCase {
             budgets: limits?.items, isComplete: history.isComplete,
             isStale: history.isStale || limits?.isStale == true
         )
-        if started == generation { finished[key] = result }
+        if started == generation, read == reads { finished[key] = result }
         return result
     }
 
@@ -69,6 +72,7 @@ actor LoadReportUseCase {
         let new = try await rows(start)
         if started == generation {
             loaded = (start, new)
+            reads += 1
             // They may have a payment that the finished reports do not have yet.
             finished = [:]
         }

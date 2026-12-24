@@ -15,6 +15,7 @@ send it to somebody. The history can have 10,000 rows, several currencies, refun
   is income plus refunds minus spending. Budgets do count refunds (ADR 027), and the screen says so under them.
 - **If one transaction or one account is missing, there are no numbers at all**, only the reason and a way to try again.
 - **A period that is going on is compared with the same days of the one before.** Otherwise each month looks cheap until its last day.
+  A quarter is compared with as many days as have passed, because its months are not equally long.
 - **Pure functions work it out, in an actor.** Finished reports are kept per period and day. They are dropped each time the screen opens,
   the app comes back, or the person pulls down, because a payment can arrive at any time. An answer from before that is not kept.
 - **Bars for categories, not a ring.** Lengths are easier to compare than angles, no category needs a colour of its own, and the names
@@ -31,6 +32,8 @@ send it to somebody. The history can have 10,000 rows, several currencies, refun
 ## Consequences
 
 - Two currencies cannot be compared on one screen.
+- The app does not know when an account was opened. If the bank's history begins inside the period before, that one looks too cheap. The mock
+  has 18 months, so this happens in the comparison of a year.
 - Budgets in an older month are compared with the limits of today, because old limits are not stored, and payments in another currency are
   converted with the rates of today. The screen and the PDF say so.
 - Reports use the same history as Ask Moneta, so the first year may take as long as loading it from the bank.

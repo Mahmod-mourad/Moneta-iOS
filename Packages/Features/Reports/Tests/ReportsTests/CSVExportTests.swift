@@ -19,7 +19,7 @@ struct CSVExportTests {
         #expect(line(shop: shop) == "2026-11-02,\(field),Dining,-4.5,EUR\r\n")
     }
 
-    @Test(arguments: ["=1+1", "+1", "-1", "@SUM(A1)", "\t=1"])
+    @Test(arguments: ["=1+1", "+1", "-1", "@SUM(A1)", "\t=1", "\u{200F}=1", "\u{FEFF}=1", "＝1+1", "＠x"])
     func aNameIsNeverAFormula(shop: String) {
         #expect(line(shop: shop).contains(",'\(shop.trimmingCharacters(in: .whitespaces)),"))
     }

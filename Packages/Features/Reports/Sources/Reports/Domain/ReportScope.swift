@@ -31,10 +31,12 @@ struct ReportScope: Sendable {
     private static func samePoint(
         of now: Date, _ period: ReportPeriod, _ before: ReportPeriod, _ calendar: Calendar
     ) -> Date {
-        let passed = calendar.dateComponents([.month, .day], from: period.start, to: calendar.startOfDay(for: now))
+        // A quarter is counted in days: its months are not equally long, so with months the number of days would jump.
+        let units: Set<Calendar.Component> = period.length == .year ? [.month, .day] : [.day]
+        let passed = calendar.dateComponents(units, from: period.start, to: calendar.startOfDay(for: now))
         var end = calendar.date(byAdding: .month, value: passed.month ?? 0, to: before.start) ?? before.start
         end = calendar.date(byAdding: .day, value: (passed.day ?? 0) + 1, to: end) ?? end
-        return min(end, before.end)
+        return min(calendar.startOfDay(for: end), before.end)
     }
 
     private static func days(from start: Date, to end: Date, _ calendar: Calendar) -> [Date] {

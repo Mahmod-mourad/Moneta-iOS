@@ -21,7 +21,9 @@ enum CSVExport {
         // Some spreadsheets start a new cell at one of these, and what follows would be the start of a formula.
         let text = text.components(separatedBy: CharacterSet(charactersIn: ";\t\r\n")).joined(separator: " ")
             .trimmingCharacters(in: .whitespaces)
-        guard let first = text.unicodeScalars.first, "=+-@".unicodeScalars.contains(first) else { return text }
+        // An invisible character in front may be dropped, and some spreadsheets take the full-width signs too.
+        let first = text.unicodeScalars.first { ![.format, .control].contains($0.properties.generalCategory) }
+        guard let first, "=+-@＝＋－＠".unicodeScalars.contains(first) else { return text }
         return "'" + text
     }
 

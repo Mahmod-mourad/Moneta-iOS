@@ -31,6 +31,16 @@ private final class FakeSource: Sendable {
     }
 }
 
+private final class HeldBudgets: Sendable {
+    private let state = Mutex((isAsked: false, isOpen: false))
+    var isAsked: Bool { state.withLock { $0.isAsked } }
+    func open() { state.withLock { $0.isOpen = true } }
+    func wait() async {
+        state.withLock { $0.isAsked = true }
+        while !state.withLock({ $0.isOpen }) { await Task.yield() }
+    }
+}
+
 struct LoadReportTests {
     private let source = FakeSource()
     private let calendar = Fixtures.cairo
@@ -151,6 +161,32 @@ struct LoadReportTests {
         let month = try await load.execute(period(.month), now: now, calendar: calendar)
         #expect(month.reports.first?.spending == Fixtures.eur("11"))
         #expect(month.entries.count == 2)
+    }
+
+    /// The month waits for its budgets while the year finds a payment.
+    @Test(.timeLimit(.minutes(1))) func aSlowMonthIsNotKeptWithOldRows() async throws {
+        let gate = HeldBudgets()
+        source.set([Fixtures.entry("2026-12-02", "-5")])
+        let load = useCase { _ in
+            await gate.wait()
+            return ReportBudgets(items: [], isStale: false)
+        }
+        let (month, now, calendar) = (period(.month), now, calendar)
+        let slow = Task { try await load.execute(month, now: now, calendar: calendar) }
+        while !gate.isAsked { await Task.yield() }
+        source.set([Fixtures.entry("2026-12-02", "-5"), Fixtures.entry("2026-12-24", "-6")])
+        _ = try await load.execute(period(.year), now: now, calendar: calendar)
+        gate.open()
+        _ = try await slow.value
+        let again = try await load.execute(month, now: now, calendar: calendar)
+        #expect(again.reports.first?.spending == Fixtures.eur("11"))
+    }
+
+    /// The first moment of the next month belongs to that one.
+    @Test func theTableEndsWithThePeriod() async throws {
+        source.set([Fixtures.entry("2026-11-30", "-5"), Fixtures.entry("2026-12-01", "-7")])
+        let november = try await useCase().execute(period(.month, "2026-11-15"), now: now, calendar: calendar)
+        #expect(november.entries.map(\.amount) == [Fixtures.eur("-5")])
     }
 
     @Test func budgetsFromSavedRowsMakeTheWholeReportOld() async throws {

@@ -42,7 +42,9 @@ struct ReportPeriod: Hashable, Sendable {
         case .quarter: calendar.date(byAdding: .month, value: 3 * steps, to: start)
         case .year: calendar.date(byAdding: .year, value: steps, to: start)
         }
-        return moved ?? start
+        // From a day that begins at 01:00 because of a clock change, the next period would begin at 01:00 too, and the hour
+        // before would be in both.
+        return calendar.startOfDay(for: moved ?? start)
     }
 }
 
