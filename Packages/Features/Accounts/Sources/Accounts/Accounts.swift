@@ -115,6 +115,12 @@ public final class AccountsModule {
         DemoExchangeRates.convert(money, to: currency)
     }
 
+    /// The total that Home shows, from the saved accounts. Nil when one of them is missing.
+    public func savedTotal() async -> Money? {
+        guard let saved = await repository.cached() else { return nil }
+        return LoadAccountsUseCase.overview(saved).total
+    }
+
     /// Loads the accounts again, for after money moved.
     public func reload() async {
         await home.load()

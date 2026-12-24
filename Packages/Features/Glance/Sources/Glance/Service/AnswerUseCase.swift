@@ -1,0 +1,23 @@
+import Foundation
+
+/// The sentence for a question to Siri or Shortcuts, from the same numbers as the widgets.
+struct AnswerUseCase: Sendable {
+    enum Question: Sendable { case balance, monthSpending }
+
+    let store: GlanceStore
+
+    func execute(_ question: Question, now: Date) -> String {
+        // The entry knows whether the month is over and whether the numbers are old.
+        guard let entry = GlanceTimeline.entries(for: store.read(), seen: [], now: now).first else { return "" }
+        let text = GlanceText(entry.language)
+        guard case let .shown(numbers, isOld) = entry.state else {
+            return text(entry.state == .hidden ? "glance.answer.hidden" : "glance.answer.empty")
+        }
+        let amount = question == .balance ? numbers.total : numbers.monthSpending
+        guard let amount else { return text("glance.answer.unknown") }
+        let key = question == .balance ? "glance.answer.balance" : "glance.answer.spending"
+        let answer = text(key, amount.formatted(locale: text.locale))
+        guard isOld, let savedAt = entry.savedAt else { return answer }
+        return "\(answer) \(text("glance.answer.old", text.day(savedAt)))"
+    }
+}

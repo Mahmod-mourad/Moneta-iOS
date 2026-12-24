@@ -11,10 +11,10 @@ struct AnnotationEditor: View {
     @State private var newTag = ""
     @Environment(\.dismiss) private var dismiss
 
-    init(transaction: Transaction, viewModel: AnnotationViewModel) {
+    init(transaction: Transaction, viewModel: AnnotationViewModel, noteToAdd: String? = nil) {
         self.transaction = transaction
         self.viewModel = viewModel
-        _draft = State(initialValue: transaction.annotation)
+        _draft = State(initialValue: transaction.annotation.adding(note: noteToAdd))
         _opened = State(initialValue: transaction.annotation)
     }
 

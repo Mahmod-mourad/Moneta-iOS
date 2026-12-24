@@ -1,4 +1,5 @@
 import Budgets
+import Glance
 import SwiftUI
 
 @main
@@ -12,12 +13,14 @@ struct MonetaApp: App {
             environment.auth.makeGate { user in
                 RootTabView(router: environment.router, settings: environment.settings, auth: environment.auth,
                     session: environment.session(for: user), flags: environment.flags,
-                    telemetry: environment.telemetry)
+                    telemetry: environment.telemetry, glance: environment.glance,
+                    publish: { await environment.publishGlance() })
             }
             .task { environment.telemetry.start() }
             // Opens behind the sign-in or the lock, and is there after it.
             .onOpenURL { url in
                 if let link = BudgetLink(url) { environment.router.open(link) }
+                if GlanceLink(url) == .home { environment.router.showRoot(of: .home) }
             }
             .environment(\.locale, environment.settings.locale)
             .environment(\.layoutDirection, environment.settings.layoutDirection)

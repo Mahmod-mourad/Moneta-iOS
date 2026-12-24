@@ -68,14 +68,16 @@ public final class TransactionsModule {
     /// The details of a transaction that is in the list or in the search results.
     ///
     /// `accessory` adds something under the details, such as a category suggestion.
+    ///
+    /// - Parameter noteToAdd: Opens the editor with this text under the note. Nothing is saved before the person says so.
     @ViewBuilder
     public func makeDetail(
-        id: String, @ViewBuilder accessory: (TransactionsHistoryRow) -> some View
+        id: String, noteToAdd: String? = nil, @ViewBuilder accessory: (TransactionsHistoryRow) -> some View
     ) -> some View {
         if let row = list.transaction(id) {
             TransactionDetailView(
                 transaction: row, accountName: list.accountName(row.accountID),
-                syncStatus: list.syncStatus, endedSyncs: list.endedSyncs,
+                syncStatus: list.syncStatus, endedSyncs: list.endedSyncs, noteToAdd: noteToAdd,
                 viewModel: AnnotationViewModel(
                     transactionID: id,
                     edit: EditAnnotationUseCase(repository: repository.annotations),
@@ -91,6 +93,13 @@ public final class TransactionsModule {
                 title: Text("transactions.detail.gone", bundle: .module),
                 message: Text("transactions.detail.goneMessage", bundle: .module)
             )
+        }
+    }
+
+    /// The newest transaction, with the editor open and `note` in it, for a shortcut.
+    public func makeNewestDetail(noteToAdd note: String) -> some View {
+        NewestTransactionView(viewModel: list) { [self] id in
+            makeDetail(id: id, noteToAdd: note) { _ in EmptyView() }
         }
     }
 

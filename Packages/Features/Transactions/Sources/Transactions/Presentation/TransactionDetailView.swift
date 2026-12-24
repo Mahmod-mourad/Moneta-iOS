@@ -7,6 +7,7 @@ struct TransactionDetailView<Accessory: View>: View {
     let accountName: String?
     let syncStatus: SyncStatus
     let endedSyncs: Int
+    let noteToAdd: String?
     @State var viewModel: AnnotationViewModel
     /// Scrolls with the details, so that large text can never push its buttons off the screen.
     @ViewBuilder let accessory: Accessory
@@ -33,7 +34,7 @@ struct TransactionDetailView<Accessory: View>: View {
                 }
                 line("transactions.detail.reference", Text(verbatim: transaction.id))
             }
-            AnnotationSection(transaction: transaction, viewModel: viewModel)
+            AnnotationSection(transaction: transaction, viewModel: viewModel, noteToAdd: noteToAdd)
             Section {
                 accessory
                     .listRowInsets(EdgeInsets())

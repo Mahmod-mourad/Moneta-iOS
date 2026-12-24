@@ -1,0 +1,130 @@
+import Core
+import Foundation
+@testable import Glance
+import Testing
+
+@MainActor
+struct PublishTests {
+    @MainActor
+    private final class World {
+        var now = Fixtures.now
+        var reloads = 0
+        let folder = Fixtures.folder()
+        let defaults = UserDefaults(suiteName: "GlanceTests-\(UUID().uuidString)") ?? .standard
+        lazy var module = GlanceModule(
+            folder: folder, defaults: defaults, now: { self.now }, reload: { self.reloads += 1 }
+        )
+        var saved: Glance? { GlanceStore(folder: folder).read() }
+
+        func publish(
+            _ numbers: GlanceNumbers? = Fixtures.numbers(), isLocked: Bool = false, language: String = "en"
+        ) async {
+            await module.publish(isLocked: isLocked, language: language) { numbers }
+        }
+    }
+
+    private let world = World()
+
+    @Test func theSameNumbersDoNotReloadTheWidgets() async {
+        await world.publish()
+        for _ in 0..<20 { await world.publish() }
+        #expect(world.reloads == 1)
+        await world.publish(Fixtures.numbers(total: "1"))
+        await world.publish(Fixtures.numbers(total: "1"), language: "ar")
+        #expect(world.reloads == 3)
+    }
+
+    @Test func anHourLaterOnlyTheDateIsSaved() async {
+        await world.publish()
+        world.now += 3601
+        await world.publish()
+        #expect(world.saved?.savedAt == world.now)
+        #expect(world.reloads == 1)
+        world.now += 25 * 3600
+        await world.publish()
+        #expect(world.reloads == 2, "The widget said that they were old")
+    }
+
+    @Test(arguments: [true, false]) func hiddenOrLockedNothingIsWorkedOutOrKept(isLocked: Bool) async {
+        await world.publish()
+        world.module.hidesBalances = !isLocked
+        var asked = false
+        await world.module.publish(isLocked: isLocked, language: "en") {
+            asked = true
+            return Fixtures.numbers()
+        }
+        #expect(!asked)
+        #expect(world.saved?.content == .hidden)
+        #expect(world.reloads == 2)
+    }
+
+    @Test func theChoiceStaysAndIsToldAtOnce() {
+        var told = 0
+        world.module.onChange = { told += 1 }
+        world.module.hidesBalances = true
+        #expect(told == 1)
+        #expect(GlanceModule(folder: nil, defaults: world.defaults, reload: {}).hidesBalances)
+    }
+
+    @Test func numbersThatCannotBeWorkedOutLeaveTheOldOnes() async {
+        await world.publish()
+        await world.publish(nil)
+        #expect(world.saved?.content == .shown(Fixtures.numbers()))
+    }
+
+    /// Log out, or hiding, while the numbers are on their way.
+    @Test(arguments: [true, false]) func lateNumbersAreDropped(isLogout: Bool) async {
+        await world.publish()
+        await world.module.publish(isLocked: false, language: "en") {
+            if isLogout { self.world.module.remove() } else { await self.world.publish(isLocked: true) }
+            return Fixtures.numbers(total: "9")
+        }
+        #expect(self.world.saved?.content == (isLogout ? nil : .hidden))
+    }
+
+    @Test func logOutRemovesEverythingAndReloadsOnce() async {
+        await world.publish()
+        world.module.remove()
+        world.module.remove()
+        #expect(world.saved == nil)
+        #expect(world.reloads == 2)
+    }
+}
+
+struct AnswerTests {
+    private let folder = Fixtures.folder()
+
+    private func save(_ content: Glance.Content, language: String = "en") throws {
+        try GlanceStore(folder: folder).write(Glance(savedAt: Fixtures.now, language: language, content: content))
+    }
+
+    @Test func theAnswerIsTheNumberInTheLanguageOfTheApp() throws {
+        try save(.shown(Fixtures.numbers()))
+        #expect(GlanceModule.balanceAnswer(folder: folder, now: Fixtures.now) == "Your total balance is €1,234.56.")
+        #expect(GlanceModule.spendingAnswer(folder: folder, now: Fixtures.now) == "You have spent €40.00 this month.")
+        try save(.shown(Fixtures.numbers()), language: "de")
+        #expect(GlanceModule.balanceAnswer(folder: folder, now: Fixtures.now).contains("Dein Gesamtsaldo"))
+    }
+
+    @Test func hiddenEmptyAndUnknownSayWhatToDo() throws {
+        #expect(GlanceModule.balanceAnswer(folder: Fixtures.folder(), now: Fixtures.now).contains("sign in first"))
+        try save(.hidden)
+        #expect(GlanceModule.balanceAnswer(folder: folder, now: Fixtures.now).contains("hidden"))
+        try save(.shown(Fixtures.numbers()))
+        let nextMonth = Fixtures.month.end.addingTimeInterval(60)
+        #expect(GlanceModule.spendingAnswer(folder: folder, now: nextMonth).contains("not known"))
+    }
+
+    @Test func anOldAnswerSaysHowOld() throws {
+        try save(.shown(Fixtures.numbers()))
+        let answer = GlanceModule.balanceAnswer(folder: folder, now: Fixtures.now.addingTimeInterval(2 * 86400))
+        #expect(answer.contains("That was on"))
+    }
+
+    @Test(arguments: ["en", "ar", "de"]) func everyTextIsTranslated(language: String) {
+        let text = GlanceText(language)
+        for key in ["glance.empty", "glance.hidden", "glance.warning", "glance.inline", "glance.setting.subtitle"] {
+            #expect(text(key) != key)
+        }
+    }
+}

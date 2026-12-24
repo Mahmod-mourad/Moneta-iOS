@@ -1,3 +1,4 @@
+import AppIntents
 import Budgets
 import Core
 import UIKit
@@ -12,6 +13,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         _ application: UIApplication,
         didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        // For the shortcut that opens a note.
+        AppDependencyManager.shared.add(dependency: self.environment.router)
         // Before this returns, or a tap that starts the app is lost.
         UNUserNotificationCenter.current().delegate = self
         // Never asks the person anything. Without a paid Apple account it fails, and the app works without it.

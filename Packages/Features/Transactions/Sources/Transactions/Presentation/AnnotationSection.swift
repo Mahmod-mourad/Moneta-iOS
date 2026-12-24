@@ -5,21 +5,31 @@ import SwiftUI
 struct AnnotationSection: View {
     let transaction: Transaction
     let viewModel: AnnotationViewModel
+    let noteToAdd: String?
     @State private var isEditing = false
+    @State private var hasOffered = false
 
     var body: some View {
         Section {
             AnnotationText(annotation: transaction.annotation, emptyNote: "transactions.note.none")
             SyncMarker(state: transaction.syncState, saysSynced: transaction.annotation != Annotation())
-            Button { isEditing = true } label: {
+            Button {
+                hasOffered = true
+                isEditing = true
+            } label: {
                 Text("transactions.note.edit", bundle: .module).font(DSFont.body)
             }
             .tint(DSColor.accent)
             .accessibilityIdentifier("transaction.note.edit")
             // On the button: on the section, the list would attach one sheet to every row in it.
             .dsSheet(isPresented: $isEditing) {
-                AnnotationEditor(transaction: transaction, viewModel: viewModel)
+                AnnotationEditor(
+                    transaction: transaction, viewModel: viewModel, noteToAdd: hasOffered ? nil : noteToAdd
+                )
             }
+            .onAppear { if noteToAdd != nil, !hasOffered { isEditing = true } }
+            // Once. After that the button opens the note as it is.
+            .onChange(of: isEditing) { _, isOpen in if !isOpen { hasOffered = true } }
         } header: {
             Text("transactions.note.title", bundle: .module)
         }

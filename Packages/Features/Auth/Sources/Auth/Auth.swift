@@ -74,6 +74,7 @@ public final class AuthModule {
     private let deletion: DeleteAccountViewModel
     private let logoutObserver = LogoutObserver()
     private let deviceOwner: any DeviceOwnerAuthenticating
+    private let readLock: LoadAppLockSettingUseCase
 
     /// Sends requests with the signed-in session: it adds the token and refreshes it.
     public let apiClient: APIClient
@@ -108,8 +109,9 @@ public final class AuthModule {
         )
         let delete = DeleteAccountUseCase(repository: repository, lock: setting)
         deletion = Self.makeDeletion(delete, session: session, login: login, observer: logoutObserver)
+        readLock = LoadAppLockSettingUseCase(repository: setting, authenticator: owner)
         account = AccountSectionViewModel(
-            loadSetting: LoadAppLockSettingUseCase(repository: setting, authenticator: owner),
+            loadSetting: readLock,
             setLock: SetAppLockUseCase(repository: setting, authenticator: owner),
             logout: LogoutUseCase(repository: repository)
         ) { [logoutObserver] in
@@ -169,6 +171,12 @@ public final class AuthModule {
         session.state.profile.map {
             AccountProfile(name: $0.displayName, email: $0.email, memberSince: $0.memberSince)
         }
+    }
+
+    /// Whether the app lock is on. A setting that cannot be read counts as on, so that nothing is shown by mistake.
+    public var isAppLockOn: Bool {
+        guard case let .success(setting) = readLock.execute() else { return true }
+        return setting.isEnabled
     }
 
     /// A check that the person holding the device is its owner, with the system Face ID, Touch ID

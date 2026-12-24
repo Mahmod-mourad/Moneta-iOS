@@ -89,6 +89,23 @@ public final class ReportsModule {
         ReportsView(viewModel: reports, export: export, categoryName: categoryName)
     }
 
+    /// What was spent in one currency, with the same rules as a report. For the widgets, which have room for one number.
+    ///
+    /// - Parameter convert: To that currency. Nil when there is no rate.
+    /// - Returns: Nil when a transaction is missing or cannot be converted, because the total would be too small.
+    public static func spending(
+        in period: DateInterval, of history: ReportHistory, convert: (Money) -> Money?
+    ) -> Money? {
+        guard history.isComplete else { return nil }
+        var total = Money(amount: 0, currency: .eur)
+        for entry in history.transactions.map(\.entry) where EntryKind(entry) == .spending {
+            guard period.start <= entry.bookedAt, entry.bookedAt < period.end else { continue }
+            guard let amount = convert(entry.amount), let sum = total.adding(amount.negated) else { return nil }
+            total = sum
+        }
+        return total.rounded()
+    }
+
     /// Stops an export that is running and removes its files.
     public func erase() { export.discard() }
 

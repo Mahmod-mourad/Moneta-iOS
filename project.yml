@@ -31,6 +31,8 @@ packages:
     path: Packages/Features/Budgets
   Reports:
     path: Packages/Features/Reports
+  Glance:
+    path: Packages/Features/Glance
   Privacy:
     path: Packages/Features/Privacy
   MonetaNetworking:
@@ -70,6 +72,8 @@ targets:
       - package: Privacy
       - package: Budgets
       - package: Reports
+      - package: Glance
+      - target: MonetaWidgets
       - package: Observability
       - package: Sync
     info:
@@ -101,6 +105,11 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+    # Shared with the widgets. Nothing but totals goes there (ADR 031).
+    entitlements:
+      path: Moneta/Moneta.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.moneta.app]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app
@@ -114,6 +123,31 @@ targets:
           MONETA_API_BASE_URL: "http://localhost:3000"
         Release:
           MONETA_API_BASE_URL: "https://api.moneta.invalid"
+  MonetaWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [MonetaWidgets]
+    dependencies:
+      - package: Glance
+    info:
+      path: MonetaWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Moneta
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, ar, de]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: MonetaWidgets/MonetaWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.moneta.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
   MonetaTests:
     type: bundle.unit-test
     platform: iOS
@@ -127,6 +161,7 @@ targets:
       - package: Observability
       - package: Accounts
       - package: Budgets
+      - package: Glance
       - package: Insights
       - package: MonetaNetworking
       - package: Sync

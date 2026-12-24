@@ -31,6 +31,12 @@ final class AppRouter {
         }
     }
 
+    /// Asks the person to check and save a note that they gave to a shortcut.
+    func addNoteToNewest(_ note: String) {
+        paths[.transactions] = [.noteOnNewest(note)]
+        selectedTab = .transactions
+    }
+
     /// The first screen of a tab.
     func showRoot(of tab: AppTab) {
         paths[tab] = []

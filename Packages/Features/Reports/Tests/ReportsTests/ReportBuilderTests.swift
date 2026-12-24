@@ -102,3 +102,47 @@ struct ReportBuilderTests {
         #expect(try #require(Fixtures.reports(rows).first).spending == eur("100"))
     }
 }
+
+@MainActor
+struct WidgetSpendingTests {
+    private let month = DateInterval(start: Fixtures.date("2026-12-01"), end: Fixtures.date("2027-01-01"))
+
+    private struct Row {
+        let day, amount, category: String
+        let currency: Currency
+        init(_ day: String, _ amount: String, _ category: String, _ currency: Currency) {
+            (self.day, self.amount, self.category, self.currency) = (day, amount, category, currency)
+        }
+    }
+
+    private func spending(
+        _ rows: [Row], isComplete: Bool = true, rate: Decimal? = 2
+    ) -> Money? {
+        let transactions = rows.enumerated().map { index, row in
+            ReportTransaction(
+                id: "\(index)", bookedAt: Fixtures.date(row.day), merchant: "Shop", category: row.category,
+                amount: Money(amount: Decimal(string: row.amount) ?? .nan, currency: row.currency)
+            )
+        }
+        let history = ReportHistory(transactions: transactions, isComplete: isComplete, isStale: false)
+        return ReportsModule.spending(in: month, of: history) { money in
+            if money.currency == .eur { return money }
+            return rate.map { Money(amount: money.amount * $0, currency: .eur) }
+        }
+    }
+
+    @Test func itCountsAsAReportDoesAndConverts() {
+        let rows = [
+            Row("2026-12-02", "-10", "Dining", .eur), Row("2026-12-02", "-3", "Dining", .usd),
+            Row("2026-12-02", "4", "Dining", .eur), Row("2026-12-02", "-50", "Transfer", .eur),
+            Row("2026-12-02", "900", "Income", .eur), Row("2026-11-30", "-7", "Dining", .eur)
+        ]
+        #expect(spending(rows) == Fixtures.eur("16"))
+        #expect(spending([]) == Fixtures.eur("0"))
+    }
+
+    @Test func aTotalThatWouldBeTooSmallIsNotGiven() {
+        #expect(spending([Row("2026-12-02", "-10", "Dining", .eur)], isComplete: false) == nil)
+        #expect(spending([Row("2026-12-02", "-10", "Dining", .usd)], rate: nil) == nil)
+    }
+}

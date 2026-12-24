@@ -1,5 +1,6 @@
 import Auth
 import DesignSystem
+import Glance
 import Observability
 import Settings
 import SwiftUI
@@ -13,6 +14,9 @@ struct RootTabView: View {
     let session: UserSession
     let flags: FeatureFlags
     let telemetry: Telemetry
+    let glance: GlanceModule
+    /// Tells widgets what to show.
+    let publish: () async -> Void
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -33,10 +37,15 @@ struct RootTabView: View {
         // Also on the first launch, for what was left unsent the last time. A run may bring payments and categories.
         .task(id: scenePhase == .active) {
             guard scenePhase == .active else { return }
-            await session.triggers.syncAndWatch { await session.budgets.checkAlerts() }
+            await session.sync.sync()
+            await session.budgets.checkAlerts()
+            await publish()
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { Task { await session.scheduleBackgroundSync() } }
+            guard phase == .background else { return }
+            Task { await session.scheduleBackgroundSync() }
+            // Widgets are looked at when the app is left, so this is the moment that counts.
+            Task { await publish() }
         }
         .task { await session.triggers.watchConnectivity() }
         .environment(\.locale, settings.locale)
@@ -71,15 +80,26 @@ struct RootTabView: View {
                 },
                 onRefresh: { await auth.refreshProfile() }
             )
+            .environment(\.hidesAmounts, glance.hidesBalances)
         case .transactions:
             session.transactions.makeList { router.push(.transaction($0), on: .transactions) }
         case .transfer: session.transfers.makeFlow()
         case .settings:
             settings.makeView {
                 if flags.usesModel { session.insights.makeSettingsSection() }
+                glance.makeSettingsSection()
                 session.privacy.makeEntry { router.push(.privacy, on: .settings) }
                 auth.makeAccountSection()
             }
+        }
+    }
+
+    @ViewBuilder
+    private func budgetScreen(_ route: Route) -> some View {
+        switch route {
+        case let .budget(category): budgetDetail(category)
+        case .budgetAlerts: session.budgets.makeAlertSettings()
+        default: budgetList
         }
     }
 
@@ -120,10 +140,9 @@ struct RootTabView: View {
             EmptyView()
             #endif
         case let .transaction(id): transactionDetail(id)
-        case .budgets: budgetList
-        case let .budget(category): budgetDetail(category)
-        case .budgetAlerts: session.budgets.makeAlertSettings()
+        case .budgets, .budget, .budgetAlerts: budgetScreen(route)
         case .reports: session.reports.makeScreen()
+        case let .noteOnNewest(note): session.transactions.makeNewestDetail(noteToAdd: note)
         case .ask: session.insights.makeAskScreen()
         case .privacy: session.privacy.makeScreen { auth.makeDeleteAccount() }
         }

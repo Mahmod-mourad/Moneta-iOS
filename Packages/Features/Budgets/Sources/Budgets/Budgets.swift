@@ -67,6 +67,9 @@ public struct BudgetUse: Sendable {
     public let limit: Money
     public let spent: Money
     public let percent: Int
+    /// Past the percentage at which the person wants to be told.
+    public let isNear: Bool
+    public let isReached: Bool
 }
 
 /// The budgets of a month. Amounts in other currencies are converted with the demo rates.
@@ -185,7 +188,10 @@ public final class BudgetsModule {
         let overview = try await load.execute(in: date)
         guard overview.isComplete else { return nil }
         let items = overview.items.map {
-            BudgetUse(category: $0.budget.category, limit: $0.budget.limit, spent: $0.spent, percent: $0.percent)
+            BudgetUse(
+                category: $0.budget.category, limit: $0.budget.limit, spent: $0.spent, percent: $0.percent,
+                isNear: $0.level != .fine, isReached: $0.level == .reached
+            )
         }
         return BudgetUses(items: items, isStale: overview.isStale)
     }

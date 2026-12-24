@@ -3,6 +3,7 @@ import Auth
 import Budgets
 import Core
 import Foundation
+import Glance
 import Observability
 import Privacy
 import Reports
@@ -18,21 +19,23 @@ final class AppEnvironment {
     let auth: AuthModule
     let flags: FeatureFlags
     let telemetry: Telemetry
+    let glance: GlanceModule
     private let storage: UserStorage
     private let connectivity: any ConnectivityMonitoring
     private let defaults: UserDefaults
     private let removeAlerts: () -> Void
     /// Built for the signed-in person, and dropped when they log out.
-    private var session: UserSession?
+    private(set) var session: UserSession?
 
     init(
         router: AppRouter, settings: SettingsModule, auth: AuthModule, storage: UserStorage,
-        telemetry: Telemetry, flags: FeatureFlags = FeatureFlags(),
+        telemetry: Telemetry, glance: GlanceModule = GlanceModule(folder: nil), flags: FeatureFlags = FeatureFlags(),
         connectivity: any ConnectivityMonitoring = NetworkPathConnectivity(), defaults: UserDefaults = .standard,
         removeAlerts: @escaping () -> Void = BudgetsModule.removeAllAlerts
     ) {
         self.removeAlerts = removeAlerts
         self.telemetry = telemetry
+        self.glance = glance
         self.flags = flags
         self.defaults = defaults
         self.connectivity = connectivity
@@ -46,6 +49,7 @@ final class AppEnvironment {
         auth.onLogout { [weak self] in self?.removeSavedData() }
         // The next person's token is in place before their session is built, so this cannot wait until then.
         auth.onSessionExpired { [weak self] in self?.closeSession() }
+        glance.onChange = { [weak self] in Task { await self?.publishGlance() } }
     }
 
     /// The features that hold `user`'s data. Anyone else's saved data is removed first.
@@ -86,11 +90,13 @@ final class AppEnvironment {
         session?.sync.close()
         session?.budgets.close()
         removeAlerts()
+        glance.remove()
     }
 
     /// Their notifications and the screen they were on.
     private func forgetPerson() {
         removeAlerts()
+        glance.remove()
         router.reset()
     }
 
@@ -100,6 +106,7 @@ final class AppEnvironment {
         guard let session else { return false }
         await session.sync.sync()
         await session.budgets.checkAlerts()
+        await publishGlance()
         await session.scheduleBackgroundSync()
         return true
     }
@@ -134,6 +141,7 @@ final class AppEnvironment {
             auth: AuthModule(configuration: authConfiguration(for: arguments)),
             storage: storage(for: arguments),
             telemetry: Telemetry(folder: diagnosticsFolder(for: arguments)),
+            glance: GlanceModule(folder: glanceFolder(for: arguments), defaults: defaults),
             flags: flags(for: arguments),
             connectivity: connectivity(for: arguments),
             defaults: defaults

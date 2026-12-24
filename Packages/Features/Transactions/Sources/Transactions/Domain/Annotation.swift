@@ -6,6 +6,14 @@ struct Annotation: Equatable, Hashable, Sendable {
     var tags: [String] = []
     /// Nil means the bank's category.
     var category: String?
+
+    /// With `text` on a line under the note.
+    func adding(note text: String?) -> Annotation {
+        guard let text, !text.isEmpty else { return self }
+        var new = self
+        new.note = note.isEmpty ? text : "\(note)\n\(text)"
+        return new
+    }
 }
 
 /// The server's copy, with the version that a change has to name.

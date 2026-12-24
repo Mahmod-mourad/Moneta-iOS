@@ -13,4 +13,6 @@ enum Route: Hashable {
     case budget(String)
     case budgetAlerts
     case reports
+    /// From a shortcut: the newest transaction with this text in its editor.
+    case noteOnNewest(String)
 }
