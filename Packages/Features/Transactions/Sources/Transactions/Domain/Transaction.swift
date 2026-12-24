@@ -8,15 +8,27 @@ struct Transaction: Identifiable, Hashable, Sendable {
     let summary: String
     let merchant: String
     /// The server's category name. Unknown ones are shown as they are.
-    let category: String
+    let bankCategory: String
     let amount: Money
+    /// What the person added. Laid over the row when it is read, never saved with it.
+    var annotation = Annotation()
+    var syncState = AnnotationSyncState.synced
 
-    func with(category: String) -> Transaction {
-        Transaction(
-            id: id, accountID: accountID, bookedAt: bookedAt, summary: summary,
-            merchant: merchant, category: category, amount: amount
-        )
+    init(
+        id: String, accountID: String, bookedAt: Date, summary: String,
+        merchant: String, category: String, amount: Money
+    ) {
+        self.id = id
+        self.accountID = accountID
+        self.bookedAt = bookedAt
+        self.summary = summary
+        self.merchant = merchant
+        bankCategory = category
+        self.amount = amount
     }
+
+    /// The person's choice, or the bank's.
+    var category: String { annotation.category ?? bankCategory }
 
     /// Newest first. The id settles rows booked in the same instant.
     static func newestFirst(_ lhs: Transaction, _ rhs: Transaction) -> Bool {
@@ -24,6 +36,7 @@ struct Transaction: Identifiable, Hashable, Sendable {
     }
 
     func matches(_ text: String) -> Bool {
-        [summary, merchant, category].contains { $0.localizedCaseInsensitiveContains(text) }
+        ([summary, merchant, category, annotation.note] + annotation.tags)
+            .contains { $0.localizedCaseInsensitiveContains(text) }
     }
 }

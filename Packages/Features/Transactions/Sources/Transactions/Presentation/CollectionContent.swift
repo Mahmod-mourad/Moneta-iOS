@@ -49,6 +49,12 @@ struct CollectionContent: Equatable {
         self.notices = Dictionary(zip(noticeIDs, notices)) { first, _ in first }
     }
 
+    /// The transaction that a tap on this item opens. A notice about one opens it too.
+    func transactionToOpen(_ id: String) -> String? {
+        if case let .needsAttention(_, first) = notices[id] { return first }
+        return rows[id]?.id
+    }
+
     /// The last rows: showing one of them asks for older ones.
     func isNearEnd(_ id: String) -> Bool {
         sections.last { $0.id != .footer }?.ids.suffix(10).contains(id) == true

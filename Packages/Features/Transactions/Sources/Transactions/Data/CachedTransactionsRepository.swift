@@ -2,21 +2,24 @@ import Core
 import Foundation
 import MonetaNetworking
 import NetworkingBridge
+import Sync
 
 /// The server is the truth; the store keeps what was seen for when it cannot be reached.
-struct CachedTransactionsRepository: TransactionsRepository, CategorySaving {
+struct CachedTransactionsRepository: TransactionsRepository {
     let client: APIClient
     let store: Task<TransactionStore?, Never>
-    let overrides: CategoryOverrideStore
+    let annotations: SyncedAnnotationsRepository
     let logger = AppLogger.make(category: "transactions")
 
-    init(client: APIClient, storeURL: URL?) {
+    init(client: APIClient, storeURL: URL?, sync: SyncEngine) {
         self.client = client
         // Off the main actor, so the store's work never runs on the main thread.
-        store = Task.detached { try? TransactionStoreFactory.make(url: storeURL) }
-        overrides = CategoryOverrideStore(
+        let store = Task.detached { try? TransactionStoreFactory.make(url: storeURL) }
+        self.store = store
+        annotations = SyncedAnnotationsRepository(store: store, sync: sync, oldCategories: OldCategoryFile(
             url: storeURL?.deletingLastPathComponent().appending(path: "category-overrides.json")
-        )
+        ))
+        sync.register(AnnotationParticipant(client: client, store: store))
     }
 
     func cached() async -> FeedSnapshot {
@@ -24,7 +27,7 @@ struct CachedTransactionsRepository: TransactionsRepository, CategorySaving {
             guard let store = await store.value else { return .unreadable }
             let (rows, windows) = try await store.contents()
             return FeedSnapshot(
-                rows: await withAcceptedCategories(Feed.visible(rows, windows)),
+                rows: await annotations.annotated(Feed.visible(rows, windows)),
                 hasMore: windows.contains { !$0.reachedEnd },
                 newestUnreadable: windows.compactMap(\.newestUnreadable).max()
             )
@@ -68,7 +71,7 @@ struct CachedTransactionsRepository: TransactionsRepository, CategorySaving {
         let cuts = pages.filter { $0.nextCursor != nil }.compactMap { $0.items.last?.bookedAt }
         let limit = cuts.max() ?? .distantPast
         let found = pages.flatMap(\.items).filter { $0.bookedAt >= limit }.sorted(by: Transaction.newestFirst)
-        return SearchResult(rows: await withAcceptedCategories(found), savedOnly: false, truncated: !cuts.isEmpty)
+        return SearchResult(rows: await annotations.annotated(found), savedOnly: false, truncated: !cuts.isEmpty)
     }
 
     private func appendOlderPage(to window: FeedWindow, in store: TransactionStore, limit: Int) async throws {
@@ -80,16 +83,7 @@ struct CachedTransactionsRepository: TransactionsRepository, CategorySaving {
 
     func erase() async {
         try? await store.value?.erase()
-        await overrides.erase()
-    }
-
-    func setCategory(_ category: String, for transactionID: String) async throws {
-        try await overrides.set(category, for: transactionID)
-    }
-
-    private func withAcceptedCategories(_ rows: [Transaction]) async -> [Transaction] {
-        let accepted = await overrides.all()
-        return rows.map { row in accepted[row.id].map(row.with(category:)) ?? row }
+        await annotations.oldCategories.erase()
     }
 
     private func openStore() async throws -> TransactionStore {

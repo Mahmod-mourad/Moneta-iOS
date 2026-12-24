@@ -33,6 +33,8 @@ packages:
     path: Packages/MonetaNetworking
   Observability:
     path: Packages/Observability
+  Sync:
+    path: Packages/Sync
 targets:
   Moneta:
     type: application
@@ -63,6 +65,7 @@ targets:
       - package: Insights
       - package: Privacy
       - package: Observability
+      - package: Sync
     info:
       path: Moneta/Info.plist
       properties:

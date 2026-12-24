@@ -52,15 +52,15 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
-        guard let id = dataSource?.itemIdentifier(for: indexPath), content.rows[id] != nil else { return }
-        parent.onSelect(id)
+        guard let item = dataSource?.itemIdentifier(for: indexPath) else { return }
+        if let id = content.transactionToOpen(item) { parent.onSelect(id) }
     }
 
     func collectionView(
         _ collectionView: UICollectionView,
         shouldSelectItemAt indexPath: IndexPath
     ) -> Bool {
-        dataSource?.itemIdentifier(for: indexPath).map { content.rows[$0] != nil } ?? false
+        dataSource?.itemIdentifier(for: indexPath).map { content.transactionToOpen($0) != nil } ?? false
     }
 
     func collectionView(
@@ -113,6 +113,7 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
             cell.contentConfiguration = UIHostingConfiguration {
                 NoticeBanner(notice: notice).environment(\.locale, locale).environment(\.layoutDirection, direction)
             }
+            cell.accessibilityTraits = content.transactionToOpen(id) == nil ? .staticText : .button
         } else if let footer = content.footer {
             let retry = parent.onRetry
             cell.contentConfiguration = UIHostingConfiguration {

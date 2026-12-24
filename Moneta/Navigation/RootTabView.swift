@@ -13,6 +13,7 @@ struct RootTabView: View {
     let session: UserSession
     let flags: FeatureFlags
     let telemetry: Telemetry
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -29,6 +30,9 @@ struct RootTabView: View {
             }
         }
         .onChange(of: router.selectedTab, initial: true) { _, tab in session.counts.count(AnalyticsEvent(tab)) }
+        // Also on the first launch, for what was left unsent the last time.
+        .task(id: scenePhase == .active) { if scenePhase == .active { await session.sync.sync() } }
+        .task { await session.triggers.watchConnectivity() }
         .environment(\.locale, settings.locale)
         .environment(\.layoutDirection, settings.layoutDirection)
     }

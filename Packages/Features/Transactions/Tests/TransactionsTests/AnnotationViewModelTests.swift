@@ -1,0 +1,42 @@
+import Foundation
+import Testing
+@testable import Transactions
+
+@MainActor
+struct AnnotationViewModelTests {
+    let repository = FakeAnnotations()
+
+    private func viewModel() -> AnnotationViewModel {
+        AnnotationViewModel(
+            transactionID: "a", edit: EditAnnotationUseCase(repository: repository),
+            problems: AnnotationProblemUseCase(repository: repository)
+        )
+    }
+
+    @Test func savesACleanedEdit() async throws {
+        #expect(await viewModel().save(Annotation(note: " Lunch ")))
+        #expect(try await repository.current(for: "a").note == "Lunch")
+    }
+
+    /// The editor stays open then, with the text still in it.
+    @Test func aSaveThatFailsSaysSoAndCanBeRepeated() async {
+        let viewModel = viewModel()
+        repository.state.withLock { $0.isBroken = true }
+        #expect(await viewModel.save(Annotation(note: "Lunch")) == false)
+        #expect(viewModel.failed)
+        repository.state.withLock { $0.isBroken = false }
+        #expect(await viewModel.save(Annotation(note: "Lunch")))
+        #expect(!viewModel.failed)
+    }
+
+    @Test func aDecisionIsPassedOnAndTheQuestionGoesAway() async {
+        let viewModel = viewModel()
+        await viewModel.decide(.mine)
+        repository.state.withLock { $0.problem = AnnotationProblem(operationID: UUID(), kind: .refused) }
+        await viewModel.load()
+        #expect(viewModel.problem?.kind == .refused)
+        await viewModel.decide(.theirs)
+        #expect(viewModel.problem == nil)
+        #expect(repository.state.withLock { $0.choices } == [.theirs])
+    }
+}

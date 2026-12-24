@@ -4,6 +4,7 @@ import SwiftUI
 struct CollectionTransactionList: View {
     let viewModel: TransactionsViewModel
     let onSelect: (String) -> Void
+    let onRefresh: () async -> Void
     @Environment(\.calendar) private var calendar
 
     var body: some View {
@@ -18,7 +19,7 @@ struct CollectionTransactionList: View {
             onSelect: onSelect,
             onNearEnd: { Task { await viewModel.loadOlder() } },
             onRetry: { Task { await viewModel.loadOlder(retrying: true) } },
-            onRefresh: { await viewModel.load() }
+            onRefresh: onRefresh
         )
         .ignoresSafeArea(.container)
     }

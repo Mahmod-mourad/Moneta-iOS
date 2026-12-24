@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import Sync
 import Testing
 @testable import Transactions
 
@@ -15,7 +16,7 @@ private struct Offline: ConnectivityMonitoring {
 
 @MainActor
 struct TransactionNoticesTests {
-    private func viewModel(network: [Bool] = []) -> TransactionsViewModel {
+    private func viewModel(network: [Bool] = [], status: SyncStatus = SyncStatus()) -> TransactionsViewModel {
         let repository = IdleRepository()
         let accounts: AccountsProvider = { [] }
         return TransactionsViewModel(
@@ -23,8 +24,22 @@ struct TransactionNoticesTests {
             loadMore: LoadMoreTransactionsUseCase(repository: repository),
             searchRows: SearchTransactionsUseCase(repository: repository, accounts: accounts),
             loadHistory: LoadHistoryUseCase(repository: repository),
+            annotateRows: AnnotateRowsUseCase(repository: FakeAnnotations()),
+            syncStatuses: { [status] in AsyncStream { $0.yield(status); $0.finish() } },
             connectivity: Offline(values: network)
         )
+    }
+
+    @Test func unsentEditsAndDecisionsAreSaid() async {
+        let viewModel = viewModel(status: SyncStatus(phase: .waiting(.offline), pending: 2, needsAttention: 1))
+        await viewModel.watchSync()
+        #expect(viewModel.notices == [.needsAttention(1, first: nil), .unsent(2, isSending: false)])
+    }
+
+    @Test func aNoticeAboutOneTransactionOpensIt() {
+        let notices: [TransactionNotice] = [.offline, .needsAttention(1, first: "x")]
+        let content = CollectionContent([], groupedByDay: false, notices: notices, footer: nil, calendar: .current)
+        #expect(content.sections.flatMap(\.ids).map(content.transactionToOpen) == [nil, "x"])
     }
 
     @Test func nothingToSayWhenAllIsWell() {

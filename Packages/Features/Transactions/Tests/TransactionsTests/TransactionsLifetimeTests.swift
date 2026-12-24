@@ -49,6 +49,8 @@ struct TransactionsLifetimeTests {
                 loadMore: LoadMoreTransactionsUseCase(repository: repository),
                 searchRows: SearchTransactionsUseCase(repository: repository, accounts: accounts),
                 loadHistory: LoadHistoryUseCase(repository: repository),
+                annotateRows: AnnotateRowsUseCase(repository: FakeAnnotations()),
+                syncStatuses: { AsyncStream { $0.finish() } },
                 connectivity: connectivity,
                 settling: { $0 }
             )

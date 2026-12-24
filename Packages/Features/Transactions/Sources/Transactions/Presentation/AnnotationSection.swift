@@ -1,0 +1,111 @@
+import DesignSystem
+import SwiftUI
+
+/// The person's note and tags, and the way to change them.
+struct AnnotationSection: View {
+    let transaction: Transaction
+    let viewModel: AnnotationViewModel
+    @State private var isEditing = false
+
+    var body: some View {
+        Section {
+            AnnotationText(annotation: transaction.annotation, emptyNote: "transactions.note.none")
+            SyncMarker(state: transaction.syncState)
+            Button { isEditing = true } label: {
+                Text("transactions.note.edit", bundle: .module).font(DSFont.body)
+            }
+            .accessibilityIdentifier("transaction.note.edit")
+        } header: {
+            Text("transactions.note.title", bundle: .module)
+        }
+        .dsSheet(isPresented: $isEditing) {
+            AnnotationEditor(transaction: transaction, viewModel: viewModel)
+        }
+    }
+}
+
+struct AnnotationText: View {
+    let annotation: Annotation
+    let emptyNote: LocalizedStringKey
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            if !annotation.note.isEmpty {
+                Text(verbatim: annotation.note).font(DSFont.body)
+            } else if annotation.tags.isEmpty {
+                Text(emptyNote, bundle: .module).font(DSFont.body).foregroundStyle(DSColor.textSecondary)
+            }
+            if !annotation.tags.isEmpty {
+                LabeledContent {
+                    Text(verbatim: annotation.tags.formatted(.list(type: .and, width: .narrow)))
+                        .foregroundStyle(DSColor.textSecondary)
+                } label: {
+                    Text("transactions.note.tags", bundle: .module)
+                }
+                .font(DSFont.body)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Only there when the person has to decide something.
+struct AnnotationProblemSection: View {
+    let viewModel: AnnotationViewModel
+
+    var body: some View {
+        switch viewModel.problem?.kind {
+        case nil: EmptyView()
+        case let .conflict(mine, theirs):
+            Section {
+                explanation("transactions.conflict.title", "transactions.conflict.message")
+                version("transactions.conflict.mine", mine)
+                version("transactions.conflict.theirs", theirs)
+                choice("transactions.conflict.keepMine", .mine)
+                choice("transactions.conflict.keepTheirs", .theirs)
+                failure
+            }
+        case .refused:
+            Section {
+                explanation("transactions.refused.title", "transactions.refused.message")
+                choice("transactions.refused.retry", .mine)
+                choice("transactions.refused.drop", .theirs)
+                failure
+            }
+        }
+    }
+
+    @ViewBuilder private var failure: some View {
+        if viewModel.failed { SaveFailedText() }
+    }
+
+    private func explanation(_ title: LocalizedStringKey, _ message: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            Text(title, bundle: .module).font(DSFont.headline)
+            Text(message, bundle: .module).font(DSFont.body).foregroundStyle(DSColor.textSecondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func version(_ title: LocalizedStringKey, _ annotation: Annotation) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            Text(title, bundle: .module).font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            AnnotationText(annotation: annotation, emptyNote: "transactions.conflict.noNote")
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func choice(_ title: LocalizedStringKey, _ choice: AnnotationChoice) -> some View {
+        Button { Task { await viewModel.decide(choice) } } label: {
+            Text(title, bundle: .module).font(DSFont.body)
+        }
+        .disabled(viewModel.isBusy)
+    }
+}
+
+struct SaveFailedText: View {
+    var body: some View {
+        Text("transactions.note.failed", bundle: .module).font(DSFont.body).foregroundStyle(DSColor.danger)
+    }
+}

@@ -4,12 +4,14 @@ import SwiftUI
 struct TransactionDetailView<Accessory: View>: View {
     let transaction: Transaction
     let accountName: String?
+    @State var viewModel: AnnotationViewModel
     /// Scrolls with the details, so that large text can never push its buttons off the screen.
     @ViewBuilder let accessory: Accessory
     @Environment(\.locale) private var locale
 
     var body: some View {
         List {
+            AnnotationProblemSection(viewModel: viewModel)
             Section {
                 VStack(alignment: .leading, spacing: DSSpacing.xs) {
                     Text(verbatim: transaction.merchant).font(DSFont.title)
@@ -28,12 +30,14 @@ struct TransactionDetailView<Accessory: View>: View {
                 }
                 line("transactions.detail.reference", Text(verbatim: transaction.id))
             }
+            AnnotationSection(transaction: transaction, viewModel: viewModel)
             Section {
                 accessory
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
         }
+        .task(id: transaction) { await viewModel.load() }
     }
 
     private func line(_ label: LocalizedStringKey, _ value: Text) -> some View {

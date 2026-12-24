@@ -1,6 +1,7 @@
 import Core
 import Foundation
 import MonetaNetworking
+import Sync
 import Synchronization
 @testable import Transactions
 
@@ -29,6 +30,7 @@ final class FakeBank: HTTPTransport {
     }
 
     private let state = Mutex(State())
+    let notes = FakeNotes()
     let pageSize: Int
 
     init(pageSize: Int = 3) {
@@ -85,6 +87,10 @@ final class FakeBank: HTTPTransport {
 
     func send(_ request: URLRequest) async throws -> HTTPResponse {
         guard let url = request.url else { throw URLError(.badURL) }
+        if url.path.hasPrefix("/changes") || url.path.hasPrefix("/transactions/") {
+            if let failure = state.withLock({ $0.failure }) { throw URLError(failure) }
+            return try notes.answer(request, url)
+        }
         let account = url.pathComponents[2]
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         let cursor = items.first { $0.name == "cursor" }?.value.flatMap(Int.init)
@@ -108,5 +114,13 @@ final class FakeBank: HTTPTransport {
         let body = "{\"items\":[\(json.joined(separator: ","))],\"nextCursor\":\(next)}"
         await waitIfHeld(cursor != nil)
         return HTTPResponse(status: 200, data: Data(body.utf8))
+    }
+}
+
+extension CachedTransactionsRepository {
+    /// With a sync of its own, in memory unless the test keeps files.
+    init(client: APIClient, storeURL: URL?) {
+        let queue = storeURL?.deletingLastPathComponent().appending(path: "queue-\(storeURL?.lastPathComponent ?? "")")
+        self.init(client: client, storeURL: storeURL, sync: SyncEngine(url: queue))
     }
 }

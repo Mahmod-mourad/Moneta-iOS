@@ -1,0 +1,108 @@
+import Core
+import Foundation
+import Sync
+
+/// The server's copies from the store, with the unsent edits from the sync queue on top.
+struct SyncedAnnotationsRepository: AnnotationsRepository {
+    let store: Task<TransactionStore?, Never>
+    let sync: SyncEngine
+    let oldCategories: OldCategoryFile
+    private let logger = AppLogger.make(category: "transactions")
+
+    init(store: Task<TransactionStore?, Never>, sync: SyncEngine, oldCategories: OldCategoryFile) {
+        self.store = store
+        self.sync = sync
+        self.oldCategories = oldCategories
+    }
+
+    func annotated(_ rows: [Transaction]) async -> [Transaction] {
+        await oldCategories.move { try await sync.add($0) }
+        let copies: [String: ServerAnnotation]
+        let edits: [String: [SyncOperation]]
+        do {
+            copies = try await store.value?.annotations() ?? [:]
+            edits = Dictionary(grouping: try await sync.operations(in: AnnotationParticipant.name), by: \.documentID)
+        } catch {
+            logger.error("The notes, tags and categories could not be read")
+            return rows
+        }
+        return rows.map { row in
+            guard copies[row.id] != nil || edits[row.id] != nil else {
+                // The person may have dropped what was laid over it before.
+                var plain = row
+                (plain.annotation, plain.syncState) = (Annotation(), .synced)
+                return plain
+            }
+            var row = row
+            let waiting = edits[row.id] ?? []
+            row.annotation = Self.applying(waiting, to: copies[row.id]?.annotation ?? Annotation())
+            row.syncState = waiting.isEmpty ? .synced
+                : waiting.allSatisfy { $0.state == .pending } ? .pending : .needsAttention
+            return row
+        }
+    }
+
+    func current(for transactionID: String) async throws -> Annotation {
+        Self.applying(try await edits(for: transactionID), to: try await copy(for: transactionID))
+    }
+
+    func save(_ edit: AnnotationEdit, for transactionID: String) async throws {
+        try await sync.add([try Self.queued(edit, for: transactionID)])
+    }
+
+    func problem(for transactionID: String) async throws -> AnnotationProblem? {
+        guard let operation = try await edits(for: transactionID).first(where: { $0.state != .pending }) else {
+            return nil
+        }
+        guard operation.state == .needsDecision, let edit = Self.edit(in: operation) else {
+            return AnnotationProblem(operationID: operation.id, kind: .refused)
+        }
+        let theirs = try await copy(for: transactionID)
+        return AnnotationProblem(
+            operationID: operation.id, kind: .conflict(mine: edit.applied(to: theirs), theirs: theirs)
+        )
+    }
+
+    func resolve(
+        _ problem: AnnotationProblem, for transactionID: String, keeping choice: AnnotationChoice
+    ) async throws {
+        // Read again: the server's copy may have moved while the person was choosing.
+        guard let operation = try await edits(for: transactionID).first(where: { $0.id == problem.operationID })
+        else { return }
+        let theirs = try await copy(for: transactionID)
+        guard let edit = Self.edit(in: operation) else { return try await sync.discard(operation.id) }
+        let next = switch (problem.kind, choice) {
+        case (.refused, .theirs): AnnotationEdit(from: theirs, to: theirs)
+        case (_, .mine): edit.keepingMine(over: theirs)
+        case (.conflict, .theirs): edit.keepingTheirs(over: theirs)
+        }
+        if next.isEmpty {
+            try await sync.discard(operation.id)
+        } else {
+            try await sync.retry(operation.id, payload: try JSONEncoder().encode(next))
+        }
+    }
+
+    static func queued(_ edit: AnnotationEdit, for transactionID: String) throws -> SyncEdit {
+        SyncEdit(
+            collection: AnnotationParticipant.name, documentID: transactionID, payload: try JSONEncoder().encode(edit)
+        )
+    }
+
+    private func edits(for transactionID: String) async throws -> [SyncOperation] {
+        try await sync.operations(in: AnnotationParticipant.name).filter { $0.documentID == transactionID }
+    }
+
+    private func copy(for transactionID: String) async throws -> Annotation {
+        guard let store = await store.value else { throw AppError.unknown }
+        return try await store.annotation(for: transactionID).annotation
+    }
+
+    private static func edit(in operation: SyncOperation) -> AnnotationEdit? {
+        try? JSONDecoder().decode(AnnotationEdit.self, from: operation.payload)
+    }
+
+    private static func applying(_ operations: [SyncOperation], to annotation: Annotation) -> Annotation {
+        operations.compactMap(edit(in:)).reduce(annotation) { $1.applied(to: $0) }
+    }
+}

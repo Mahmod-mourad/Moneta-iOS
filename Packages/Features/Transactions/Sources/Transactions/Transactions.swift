@@ -2,6 +2,7 @@ import Core
 import DesignSystem
 import Foundation
 import MonetaNetworking
+import Sync
 import SwiftUI
 
 /// An account as the app hands it to this feature.
@@ -21,37 +22,47 @@ public final class TransactionsModule {
     private let repository: CachedTransactionsRepository
     private let list: TransactionsViewModel
     private let saveCategory: SetCategoryUseCase
+    private let sync: SyncEngine
     private let historySince: HistorySinceUseCase
 
     /// - Parameters:
     ///   - client: Sends requests with the person's session.
     ///   - storeURL: Where their transactions are cached. Nil keeps them in memory only.
+    ///   - sync: Sends the person's notes, tags and categories. Its file is deleted with the engine, not here.
     ///   - accounts: The person's accounts, saved ones if the server cannot be reached.
     public init(
         client: APIClient,
         storeURL: URL?,
         connectivity: any ConnectivityMonitoring,
+        sync: SyncEngine,
         accounts: @escaping @Sendable () async throws -> [TransactionsAccount]
     ) {
-        let repository = CachedTransactionsRepository(client: client, storeURL: storeURL)
+        let repository = CachedTransactionsRepository(client: client, storeURL: storeURL, sync: sync)
         let provider: AccountsProvider = {
             try await accounts().map { FeedAccount(id: $0.id, name: $0.name) }
         }
         self.repository = repository
         historySince = HistorySinceUseCase(repository: repository, accounts: provider)
-        saveCategory = SetCategoryUseCase(repository: repository)
+        self.sync = sync
+        saveCategory = SetCategoryUseCase(repository: repository.annotations)
         list = TransactionsViewModel(
             loadFeed: LoadTransactionsUseCase(repository: repository, accounts: provider),
             loadMore: LoadMoreTransactionsUseCase(repository: repository),
             searchRows: SearchTransactionsUseCase(repository: repository, accounts: provider),
             loadHistory: LoadHistoryUseCase(repository: repository),
+            annotateRows: AnnotateRowsUseCase(repository: repository.annotations),
+            syncStatuses: { await sync.statuses() },
             connectivity: connectivity
         )
     }
 
     /// The list with search. `onSelect` gets the id of the tapped transaction.
     public func makeList(onSelect: @escaping (String) -> Void) -> some View {
-        TransactionsView(viewModel: list, onSelect: onSelect)
+        TransactionsView(viewModel: list, onSelect: onSelect, onRefresh: { [list, sync] in
+            async let sent: Void = sync.sync()
+            await list.load()
+            await sent
+        })
     }
 
     /// The details of a transaction that is in the list or in the search results.
@@ -62,9 +73,17 @@ public final class TransactionsModule {
         id: String, @ViewBuilder accessory: (TransactionsHistoryRow) -> some View
     ) -> some View {
         if let row = list.transaction(id) {
-            TransactionDetailView(transaction: row, accountName: list.accountName(row.accountID)) {
+            TransactionDetailView(
+                transaction: row, accountName: list.accountName(row.accountID),
+                viewModel: AnnotationViewModel(
+                    transactionID: id,
+                    edit: EditAnnotationUseCase(repository: repository.annotations),
+                    problems: AnnotationProblemUseCase(repository: repository.annotations)
+                )
+            ) {
                 accessory(TransactionsHistoryRow(row))
             }
+            .task { [list] in await list.watchSync() }
         } else {
             EmptyStateView(
                 systemImage: "questionmark.circle",
@@ -89,9 +108,10 @@ public final class TransactionsModule {
         CategoryStyle.name(category, locale: locale)
     }
 
-    /// Keeps the category the person accepted, on this device, and shows it in the list.
+    /// Saves the category the person accepted. It shows at once and is sent when there is a connection.
     public func setCategory(_ category: String, for transactionID: String) async throws {
-        list.show(category: try await saveCategory.execute(category, for: transactionID), for: transactionID)
+        try await saveCategory.execute(category, for: transactionID)
+        await list.annotateAgain()
     }
 
     /// Removes what this feature saved, before the person's folder is deleted.

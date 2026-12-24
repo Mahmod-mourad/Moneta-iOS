@@ -2,6 +2,7 @@ import Combine
 import Core
 import Foundation
 import Observation
+import Sync
 
 @MainActor
 @Observable
@@ -25,10 +26,13 @@ final class TransactionsViewModel {
     /// The text to search for. Nil while the person is still typing, which also cancels an older search.
     private(set) var settledQuery: String? = ""
     private(set) var accounts: [FeedAccount] = []
+    private(set) var syncStatus = SyncStatus()
 
     private let loadFeed: LoadTransactionsUseCase
     private let loadMore: LoadMoreTransactionsUseCase
     private let loadHistory: LoadHistoryUseCase
+    private let annotateRows: AnnotateRowsUseCase
+    private let syncStatuses: SyncStatuses
     private let connectivity: any ConnectivityMonitoring
     private let calendar: Calendar
     private let searchRows: SearchTransactionsUseCase
@@ -41,6 +45,8 @@ final class TransactionsViewModel {
         loadMore: LoadMoreTransactionsUseCase,
         searchRows: SearchTransactionsUseCase,
         loadHistory: LoadHistoryUseCase,
+        annotateRows: AnnotateRowsUseCase,
+        syncStatuses: @escaping SyncStatuses,
         connectivity: any ConnectivityMonitoring,
         calendar: Calendar = .current,
         settling: Settling = TransactionsViewModel.pause
@@ -49,6 +55,8 @@ final class TransactionsViewModel {
         self.loadMore = loadMore
         self.searchRows = searchRows
         self.loadHistory = loadHistory
+        self.annotateRows = annotateRows
+        self.syncStatuses = syncStatuses
         self.connectivity = connectivity
         self.calendar = calendar
         // Delivered on the main queue, by `pause` or by the test.
@@ -56,6 +64,8 @@ final class TransactionsViewModel {
             MainActor.assumeIsolated { self?.settle(on: text) }
         }
     }
+
+    typealias SyncStatuses = @Sendable () async -> AsyncStream<SyncStatus>
 
     /// Decides when typed text is worth searching for (ADR 010).
     typealias Settling = (AnyPublisher<String, Never>) -> AnyPublisher<String, Never>
@@ -69,31 +79,6 @@ final class TransactionsViewModel {
 
     /// The oldest time the list reaches, while there is more on the server.
     var coveredSince: Date? { feed?.hasMore == true ? feed?.rows.last?.bookedAt : nil }
-
-    var notices: [TransactionNotice] {
-        var notices: [TransactionNotice] = []
-        if !isOnline { notices.append(.offline) }
-        if filter.isActive, let since = coveredSince {
-            if isLoadingHistory {
-                notices.append(.loadingHistory(since: since))
-            } else if historyFailed {
-                notices.append(.historyFailed(since: since))
-            }
-        }
-        if trimmedQuery.isEmpty {
-            if failure != nil, isOnline { notices.append(.savedData) }
-        } else if search?.truncated == true {
-            notices.append(.searchNewest)
-        } else if search?.savedOnly == true {
-            notices.append(.searchSaved)
-        }
-        return notices
-    }
-
-    var footer: TransactionFooter? {
-        if isLoadingMore { return .loading }
-        return moreFailed && trimmedQuery.isEmpty ? .retry : nil
-    }
 
     private func rebuild() {
         let base = (trimmedQuery.isEmpty ? feed?.rows : search?.rows) ?? []
@@ -216,20 +201,34 @@ extension TransactionsViewModel {
         return (shown ?? []).first { $0.id == id } ?? feed?.rows.first { $0.id == id }
     }
 
-    /// Shows a category that was saved, in the list and in the search results, without the server.
-    func show(category: String, for id: String) {
-        func changed(_ rows: [Transaction]) -> [Transaction] {
-            rows.map { $0.id == id ? $0.with(category: category) : $0 }
-        }
-        if let feed {
-            self.feed = FeedSnapshot(
-                rows: changed(feed.rows), hasMore: feed.hasMore, newestUnreadable: feed.newestUnreadable
+    /// Lays what the person added over the rows on screen again, after an edit or a sync.
+    func annotateAgain() async {
+        // The rows may be replaced while the notes are read. Then this is done again for the new ones.
+        while let before = feed {
+            let rows = await annotateRows.execute(before.rows)
+            guard feed == before else { continue }
+            feed = FeedSnapshot(
+                rows: rows, hasMore: before.hasMore, newestUnreadable: before.newestUnreadable,
+                isReadable: before.isReadable
             )
+            break
         }
-        if let search {
-            self.search = SearchResult(
-                rows: changed(search.rows), savedOnly: search.savedOnly, truncated: search.truncated
-            )
+        while let before = search {
+            let rows = await annotateRows.execute(before.rows)
+            guard search == before else { continue }
+            search = SearchResult(rows: rows, savedOnly: before.savedOnly, truncated: before.truncated)
+            break
+        }
+    }
+
+    /// Follows the sync while a screen is open. Runs until its task is cancelled.
+    func watchSync() async {
+        for await status in await syncStatuses() {
+            let before = syncStatus
+            syncStatus = status
+            let counts = (status.pending, status.needsAttention) != (before.pending, before.needsAttention)
+            // A finished run may have brought in changes from elsewhere.
+            if counts || (before.phase == .syncing && status.phase == .idle) { await annotateAgain() }
         }
     }
 }

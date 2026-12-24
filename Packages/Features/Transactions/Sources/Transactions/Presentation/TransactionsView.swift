@@ -5,6 +5,8 @@ import SwiftUI
 struct TransactionsView: View {
     @Bindable var viewModel: TransactionsViewModel
     let onSelect: (String) -> Void
+    /// The pull to refresh, which also sends what is waiting.
+    let onRefresh: () async -> Void
     @State private var isFiltering = false
 
     var body: some View {
@@ -31,6 +33,7 @@ struct TransactionsView: View {
             }
             .task { await viewModel.load() }
             .task { await viewModel.watchConnectivity() }
+            .task { await viewModel.watchSync() }
             .task(id: HistoryRequest(
                 filter: viewModel.filter, hasMore: viewModel.feed?.hasMore == true, isOnline: viewModel.isOnline
             )) {
@@ -51,9 +54,9 @@ struct TransactionsView: View {
     @ViewBuilder private var content: some View {
         if !viewModel.rows.isEmpty {
             if Self.usesSwiftUIList {
-                TransactionList(viewModel: viewModel, onSelect: onSelect)
+                TransactionList(viewModel: viewModel, onSelect: onSelect, onRefresh: onRefresh)
             } else {
-                CollectionTransactionList(viewModel: viewModel, onSelect: onSelect)
+                CollectionTransactionList(viewModel: viewModel, onSelect: onSelect, onRefresh: onRefresh)
             }
         } else if viewModel.filter.isActive, viewModel.feed != nil, viewModel.trimmedQuery.isEmpty {
             noFilterMatches

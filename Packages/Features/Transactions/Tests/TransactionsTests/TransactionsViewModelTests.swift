@@ -69,6 +69,7 @@ private struct FixedConnectivity: ConnectivityMonitoring {
 @MainActor
 struct TransactionsViewModelTests {
     private let repository = ScriptedRepository()
+    private let annotations = FakeAnnotations()
 
     /// Typing settles at once unless the test says otherwise.
     private func viewModel(settling: @escaping TransactionsViewModel.Settling = { $0 }) -> TransactionsViewModel {
@@ -78,6 +79,8 @@ struct TransactionsViewModelTests {
             loadMore: LoadMoreTransactionsUseCase(repository: repository),
             searchRows: SearchTransactionsUseCase(repository: repository, accounts: accounts),
             loadHistory: LoadHistoryUseCase(repository: repository),
+            annotateRows: AnnotateRowsUseCase(repository: annotations),
+            syncStatuses: { AsyncStream { $0.finish() } },
             connectivity: FixedConnectivity(),
             settling: settling
         )
@@ -130,8 +133,9 @@ struct TransactionsViewModelTests {
         repository.answer("co", with: [row("new", at: 2), row("found", at: 0)])
         await search.value
 
-        viewModel.show(category: "Rent", for: "new")
-        viewModel.show(category: "Health", for: "found")
+        annotations.set(Annotation(category: "Rent"), for: "new")
+        annotations.set(Annotation(category: "Health"), for: "found")
+        await viewModel.annotateAgain()
         #expect(viewModel.rows.map(\.category) == ["Rent", "Health"])
         #expect(viewModel.transaction("found")?.category == "Health")
         viewModel.query = ""
@@ -143,7 +147,8 @@ struct TransactionsViewModelTests {
         let viewModel = viewModel()
         await viewModel.load()
         viewModel.filter.categories = ["Dining"]
-        viewModel.show(category: "Rent", for: "new")
+        annotations.set(Annotation(category: "Rent"), for: "new")
+        await viewModel.annotateAgain()
         #expect(viewModel.rows.isEmpty)
         #expect(viewModel.transaction("new")?.category == "Rent")
         #expect(viewModel.transaction("nobody") == nil)

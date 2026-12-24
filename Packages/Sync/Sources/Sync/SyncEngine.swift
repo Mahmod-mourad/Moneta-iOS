@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import Synchronization
 
 /// Sends the edits made on this phone and brings in what changed elsewhere. One run at a time, for one person.
 ///
@@ -7,7 +8,7 @@ import Foundation
 /// leaves it only after the server has it, so a crash can cause a second try but never a lost edit.
 public actor SyncEngine {
     private let url: URL?
-    private let participants: [any SyncParticipant]
+    private nonisolated let participants: Mutex<[any SyncParticipant]>
     private let backoff: SyncBackoff
     private let sleep: @Sendable (Duration) async throws -> Void
     private let logger = AppLogger.make(category: "sync")
@@ -22,8 +23,8 @@ public actor SyncEngine {
     private var listeners: [UUID: AsyncStream<SyncStatus>.Continuation] = [:]
 
     /// - Parameter url: Where the unsent edits are kept. Nil keeps them in memory only.
-    public init(url: URL?, participants: [any SyncParticipant]) {
-        self.init(url: url, participants: participants, backoff: SyncBackoff()) { try await Task.sleep(for: $0) }
+    public init(url: URL?) {
+        self.init(url: url, participants: [], backoff: SyncBackoff()) { try await Task.sleep(for: $0) }
     }
 
     init(
@@ -31,9 +32,14 @@ public actor SyncEngine {
         sleep: @escaping @Sendable (Duration) async throws -> Void
     ) {
         self.url = url
-        self.participants = participants
+        self.participants = Mutex(participants)
         self.backoff = backoff
         self.sleep = sleep
+    }
+
+    /// Adds a feature. Do this before the first run, so that no edit waits for a participant that is not there.
+    public nonisolated func register(_ participant: any SyncParticipant) {
+        participants.withLock { $0.append(participant) }
     }
 
     /// Saves the edits and starts a run. When this returns, they survive the app being stopped.
@@ -92,6 +98,7 @@ public actor SyncEngine {
         } catch {
             logger.error("The unsent edits could not be removed")
         }
+        participants.withLock { $0 = [] }
         for listener in listeners.values { listener.finish() }
         listeners = [:]
     }
@@ -130,7 +137,7 @@ extension SyncEngine {
             status.phase = .syncing
             await publish()
             do {
-                for participant in participants { try await participant.pull() }
+                for participant in participants.withLock({ $0 }) { try await participant.pull() }
                 failure = try await sendEverything()
             } catch {
                 failure = error
@@ -150,7 +157,9 @@ extension SyncEngine {
             let document = [operation.collection, operation.documentID]
             guard !blocked.contains(document) else { continue }
             guard operation.state == .pending,
-                  let participant = participants.first(where: { $0.collection == operation.collection })
+                  let participant = participants.withLock({ all in
+                      all.first { $0.collection == operation.collection }
+                  })
             else {
                 blocked.insert(document)
                 continue

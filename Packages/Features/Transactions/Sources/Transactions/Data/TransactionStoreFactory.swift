@@ -24,7 +24,7 @@ enum TransactionStoreFactory {
 
     private static func open(_ configuration: ModelConfiguration) throws -> TransactionStore {
         let container = try ModelContainer(
-            for: Schema(versionedSchema: TransactionsSchemaV1.self),
+            for: Schema(versionedSchema: TransactionsSchemaV2.self),
             migrationPlan: TransactionsMigrationPlan.self,
             configurations: configuration
         )

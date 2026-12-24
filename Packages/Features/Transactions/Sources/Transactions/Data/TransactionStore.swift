@@ -69,7 +69,7 @@ actor TransactionStore {
     func erase() throws {
         for record in try modelContext.fetch(FetchDescriptor<TransactionRecord>()) { modelContext.delete(record) }
         for record in try modelContext.fetch(FetchDescriptor<FeedWindowRecord>()) { modelContext.delete(record) }
-        try modelContext.save()
+        try forgetAnnotations()
     }
 
     private func records(accountID: String) throws -> [TransactionRecord] {

@@ -6,6 +6,7 @@ import Insights
 import MonetaNetworking
 import Observability
 import Privacy
+import Sync
 import Transactions
 import Transfers
 
@@ -19,6 +20,8 @@ struct UserSession {
     let insights: InsightsModule
     let privacy: PrivacyModule
     let counts: SessionCounts
+    let sync: SyncEngine
+    let triggers: SyncTriggers
 
     init(
         user: SessionUser, folder: URL?, client: APIClient, connectivity: any ConnectivityMonitoring,
@@ -28,6 +31,10 @@ struct UserSession {
         self.user = user
         let counts = SessionCounts(folder: folder)
         self.counts = counts
+        // A file of its own, because the caches are deleted when they cannot be opened.
+        let sync = SyncEngine(url: folder?.appending(path: "sync-queue.store"))
+        self.sync = sync
+        triggers = SyncTriggers(sync: sync, connectivity: connectivity)
         let accounts = AccountsModule(
             client: client, storeURL: folder?.appending(path: "accounts.store"), connectivity: connectivity
         )
@@ -36,7 +43,8 @@ struct UserSession {
         let transactions = TransactionsModule(
             client: client,
             storeURL: folder?.appending(path: "transactions.store"),
-            connectivity: connectivity
+            connectivity: connectivity,
+            sync: sync
         ) {
             try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) }
         }
@@ -91,6 +99,7 @@ struct UserSession {
     func erase() async {
         privacy.erase()
         await counts.finish()
+        await sync.erase()
         await accounts.erase()
         await transactions.erase()
     }

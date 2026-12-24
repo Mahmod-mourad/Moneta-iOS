@@ -5,6 +5,7 @@ import SwiftUI
 struct TransactionList: View {
     let viewModel: TransactionsViewModel
     let onSelect: (String) -> Void
+    let onRefresh: () async -> Void
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
 
@@ -13,7 +14,13 @@ struct TransactionList: View {
         // Paging starts a few rows before the end, so scrolling does not stop to wait.
         let trigger = rows.dropLast(10).last?.id ?? rows.last?.id
         List {
-            ForEach(viewModel.notices, id: \.self) { NoticeBanner(notice: $0) }
+            ForEach(viewModel.notices, id: \.self) { notice in
+                if case let .needsAttention(_, first?) = notice {
+                    Button { onSelect(first) } label: { NoticeBanner(notice: notice) }
+                } else {
+                    NoticeBanner(notice: notice)
+                }
+            }
             if viewModel.filter.sort.isByAmount {
                 // Ordered by size, days would repeat all over the list.
                 ForEach(rows) { line($0, trigger: trigger) }
@@ -32,7 +39,7 @@ struct TransactionList: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .refreshable { await viewModel.load() }
+        .refreshable { await onRefresh() }
     }
 
     private func line(_ row: Transaction, trigger: String?) -> some View {
