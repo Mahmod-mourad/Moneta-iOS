@@ -1,6 +1,6 @@
 import UIKit
 
-/// A long receipt is scanned in parts. They become one picture, or the part with the total could be lost.
+/// What the scanner of the system hands over. A long receipt is scanned in parts. They become one picture, or the part with the total could be lost.
 enum ReceiptPages {
     @concurrent
     static func jpeg(_ pages: [UIImage]) async throws -> Data {
