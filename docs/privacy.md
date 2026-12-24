@@ -13,7 +13,7 @@ duties this project does not have.
 | Accounts and balances | SwiftData, one folder per person, named with a hash | iOS default: encrypted until the first unlock. Not in backups | Log out, account deleted, another person signs in |
 | Transactions | Same folder | Same | Same |
 | Notes, tags and own categories, and edits not sent yet | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Same. Edits that were not sent are lost then |
-| Budgets, alert choices and which alerts were given | SwiftData and a JSON file in the same folder | Encrypted until the first unlock. Not in backups | Same. Notifications that are still shown are taken back |
+| Budgets, alert choices and which alerts were given | SwiftData and a JSON file in the same folder | Encrypted until the first unlock. Not in backups | Same. Every notification, shown or waiting, is taken back at a log out, also from the lock screen, and when the session ends |
 | Event counts, 14 days, no text and no amounts (ADR 024) | JSON in the same folder | Encrypted until the first unlock. Not in backups | Same, or after 14 days |
 | Health reports from MetricKit, about the app and not a person | `Moneta/Diagnostics` | Same as the counts | Not at log out |
 | Language, on-device model on or off | `UserDefaults` | iOS default | When the app is deleted |
@@ -26,6 +26,8 @@ An expired session keeps the saved data, so the same person finds it again. It g
 - Requests to the bank's server, which is the mock API in this project: sign-in, accounts, transactions, transfers, notes, tags and own categories, budgets, and the
   password again when an account is deleted. A debug build talks plain HTTP to `localhost`. A release build accepts only HTTPS.
 - When notifications can be registered, iOS gives the app a device token. The app sends it nowhere.
+- The privacy manifest lists no collected data, because the only server is the mock on the same computer. A real bank would have to
+  declare the email address, the payments and the notes.
 - Nothing else. There is no analytics service, no crash service, no ads and no tracking.
 - The AI features run on the device. Questions and answers are not saved and not sent. There is no server provider.
 - When the person shares an export, it goes where they send it. The app cannot take it back or protect it there.

@@ -33,14 +33,34 @@ struct BudgetsModuleTests {
         #expect(await module.wantsBackgroundChecks())
         await module.checkAlerts()
         #expect(center.visible.count == 1)
-        #expect(try await module.list() == [
+        let list = try await module.list()
+        #expect(list.budgets == [
             BudgetSummary(category: "Dining", limit: money("100.00"), warnAt: 85)
         ])
+        #expect(list.isComplete && !list.isStale)
         await sync.erase()
         await module.erase()
-        #expect(center.visible.isEmpty)
-        #expect(try await module.list().isEmpty)
+        server.fail(.notConnectedToInternet)
+        #expect(try await module.list().budgets.isEmpty)
         #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "budget-alerts.json").path))
+    }
+
+    /// The export must not say that this is everything.
+    @Test func aListThatMayMissABudgetSaysSo() async throws {
+        let module = try module(sync: SyncEngine(url: nil))
+        server.fail(.notConnectedToInternet)
+        let unknown = try await module.list()
+        #expect(!unknown.isComplete && unknown.isStale)
+        server.fail(nil)
+        server.change("Dining", limit: "100.00")
+        #expect(try await module.list().budgets.count == 1)
+        server.fail(.notConnectedToInternet)
+        let saved = try await module.list()
+        #expect(saved.budgets.count == 1 && saved.isComplete && saved.isStale)
+        server.fail(nil)
+        server.change("Health", limit: "5.00", currency: "GBP")
+        let unreadable = try await module.list()
+        #expect(!unreadable.isComplete && !unreadable.isStale)
     }
 
     @Test func withoutPermissionThereIsNothingToCheckInTheBackground() async throws {

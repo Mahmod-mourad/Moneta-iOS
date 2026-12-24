@@ -19,6 +19,8 @@ enum BudgetRules {
         "Utilities"
     ]
     static let warnings = Array(stride(from: 50, through: 95, by: 5))
+    /// What the server takes. Another app may offer other steps than this one.
+    static let allowedWarnings = 50...95
     static let usualWarning = 80
     static let largestLimit = Decimal(9_999_999)
 

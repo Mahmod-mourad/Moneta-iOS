@@ -13,6 +13,7 @@ final class BudgetRecord {
     var currency: String
     var warnAt: Int
     var version: Int
+    var isReadable: Bool
 
     init(_ copy: ServerBudget) {
         category = copy.category
@@ -20,6 +21,7 @@ final class BudgetRecord {
         currency = copy.budget?.limit.currency.rawValue ?? ""
         warnAt = copy.budget?.warnAt ?? 0
         version = copy.version
+        isReadable = copy.isReadable
     }
 
     var copy: ServerBudget {
@@ -28,7 +30,7 @@ final class BudgetRecord {
         }
         return ServerBudget(
             category: category, budget: limit.map { Budget(category: category, limit: $0, warnAt: warnAt) },
-            version: version
+            version: version, isReadable: isReadable
         )
     }
 }
@@ -40,6 +42,8 @@ struct ServerBudget: Equatable, Sendable {
     let budget: Budget?
     /// 0 when there never was one.
     let version: Int
+    /// False when the server has one that this app does not understand.
+    var isReadable = true
 }
 
 enum BudgetsSchemaV1: VersionedSchema {

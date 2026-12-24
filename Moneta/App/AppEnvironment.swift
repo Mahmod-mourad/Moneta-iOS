@@ -1,5 +1,6 @@
 import Accounts
 import Auth
+import Budgets
 import Core
 import Foundation
 import Observability
@@ -19,14 +20,17 @@ final class AppEnvironment {
     private let storage: UserStorage
     private let connectivity: any ConnectivityMonitoring
     private let defaults: UserDefaults
+    private let removeAlerts: () -> Void
     /// Built for the signed-in person, and dropped when they log out.
     private var session: UserSession?
 
     init(
         router: AppRouter, settings: SettingsModule, auth: AuthModule, storage: UserStorage,
         telemetry: Telemetry, flags: FeatureFlags = FeatureFlags(),
-        connectivity: any ConnectivityMonitoring = NetworkPathConnectivity(), defaults: UserDefaults = .standard
+        connectivity: any ConnectivityMonitoring = NetworkPathConnectivity(), defaults: UserDefaults = .standard,
+        removeAlerts: @escaping () -> Void = BudgetsModule.removeAllAlerts
     ) {
+        self.removeAlerts = removeAlerts
         self.telemetry = telemetry
         self.flags = flags
         self.defaults = defaults
@@ -39,23 +43,25 @@ final class AppEnvironment {
         PrivacyModule.removeExportFiles()
         auth.onLogout { [weak self] in self?.removeSavedData() }
         // The next person's token is in place before their session is built, so this cannot wait until then.
-        auth.onSessionExpired { [weak self] in self?.session?.sync.close() }
+        auth.onSessionExpired { [weak self] in self?.closeSession() }
     }
 
     /// The features that hold `user`'s data. Anyone else's saved data is removed first.
     func session(for user: SessionUser) -> UserSession {
         if let session, session.user == user {
             session.sync.reopen()
+            session.budgets.reopen()
             return session
         }
         // The server ended the last session, so there was no log out. Its unfinished work must not be counted, or
         // sent as if it were the new person's.
         session?.counts.close()
-        session?.sync.close()
-        session?.budgets.close()
+        if session != nil { closeSession() }
         do {
-            try storage.removeAll(except: user.id)
+            // Also when that person's session was never built, because the app was started after it ended.
+            if try storage.removeAll(except: user.id) { forgetPerson() }
         } catch {
+            forgetPerson()
             AppLogger.make(category: "app").error("Another person's saved data could not be removed")
         }
         // Without a folder the data is kept in memory, and the app still works.
@@ -73,6 +79,19 @@ final class AppEnvironment {
         return session
     }
 
+    /// The server ended the session. The person may come back, so what is saved stays.
+    private func closeSession() {
+        session?.sync.close()
+        session?.budgets.close()
+        removeAlerts()
+    }
+
+    /// Their notifications and the screen they were on.
+    private func forgetPerson() {
+        removeAlerts()
+        router.reset()
+    }
+
     /// Stops early when the system takes the time back: that cancels the task, and with it the run.
     /// False when nobody is signed in.
     func syncInBackground() async -> Bool {
@@ -87,7 +106,9 @@ final class AppEnvironment {
     func removeSavedData() {
         let leaving = session
         session = nil
-        router.reset()
+        // At once and without the session: on the lock screen there is none yet.
+        forgetPerson()
+        leaving?.budgets.close()
         leaving?.counts.close()
         PrivacyModule.removeExportFiles()
         let removal = SavedDataRemoval(storage: storage) { [weak self] in self?.session?.user.id }

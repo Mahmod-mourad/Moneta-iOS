@@ -39,7 +39,7 @@ struct BudgetParticipant: SyncParticipant {
     func pull() async throws {
         let store = try await openStore()
         do {
-            try await store.replace(with: try await client.send(BudgetEndpoints.list).items.compactMap(\.copy))
+            try await store.replace(with: try await client.send(BudgetEndpoints.list).items.map(\.copy))
         } catch let error as APIError {
             throw APIErrorMapping.translate(error)
         }
@@ -52,13 +52,12 @@ struct BudgetParticipant: SyncParticipant {
         for _ in 0..<Self.mostTries {
             let server = try await store.copy(of: operation.documentID)
             // An earlier try got through and only its answer was lost.
-            if server.budget == wanted { return .sent }
+            if server.isReadable, server.budget == wanted { return .sent }
             do {
                 let saved = try await client.send(BudgetEndpoints.put(
                     wanted, for: operation.documentID, over: server.version, editID: operation.id
                 ))
-                guard let copy = saved.copy else { throw AppError.unknown }
-                try await store.save(copy)
+                try await store.save(saved.copy)
                 return .sent
             } catch APIError.conflict {
                 try await pull()

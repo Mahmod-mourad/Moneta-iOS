@@ -22,6 +22,7 @@ struct BudgetEditor: View {
                 if !viewModel.isNew { removeSection }
             }
             .tint(DSColor.accent)
+            .announces(problem, after: viewModel.failedAttempts)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -48,6 +49,9 @@ struct BudgetEditor: View {
             ForEach(viewModel.categories, id: \.self) { Text(verbatim: words.categoryName($0, locale)).tag($0) }
         } label: {
             Text("budgets.category", bundle: .module)
+        } currentValueLabel: {
+            // The system's own grey is under 4.5:1.
+            Text(verbatim: words.categoryName(viewModel.category, locale)).foregroundStyle(DSColor.textSecondary)
         }
         // A menu cuts the chosen name at the largest text sizes.
         .pickerStyle(.navigationLink)
@@ -58,7 +62,7 @@ struct BudgetEditor: View {
         Section {
             DSTextField(
                 title: Text("budgets.limit", bundle: .module), text: $viewModel.limitText, kind: .decimal,
-                error: viewModel.issue.map(message)
+                error: viewModel.issue.map { Text(LocalizedStringKey($0.key), bundle: .module) }
             )
             .accessibilityIdentifier("budget.limit")
             Picker(selection: $viewModel.currency) {
@@ -110,19 +114,23 @@ struct BudgetEditor: View {
         Set(BudgetRules.warnings).union([viewModel.warnAt]).sorted()
     }
 
-    private func message(_ issue: BudgetRules.LimitIssue) -> Text {
-        switch issue {
-        case .missing: Text("budgets.limit.missing", bundle: .module)
-        case .invalid: Text("budgets.limit.invalid", bundle: .module)
-        case .tooLarge: Text("budgets.limit.tooLarge", bundle: .module)
-        }
-    }
+    private var problem: String? { viewModel.issue?.key ?? (viewModel.failed ? "budgets.saveFailed" : nil) }
 
     private func finish(_ work: @escaping () async -> Bool) {
         Task {
             guard await work() else { return }
             onSaved()
             dismiss()
+        }
+    }
+}
+
+private extension BudgetRules.LimitIssue {
+    var key: String {
+        switch self {
+        case .missing: "budgets.limit.missing"
+        case .invalid: "budgets.limit.invalid"
+        case .tooLarge: "budgets.limit.tooLarge"
         }
     }
 }

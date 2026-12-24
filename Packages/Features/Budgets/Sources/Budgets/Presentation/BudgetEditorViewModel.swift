@@ -12,6 +12,7 @@ final class BudgetEditorViewModel {
     private(set) var issue: BudgetRules.LimitIssue?
     /// The phone could not store the change.
     private(set) var failed = false
+    private(set) var failedAttempts = 0
     private(set) var isBusy = false
     let isNew: Bool
     let categories: [String]
@@ -19,12 +20,16 @@ final class BudgetEditorViewModel {
     private let saveBudget: SaveBudgetUseCase
     private let removeBudget: RemoveBudgetUseCase
 
-    /// - Parameter budget: Nil makes a new one for one of `categories`.
-    init(budget: Budget?, categories: [String], save: SaveBudgetUseCase, remove: RemoveBudgetUseCase) {
+    /// - Parameters:
+    ///   - budget: Nil makes a new one for one of `categories`.
+    ///   - locale: How the limit is written, as everywhere else on the screen.
+    init(
+        budget: Budget?, categories: [String], locale: Locale, save: SaveBudgetUseCase, remove: RemoveBudgetUseCase
+    ) {
         isNew = budget == nil
         self.categories = budget.map { [$0.category] } ?? categories
         category = budget?.category ?? categories.first ?? ""
-        limitText = budget.map { Self.plain($0.limit) } ?? ""
+        limitText = budget.map { Self.plain($0.limit, locale) } ?? ""
         currency = budget?.limit.currency ?? .eur
         warnAt = budget?.warnAt ?? BudgetRules.usualWarning
         saveBudget = save
@@ -54,13 +59,15 @@ final class BudgetEditorViewModel {
         } catch {
             failed = true
         }
+        failedAttempts += 1
         return false
     }
 
     /// Without separators and symbol, as it is typed.
-    private static func plain(_ money: Money) -> String {
-        money.amount.formatted(
-            .number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(.fractionLength(0...2))
+    private static func plain(_ money: Money, _ locale: Locale) -> String {
+        let hasCents = (money.minorUnits ?? 1) % 100 != 0
+        return money.amount.formatted(
+            .number.locale(locale).grouping(.never).precision(.fractionLength(hasCents ? 2 : 0))
         )
     }
 }

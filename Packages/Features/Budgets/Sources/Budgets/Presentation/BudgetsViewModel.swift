@@ -10,6 +10,7 @@ final class BudgetsViewModel {
     /// Set when the last load failed. What was there before stays on screen.
     private(set) var failure: AppError?
     private(set) var dropFailed = false
+    private(set) var failedDrops = 0
 
     private let loadBudgets: LoadBudgetsUseCase
     private let dropRefused: DropRefusedBudgetUseCase
@@ -50,6 +51,7 @@ final class BudgetsViewModel {
             try await dropRefused.execute(category)
         } catch {
             dropFailed = true
+            failedDrops += 1
         }
         await load()
     }

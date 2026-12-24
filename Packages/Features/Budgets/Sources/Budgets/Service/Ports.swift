@@ -40,6 +40,10 @@ protocol AlertCenter: Sendable {
     func post(_ message: AlertMessage, at date: Date?) async throws
     /// Also the ones that are already in the notification list.
     func remove(_ ids: [String]) async
+    /// The ones that wait for the end of the quiet hours.
+    func waiting() async -> Set<String>
+    /// Everything, at once and without knowing what was given.
+    func removeAll()
 }
 
 struct AlertMessage: Equatable, Sendable {

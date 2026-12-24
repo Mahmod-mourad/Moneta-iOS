@@ -30,7 +30,7 @@ enum AlertRules {
         var post: [BudgetAlert] = []
         /// No longer true, or replaced.
         var remove: [BudgetAlert] = []
-        /// Everything that is true now, to compare with the next time.
+        /// Everything that is true now, to compare with the next time, and what was given in the month before.
         var known: Set<BudgetAlert> = []
     }
 
@@ -61,7 +61,11 @@ enum AlertRules {
                 }
             }
         }
-        plan.remove += known.subtracting(plan.known).sorted { $0.id < $1.id }
+        // An alert of last month stays true. One from its last evening may still wait for the quiet hours to end, and
+        // someone who flies west on the first is in last month again. Keys sort like dates.
+        let earlier = known.filter { $0.month != overview.month.key }
+        plan.known.formUnion(earlier.filter { $0.month >= overview.month.previousKey })
+        plan.remove += known.subtracting(earlier).subtracting(plan.known).sorted { $0.id < $1.id }
         return plan
     }
 }

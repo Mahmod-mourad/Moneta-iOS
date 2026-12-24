@@ -42,5 +42,7 @@ struct InsightsHistoryTests {
         ) { try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) } }
         let history = try await UserSession.insightsHistory(accounts: accounts, transactions: transactions)(.now)
         #expect(history.isComplete == isComplete)
+        let spending = try await UserSession.budgetSpending(accounts: accounts, transactions: transactions)(.now)
+        #expect(spending.isComplete == isComplete)
     }
 }

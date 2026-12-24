@@ -20,10 +20,10 @@ struct BudgetViewModelTests {
         ) { statuses }
     }
 
-    private func editor(_ budget: Budget? = nil) -> BudgetEditorViewModel {
+    private func editor(_ budget: Budget? = nil, locale: Locale = Locale(identifier: "en")) -> BudgetEditorViewModel {
         BudgetEditorViewModel(
-            budget: budget, categories: ["Health", "Travel"], save: SaveBudgetUseCase(repository: budgets),
-            remove: RemoveBudgetUseCase(repository: budgets)
+            budget: budget, categories: ["Health", "Travel"], locale: locale,
+            save: SaveBudgetUseCase(repository: budgets), remove: RemoveBudgetUseCase(repository: budgets)
         )
     }
 
@@ -73,6 +73,7 @@ struct BudgetViewModelTests {
         let editor = editor()
         #expect(await editor.save() == false)
         #expect(editor.issue == .missing)
+        #expect(editor.failedAttempts == 1)
         editor.limitText = "٢٥٠٫٥"
         #expect(editor.issue == nil)
         #expect(await editor.save())
@@ -81,11 +82,19 @@ struct BudgetViewModelTests {
 
     @Test func theEditorOpensWithTheBudgetAsItIs() async throws {
         let editor = editor(budget("Rent", "1250.50", .aed, warnAt: 72))
-        #expect(editor.limitText == "1250.5")
+        #expect(editor.limitText == "1250.50")
         #expect((editor.category, editor.currency, editor.warnAt) == ("Rent", .aed, 72))
         #expect(!editor.isNew)
         #expect(await editor.remove())
         #expect(try await budgets.all().map(\.budget.category) == ["Dining"])
+    }
+
+    @Test(arguments: [("de", "1250,50"), ("en", "1250.50")])
+    func theLimitIsWrittenAsInTheRestOfTheApp(language: String, text: String) async throws {
+        let editor = editor(budget("Rent", "1250.50"), locale: Locale(identifier: language))
+        #expect(editor.limitText == text)
+        #expect(await editor.save())
+        #expect(try await budgets.all().contains { $0.budget == budget("Rent", "1250.50") })
     }
 
     @Test func aSaveThatFailsSaysSoAndCanBeRepeated() async {
@@ -145,6 +154,6 @@ struct BudgetWordsTests {
     @Test func theFirstAlertSaysHowMuchInPercent() {
         let alert = BudgetAlert(category: "Rent", month: "2026-12", kind: .near)
         let message = words.alert(alert, progress("87.99"), locale: Locale(identifier: "en"))
-        #expect(message.body == "You have spent 87% of this month's limit.")
+        #expect(message.body == "You have spent 87% of your limit for December.")
     }
 }

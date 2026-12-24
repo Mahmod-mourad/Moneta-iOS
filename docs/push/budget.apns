@@ -1,5 +1,5 @@
 {
   "Simulator Target Bundle": "com.moneta.app",
-  "aps": { "alert": { "title": "Budget: Travel", "body": "You have spent 81% of this month's limit." }, "sound": "default" },
+  "aps": { "alert": { "title": "Budget: Travel", "body": "You have spent 81% of your limit for December." }, "sound": "default" },
   "link": "moneta://budgets/Travel"
 }

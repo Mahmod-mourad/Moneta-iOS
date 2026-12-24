@@ -29,6 +29,14 @@ struct BudgetUseCaseTests {
         #expect(try await budgets.all().count == 1)
     }
 
+    /// Another app may have set 83%. Changing only the limit has to work.
+    @Test(arguments: [(50, true), (83, true), (95, true), (49, false), (96, false)])
+    func everyPercentageOfTheServerCanBeSaved(warnAt: Int, isAllowed: Bool) async throws {
+        let save = SaveBudgetUseCase(repository: budgets)
+        try? await save.execute(category: "Dining", limitText: "5", currency: .eur, warnAt: warnAt)
+        #expect(try await budgets.all().isEmpty != isAllowed)
+    }
+
     @Test func withoutBudgetsNoTransactionsAreRead() async throws {
         #expect(try await load.execute().items.isEmpty)
         #expect(spending.reads == 0)

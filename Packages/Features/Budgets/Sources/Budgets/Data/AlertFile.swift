@@ -50,9 +50,7 @@ actor AlertFile: AlertMemory {
     /// Kept in memory only after it is on disk, so the screen never shows a choice that would be gone tomorrow.
     private func write(_ new: Contents) throws {
         if let url {
-            try FileManager.default.createDirectory(
-                at: url.deletingLastPathComponent(), withIntermediateDirectories: true
-            )
+            // Fails when the person's folder is gone. Making it again would leave something behind after a log out.
             // The background check runs with a locked phone, so it has to be readable then.
             try JSONEncoder().encode(new).write(
                 to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]

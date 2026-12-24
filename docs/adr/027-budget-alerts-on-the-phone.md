@@ -20,7 +20,12 @@ phone. There is no paid Apple Developer account, so no server can send a push to
 - **The list of given alerts is saved before the notification is posted.** If the app is stopped in between, one alert is lost. The other
   order could give the same one on every launch.
 - **A notification has the category and the percentage, never an amount**, because anyone can read a locked screen.
-- **During quiet hours** an alert is scheduled for their end.
+- **During quiet hours** an alert is scheduled for their end. New settings decide again about the ones that still wait. An alert names
+  its month, because one from the last evening of a month arrives in the next.
+- **The end of a session takes every notification back**, with one call that needs no list and no signed-in person. A person can log out
+  on the lock screen, where their features were never built. The first version removed only what the running session knew, and two
+  reviews found that the alerts of one person could stay for the next. After signing in again, what is still true is told again. The
+  exception is a session that had already ended when the app started: then the phone still remembers its alerts as given.
 - **The last change to a budget wins** when two phones change it. It is one number that the person sees and can change back. An edit that
   is sent again after a lost answer is not applied twice (ADR 026).
 
@@ -35,6 +40,7 @@ phone. There is no paid Apple Developer account, so no server can send a push to
 
 - A payment made elsewhere is noticed when the app is opened, or when iOS allows a background refresh. That may be hours later. This is
   the price of the decision, and the README says so.
+- A notification that waits for the quiet hours keeps the language it was written in.
 - Everything is converted with fixed demo rates, so a budget in another currency is approximate.
 - The months are Gregorian, in the time zone of the phone. Someone who flies across time zones on the first of a month can see a payment
   move to the other month.

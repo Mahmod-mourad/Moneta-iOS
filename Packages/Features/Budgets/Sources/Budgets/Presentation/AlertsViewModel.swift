@@ -9,6 +9,7 @@ final class AlertsViewModel {
     /// Nil until it is known, so that no card shows up and goes away again.
     private(set) var permission: AlertPermission?
     private(set) var saveFailed = false
+    private(set) var failedSaves = 0
 
     private let manage: ManageAlertsUseCase
     /// Something changed that may make an alert due.
@@ -39,6 +40,7 @@ final class AlertsViewModel {
         } catch {
             settings = await manage.settings()
             saveFailed = true
+            failedSaves += 1
         }
         await onChange()
     }

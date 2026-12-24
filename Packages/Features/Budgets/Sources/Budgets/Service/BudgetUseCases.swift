@@ -33,7 +33,7 @@ struct SaveBudgetUseCase: Sendable {
     let repository: any BudgetsRepository
 
     func execute(category: String, limitText: String, currency: Currency, warnAt: Int) async throws {
-        guard BudgetRules.categories.contains(category), BudgetRules.warnings.contains(warnAt)
+        guard BudgetRules.categories.contains(category), BudgetRules.allowedWarnings.contains(warnAt)
         else { throw AppError.validation(field: "category") }
         let limit = try BudgetRules.limit(from: limitText, in: currency)
         try await repository.set(Budget(category: category, limit: limit, warnAt: warnAt), for: category)

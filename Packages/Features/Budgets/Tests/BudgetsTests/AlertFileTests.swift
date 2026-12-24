@@ -6,7 +6,19 @@ struct AlertFileTests {
     let url = URL.temporaryDirectory.appending(path: "alerts-\(UUID().uuidString)/alerts.json")
     let alert = BudgetAlert(category: "Dining", month: "2026-12", kind: .near)
 
+    private func makeFolder() throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    }
+
+    /// The folder goes at a log out. A late check must not bring it back.
+    @Test func aFolderThatIsGoneStaysGone() async throws {
+        let file = AlertFile(url: url)
+        await #expect(throws: (any Error).self) { try await file.remember([alert]) }
+        #expect(!FileManager.default.fileExists(atPath: url.deletingLastPathComponent().path))
+    }
+
     @Test func choicesAndAlertsAreThereAfterARelaunch() async throws {
+        try makeFolder()
         var settings = AlertSettings()
         settings.isNearOn = false
         settings.quietHours = QuietHours(isOn: true, start: 60, end: 120)
@@ -19,7 +31,7 @@ struct AlertFileTests {
     }
 
     @Test func aDamagedFileStartsWithTheUsualChoices() async throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try makeFolder()
         try Data("{".utf8).write(to: url)
         #expect(await AlertFile(url: url).settings() == AlertSettings())
     }
@@ -33,6 +45,7 @@ struct AlertFileTests {
     }
 
     @Test func eraseRemovesTheFile() async throws {
+        try makeFolder()
         let file = AlertFile(url: url)
         try await file.remember([alert])
         await file.erase()

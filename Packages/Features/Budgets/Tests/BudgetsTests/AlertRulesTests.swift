@@ -38,8 +38,14 @@ struct AlertRulesTests {
         let result = AlertRules.plan(
             for: overview([progress("90.00")], month: january), known: [near], settings: AlertSettings()
         )
-        #expect(result.post == [BudgetAlert(category: "Groceries", month: "2027-01", kind: .near)])
-        #expect(result.remove == [near])
+        let new = BudgetAlert(category: "Groceries", month: "2027-01", kind: .near)
+        #expect(result == .init(post: [new], known: [near, new]))
+    }
+
+    @Test func whatIsOlderThanLastMonthIsForgottenAndStaysInTheList() {
+        let february = BudgetMonth(containing: moment("2027-02-02T00:00:00Z"), calendar: calendar())
+        let result = AlertRules.plan(for: overview([], month: february), known: [near], settings: AlertSettings())
+        #expect(result == .init())
     }
 
     @Test func whatIsSwitchedOffIsRememberedAndNotGiven() {

@@ -19,9 +19,9 @@ struct SyncedBudgetsRepository: BudgetsRepository {
             guard let edit = try? JSONDecoder().decode(BudgetEdit.self, from: change.payload) else { continue }
             let category = change.documentID
             let isStuck = change.state != .pending || budgets[category]?.state == .refused
-            budgets[category] = edit.budget(for: category).map {
-                SavedBudget(budget: $0, state: isStuck ? .refused : .pending)
-            }
+            // A removal that was refused leaves the budget where it is, so that the person can see it and undo.
+            let shown = edit.budget(for: category) ?? (isStuck ? budgets[category]?.budget : nil)
+            budgets[category] = shown.map { SavedBudget(budget: $0, state: isStuck ? .refused : .pending) }
         }
         return budgets.values.sorted { $0.budget.category < $1.budget.category }
     }

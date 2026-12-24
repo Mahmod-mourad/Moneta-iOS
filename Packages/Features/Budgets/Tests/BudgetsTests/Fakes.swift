@@ -46,6 +46,7 @@ final class FakeSpending: Sendable {
         var history = SpendingHistory(entries: [], isComplete: true, isStale: false)
         var isBroken = false
         var reads = 0
+        var isHeld = false
     }
 
     private let state = Mutex(State())
@@ -57,10 +58,14 @@ final class FakeSpending: Sendable {
 
     func setBroken(_ isBroken: Bool) { state.withLock { $0.isBroken = isBroken } }
 
+    func hold(_ isHeld: Bool) { state.withLock { $0.isHeld = isHeld } }
+
+    /// A held read goes on after a cancellation, like an answer that is already on its way.
     var source: SpendingSource {
         { [self] _ in
-            try state.withLock { state in
-                state.reads += 1
+            state.withLock { $0.reads += 1 }
+            while state.withLock({ $0.isHeld }) { await Task.yield() }
+            return try state.withLock { state in
                 if state.isBroken { throw AppError.offline }
                 return state.history
             }
@@ -79,12 +84,19 @@ final class FakeAlertCenter: AlertCenter {
         /// Every one that was given, also those that are gone.
         var posted: [Posted] = []
         var visible: Set<String> = []
+        var waiting: Set<String> = []
+        /// The one that the system will not take.
+        var refused: String?
     }
 
     private let state = Mutex(State())
     var posted: [Posted] { state.withLock { $0.posted } }
     var visible: Set<String> { state.withLock { $0.visible } }
     var questions: Int { state.withLock { $0.questions } }
+
+    func refuse(_ id: String?) { state.withLock { $0.refused = id } }
+    /// The end of the quiet hours came.
+    func deliver() { state.withLock { $0.waiting = [] } }
 
     func set(_ permission: AlertPermission, answer: AlertPermission = .allowed) {
         state.withLock { ($0.permission, $0.answer) = (permission, answer) }
@@ -103,11 +115,21 @@ final class FakeAlertCenter: AlertCenter {
     }
 
     func post(_ message: AlertMessage, at date: Date?) async throws {
-        state.withLock { state in
+        try state.withLock { state in
+            if state.refused == message.id { throw AppError.unknown }
             state.posted.append(Posted(id: message.id, date: date))
             state.visible.insert(message.id)
+            if date != nil { state.waiting.insert(message.id) }
         }
     }
 
-    func remove(_ ids: [String]) async { state.withLock { $0.visible.subtract(ids) } }
+    func remove(_ ids: [String]) async {
+        state.withLock { state in
+            state.visible.subtract(ids)
+            state.waiting.subtract(ids)
+        }
+    }
+
+    func waiting() async -> Set<String> { state.withLock { $0.waiting } }
+    func removeAll() { state.withLock { ($0.visible, $0.waiting) = ([], []) } }
 }

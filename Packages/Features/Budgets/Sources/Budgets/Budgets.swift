@@ -20,7 +20,7 @@ public struct BudgetSpending: Sendable {
     }
 
     let items: [Item]
-    let isComplete: Bool
+    public let isComplete: Bool
     let isStale: Bool
 
     /// - Parameters:
@@ -61,6 +61,15 @@ public struct BudgetSummary: Equatable, Sendable {
     public let warnAt: Int
 }
 
+/// Every budget, for the export of a person's data.
+public struct BudgetList: Sendable {
+    public let budgets: [BudgetSummary]
+    /// False when the bank has a budget that this app does not understand, or could not be asked and none are saved.
+    public let isComplete: Bool
+    /// True when the bank could not be asked and these are the saved ones.
+    public let isStale: Bool
+}
+
 /// The public entry point of the Budgets feature. One instance serves one signed-in person.
 @MainActor
 public final class BudgetsModule {
@@ -68,9 +77,11 @@ public final class BudgetsModule {
     private let memory: AlertFile
     private let center: any AlertCenter
     private let check: CheckAlertsUseCase
+    private let participant: BudgetParticipant
     private let budgets: BudgetsViewModel
     private let alerts: AlertsViewModel
     private let words: BudgetWords
+    private let locale: @MainActor @Sendable () -> Locale
 
     /// - Parameters:
     ///   - folder: Where the person's budgets and alert choices are saved. Nil keeps them in memory only.
@@ -82,7 +93,9 @@ public final class BudgetsModule {
     init(client: APIClient, folder: URL?, sync: SyncEngine, sources: BudgetSources, center: any AlertCenter) {
         let url = folder?.appending(path: "budgets.store")
         let store = Task.detached { try? BudgetStore.open(url: url) }
-        sync.register(BudgetParticipant(client: client, store: store))
+        let participant = BudgetParticipant(client: client, store: store)
+        sync.register(participant)
+        self.participant = participant
         let repository = SyncedBudgetsRepository(store: store, sync: sync)
         let memory = AlertFile(url: folder?.appending(path: "budget-alerts.json"))
         let load = LoadBudgetsUseCase(repository: repository, spending: { date in
@@ -101,11 +114,12 @@ public final class BudgetsModule {
         self.center = center
         self.check = check
         self.words = words
+        locale = sources.locale
         budgets = BudgetsViewModel(load: load, dropRefused: DropRefusedBudgetUseCase(repository: repository)) {
             await sync.statuses(of: BudgetParticipant.name)
         }
         alerts = AlertsViewModel(manage: ManageAlertsUseCase(memory: memory, center: center)) {
-            await Self.run(check)
+            await Self.run(check.executeAfterNewSettings)
         }
     }
 
@@ -141,7 +155,7 @@ public final class BudgetsModule {
     }
 
     /// Tells the person what is new about their budgets. Call it when transactions may have changed.
-    public func checkAlerts() async { await Self.run(check) }
+    public func checkAlerts() async { await Self.run(check.execute) }
 
     /// Whether a check in the background could tell the person something.
     public func wantsBackgroundChecks() async -> Bool {
@@ -149,29 +163,44 @@ public final class BudgetsModule {
         return await (try? repository.all().isEmpty) == false
     }
 
-    /// Every budget on this phone, for the export of a person's data.
-    public func list() async throws -> [BudgetSummary] {
-        try await repository.all().map {
-            BudgetSummary(category: $0.budget.category, limit: $0.budget.limit, warnAt: $0.budget.warnAt)
-        }
+    /// Asks the bank first. Changes that are not sent yet are in it too.
+    public func list() async throws -> BudgetList {
+        let isStale = await (try? participant.pull()) == nil
+        guard let store = await repository.store.value else { throw AppError.unknown }
+        let copies = try await store.all()
+        return BudgetList(
+            budgets: try await repository.all().map {
+                BudgetSummary(category: $0.budget.category, limit: $0.budget.limit, warnAt: $0.budget.warnAt)
+            },
+            isComplete: copies.allSatisfy(\.isReadable) && !(isStale && copies.isEmpty), isStale: isStale
+        )
     }
 
-    /// Takes back the notifications and removes what this feature saved, before the person's folder is deleted.
+    /// Removes what this feature saved, before the person's folder is deleted. See also `removeAllAlerts()`.
     public func erase() async {
-        await check.stop()
+        check.close()
+        await check.finish()
         await memory.erase()
         try? await repository.store.value?.replace(with: [])
     }
 
-    /// Someone else signed in. The notifications name this person's categories, so they go too.
+    /// The session ended. Nothing is told until `reopen()`, and then what is still true is told again.
     public func close() {
-        Task { await check.stop() }
+        check.close()
+        Task { await check.forget() }
     }
+
+    /// The same person signed in again.
+    public func reopen() { check.reopen() }
+
+    /// Takes back every notification of the app, which are all about budgets. It needs nobody to be signed in: on the lock
+    /// screen a person can log out before their features exist.
+    public nonisolated static func removeAllAlerts() { SystemAlertCenter().removeAll() }
 
     private func makeEditor(_ budget: Budget?) -> BudgetEditorViewModel {
         BudgetEditorViewModel(
-            budget: budget, categories: budgets.freeCategories, save: SaveBudgetUseCase(repository: repository),
-            remove: RemoveBudgetUseCase(repository: repository)
+            budget: budget, categories: budgets.freeCategories, locale: locale(),
+            save: SaveBudgetUseCase(repository: repository), remove: RemoveBudgetUseCase(repository: repository)
         )
     }
 
@@ -180,9 +209,9 @@ public final class BudgetsModule {
         await checkAlerts()
     }
 
-    private static func run(_ check: CheckAlertsUseCase) async {
+    private static func run(_ check: () async throws -> Void) async {
         do {
-            try await check.execute()
+            try await check()
         } catch is CancellationError {
             return
         } catch {

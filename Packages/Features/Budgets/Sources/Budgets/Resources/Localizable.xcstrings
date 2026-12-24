@@ -1,48 +1,48 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "budgets.alert.near %@": {
+    "budgets.alert.near %@ %@": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have spent %1$@ of your limit for %2$@."
+          }
+        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أنفقت %@ من حد هذا الشهر."
+            "value": "أنفقت %1$@ من حد شهر %2$@."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Du hast %@ des Limits für diesen Monat ausgegeben."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You have spent %@ of this month's limit."
+            "value": "Du hast %1$@ deines Limits für %2$@ ausgegeben."
           }
         }
       }
     },
-    "budgets.alert.reached": {
+    "budgets.alert.reached %@": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have reached your limit for %@."
+          }
+        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بلغت حد هذا الشهر."
+            "value": "وصلت إلى حد شهر %@."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Du hast das Limit für diesen Monat erreicht."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You have reached this month's limit."
+            "value": "Du hast dein Limit für %@ erreicht."
           }
         }
       }
@@ -76,19 +76,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يصلك كل تنبيه مرة واحدة في الشهر لكل ميزانية. تختار نسبة الاقتراب من الميزانية نفسها."
+            "value": "عادةً مرة واحدة في الشهر لكل ميزانية. يمكنك تحديد نسبة التنبيه داخل كل ميزانية."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Jeder Hinweis kommt pro Budget einmal im Monat. Ab wann er kommt, wählst du im Budget."
+            "value": "In der Regel einmal im Monat pro Budget. Den Prozentsatz legst du im Budget fest."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each alert comes once a month per budget. You choose how close is close in the budget itself."
+            "value": "Usually once a month per budget. Set the percentage in each budget."
           }
         }
       }
@@ -743,7 +743,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "احصل على إشعار قبل أن تتجاوز ميزانية."
+            "value": "احصل على إشعار قبل أن تتجاوز ميزانيتك."
           }
         },
         "de": {
@@ -904,7 +904,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تراجع عن تغييري"
+            "value": "التراجع عن تغييري"
           }
         },
         "de": {

@@ -1,6 +1,8 @@
 @testable import Auth
+import Core
 import Foundation
 @testable import Moneta
+import Settings
 import Testing
 
 @MainActor
@@ -33,6 +35,46 @@ struct AppEnvironmentTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         _ = AppEnvironment.make(arguments: ["-uiTesting"])
         #expect(!FileManager.default.fileExists(atPath: folder.path))
+    }
+
+    private func environment(root: URL, removals: @escaping () -> Void) -> AppEnvironment {
+        AppEnvironment(
+            router: AppRouter(), settings: SettingsModule(defaults: AppEnvironment.defaults(for: ["-uiTesting"])),
+            auth: AuthModule(configuration: AppEnvironment.authConfiguration(for: ["-uiTesting"])),
+            storage: UserStorage(root: root),
+            telemetry: Telemetry(folder: AppEnvironment.diagnosticsFolder(for: ["-uiTesting"])),
+            removeAlerts: removals
+        )
+    }
+
+    /// On the lock screen, before the person's features exist.
+    @Test func alertsAreGoneAfterALogOutWithNoSession() {
+        var removals = 0
+        let environment = environment(root: .temporaryDirectory.appending(path: UUID().uuidString)) { removals += 1 }
+        environment.removeSavedData()
+        #expect(removals == 1)
+    }
+
+    /// The app was started after the first person's session had ended, so their features were never built.
+    @Test func theNextPersonGetsNeitherTheAlertsNorTheScreenOfTheLast() throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        _ = try UserStorage(root: root).directory(for: "first")
+        var removals = 0
+        let environment = environment(root: root) { removals += 1 }
+        environment.router.selectedTab = .settings
+        _ = environment.session(for: SessionUser(id: "second"))
+        #expect(removals == 1)
+        #expect(environment.router.selectedTab == .home)
+    }
+
+    @Test func thePersonWhoComesBackKeepsTheirAlerts() throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        _ = try UserStorage(root: root).directory(for: "first")
+        var removals = 0
+        let environment = environment(root: root) { removals += 1 }
+        _ = environment.session(for: SessionUser(id: "first"))
+        _ = environment.session(for: SessionUser(id: "first"))
+        #expect(removals == 0)
     }
 
     /// After an expired session the old sync engine may still have a retry waiting.

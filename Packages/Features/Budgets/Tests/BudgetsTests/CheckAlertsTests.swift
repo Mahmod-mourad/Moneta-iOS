@@ -40,7 +40,7 @@ struct CheckAlertsTests {
     }
 
     @Test func aRelaunchDoesNotTellAgain() async throws {
-        let file = URL.temporaryDirectory.appending(path: "alerts-\(UUID().uuidString)/alerts.json")
+        let file = URL.temporaryDirectory.appending(path: "alerts-\(UUID().uuidString).json")
         spending.set([entry("-85.00")])
         try await check(memory: AlertFile(url: file)).execute()
         try await check(memory: AlertFile(url: file)).execute()
@@ -74,7 +74,11 @@ struct CheckAlertsTests {
         try await check().execute()
         try await check(at: "2027-01-04T12:00:00Z").execute()
         #expect(center.posted.map(\.id) == [near, "budget.2027-01.Groceries.near"])
-        #expect(center.visible == ["budget.2027-01.Groceries.near"])
+        // December's is still true, and names its month.
+        #expect(center.visible == [near, "budget.2027-01.Groceries.near"])
+        // Back in December, after a flight to the west.
+        try await check().execute()
+        #expect(center.posted.count == 2)
     }
 
     @Test func incompleteTransactionsTellNothingAndTakeNothingBack() async throws {
@@ -119,17 +123,6 @@ struct CheckAlertsTests {
         try await budgets.set(nil, for: "Groceries")
         try await check.execute()
         #expect(center.visible.isEmpty)
-    }
-
-    @Test func afterALogOutNothingIsLeftAndNothingComes() async throws {
-        let check = check()
-        spending.set([entry("-85.00")])
-        try await check.execute()
-        await check.stop()
-        #expect(center.visible.isEmpty)
-        spending.set([entry("-185.00")])
-        try await check.execute()
-        #expect(center.posted.count == 1)
     }
 
     @Test func aFailedReadIsReportedAndTheNextCheckWorks() async throws {

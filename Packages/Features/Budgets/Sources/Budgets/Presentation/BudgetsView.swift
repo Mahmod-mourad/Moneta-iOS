@@ -18,7 +18,7 @@ struct BudgetsView: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DSColor.background)
-            .navigationTitle(Text("budgets.title", bundle: .module))
+            .budgetTitle("budgets.title")
             .toolbar {
                 Button(action: onAlertSettings) {
                     Label { Text("budgets.alerts.title", bundle: .module) } icon: { Image(systemName: "bell") }
@@ -64,7 +64,7 @@ struct BudgetsView: View {
                 AlertPermissionCard(viewModel: alerts)
                 ForEach(sorted(overview.items)) { item in
                     Button { onSelect(item.budget.category) } label: {
-                        BudgetProgressCard(progress: item, state: overview.states[item.id] ?? .synced)
+                        BudgetProgressCard(progress: item, state: overview.states[item.id] ?? .synced, opens: true)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("budget.\(item.budget.category)")

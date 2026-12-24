@@ -24,6 +24,8 @@ struct BudgetProgress: Identifiable, Equatable, Sendable {
     /// Below zero when more than the limit was spent.
     var remaining: Money { spent.negated.adding(budget.limit) ?? budget.limit }
 
+    var isOver: Bool { remaining.isNegative }
+
     /// Rounded down: 79.99% is not 80% yet, and 99.9% must not look like all of it.
     var percent: Int {
         var exact = min(spent.amount * 100 / budget.limit.amount, 9_999)

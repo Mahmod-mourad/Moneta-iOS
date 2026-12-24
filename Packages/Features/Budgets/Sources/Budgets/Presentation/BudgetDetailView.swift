@@ -20,6 +20,7 @@ struct BudgetDetailView: View {
             .background(DSColor.background)
             .navigationTitle(Text(verbatim: words.categoryName(category, locale)))
             .budgetEditor($editor, onChange: onChange)
+            .announces("budgets.saveFailed", after: viewModel.failedDrops)
             .followsBudgets(viewModel, alerts)
     }
 

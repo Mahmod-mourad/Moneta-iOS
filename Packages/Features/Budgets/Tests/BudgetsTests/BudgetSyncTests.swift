@@ -132,6 +132,29 @@ struct BudgetSyncTests {
         #expect(try await phone.budgets.all() == [SavedBudget(budget: budget("Dining", "10.00"), state: .synced)])
     }
 
+    @Test func aRefusedRemovalShowsTheBudgetAndCanBeDropped() async throws {
+        let phone = try launch()
+        server.change("Dining", limit: "10.00")
+        await phone.sync.sync()
+        server.refuse(with: 400)
+        try await phone.budgets.set(nil, for: "Dining")
+        await phone.sync.sync()
+        #expect(try await phone.budgets.all() == [SavedBudget(budget: budget("Dining", "10.00"), state: .refused)])
+        try await phone.budgets.dropUnsent(for: "Dining")
+        #expect(try await phone.budgets.all().map(\.state) == [.synced])
+    }
+
+    /// Its version is known, so the person can still set one of their own.
+    @Test func aBudgetThatCannotBeReadCanBeReplaced() async throws {
+        let phone = try launch()
+        server.change("Dining", limit: "10.00", currency: "GBP")
+        await phone.sync.sync()
+        try await phone.budgets.set(budget("Dining", "12.00"), for: "Dining")
+        await phone.sync.sync()
+        #expect(server.entry("Dining")?.limit == "12.00")
+        #expect(try await phone.budgets.all().map(\.state) == [.synced])
+    }
+
     /// Better no budget than one with a wrong limit.
     @Test(arguments: [("12,50", "EUR"), ("10.00", "GBP"), ("0.00", "EUR"), ("-5.00", "EUR")])
     func aBudgetThatCannotBeReadIsLeftOut(limit: String, currency: String) async throws {

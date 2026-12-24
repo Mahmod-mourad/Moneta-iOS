@@ -9,12 +9,13 @@ struct BudgetDTO: Decodable, Sendable {
     let warnAt: Int?
     let version: Int
 
-    /// Nil when it cannot be read. A wrong limit is worse than a missing budget.
-    var copy: ServerBudget? {
+    /// Without a budget when it cannot be read: a wrong limit is worse than a missing one. The version is kept, or the
+    /// person could never set a new budget there.
+    var copy: ServerBudget {
         guard let limit else { return ServerBudget(category: category, budget: nil, version: version) }
         guard let currency = currency.flatMap(Currency.init(rawValue:)), let warnAt,
               let money = Money(decimalString: limit, currency: currency), money.amount > 0
-        else { return nil }
+        else { return ServerBudget(category: category, budget: nil, version: version, isReadable: false) }
         return ServerBudget(
             category: category, budget: Budget(category: category, limit: money, warnAt: warnAt), version: version
         )

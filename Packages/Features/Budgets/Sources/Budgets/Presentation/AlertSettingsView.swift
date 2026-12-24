@@ -34,7 +34,8 @@ struct AlertSettingsView: View {
             .padding(DSSpacing.md)
         }
         .background(DSColor.background)
-        .navigationTitle(Text("budgets.alerts.title", bundle: .module))
+        .budgetTitle("budgets.alerts.title")
+        .announces("budgets.saveFailed", after: viewModel.failedSaves)
         .task(id: scenePhase == .active) { if scenePhase == .active { await viewModel.load() } }
     }
 

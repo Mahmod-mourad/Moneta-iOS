@@ -40,4 +40,11 @@ struct SystemAlertCenter: AlertCenter {
         center.removePendingNotificationRequests(withIdentifiers: ids)
         center.removeDeliveredNotifications(withIdentifiers: ids)
     }
+
+    func waiting() async -> Set<String> { Set(await center.pendingNotificationRequests().map(\.identifier)) }
+
+    func removeAll() {
+        center.removeAllPendingNotificationRequests()
+        center.removeAllDeliveredNotifications()
+    }
 }

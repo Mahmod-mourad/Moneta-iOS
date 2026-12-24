@@ -30,6 +30,7 @@ struct PersonalDataCollector {
         // The accounts first: the history covers the accounts that are saved, so a new one must be saved by then.
         let list = try await accounts.list()
         let history = try await transactions.history(since: .distantPast)
+        let limits = try await budgets.list()
         let locale = Locale(identifier: about.language())
         return PersonalData(
             profile: .init(name: profile.name, email: profile.email, memberSince: profile.memberSince),
@@ -46,7 +47,7 @@ struct PersonalDataCollector {
                     amount: $0.amount
                 )
             },
-            budgets: try await budgets.list().map {
+            budgets: limits.budgets.map {
                 .init(
                     category: .init(
                         name: $0.category, title: TransactionsModule.categoryName($0.category, locale: locale)
@@ -54,7 +55,8 @@ struct PersonalDataCollector {
                     limit: $0.limit, warnAt: $0.warnAt
                 )
             },
-            isComplete: list.isComplete && history.isComplete, isStale: list.isStale || history.isStale,
+            isComplete: list.isComplete && history.isComplete && limits.isComplete,
+            isStale: list.isStale || history.isStale || limits.isStale,
             settings: ["language": about.language(), "onDeviceModel": insights.isModelAllowed ? "on" : "off"],
             usageCounts: await counts.all()
         )
