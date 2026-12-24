@@ -128,6 +128,17 @@ not. Nothing else stood out as worth changing. This was recorded after the chang
 
 Reading the rows from the store or the bank is not in these numbers.
 
+`ScrollPerformanceUITests` with `TEST_RUNNER_MEASURE_SCROLL=1` scrolls the report of a year twice down and twice up, five times, on the same
+simulator (2026-12-24, another simulator was running tests at the same time):
+
+| Transactions in the app | CPU time | Instructions | Peak memory | Tap on "Year" until it is shown |
+|---|---|---|---|---|
+| 120 | 1.46 s (deviation 1.5%) | 5.44 billion | 62 MB (8.8%) | 3.0 s |
+| 10,000 | 1.51 s (3.6%) | 5.43 billion | 59 MB (0.0%) | 3.1 s |
+
+So the number of transactions does not change what scrolling costs: the charts draw one bar per category, day or month. The last column has the
+waiting time of the UI test in it. Whether frames are dropped on a phone was not measured.
+
 ## What was not done
 
 - No Allocations trace. `xctrace record --attach` cannot find a simulator process. Recording all processes works, and is

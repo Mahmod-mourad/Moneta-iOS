@@ -33,6 +33,7 @@ final class ScrollPerformanceUITests: XCTestCase {
         app.buttons["Year"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["2026"].firstMatch.waitForExistence(timeout: 60), "No year")
         print("REPORT_SCROLL|\(rows)|year shown after \(Date().timeIntervalSince(start)) s")
+        shot("08-scroll-\(rows)")
         let options = XCTMeasureOptions()
         options.iterationCount = 5
         measure(metrics: [XCTCPUMetric(application: app), XCTMemoryMetric(application: app)], options: options) {

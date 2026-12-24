@@ -69,6 +69,7 @@ and the date. Nothing here has been done by the author's automated runs.
 2. Share the PDF in English and in Arabic and read it. The totals are the ones on the screen. Open the CSV in a spreadsheet.
 3. Turn the phone sideways and scroll through all charts. Tap a bar and a day.
 4. VoiceOver: on a chart, swipe up and down. It reads one category, month or day after the other. Then try the audio graph.
+5. On a phone with Instruments (Animation Hitches): scroll the report of a year. The simulator cannot measure dropped frames.
 
 ## Looks
 
