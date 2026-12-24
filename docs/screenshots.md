@@ -185,3 +185,27 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 | Largest text | PDF preview in Arabic | Sideways |
 |---|---|---|
 | ![Largest text](screenshots/08-large.png) | ![Arabic PDF](screenshots/08-preview-ar.png) | ![Sideways](screenshots/08-landscape.png) |
+
+## Widgets and Shortcuts (after v1.0.0)
+
+The first two rows are the simulator's Home Screen, the app and Apple's Shortcuts app. The others are drawn by a test from the same views.
+
+| On the Home Screen | Balances hidden | Home with balances hidden | The setting |
+|---|---|---|---|
+| ![Widgets](screenshots/09-home.png) | ![Hidden](screenshots/09-widgets-hidden.png) | ![Home](screenshots/09-home-hidden.png) | ![Setting](screenshots/09-setting.png) |
+
+| In the widget gallery | In the Shortcuts app | "Show my balance" | "Note on my last transaction" |
+|---|---|---|---|
+| ![Gallery](screenshots/09-gallery.png) | ![Shortcuts](screenshots/09-shortcuts.png) | ![Answer](screenshots/09-shortcuts-balance.png) | ![Editor](screenshots/09-shortcuts-note.png) |
+
+| Budgets | Arabic | German | Older than a day | Largest text |
+|---|---|---|---|---|
+| ![Budgets](screenshots/09-draw-medium.png) | ![Arabic](screenshots/09-draw-medium-ar.png) | ![German](screenshots/09-draw-medium-de.png) | ![Old](screenshots/09-draw-medium-old.png) | ![Largest text](screenshots/09-draw-medium-largest.png) |
+
+| Small | Small, largest text |
+|---|---|
+| ![Small](screenshots/09-draw-small.png) | ![Small, largest text](screenshots/09-draw-small-largest.png) |
+
+| Lock Screen: left of the fullest budget | More than a day old | Balances hidden |
+|---|---|---|
+| ![Ring](screenshots/09-draw-ring.png) | ![Old](screenshots/09-draw-ring-old.png) | ![Hidden](screenshots/09-draw-ring-hidden.png) |

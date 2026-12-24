@@ -15,13 +15,13 @@ mkdir -p "$OUT"
 path_for() {
   case "$1" in
     Core|DesignSystem|MonetaNetworking|NetworkingBridge|Observability|Sync) echo "Packages/$1" ;;
-    Accounts|Auth|Budgets|Insights|Privacy|Reports|Settings|Transactions|Transfers) echo "Packages/Features/$1" ;;
+    Accounts|Auth|Budgets|Glance|Insights|Privacy|Reports|Settings|Transactions|Transfers) echo "Packages/Features/$1" ;;
     *) return 1 ;;
   esac
 }
 
 if [ "$#" -gt 0 ]; then packages=("$@"); else
-  packages=(Core DesignSystem MonetaNetworking NetworkingBridge Observability Sync Auth Accounts Transactions Transfers Settings Insights Budgets Privacy Reports)
+  packages=(Core DesignSystem MonetaNetworking NetworkingBridge Observability Sync Auth Accounts Transactions Transfers Settings Insights Budgets Privacy Reports Glance)
 fi
 
 printf '%-18s %10s %10s %8s\n' Package "all" "logic" "tests"

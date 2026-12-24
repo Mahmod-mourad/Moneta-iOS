@@ -33,7 +33,8 @@ Each claim names where it is checked.
 | An edit made offline is not lost and not applied twice | Edits are saved before they are sent and survive a killed app. Each has an id that the server remembers, so a try after a lost answer cannot undo a later change (`UnseenChangeTests`). `MockAPISyncTests` runs the normal case against the real mock: the bank cannot save, the app is closed, the bank comes back, and version 1 arrives once. A flaky connection is in `SyncEngineTests`. [ADR 026](docs/adr/026-offline-edits-and-sync.md) |
 | A note written on another device is not replaced before the person has seen it | Three-way merge with `If-Match`. If both changed the note, the person chooses, and is asked again if the other version changed meanwhile. `AnnotationEditTests`, `UnseenChangeTests` |
 | A budget alert is given once, and only when every transaction was read | `CheckAlertsTests`: 20 checks at once give one alert, a relaunch gives none, a refund takes it back. `MockAPIBudgetTests` runs it against the real mock: a payment passes 80%, the notification comes, the app is closed, and opening the notification (its Open button) opens the budget. [ADR 027](docs/adr/027-budget-alerts-on-the-phone.md) |
-| A report shows the bank's numbers, or none | `ReportBuilderTests` (refunds, currencies, empty months) and `ReportScopeTests` (borders of periods, clock changes). `MockAPIReportTests` adds up the spending of one month from the mock's answers by itself and compares EUR, USD and AED with the screen. If one row could not be read, there is no total. [ADR 029](docs/adr/029-what-a-report-counts.md) |
+| A report shows the bank's numbers, or none | `ReportBuilderTests` (refunds, currencies, month borders, clock changes, empty months), and `MockAPIReportTests` adds up one month from the mock's answers by itself and compares EUR, USD and AED with the screen. If one row could not be read, there is no total. [ADR 029](docs/adr/029-what-a-report-counts.md) |
+| A hidden balance is hidden everywhere | "Hide balances" and the app lock leave the numbers out of the file that widgets and Siri read, so there is nothing to cover. `PublishTests`, `GlanceWiringTests`, and `WidgetUITests` on the real Home Screen of a simulator. [ADR 031](docs/adr/031-what-widgets-may-show.md) |
 | The client library stands alone | `MonetaNetworking` has no dependencies, a DocC catalog and a [runnable example](Examples/MonetaNetworkingExample). |
 
 ## Architecture
@@ -47,7 +48,8 @@ flowchart TD
     App --> Sync --> Core
     Transactions & Budgets --> Sync
     Budgets --> NB & MN & Core & DS
-    App --> Auth & Accounts & Transactions & Transfers & Settings & Insights & Budgets & Reports & Privacy
+    Widgets["Widgets extension"] --> Glance --> Core & DS
+    App --> Auth & Accounts & Transactions & Transfers & Settings & Insights & Budgets & Reports & Glance & Privacy
     Reports --> Core & DS
     Auth & Accounts & Transactions & Transfers --> NB[NetworkingBridge]
     Auth & Accounts & Transactions & Transfers --> MN
@@ -74,6 +76,7 @@ flowchart TD
 | `Packages/Features/Insights` | Spending questions, category suggestions, last month's figures, the AI switch |
 | `Packages/Features/Budgets` | Budgets per category, alerts, quiet hours, links to a budget |
 | `Packages/Features/Reports` | Reports for a week, month, quarter or year, their charts, and sharing them as PDF and CSV |
+| `Packages/Features/Glance` | What widgets and Siri may show, the widget views, hiding balances |
 | `Packages/Features/Privacy` | What is stored and sent, and the export as JSON and PDF |
 
 Decisions are written as ADRs, each with a rejected alternative:
@@ -94,6 +97,7 @@ Decisions are written as ADRs, each with a rejected alternative:
 - Category suggestions from keywords and the on-device model, applied only when you accept. Last month's figures against the month before. A switch in Settings turns the model off.
 - Budgets (newer than v1.0.0): a monthly limit per category, what is spent and left, and a notification when it gets close or is reached. Quiet hours, a threshold per budget, and links such as `moneta://budgets/Groceries`. Works offline and syncs. The permission is asked only when you turn alerts on ([ADR 028](docs/adr/028-notification-permission-and-push.md)).
 - Reports (newer than v1.0.0): income and spending of a week, month, quarter or year, by category, day and shop, next to the same days of the period before. Swift Charts that also work right to left, sideways and with VoiceOver steps (written, not yet heard on a phone). Shared as a PDF or a CSV table: [sample PDF](docs/samples/report-en.pdf), [in Arabic](docs/samples/report-ar.pdf), [in German](docs/samples/report-de.pdf).
+- Widgets (newer than v1.0.0): the total balance and the budgets on the Home Screen, what is left of a budget on the Lock Screen as a percentage. They are empty while balances are hidden or the app lock is on. Shortcuts for the balance, this month's spending and a note on the newest transaction, which opens in the editor and is saved by the person ([ADR 032](docs/adr/032-app-intents.md)).
 - Counts of closed events (no text, no amounts) and a summary of MetricKit reports, kept on the phone and shown on a debug-only screen. Two feature flags in a bundled file ([ADR 024](docs/adr/024-observability-on-the-device.md)).
 
 ### Scrolling 10,000 rows
@@ -148,7 +152,9 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - Category suggestions were scored on 120 names I invented, not on bank data ([ADR 022](docs/adr/022-category-suggestion.md)).
 - Notes, tags and categories sync with the server ([ADR 026](docs/adr/026-offline-edits-and-sync.md)). Transfers are never queued offline. Logging out drops edits that were not sent. Background refresh is asked for, but it has never been seen running: the simulator cannot schedule it, and it only works while the app is still in memory.
 - Budget alerts are worked out on the phone. A payment is noticed when the app is opened, or in a background refresh if iOS allows one, so an alert can be hours late ([ADR 027](docs/adr/027-budget-alerts-on-the-phone.md)). A real push from a server needs a paid Apple account: nothing sends one. On the simulator, a visible push arrives and its tap opens the budget (`xcrun simctl push`). A silent push that starts a sync is written but has never been seen working: `simctl` refuses a payload without visible text.
-- Reports: one report per currency, because old rates are not known. Budgets in an older month are compared with the limits of today. Working out a year from a history of 10,000 rows over two years took 34 ms in the simulator in a Debug build; scrolling it costs as much CPU as with 120 rows. Dropped frames were not measured.
+- Reports: one report per currency, because old rates are not known. Budgets in an older month are compared with the limits of today. Working out a year of 10,000 rows took 34 ms in the simulator in a Debug build; that is not a measurement of how smoothly the charts scroll.
+- Widgets and shortcuts were run on a simulator only: the widgets on its Home Screen, the three shortcuts in the Shortcuts app in English. They were not spoken to Siri. The Lock Screen widget was drawn by a test and never put on a Lock Screen. On a phone, the folder shared with the widgets needs signing with a team. A widget shows a payment only after the app ran.
+- "Hide balances" covers Home, widgets and Siri. Lists, budgets, reports and the transfer form still show amounts.
 - Budgets in another currency than the payment use the fixed demo rates.
 - Searching for a word in a note finds only rows that are saved on the phone, because the server searches the bank's words.
 - Spending figures leave out transfers unless you ask for them, and a refund does not lower them ([ADR 020](docs/adr/020-model-never-computes-money.md)). If one transaction or one account cannot be read, for example because of its currency, Ask Moneta shows no figure for any period it touches (for an account: for every period), and the last-month card disappears without a message.

@@ -71,6 +71,16 @@ and the date. Nothing here has been done by the author's automated runs.
 4. VoiceOver: on a chart, swipe up and down. It reads one category, month or day after the other. Then try the audio graph.
 5. On a phone with Instruments (Animation Hitches): scroll the report of a year. The simulator cannot measure dropped frames.
 
+## Widgets and Siri
+
+1. On a phone: add the balance and the budgets to the Home Screen and the ring to the Lock Screen. The Lock Screen shows a percentage and no
+   amount. Look at StandBy and Today View too.
+2. Turn on "Hide balances" in Settings. Within seconds both widgets say that balances are hidden. Do the same with the app lock.
+3. Log out. The widgets ask to sign in, and show nothing of the last person.
+4. Say "Show my balance in Moneta" to Siri, with the phone unlocked and locked. A locked phone must ask first. Try it in Arabic and German: the
+   app has no spoken Arabic name.
+5. Tap "Seen" on a budget that is close to its limit. The warning goes away in the widget and stays in the app.
+
 ## Looks
 
 1. Dark mode: Home, Transfer review and result are readable and nothing is white on white.
