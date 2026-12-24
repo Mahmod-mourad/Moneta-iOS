@@ -31,7 +31,8 @@ struct AnnotationSection: View {
             // Once. After that the button opens the note as it is.
             .onChange(of: isEditing) { _, isOpen in if !isOpen { hasOffered = true } }
         } header: {
-            Text("transactions.note.title", bundle: .module)
+            // The system's own grey is under 4.5:1.
+            Text("transactions.note.title", bundle: .module).foregroundStyle(DSColor.textSecondary)
         }
     }
 }

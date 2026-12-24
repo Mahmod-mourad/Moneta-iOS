@@ -6,8 +6,8 @@ import XCTest
 final class InsightsAppearanceUITests: XCTestCase {
     private let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
 
-    /// Read before each audit, because the audit changes the text size and the list may drop the card.
-    private var cardTop = CGFloat.infinity
+    /// The texts of the card and below it. Read before each audit, because lines move when the audit changes the size.
+    private var cardLabels: Set<String> = []
 
     override func setUp() async throws {
         continueAfterFailure = true
@@ -71,7 +71,8 @@ final class InsightsAppearanceUITests: XCTestCase {
         for _ in 0..<6 where !accept.waitForExistence(timeout: 4) { app.swipeUp() }
         XCTAssertTrue(accept.exists, "No suggestion")
         reveal(accept, in: app)
-        look(app, "12-look-suggestion-\(name)", scrolled: name == "large")
+        // On a small phone the first lines are under the bar then.
+        look(app, "12-look-suggestion-\(name)", scrolled: !row.exists || row.frame.minY < 100)
 
         app.tabBars.buttons.element(boundBy: 3).tap()
         let toggle = app.switches["insights.ai.toggle"].firstMatch
@@ -100,7 +101,7 @@ final class InsightsAppearanceUITests: XCTestCase {
     ) -> Bool {
         // Only the lines above the card. The largest-text run checks them strictly before it scrolls.
         if issue.auditType == .dynamicType, name.hasPrefix("12-look-suggestion"), let element = issue.element {
-            return element.frame.maxY < cardTop
+            return !cardLabels.contains(element.label)
         }
         if issue.auditType == .elementDetection, issue.element == nil, name == "12-look-summary-ar" { return true }
         guard issue.auditType == .contrast || issue.auditType == .textClipped else { return false }
@@ -115,10 +116,13 @@ final class InsightsAppearanceUITests: XCTestCase {
     }
 
     private func look(_ app: XCUIApplication, _ name: String, scrolled: Bool = false) {
-        sleep(1)
+        // After a scroll the audit still finds texts without a name for a moment.
+        sleep(scrolled ? 2 : 1)
         shot(name)
         let title = app.staticTexts["insights.suggestion.title"].firstMatch
-        cardTop = title.exists ? title.frame.minY : .infinity
+        let top = title.exists ? title.frame.minY : .infinity
+        cardLabels = Set((app.staticTexts.allElementsBoundByIndex + app.buttons.allElementsBoundByIndex)
+            .filter { $0.exists && $0.frame.minY >= top }.map(\.label))
         do {
             try app.performAccessibilityAudit { issue in
                 let place = issue.element.map { "\($0.label) \($0.elementType.rawValue) \($0.frame)" } ?? "?"

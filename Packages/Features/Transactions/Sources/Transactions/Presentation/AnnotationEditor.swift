@@ -49,9 +49,9 @@ struct AnnotationEditor: View {
                 .lineLimit(3...8)
                 .accessibilityIdentifier("transaction.note.text")
         } header: {
-            Text("transactions.note.note", bundle: .module)
+            Text("transactions.note.note", bundle: .module).foregroundStyle(DSColor.textSecondary)
         } footer: {
-            Text("transactions.note.limits", bundle: .module)
+            Text("transactions.note.limits", bundle: .module).foregroundStyle(DSColor.textSecondary)
         }
     }
 
@@ -82,7 +82,7 @@ struct AnnotationEditor: View {
                 }
             }
         } header: {
-            Text("transactions.note.tags", bundle: .module)
+            Text("transactions.note.tags", bundle: .module).foregroundStyle(DSColor.textSecondary)
         }
     }
 

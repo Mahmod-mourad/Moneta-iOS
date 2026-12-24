@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// Edits a copy of the filter and hands it back on Apply.
@@ -68,7 +69,7 @@ struct FilterSheet: View {
             AmountField(label: "transactions.filter.minimum", value: $draft.minimum)
             AmountField(label: "transactions.filter.maximum", value: $draft.maximum)
         } header: {
-            Text("transactions.filter.amount", bundle: .module)
+            Text("transactions.filter.amount", bundle: .module).foregroundStyle(DSColor.textSecondary)
         }
     }
 }
