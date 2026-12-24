@@ -51,6 +51,26 @@ struct UnseenChangeTests {
         }
     }
 
+    /// Saved, the answer lost, then refused. The person tries again, and the server still knows the edit.
+    @Test func tryingAgainAfterALostAnswerDoesNotUndoALaterChange() async throws {
+        let phone = try await Phone.launch(bank, folder)
+        bank.fail(.notConnectedToInternet)
+        try await phone.write("a-100") { $0.note = "Mine" }
+        await phone.sync.sync()
+        bank.fail(nil)
+        bank.notes.loseNextAnswer()
+        await phone.sync.sync()
+        bank.notes.change("a-100") { $0.note = "" }
+        bank.notes.refuse(with: 404)
+        await phone.sync.sync()
+        let refused = try #require(try await phone.notes.problem(for: "a-100"))
+        bank.notes.refuse(with: nil)
+        #expect(try await phone.notes.resolve(refused, for: "a-100", keeping: .mine))
+        await phone.sync.sync()
+        #expect(bank.notes.edits == 1)
+        #expect(bank.notes.entry("a-100")?.note == "")
+    }
+
     /// The server saved the edit and the answer was lost. Then someone else undid it. Trying again must not redo it.
     @Test(arguments: ["note", "tag", "category"])
     func aLostAnswerDoesNotUndoALaterChange(field: String) async throws {

@@ -55,6 +55,38 @@ final class SyncUITests: XCTestCase {
         XCTAssertTrue(element(app, "Waiting to be sent").waitForNonExistence(timeout: 10))
     }
 
+    func testAVersionThatChangesAgainIsShownBeforeTheChoice() { changeAgain("en") }
+    func testAVersionThatChangesAgainInArabic() { changeAgain("ar", language: "العربية") }
+    func testAVersionThatChangesAgainInGerman() { changeAgain("de", language: "Deutsch") }
+    func testAVersionThatChangesAgainWithTheLargestText() {
+        changeAgain("large", extra: [
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+        ])
+    }
+
+    private func changeAgain(_ name: String, language: String? = nil, extra: [String] = []) {
+        let app = launchSignedIn(extra: ["-standInConflict", "-standInConflictAgain"] + extra)
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "Not signed in")
+        if let language {
+            app.tabBars.buttons.element(boundBy: 3).tap()
+            app.buttons[language].tap()
+        }
+        openTransaction(app)
+        writeNote(app, note: "Coffee with Sam", tag: nil)
+        sleep(5)
+        XCUIDevice.shared.press(.home)
+        // Back within half a second, the app may not notice that it was away, and then it does not sync.
+        sleep(2)
+        app.activate()
+        for _ in 0..<4 { app.swipeDown() }
+        let newer = element(app, "Team dinner, paid by Kim")
+        for _ in 0..<4 where !newer.waitForExistence(timeout: 3) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(newer.exists, "The newer version is not shown")
+        for _ in 0..<4 { app.swipeDown() }
+        if name == "en" { XCTAssertTrue(element(app, "has just changed again").exists, "Nothing says that it changed") }
+        shot("06-changed-again-\(name)")
+    }
+
     func testARefusedNoteCanBeDropped() {
         let app = launchSignedIn(extra: ["-standInRefusesNotes"])
         openTransaction(app)

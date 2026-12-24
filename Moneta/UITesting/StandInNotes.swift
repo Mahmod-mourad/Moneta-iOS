@@ -7,11 +7,14 @@
     final class StandInNotes: Sendable {
         private struct State {
             var entries: [String: [String: any Sendable]] = [:]
-            var hasConflicted = false
+            var conflictedAt: Date?
+            var changedAgain = false
         }
 
         /// `-standInConflict`: another device writes a note just before the first edit arrives.
         private let conflicts: Bool
+        /// `-standInConflictAgain`: and once more, for a sync at least three seconds later.
+        private let conflictsAgain: Bool
         /// `-standInRefusesNotes`: no edit is ever accepted.
         private let refuses: Bool
         /// `-standInNotesDown`: the notes cannot be reached, and everything else can.
@@ -20,6 +23,7 @@
 
         init(arguments: [String]) {
             conflicts = arguments.contains("-standInConflict")
+            conflictsAgain = arguments.contains("-standInConflictAgain")
             refuses = arguments.contains("-standInRefusesNotes")
             isDown = arguments.contains("-standInNotesDown")
         }
@@ -30,13 +34,14 @@
             if isDown { throw URLError(.cannotConnectToHost) }
             return try state.withLock { state in
                 guard let id = request.url?.lastPathComponent, request.httpMethod == "PATCH" else {
+                    if conflictsAgain { Self.changeAgain(&state) }
                     return try Self.json(200, [
                         "items": Array(state.entries.values), "cursor": "all", "hasMore": false
                     ])
                 }
                 if refuses { return HTTPResponse(status: 400) }
-                if conflicts, !state.hasConflicted {
-                    state.hasConflicted = true
+                if conflicts, state.conflictedAt == nil {
+                    state.conflictedAt = Date()
                     state.entries[id] = Self.entry(id, note: "Team lunch, paid by Sam", version: 1)
                 }
                 var entry = state.entries[id] ?? Self.entry(id, note: "", version: 0)
@@ -52,6 +57,13 @@
                 state.entries[id] = entry
                 return try Self.json(200, entry)
             }
+        }
+
+        private static func changeAgain(_ state: inout State) {
+            guard !state.changedAgain, let first = state.conflictedAt, Date().timeIntervalSince(first) > 3
+            else { return }
+            state.changedAgain = true
+            for id in state.entries.keys { state.entries[id] = entry(id, note: "Team dinner, paid by Kim", version: 2) }
         }
 
         private static func entry(_ id: String, note: String, version: Int) -> [String: any Sendable] {

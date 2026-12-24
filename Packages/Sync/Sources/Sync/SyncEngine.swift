@@ -71,6 +71,13 @@ public actor SyncEngine {
         start()
     }
 
+    /// Sends refused edits once more, unchanged and with the same ids: the server may have taken one before it refused it.
+    public func retry(_ ids: [UUID]) async throws {
+        for id in ids { try await queue().set(.pending, for: id) }
+        await publish()
+        start()
+    }
+
     public func discard(_ ids: [UUID]) async throws {
         try await queue().remove(ids)
         await publish()
@@ -101,12 +108,17 @@ public actor SyncEngine {
     /// person's edits with the session of whoever signs in next.
     public nonisolated func close() {
         closed.withLock { $0 = true }
-        Task { await stop() }
+        Task { await stopIfClosed() }
     }
 
     /// Goes on after `close()`, when the same person signed in again.
     public nonisolated func reopen() {
         closed.withLock { $0 = false }
+    }
+
+    /// Not when it was opened again before this had its turn.
+    private func stopIfClosed() {
+        if isClosed { stop() }
     }
 
     private func stop() {

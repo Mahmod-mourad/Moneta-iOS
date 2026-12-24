@@ -22,7 +22,13 @@ final class AnnotationViewModel {
 
     /// Run again whenever the transaction changes, which it does after a sync.
     func load() async {
-        problem = try? await problems.find(for: transactionID)
+        let latest = try? await problems.find(for: transactionID)
+        if case let .conflict(_, before) = problem?.kind, case let .conflict(_, now) = latest?.kind {
+            if before != now { changedAgain = true }
+        } else {
+            changedAgain = false
+        }
+        problem = latest
     }
 
     /// True when it is saved. The list hears about it from the sync.
@@ -32,7 +38,6 @@ final class AnnotationViewModel {
 
     func decide(_ choice: AnnotationChoice) async {
         guard let problem else { return }
-        changedAgain = false
         _ = await run { changedAgain = try await !problems.resolve(problem, for: transactionID, keeping: choice) }
         await load()
     }

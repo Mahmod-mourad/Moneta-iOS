@@ -80,6 +80,17 @@ struct SyncStopTests {
         #expect(server.state.withLock { Set($0.ids).count } == 1)
     }
 
+    @Test func reopeningAtOnceIsNotUndoneByTheClosing() async throws {
+        for number in 0..<50 {
+            let engine = SyncEngine(url: nil, participants: [server], backoff: SyncBackoff()) { _ in }
+            engine.close()
+            engine.reopen()
+            try await engine.add([edit("\(number)")])
+            await engine.sync()
+            #expect(try await left(engine).isEmpty)
+        }
+    }
+
     @Test func aLogOutDeletesTheEditsAndSendsNothingMore() async throws {
         server.failPull(.offline)
         let engine = engine()

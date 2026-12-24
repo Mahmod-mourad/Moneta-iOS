@@ -49,6 +49,8 @@ then both change the same transaction before they meet. Until now an accepted ca
   that was never loaded is not found by its note.
 - If a note was saved, its answer was lost, and someone else rewrote it before the next try, the person is asked although nothing is
   really in conflict. That is one question too many, and nothing is lost.
+- More than 20 changes to one transaction between a lost answer and the next try push the id out, and the edit can then be applied
+  again. That is a limit of memory on the server, chosen because it takes other devices to reach it.
 - A server error (5xx) on one edit holds back only that transaction in this run.
 - After the server restarts it does not know the cursor (410), and the app reads every annotation again.
 - **Background refresh is a request, not a promise.** iOS decides if and when it runs, and never after the person closed the app by

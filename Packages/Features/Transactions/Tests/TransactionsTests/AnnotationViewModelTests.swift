@@ -43,7 +43,9 @@ struct AnnotationViewModelTests {
     @Test func whenTheOtherVersionChangedTheQuestionStaysAndSaysSo() async {
         let viewModel = viewModel()
         repository.state.withLock {
-            $0.problem = AnnotationProblem(operationIDs: [UUID()], kind: .refused)
+            $0.problem = AnnotationProblem(operationIDs: [UUID()], kind: .conflict(
+                mine: Annotation(note: "Mine"), theirs: Annotation(note: "Theirs 1")
+            ))
             $0.isOutdated = true
         }
         await viewModel.load()
@@ -54,5 +56,22 @@ struct AnnotationViewModelTests {
         await viewModel.decide(.mine)
         #expect(!viewModel.changedAgain)
         #expect(viewModel.problem == nil)
+    }
+
+    /// A sync brings in a newer version while the question is on screen.
+    @Test func aQuestionThatChangesOnScreenSaysSo() async {
+        let viewModel = viewModel()
+        for note in ["Theirs 1", "Theirs 1", "Theirs 2"] {
+            #expect(!viewModel.changedAgain)
+            repository.state.withLock {
+                $0.problem = AnnotationProblem(operationIDs: [UUID()], kind: .conflict(
+                    mine: Annotation(note: "Mine"), theirs: Annotation(note: note)
+                ))
+            }
+            await viewModel.load()
+        }
+        #expect(viewModel.changedAgain)
+        await viewModel.load()
+        #expect(viewModel.changedAgain, "The next sync took the message away")
     }
 }

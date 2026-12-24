@@ -71,13 +71,16 @@ struct SyncedAnnotationsRepository: AnnotationsRepository {
         // A sync may have brought in another version while the person was choosing. They have to see it first.
         if case let .conflict(_, shown) = problem.kind, shown != theirs { return false }
         let edit = Self.joined(operations)
-        let next = switch (problem.kind, choice) {
-        case (.refused, .theirs): AnnotationEdit(from: theirs, to: theirs)
-        // As it was, based on what the person saw when they wrote it. If someone else changed the same since, the merge
-        // finds that and asks, because this question did not show the other version.
-        case (.refused, .mine): edit
-        case (.conflict, .mine): edit.keepingMine(over: theirs)
-        case (.conflict, .theirs): edit.keepingTheirs(over: theirs)
+        let next: AnnotationEdit
+        switch (problem.kind, choice) {
+        case (.refused, .mine):
+            // As it was, based on what the person saw when they wrote it. If someone else changed the same since, the
+            // merge finds that and asks, because this question did not show the other version.
+            try await sync.retry(ids)
+            return true
+        case (.refused, .theirs): next = AnnotationEdit(from: theirs, to: theirs)
+        case (.conflict, .mine): next = edit.keepingMine(over: theirs)
+        case (.conflict, .theirs): next = edit.keepingTheirs(over: theirs)
         }
         if next.isEmpty {
             try await sync.discard(ids)
