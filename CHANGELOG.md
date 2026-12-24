@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Widgets: the total balance and the budgets on the Home Screen, what is left of a budget on the Lock Screen. "Hide balances" in Settings covers
+  Home and leaves the numbers out of widgets and Siri, and so does the app lock.
+- Shortcuts for Siri and Spotlight: the balance, this month's spending, and a note on the newest transaction.
 - Reports: a week, month, quarter or year with income, spending by category, day by day and by shop, next to the period before. Each can be
   shared as a PDF (English, Arabic, German) and as a CSV table.
 - Budgets: a monthly limit per category, a notification when it gets close or is reached, quiet hours, and links to a budget. They

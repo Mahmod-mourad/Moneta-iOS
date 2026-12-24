@@ -83,6 +83,17 @@ Income plus refunds minus spending. Transfers count in none of them.
 **Refund**
 Money that comes back in a category other than Income and Transfer. It is a line of its own.
 
+## Outside the app
+
+**Glance**
+The totals that widgets and Siri may show, saved in a file that the app shares with its widgets.
+
+**Hidden**
+Balances are left out of the glance, because the person hides them or uses the app lock.
+
+**Warning**
+A budget that is near or has reached its limit, in the widget. It can be marked as seen.
+
 ## Sign-in and security
 
 **Session**

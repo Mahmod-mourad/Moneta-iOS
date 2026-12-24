@@ -14,10 +14,11 @@ duties this project does not have.
 | Transactions | Same folder | Same | Same |
 | Notes, tags and own categories, and edits not sent yet | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Same. Edits that were not sent are lost then |
 | Budgets, alert choices and which alerts were given | SwiftData and a JSON file in the same folder | Encrypted until the first unlock. Not in backups | Same. Every notification, shown or waiting, is taken back at a log out, also from the lock screen, and when the session ends |
+| Totals for widgets and Siri: all accounts together, this month's spending, each budget's limit and what is spent, and which warnings were seen (ADR 031) | JSON in the folder shared with the widgets | Encrypted until the first unlock. Not in backups. Without any number when balances are hidden or the app lock is on | Log out, session ended, account deleted, another person signs in |
 | Event counts, 14 days, no text and no amounts (ADR 024) | JSON in the same folder | Encrypted until the first unlock. Not in backups | Same, or after 14 days |
 | Health reports from MetricKit, about the app and not a person | `Moneta/Diagnostics` | Same as the counts | Not at log out |
-| Language, on-device model on or off | `UserDefaults` | iOS default | When the app is deleted |
 | A report as PDF and CSV | Temporary folder | Encrypted while the phone is locked. Never in backups | When its preview closes, the person leaves Reports or logs out, and at every start of the app |
+| Language, on-device model on or off, balances hidden or not | `UserDefaults` | iOS default | When the app is deleted |
 | An export | Temporary folder | Encrypted while the phone is locked. Never in backups | When the person leaves the Privacy screen or logs out, also from the lock screen, and at every start of the app |
 
 An expired session keeps the saved data, so the same person finds it again. It goes when someone else signs in.
@@ -33,7 +34,7 @@ An expired session keeps the saved data, so the same person finds it again. It g
 - The AI features run on the device. Questions and answers are not saved and not sent. There is no server provider.
 - When the person shares an export or a report, it goes where they send it. The app cannot take it back or protect it there.
 
-A budget notification on a locked screen shows the category and the percentage, and never an amount.
+A widget on the Lock Screen and a budget notification on a locked screen show the category and the percentage, and never an amount.
 
 ## Export (Settings > Privacy)
 
