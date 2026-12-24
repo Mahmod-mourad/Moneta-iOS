@@ -1,7 +1,7 @@
 # 010 — Search is debounced and cancelled with Swift tasks, not Combine
 
 Date: 2026-12-21
-Status: Accepted
+Status: Accepted, amended 2026-12-24 (the pause is Combine now, see the update at the end)
 
 ## Context
 Typing fast must send few requests, and an old answer must never replace a newer one.

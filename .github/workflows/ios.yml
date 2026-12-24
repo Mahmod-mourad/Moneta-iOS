@@ -51,6 +51,10 @@ jobs:
     name: Build and test
     # `xcode-27` is GitHub's hosted image with Xcode 27.0 to 27.3 and the iOS 27.2 iPhone 18 Pro simulator that the
     # tests are pinned to (runner-images, read 2026-12-24).
+    #
+    # Only on `ci/**` branches or by hand until it has passed there once: people report that this image cannot run a
+    # booted simulator (actions/runner-images issue 15553), and a red badge would then say nothing about the code.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/ci/')
     needs: checks
     runs-on: xcode-27
     timeout-minutes: 90

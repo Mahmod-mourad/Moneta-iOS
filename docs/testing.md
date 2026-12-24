@@ -33,7 +33,7 @@ Measured on 2026-12-22, iPhone 18 Pro simulator on iOS 27.2, Debug build, line c
 | NetworkingBridge | 100.0% | 100.0% | 4 |
 | Auth | 41.5% | 73.4% | 185 (179 when the coverage was measured) |
 | Accounts | 46.6% | 96.5% | 24 (23 when the coverage was measured) |
-| Transactions | 37.1% | 97.5% | 64 (40 when the coverage was measured) |
+| Transactions | 37.1% | 97.5% | 67 (40 when the coverage was measured) |
 | Transfers | 51.8% | 98.2% | 93 (89 when the coverage was measured) |
 | Settings | 16.8% | 100.0% | 8 |
 | Insights (measured 2026-12-24) | 44.7% | 89.6% | 71 (64 when the coverage was measured) |
@@ -116,7 +116,7 @@ passed and 3 in Insights are measurements that are skipped unless you ask for th
 Transactions 97.4%. The calls to Apple's model are the main part not covered, because no unit test calls a real model.
 Six tests were added to Insights after that run (70 now; the 3 measurements are skipped, the rest pass), which makes 648.
 The Observability package came after it: 15 tests of its own, one more in Insights and four more in Transfers, so 668.
-Module 14 added six to Transactions (64 now, one of them a measurement run by hand with `TEST_RUNNER_HISTORY_PERF=1`), so 674.
+Module 14 added nine to Transactions (67 now, one of them a measurement run by hand with `TEST_RUNNER_HISTORY_PERF=1`), so 677.
 `ObservabilityUITests` (two tests: flags turn features off, and a transfer leaves only a count) is run by name, not by a lane.
 `InsightsStatesUITests` shows every message of the Insights screens with a stand-in model that only debug builds have.
 
