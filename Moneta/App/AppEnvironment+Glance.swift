@@ -27,6 +27,8 @@ extension AppEnvironment {
         guard let session, !isSessionClosed else { return }
         let language = settings.locale.identifier
         let work = Task {
+            // It may have ended before this task started. If it ends later, the numbers are dropped by `remove`.
+            guard session === self.session, !isSessionClosed else { return }
             await glance.publish(isLocked: auth.isAppLockOn, language: language) {
                 await session.glanceNumbers(locale: Locale(identifier: language))
             }

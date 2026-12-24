@@ -41,6 +41,8 @@ final class ShortcutsUITests: XCTestCase {
         shortcuts.buttons[icon].firstMatch.tap()
         let text = system.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", answer)).firstMatch
         XCTAssertTrue(text.waitForExistence(timeout: 20), "No answer: \(answer)")
+        // The text is there before the answer has faded in.
+        sleep(1)
         shot(picture)
         system.buttons["Done"].firstMatch.tap()
         XCTAssertTrue(text.waitForNonExistence(timeout: 10))

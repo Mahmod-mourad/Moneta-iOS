@@ -22,14 +22,16 @@ files shared with the app. Anyone who picks up the phone can look at it.
 - **It is removed at log out, when the app learns that the session has ended, when it starts with nobody signed in, and when somebody else signs
   in.** After the session has ended, nothing is written until somebody signs in.
 - **The file has no complete protection, but "until first unlock".** iOS asks for new entries while the phone is locked too. It is not in backups.
-- **Widgets are reloaded when something they show is different**, and at most once an hour for a new date alone. The file is written when the
+- **Widgets are reloaded when something they show is different**, at most once an hour for a new date alone, and at every start with balances hidden, in case the last
+  reload was missed. The file is written when the
   app is left, after a sync in the foreground and after a background refresh. It is not written from saved rows while the bank cannot be
   reached: old numbers would get the date of today.
 - **The "Seen" button** in the budgets widget writes a second file, so that the app and the widget never write the same one. A warning comes
   back at a higher level or in the next month.
 
 - **A sum with another currency in it says so.** There is room for one number, so the total and the spending of the month are converted to euros
-  with the demo rates, as on Home. The widget puts "≈" in front, and Siri says that other currencies were converted. A report keeps the
+  with the demo rates, as on Home. The widget puts "≈" in front, and Siri says that other currencies were converted. A budget has no such
+  mark, although other currencies are converted for it too: in the app the Budgets screen explains it, and a widget has no room. A report keeps the
   currencies apart (ADR 029), so its euro figure can be smaller.
 
 ## Rejected
@@ -46,4 +48,6 @@ files shared with the app. Anyone who picks up the phone can look at it.
   its percentage. Reports and Ask Moneta are replaced by a sentence, because they are about nothing else. Amounts stay in the review and the result
   of a transfer, where nobody may approve what they cannot see, in fields that the person fills in, and in files that they export.
 - A payment is in the widget only after the app ran.
+- The month ends at midnight in the time zone where the numbers were saved. After a flight the widget can drop them some hours early or late, until
+  the app runs again.
 - On a phone the App Group needs signing with a team. Only the simulator was tried.

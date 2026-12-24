@@ -91,6 +91,41 @@ struct PublishTests {
         #expect(world.reloads == 2)
     }
 
+    /// Nothing that a widget shows has a date while balances are hidden.
+    @Test func hiddenIsNotWrittenAgainForItsDate() async {
+        await world.publish(isLocked: true)
+        for _ in 0..<24 {
+            world.now += 3601
+            await world.publish(isLocked: true)
+        }
+        #expect(world.reloads == 1)
+    }
+
+    /// The button works in another process, so its file can come right after hiding.
+    @Test(arguments: [true, false]) func aWarningNotedWhileHidingGoesAtTheNextChance(isStart: Bool) async throws {
+        await world.publish(isLocked: true)
+        try GlanceStore(folder: world.folder).markSeen(["Dining|near|1"])
+        if isStart { world.module.hide() } else { await world.publish(isLocked: true) }
+        #expect(GlanceStore(folder: world.folder).seen().isEmpty)
+    }
+
+    /// The bank is gone when the second one asks. The first one had its answer already.
+    @Test func aRequestWithoutAnAnswerDoesNotDropAnotherOnes() async {
+        await world.module.publish(isLocked: false, language: "en") {
+            await self.world.publish(nil)
+            return Fixtures.numbers(total: "9")
+        }
+        #expect(world.saved?.content == .shown(Fixtures.numbers(total: "9")))
+    }
+
+    @Test func anOlderAnswerDoesNotReplaceANewerOne() async {
+        await world.module.publish(isLocked: false, language: "en") {
+            await self.world.publish(Fixtures.numbers(total: "9"))
+            return Fixtures.numbers(total: "1")
+        }
+        #expect(world.saved?.content == .shown(Fixtures.numbers(total: "9")))
+    }
+
     @Test func aDamagedFileIsRemovedWhenBalancesAreHidden() async throws {
         await world.publish()
         let file = world.folder.appending(path: "Glance/glance.json")

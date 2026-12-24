@@ -61,6 +61,17 @@ struct GlanceWiringTests {
         #expect(saved == nil)
     }
 
+    /// In the moment between the request to publish and its start.
+    @Test func aSessionThatEndsBeforeItStartsPublishesNothing() async {
+        let environment = environment()
+        _ = environment.session(for: SessionUser(id: "a-\(UUID().uuidString)"))
+        let publishing = Task { await environment.publishGlance() }
+        let ending = Task { environment.auth.session.onExpired?() }
+        await ending.value
+        await publishing.value
+        #expect(saved == nil)
+    }
+
     private var shown: Glance {
         let month = DateInterval(start: Date(), duration: 60)
         return Glance(savedAt: Date(), language: "en", content: .shown(
