@@ -85,13 +85,23 @@ final class ReportsUITests: XCTestCase {
         let window = app.windows.firstMatch.frame
         for name in ["category", "months", "trend"] {
             let chart = app.descendants(matching: .any)["reports.\(name).chart"].firstMatch
-            scroll(app, to: chart)
-            sleep(1)
-            XCTAssertTrue(chart.isHittable, "\(name) is not on screen")
+            // On the page itself: sideways, swipes on the app and on coordinates do not arrive.
+            for _ in 0..<15 where !isInView(chart, in: app) {
+                // Slowly, or the page rolls past a whole chart.
+                app.scrollViews.firstMatch.swipeUp(velocity: 150)
+                sleep(1)
+            }
+            XCTAssertTrue(isInView(chart, in: app), "\(name) is not on screen")
             XCTAssertGreaterThanOrEqual(chart.frame.minX, window.minX, name)
             XCTAssertLessThanOrEqual(chart.frame.maxX, window.maxX, name)
             shot("08-landscape-\(name)")
         }
+    }
+
+    /// At least half of it is on screen. A chart has no point of its own to tap, so `isHittable` says nothing.
+    private func isInView(_ chart: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard chart.exists else { return false }
+        return chart.frame.intersection(app.windows.firstMatch.frame).height >= chart.frame.height / 2
     }
 
     func testInArabic() { look("ar", language: "العربية") }
