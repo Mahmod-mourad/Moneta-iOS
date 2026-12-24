@@ -2,6 +2,7 @@ import Accounts
 import Auth
 import Core
 import Foundation
+import Observability
 import Settings
 import Transactions
 
@@ -12,6 +13,8 @@ final class AppEnvironment {
     let router: AppRouter
     let settings: SettingsModule
     let auth: AuthModule
+    let flags: FeatureFlags
+    let telemetry: Telemetry
     private let storage: UserStorage
     private let connectivity: any ConnectivityMonitoring
     private let defaults: UserDefaults
@@ -20,8 +23,11 @@ final class AppEnvironment {
 
     init(
         router: AppRouter, settings: SettingsModule, auth: AuthModule, storage: UserStorage,
+        telemetry: Telemetry, flags: FeatureFlags = FeatureFlags(),
         connectivity: any ConnectivityMonitoring = NetworkPathConnectivity(), defaults: UserDefaults = .standard
     ) {
+        self.telemetry = telemetry
+        self.flags = flags
         self.defaults = defaults
         self.connectivity = connectivity
         self.router = router
@@ -43,9 +49,10 @@ final class AppEnvironment {
         let folder = try? storage.directory(for: user.id)
         let session = UserSession(
             user: user, folder: folder, client: auth.apiClient, connectivity: connectivity,
-            defaults: defaults, deviceOwner: auth.makeDeviceOwnerCheck()
+            defaults: defaults, telemetry: telemetry, deviceOwner: auth.makeDeviceOwnerCheck()
         )
         self.session = session
+        telemetry.count(.sessionOpened)
         return session
     }
 
@@ -54,6 +61,7 @@ final class AppEnvironment {
         let leaving = session
         session = nil
         router.reset()
+        telemetry.clearEvents()
         let removal = SavedDataRemoval(storage: storage) { [weak self] in self?.session?.user.id }
         Task {
             do {
@@ -73,6 +81,8 @@ final class AppEnvironment {
             settings: SettingsModule(defaults: defaults),
             auth: AuthModule(configuration: authConfiguration(for: arguments)),
             storage: storage(for: arguments),
+            telemetry: Telemetry(folder: diagnosticsFolder(for: arguments)),
+            flags: flags(for: arguments),
             connectivity: connectivity(for: arguments),
             defaults: defaults
         )
@@ -91,6 +101,21 @@ final class AppEnvironment {
             return arguments.contains("-uiTesting")
         #else
             return false
+        #endif
+    }
+
+    static func diagnosticsFolder(for arguments: [String]) -> URL {
+        guard isUITesting(arguments) else { return .applicationSupportDirectory.appending(path: "Moneta/Diagnostics") }
+        return .temporaryDirectory.appending(path: "uitesting-diagnostics-\(UUID().uuidString)")
+    }
+
+    /// `FeatureFlags.json` in the app. A debug build can also turn one off with `-flagOff <name>`.
+    static func flags(for arguments: [String], bundle: Bundle = .main) -> FeatureFlags {
+        let json = bundle.url(forResource: "FeatureFlags", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        #if DEBUG
+            return FeatureFlags(json: json, arguments: arguments)
+        #else
+            return FeatureFlags(json: json)
         #endif
     }
 

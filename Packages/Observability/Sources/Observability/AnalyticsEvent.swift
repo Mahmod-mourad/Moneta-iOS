@@ -6,7 +6,8 @@ public enum AnalyticsEvent: Hashable, Sendable, CaseIterable {
     }
 
     public enum TransferOutcome: String, Sendable, CaseIterable {
-        case completed, declined, unknown
+        /// `refused` never became a transfer. `declined` did, and the bank turned it down later.
+        case completed, refused, declined, unknown
     }
 
     public enum QuestionOutcome: String, Sendable, CaseIterable {
@@ -17,21 +18,22 @@ public enum AnalyticsEvent: Hashable, Sendable, CaseIterable {
         case accepted, dismissed
     }
 
-    case signedIn
+    /// The signed-in app opened, after a sign-in or a restored session.
+    case sessionOpened
     case screen(Screen)
     case transfer(TransferOutcome)
     case question(QuestionOutcome)
     case suggestion(SuggestionChoice)
 
     public static var allCases: [AnalyticsEvent] {
-        [.signedIn] + Screen.allCases.map(Self.screen) + TransferOutcome.allCases.map(Self.transfer)
+        [.sessionOpened] + Screen.allCases.map(Self.screen) + TransferOutcome.allCases.map(Self.transfer)
             + QuestionOutcome.allCases.map(Self.question) + SuggestionChoice.allCases.map(Self.suggestion)
     }
 
     /// The only thing that is written down.
     public var name: String {
         switch self {
-        case .signedIn: "signedIn"
+        case .sessionOpened: "sessionOpened"
         case let .screen(screen): "screen.\(screen.rawValue)"
         case let .transfer(outcome): "transfer.\(outcome.rawValue)"
         case let .question(outcome): "question.\(outcome.rawValue)"

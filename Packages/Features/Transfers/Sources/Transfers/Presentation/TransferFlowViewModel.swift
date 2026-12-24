@@ -24,6 +24,27 @@ public enum OwnerCheckResult: Sendable, Equatable {
     case unavailable
 }
 
+/// How a transfer ended, and nothing else about it, so the app can count results.
+public enum TransferResult: Sendable, Equatable {
+    case completed
+    /// Refused before a transfer existed.
+    case refused
+    /// Accepted first and turned down later.
+    case declined
+    case unknown
+
+    init?(entering state: TransferState, from old: TransferState) {
+        guard state.name != old.name else { return nil }
+        switch state {
+        case .completed: self = .completed
+        case .failed(.rejected): self = .refused
+        case .failed(.declined): self = .declined
+        case .outcomeUnknown: self = .unknown
+        case .draft, .awaitingAuth, .submitting, .pending, .cancelled: return nil
+        }
+    }
+}
+
 enum AccountsLoad: Equatable {
     case loading
     case loaded
@@ -56,6 +77,7 @@ final class TransferFlowViewModel {
     private let confirmOwner: @Sendable (String) async -> OwnerCheckResult
     let onBalancesChanged: @Sendable () async -> Void
     private let makeKey: @Sendable () -> IdempotencyKey
+    private let onResult: @MainActor (TransferResult) -> Void
 
     init(
         quote: QuoteTransferUseCase,
@@ -64,8 +86,10 @@ final class TransferFlowViewModel {
         accounts: @escaping @Sendable () async throws -> [TransferAccount],
         confirmOwner: @escaping @Sendable (String) async -> OwnerCheckResult,
         onBalancesChanged: @escaping @Sendable () async -> Void,
-        makeKey: @escaping @Sendable () -> IdempotencyKey = { .generate() }
+        makeKey: @escaping @Sendable () -> IdempotencyKey = { .generate() },
+        onResult: @escaping @MainActor (TransferResult) -> Void = { _ in }
     ) {
+        self.onResult = onResult
         self.quote = quote
         self.submit = submit
         self.poll = poll
@@ -89,7 +113,9 @@ final class TransferFlowViewModel {
     @discardableResult
     func apply(_ event: TransferEvent) -> Bool {
         guard let next = try? state.applying(event) else { return false }
+        let result = TransferResult(entering: next, from: state)
         state = next
+        if let result { onResult(result) }
         if case let .draft(restored, reason) = next {
             draft = restored
             if let reason { notice = reason == .balanceChanged ? .balanceChanged : .quoteExpired }

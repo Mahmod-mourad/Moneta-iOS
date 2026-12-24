@@ -3,6 +3,8 @@
 enum Route: Hashable {
     case loadingSample
     case errorSample
+    /// Debug builds only.
+    case diagnostics
     case transaction(String)
     case ask
 }

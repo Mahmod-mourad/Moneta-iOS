@@ -52,12 +52,15 @@ public final class InsightsModule {
     private let summary: SummaryViewModel
     private let suggest: SuggestCategoryUseCase
     private let aiSetting: AISettingViewModel
+    private let onEvent: @MainActor (InsightsEvent) -> Void
 
     public init(
         history: @escaping @Sendable (Date) async throws -> InsightsHistory,
         accounts: @escaping @Sendable () async throws -> [InsightsAccount],
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        onEvent: @escaping @MainActor (InsightsEvent) -> Void = { _ in }
     ) {
+        self.onEvent = onEvent
         let setting = UserDefaultsAISettingRepository(defaults: defaults)
         var model: any ModelInterpreter = OnDeviceInterpreter()
         var categorizer: any ModelCategorizer = OnDeviceCategorizer()
@@ -73,7 +76,7 @@ public final class InsightsModule {
             rules: RulesInterpreter(),
             model: model,
             setting: setting
-        ))
+        ), onEvent: onEvent)
     }
 
     /// The button that leads to the Ask screen.
@@ -102,7 +105,7 @@ public final class InsightsModule {
             if StandInModel.failsToSave() { save = { _ in throw CocoaError(.fileWriteUnknown) } }
         #endif
         return SuggestionCard(viewModel: SuggestionViewModel(
-            suggest: suggest, merchant: merchant, current: category, accept: save
+            suggest: suggest, merchant: merchant, current: category, accept: save, onEvent: onEvent
         ))
         .id(transactionID)
     }

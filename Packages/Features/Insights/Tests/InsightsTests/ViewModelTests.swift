@@ -59,6 +59,24 @@ struct ViewModelTests {
         #expect(viewModel.state == .failed)
     }
 
+    @Test func aFinishedQuestionIsReportedWithoutItsText() async {
+        var events: [InsightsEvent] = []
+        let ask = { (repository: any LedgerRepository) in
+            AskViewModel(answer: AnswerSpendingQuestionUseCase(repository: repository, rules: RulesInterpreter())) {
+                events.append($0)
+            }
+        }
+        for (ledger, question) in [
+            (OneRowLedger(), "how much did I spend"), (OneRowLedger(), "delete my data"),
+            (BrokenLedger(), "how much did I spend")
+        ] as [(any LedgerRepository, String)] {
+            let viewModel = ask(ledger)
+            viewModel.question = question
+            await viewModel.ask()?.value
+        }
+        #expect(events == [.questionAnswered(usedModel: false), .questionUnclear, .questionFailed])
+    }
+
     @Test func aFailedSummaryIsHidden() async {
         let viewModel = SummaryViewModel(summarize: SummarizeMonthUseCase(repository: BrokenLedger()))
         await viewModel.load()
@@ -68,12 +86,15 @@ struct ViewModelTests {
     @Test func nothingIsSavedBeforeAcceptAndARetryClearsTheFailure() async {
         var saved: [String] = []
         var fails = true
+        var events: [InsightsEvent] = []
         let viewModel = SuggestionViewModel(
-            suggest: SuggestCategoryUseCase(), merchant: "Central Pharmacy", current: "Uncategorized"
-        ) { category in
-            if fails { throw AppError.unknown }
-            saved.append(category)
-        }
+            suggest: SuggestCategoryUseCase(), merchant: "Central Pharmacy", current: "Uncategorized",
+            accept: { category in
+                if fails { throw AppError.unknown }
+                saved.append(category)
+            },
+            onEvent: { events.append($0) }
+        )
         await viewModel.load()
         #expect(viewModel.suggestion?.category == "Health")
         #expect(saved.isEmpty)
@@ -86,6 +107,7 @@ struct ViewModelTests {
         fails = false
         await viewModel.accept()
         #expect(saved == ["Health"])
+        #expect(events == [.suggestionAccepted])
         #expect(!viewModel.failed)
         #expect(viewModel.accepted == "Health")
         #expect(viewModel.suggestion == nil)

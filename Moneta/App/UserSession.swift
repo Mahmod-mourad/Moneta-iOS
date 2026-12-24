@@ -4,6 +4,7 @@ import Core
 import Foundation
 import Insights
 import MonetaNetworking
+import Observability
 import Transactions
 import Transfers
 
@@ -18,7 +19,8 @@ struct UserSession {
 
     init(
         user: SessionUser, folder: URL?, client: APIClient, connectivity: any ConnectivityMonitoring,
-        defaults: UserDefaults, deviceOwner: @escaping @Sendable (String) async -> DeviceOwnerCheck
+        defaults: UserDefaults, telemetry: Telemetry,
+        deviceOwner: @escaping @Sendable (String) async -> DeviceOwnerCheck
     ) {
         self.user = user
         let accounts = AccountsModule(
@@ -34,7 +36,9 @@ struct UserSession {
             try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) }
         }
         self.transactions = transactions
-        insights = Self.makeInsights(directory: directory, transactions: transactions, defaults: defaults)
+        insights = Self.makeInsights(
+            directory: directory, transactions: transactions, defaults: defaults, telemetry: telemetry
+        )
         let balances = accounts.makeBalances()
         // Transfers asks the app, not Accounts or Auth, so it depends on neither (ADR 013).
         transfers = TransfersModule(
@@ -42,14 +46,15 @@ struct UserSession {
             accounts: { try await balances().map { TransferAccount(id: $0.id, name: $0.name, balance: $0.balance) } },
             confirmOwner: { reason in await OwnerCheckResult(deviceOwner(reason)) },
             // Money moved, so Home and the list load again. This is the only place the three meet.
-            onBalancesChanged: { await accounts.reload(); await transactions.reload() }
+            onBalancesChanged: { await accounts.reload(); await transactions.reload() },
+            onResult: { telemetry.count(AnalyticsEvent($0)) }
         )
     }
 
     /// Insights asks the app, so it depends on neither Accounts nor Transactions.
     private static func makeInsights(
         directory: @escaping @Sendable () async throws -> [AccountSummary], transactions: TransactionsModule,
-        defaults: UserDefaults
+        defaults: UserDefaults, telemetry: Telemetry
     ) -> InsightsModule {
         InsightsModule(
             history: { date in
@@ -63,7 +68,8 @@ struct UserSession {
                 return InsightsHistory(transactions: rows, isComplete: history.isComplete, isStale: history.isStale)
             },
             accounts: { try await directory().map { InsightsAccount(id: $0.id, name: $0.name) } },
-            defaults: defaults
+            defaults: defaults,
+            onEvent: { telemetry.count(AnalyticsEvent($0)) }
         )
     }
 

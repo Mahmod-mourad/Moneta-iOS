@@ -11,6 +11,11 @@ struct SampleStateLinks: View {
                 .buttonStyle(.ds(.secondary))
             Button { onShow(.errorSample) } label: { Text("home.showError") }
                 .buttonStyle(.ds(.secondary))
+            #if DEBUG
+            Button { onShow(.diagnostics) } label: { Text(verbatim: "Diagnostics") }
+                .buttonStyle(.ds(.secondary))
+                .accessibilityIdentifier("diagnostics.open")
+            #endif
         }
     }
 }

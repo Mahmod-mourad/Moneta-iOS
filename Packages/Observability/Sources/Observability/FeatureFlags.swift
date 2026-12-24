@@ -24,4 +24,7 @@ public struct FeatureFlags: Equatable, Sendable {
     }
 
     public func isOn(_ flag: FeatureFlag) -> Bool { !off.contains(flag) }
+
+    /// With both off, a switch for the on-device model would control nothing.
+    public var usesModel: Bool { isOn(.askMoneta) || isOn(.categorySuggestions) }
 }

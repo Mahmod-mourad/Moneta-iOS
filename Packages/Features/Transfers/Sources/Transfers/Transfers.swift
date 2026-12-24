@@ -15,16 +15,19 @@ public final class TransfersModule {
     ///     it. A transfer is only sent after `.passed`.
     ///   - onBalancesChanged: Called when a transfer is accepted and again when it settles, so Home
     ///     and the transaction list can load again.
+    ///   - onResult: Told how each transfer ended. It gets no amount, name or account.
     public convenience init(
         client: APIClient,
         accounts: @escaping @Sendable () async throws -> [TransferAccount],
         confirmOwner: @escaping @Sendable (String) async -> OwnerCheckResult,
-        onBalancesChanged: @escaping @Sendable () async -> Void
+        onBalancesChanged: @escaping @Sendable () async -> Void,
+        onResult: @escaping @MainActor (TransferResult) -> Void = { _ in }
     ) {
         self.init(
             repository: RemoteTransfersRepository(client: client), accounts: accounts,
             confirmOwner: confirmOwner, onBalancesChanged: onBalancesChanged,
-            schedule: .standard, sleep: { try await Task.sleep(for: $0) }, makeKey: { .generate() }
+            schedule: .standard, sleep: { try await Task.sleep(for: $0) }, makeKey: { .generate() },
+            onResult: onResult
         )
     }
 
@@ -35,14 +38,15 @@ public final class TransfersModule {
         onBalancesChanged: @escaping @Sendable () async -> Void,
         schedule: PollSchedule,
         sleep: @escaping @Sendable (Duration) async throws -> Void,
-        makeKey: @escaping @Sendable () -> IdempotencyKey
+        makeKey: @escaping @Sendable () -> IdempotencyKey,
+        onResult: @escaping @MainActor (TransferResult) -> Void
     ) {
         flow = TransferFlowViewModel(
             quote: QuoteTransferUseCase(validate: ValidateTransferUseCase(), repository: repository),
             submit: SubmitTransferUseCase(repository: repository),
             poll: PollTransferStatusUseCase(repository: repository, schedule: schedule, sleep: sleep),
             accounts: accounts, confirmOwner: confirmOwner, onBalancesChanged: onBalancesChanged,
-            makeKey: makeKey
+            makeKey: makeKey, onResult: onResult
         )
     }
 

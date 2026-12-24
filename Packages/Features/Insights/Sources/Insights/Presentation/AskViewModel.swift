@@ -13,13 +13,20 @@ final class AskViewModel {
     private(set) var state = State.idle
     private let answer: AnswerSpendingQuestionUseCase
     private var running: Task<Void, Never>?
+    private let onEvent: @MainActor (InsightsEvent) -> Void
 
-    init(answer: AnswerSpendingQuestionUseCase) {
+    init(answer: AnswerSpendingQuestionUseCase, onEvent: @escaping @MainActor (InsightsEvent) -> Void = { _ in }) {
+        self.onEvent = onEvent
         self.answer = answer
     }
 
     private var trimmed: String { question.trimmingCharacters(in: .whitespacesAndNewlines) }
     var canAsk: Bool { !trimmed.isEmpty }
+
+    private func finish(_ state: State, _ event: InsightsEvent) {
+        self.state = state
+        onEvent(event)
+    }
 
     /// A new question cancels the one before it.
     @discardableResult
@@ -31,9 +38,9 @@ final class AskViewModel {
         let task = Task {
             do {
                 let outcome = try await answer.execute(text)
-                if !Task.isCancelled { state = .done(outcome) }
+                if !Task.isCancelled { finish(.done(outcome), InsightsEvent(outcome)) }
             } catch {
-                if !Task.isCancelled { state = .failed }
+                if !Task.isCancelled { finish(.failed, .questionFailed) }
             }
         }
         running = task

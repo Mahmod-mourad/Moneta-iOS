@@ -28,10 +28,10 @@ struct EventCounterTests {
     @Test func countsSurviveARestartAndClearRemovesThem() async {
         let folder = temporaryFolder()
         let first = EventCounter(folder: folder) { [day] in day }
-        await first.record(.signedIn)
-        await first.record(.signedIn)
+        await first.record(.sessionOpened)
+        await first.record(.sessionOpened)
         let second = EventCounter(folder: folder)
-        #expect(await second.all() == ["2026-12-24": ["signedIn": 2]])
+        #expect(await second.all() == ["2026-12-24": ["sessionOpened": 2]])
         await second.clear()
         #expect(await EventCounter(folder: folder).all().isEmpty)
         #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "events.json").path))
@@ -41,7 +41,7 @@ struct EventCounterTests {
         let folder = temporaryFolder()
         for offset in 0..<20 {
             let counter = EventCounter(folder: folder) { [day] in day.addingTimeInterval(Double(offset) * 86400) }
-            await counter.record(.signedIn)
+            await counter.record(.sessionOpened)
         }
         let days = await EventCounter(folder: folder).all().keys.sorted()
         #expect(days.count == 14)
@@ -53,8 +53,8 @@ struct EventCounterTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("not json".utf8).write(to: folder.appending(path: "events.json"))
         let counter = EventCounter(folder: folder) { [day] in day }
-        await counter.record(.signedIn)
-        #expect(await counter.all() == ["2026-12-24": ["signedIn": 1]])
+        await counter.record(.sessionOpened)
+        #expect(await counter.all() == ["2026-12-24": ["sessionOpened": 1]])
     }
 }
 

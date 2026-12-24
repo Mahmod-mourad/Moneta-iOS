@@ -29,6 +29,8 @@ packages:
     path: Packages/Features/Insights
   MonetaNetworking:
     path: Packages/MonetaNetworking
+  Observability:
+    path: Packages/Observability
 targets:
   Moneta:
     type: application
@@ -57,6 +59,7 @@ targets:
       - package: Transactions
       - package: Transfers
       - package: Insights
+      - package: Observability
     info:
       path: Moneta/Info.plist
       properties:
@@ -102,6 +105,7 @@ targets:
     dependencies:
       - target: Moneta
       - package: Core
+      - package: Observability
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app.tests

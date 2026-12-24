@@ -13,11 +13,14 @@ final class SuggestionViewModel {
     private let merchant: String
     private let current: String
     private let save: @MainActor (String) async throws -> Void
+    private let onEvent: @MainActor (InsightsEvent) -> Void
 
     init(
         suggest: SuggestCategoryUseCase, merchant: String, current: String,
-        accept: @escaping @MainActor (String) async throws -> Void
+        accept: @escaping @MainActor (String) async throws -> Void,
+        onEvent: @escaping @MainActor (InsightsEvent) -> Void = { _ in }
     ) {
+        self.onEvent = onEvent
         self.suggest = suggest
         self.merchant = merchant
         self.current = current
@@ -37,13 +40,19 @@ final class SuggestionViewModel {
         do {
             try await save(suggestion.category)
             accepted = suggestion.category
-            dismiss()
+            close()
+            onEvent(.suggestionAccepted)
         } catch {
             failed = true
         }
     }
 
     func dismiss() {
+        close()
+        onEvent(.suggestionDismissed)
+    }
+
+    private func close() {
         dismissed = true
         suggestion = nil
     }

@@ -1,5 +1,6 @@
 import Auth
 import DesignSystem
+import Observability
 import Settings
 import SwiftUI
 
@@ -10,6 +11,8 @@ struct RootTabView: View {
     let settings: SettingsModule
     let auth: AuthModule
     let session: UserSession
+    let flags: FeatureFlags
+    let telemetry: Telemetry
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -25,6 +28,7 @@ struct RootTabView: View {
                 }
             }
         }
+        .onChange(of: router.selectedTab, initial: true) { _, tab in telemetry.count(AnalyticsEvent(tab)) }
         .environment(\.locale, settings.locale)
         .environment(\.layoutDirection, settings.layoutDirection)
     }
@@ -45,7 +49,12 @@ struct RootTabView: View {
             session.accounts.makeHome(
                 header: auth.makeProfileCard(),
                 footer: VStack(spacing: DSSpacing.md) {
-                    session.insights.makeEntry { router.push(.ask, on: .home) }
+                    if flags.isOn(.askMoneta) {
+                        session.insights.makeEntry {
+                            telemetry.count(.screen(.ask))
+                            router.push(.ask, on: .home)
+                        }
+                    }
                     sampleLinks
                 },
                 onRefresh: { await auth.refreshProfile() }
@@ -55,7 +64,7 @@ struct RootTabView: View {
         case .transfer: session.transfers.makeFlow()
         case .settings:
             settings.makeView {
-                session.insights.makeSettingsSection()
+                if flags.usesModel { session.insights.makeSettingsSection() }
                 auth.makeAccountSection()
             }
         }
@@ -66,12 +75,20 @@ struct RootTabView: View {
         switch route {
         case .loadingSample: LoadingSampleScreen()
         case .errorSample: ErrorSampleScreen()
+        case .diagnostics:
+            #if DEBUG
+            DiagnosticsScreen(flags: flags, telemetry: telemetry)
+            #else
+            EmptyView()
+            #endif
         case let .transaction(id):
             session.transactions.makeDetail(id: id) { row in
-                session.insights.makeSuggestion(
-                    transactionID: row.id, merchant: row.merchant, category: row.category,
-                    accept: { try await session.transactions.setCategory($0, for: row.id) }
-                )
+                if flags.isOn(.categorySuggestions) {
+                    session.insights.makeSuggestion(
+                        transactionID: row.id, merchant: row.merchant, category: row.category,
+                        accept: { try await session.transactions.setCategory($0, for: row.id) }
+                    )
+                }
             }
         case .ask: session.insights.makeAskScreen()
         }
