@@ -15,7 +15,7 @@ enum Deadline {
         let (results, continuation) = AsyncThrowingStream<Value, any Error>.makeStream()
         let job = Task {
             do {
-                continuation.yield(try await work())
+                try await continuation.yield(work())
             } catch {
                 continuation.finish(throwing: error)
             }

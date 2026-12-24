@@ -18,7 +18,7 @@ struct SummarizeMonthUseCase: Sendable {
               let start = calendar.date(byAdding: .month, value: -1, to: month.lowerBound) else { return nil }
         let ledger = try await repository.ledger(since: start)
         guard ledger.isComplete else { return nil }
-        let facts = MonthlyFacts.compute(month: month, before: start..<month.lowerBound, entries: ledger.entries)
+        let facts = MonthlyFacts.compute(month: month, before: start ..< month.lowerBound, entries: ledger.entries)
         return MonthlySummary(facts: facts, isStale: ledger.isStale)
     }
 }

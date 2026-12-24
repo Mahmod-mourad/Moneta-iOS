@@ -3,42 +3,12 @@ import Foundation
 /// Reads a question with fixed rules. A word it does not know makes it give up, because skipping
 /// "except" or "more than" would give a confident wrong number.
 struct RulesQuestionParser {
-    private enum Meaning {
-        case categories([String]), period(SpendingPeriod), aggregate(SpendingAggregate)
-        case merchant(String), account(String), topic, spending, unsupported, filler
-
-        func isSameKind(as other: Meaning) -> Bool {
-            switch (self, other) {
-            case (.merchant, .merchant), (.account, .account): true
-            default: false
-            }
-        }
-    }
-
     static let longestQuestion = 200
-    private var phrases: [[String]: Meaning] = [:]
-    /// What the names of shops and accounts can stand for: a shop, an account or both.
-    private var names: [[String]: [Meaning]] = [:]
-    private static let reserved = Set(words(in: RulesVocabulary.reserved).joined())
-    private static let placeWords = Set(words(in: RulesVocabulary.placeWords).joined())
-    private static let articles: Set<String> = [
-        "the", "my", "der", "die", "das", "dem", "den", "meinem", "meinen", "meiner"
-    ]
+    /// One for each language. A question is read in one language at a time.
+    private let grammars: [RulesGrammar]
 
     init(context: QuestionContext) {
-        add(RulesVocabulary.filler, .filler)
-        add(RulesVocabulary.spending, .spending)
-        add(RulesVocabulary.unsupported, .unsupported)
-        add(RulesVocabulary.topics, .topic)
-        for (name, words) in RulesVocabulary.categories { add(words.joined(separator: "|"), .categories([name])) }
-        add(RulesVocabulary.food.joined(separator: "|"), .categories(["Dining", "Groceries"]))
-        for (period, words) in RulesVocabulary.periods { add(words, .period(period)) }
-        for (aggregate, words) in RulesVocabulary.aggregates { add(words, .aggregate(aggregate)) }
-        // Sorted, so that of two spellings of one shop the same one is shown every time.
-        addNames(
-            context.accounts.map { ($0.name, .account($0.name)) }
-                + context.merchants.sorted().map { ($0, .merchant($0)) }
-        )
+        grammars = RulesVocabulary.all.map { RulesGrammar(vocabulary: $0, context: context) }
     }
 
     /// Nil when the question is not understood in full, or needs a model to name a category.
@@ -58,36 +28,28 @@ struct RulesQuestionParser {
     private func read(_ question: String) -> Reading? {
         guard question.count <= Self.longestQuestion else { return nil }
         let words = TextNormalizer.words(question)
-        let longest = max(phrases.keys.map(\.count).max() ?? 1, names.keys.map(\.count).max() ?? 1)
+        var complete: [Reading] = []
+        for grammar in grammars {
+            for reading in readings(of: words, with: grammar) where !complete.contains(reading) {
+                complete.append(reading)
+            }
+        }
+        return complete.count == 1 ? complete.first : nil
+    }
+
+    private func readings(of words: [String], with grammar: RulesGrammar) -> [Reading] {
         // The readings that end just before each word. A question has few words, and a reading at most one
         // shop and one account, so there are never many.
         var readings = [[Reading]](repeating: [], count: words.count + 1)
         readings[0] = [Reading()]
         for index in words.indices where !readings[index].isEmpty {
-            for (size, meaning) in meanings(at: index, in: words, longest: longest) {
+            for (size, meaning) in grammar.meanings(at: index, in: words) {
                 for var reading in readings[index] where reading.take(meaning) {
                     if !readings[index + size].contains(reading) { readings[index + size].append(reading) }
                 }
             }
         }
-        let complete = readings[words.count].filter { $0.proposal != nil }
-        return complete.count == 1 ? complete.first : nil
-    }
-
-    /// The longest phrase of the rules that starts here, and every name.
-    private func meanings(at index: Int, in words: [String], longest: Int) -> [(size: Int, meaning: Meaning)] {
-        var found: [(size: Int, meaning: Meaning)] = []
-        var rule: (size: Int, meaning: Meaning)?
-        // A name counts only after a place word, as in "at Carrefour" or "from my savings". Anywhere else it may
-        // be a word of the question that a shop or an account happens to be called.
-        let previous = words[..<index].last { !Self.articles.contains($0) }
-        let isPlace = previous.map(Self.placeWords.contains) == true
-        for size in 1...min(longest, words.count - index) {
-            let phrase = Array(words[index..<index + size])
-            if let meaning = phrases[phrase] { rule = (size, meaning) }
-            if isPlace { found += names[phrase, default: []].map { (size, $0) } }
-        }
-        return found + (rule.map { [$0] } ?? [])
+        return readings[words.count].filter { $0.proposal != nil }
     }
 
     /// What the words of one question add up to.
@@ -98,10 +60,11 @@ struct RulesQuestionParser {
         private var merchants: [String] = []
         private var accounts: [String] = []
         private var asksForSpending = false
+        private var asksWhatIsThere = false
         private(set) var topics = 0
 
         /// False when the question is one that cannot be answered.
-        mutating func take(_ meaning: Meaning) -> Bool {
+        mutating func take(_ meaning: RulesGrammar.Meaning) -> Bool {
             switch meaning {
             case let .categories(names): categories += names.filter { !categories.contains($0) }
             case let .period(period): periods.append(period)
@@ -115,6 +78,7 @@ struct RulesQuestionParser {
                 return accounts.count == 1
             case .topic: topics += 1
             case .spending: asksForSpending = true
+            case .having: asksWhatIsThere = true
             case .unsupported: return false
             case .filler: break
             }
@@ -122,10 +86,10 @@ struct RulesQuestionParser {
         }
 
         /// "How much" alone may be about a balance, so a word for spending or earning is needed, or a
-        /// kind of answer about something named.
+        /// kind of answer about something named. "How many subscriptions do I have" is not about payments either.
         private var isAboutSpendingOrIncome: Bool {
             asksForSpending || categories.contains(Categories.income)
-                || (!aggregates.isEmpty && (!categories.isEmpty || !merchants.isEmpty))
+                || (!asksWhatIsThere && !aggregates.isEmpty && (!categories.isEmpty || !merchants.isEmpty))
         }
 
         /// Two periods or kinds of answer is a comparison too.
@@ -139,30 +103,6 @@ struct RulesQuestionParser {
                 accountName: accounts.first,
                 asksForSpending: asksForSpending
             )
-        }
-    }
-
-    private static func words(in list: String) -> [[String]] {
-        list.split(separator: "|").map { TextNormalizer.words(String($0)) }.filter { !$0.isEmpty }
-    }
-
-    private mutating func add(_ list: String, _ meaning: Meaning) {
-        for words in Self.words(in: list) { phrases[words] = meaning }
-    }
-
-    /// The name of a shop or an account is untrusted. It may make a question be refused, but it cannot change
-    /// how one is read: the reading without the name is always tried too, and two readings mean a refusal.
-    ///
-    /// A name with a reserved word or a period in it, or made only of numbers and words the rules know, is ignored.
-    private mutating func addNames(_ list: [(name: String, meaning: Meaning)]) {
-        let known = Set(phrases.keys.joined())
-        let periods = Self.words(in: RulesVocabulary.periods.map(\.1).joined(separator: "|"))
-        for (name, meaning) in list {
-            let words = TextNormalizer.words(name)
-            guard words.contains(where: { !known.contains($0) && !$0.allSatisfy(\.isNumber) }),
-                  Self.reserved.isDisjoint(with: words), !periods.contains(where: { words.contains($0) }),
-                  !names[words, default: []].contains(where: { $0.isSameKind(as: meaning) }) else { continue }
-            names[words, default: []].append(meaning)
         }
     }
 }

@@ -28,6 +28,7 @@ struct GermanQuestionTests {
         ("Wie viel habe ich im März ausgegeben?", [], SpendingPeriod.month(3), SpendingAggregate.total),
         ("Wie oft habe ich dieses Jahr für Taxi bezahlt?", ["Transport"], .thisYear, .count),
         ("Durchschnitt Restaurants letzten Monat", ["Dining"], .lastMonth, .average),
+        ("Was hat die Miete dieses Jahr gekostet", ["Rent"], .thisYear, .total),
         ("Wie viel Gehalt habe ich diesen Monat bekommen?", ["Income"], .thisMonth, .total),
         ("Was habe ich in den letzten 7 Tagen ausgegeben", [], .lastDays(7), .total)
     ])
@@ -61,5 +62,29 @@ struct GermanQuestionTests {
         #expect(parser().parse(question) == nil)
         // A shop called like the word that was refused changes nothing.
         for word in question.split(separator: " ") { #expect(parser([String(word)]).parse(question) == nil) }
+    }
+
+    /// Each of these is made of words that are harmless in one language and mean something else in the other. Reading
+    /// them with both at once gave all spending, or food, as a confident answer.
+    @Test(arguments: [
+        "How much did I spend on a hat?", "How much did I spend on fur?", "How much did I spend at MIT?",
+        "How much did I spend on a war", "How much did I spend in Essen", "How much did I spend on das",
+        "Wie viel habe ich in Essen ausgegeben?", "Wie viel habe ich bei Essen ausgegeben",
+        "Wie viel habe ich on ausgegeben", "Wie viel did I spend"
+    ])
+    func aWordOfAnotherLanguageIsNotSkipped(question: String) {
+        #expect(parser().parse(question) == nil)
+    }
+
+    /// How many there are is not how many payments were booked. English refuses "do I have" for the same reason.
+    @Test(arguments: [
+        "Wie viele Abos habe ich?", "Wie viele Rechnungen habe ich diesen Monat", "Wie viel Miete habe ich"
+    ])
+    func havingIsNotSpending(question: String) {
+        #expect(parser().parse(question) == nil)
+    }
+
+    @Test func aShopCalledLikeAGermanWordIsStillReadInEnglish() {
+        #expect(parser(["MIT"]).parse("How much did I spend at MIT")?.merchant == "MIT")
     }
 }

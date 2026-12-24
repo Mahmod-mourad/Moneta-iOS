@@ -28,13 +28,13 @@
             }
         }
 
-        func categories(in question: String) async throws -> [String]? {
+        func categories(in _: String) async throws -> [String]? {
             if self == .slow { try await Task.sleep(for: .seconds(60)) }
             return ["Rent"]
         }
     }
 
     extension StandInModel: ModelCategorizer {
-        func category(for merchant: String) async throws -> String? { self == .available ? "Dining" : nil }
+        func category(for _: String) async throws -> String? { self == .available ? "Dining" : nil }
     }
 #endif
