@@ -1,8 +1,7 @@
 import Foundation
-import WidgetKit
 
 /// What a widget shows from one moment on.
-public struct GlanceEntry: TimelineEntry, Equatable, Sendable {
+public struct GlanceEntry: Equatable, Sendable {
     enum State: Equatable, Sendable {
         /// Nobody is signed in, or the app has not saved anything yet.
         case empty

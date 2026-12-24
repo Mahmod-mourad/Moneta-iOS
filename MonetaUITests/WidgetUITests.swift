@@ -10,7 +10,7 @@ final class WidgetUITests: XCTestCase {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["WIDGETS"] == "1", "Changes the simulator: set WIDGETS=1")
     }
 
-    private func launch(language: String? = nil, lock: Bool = false) -> XCUIApplication {
+    private func launch(language: String? = nil) -> XCUIApplication {
         let app = launchSignedIn(extra: ["-standInReports", "-standInBudgets", "-notificationsDenied", "-sharedGlance"])
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "Not signed in")
         if let language {
@@ -28,19 +28,29 @@ final class WidgetUITests: XCTestCase {
         add(page: 0)
         add(page: 1)
         shot("09-home")
-        let app2 = app
-        app2.activate()
-        app2.tabBars.buttons.element(boundBy: 3).tap()
-        let hide = app2.switches["glance.hide.toggle"].firstMatch
-        for _ in 0..<8 where !(hide.exists && hide.isHittable) { app2.swipeUp(velocity: .slow) }
+        app.activate()
+        openSettings(app)
+        let hide = app.switches["glance.hide.toggle"].firstMatch
+        for _ in 0..<8 where !(hide.exists && hide.isHittable) { app.swipeUp(velocity: .slow) }
         shot("09-setting")
         hide.switches.firstMatch.tap()
-        app2.tabBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(element(app2, "Amount hidden").waitForExistence(timeout: 5), "Home still shows balances")
+        app.tabBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(element(app, "Amount hidden").waitForExistence(timeout: 5), "Home still shows balances")
         shot("09-home-hidden")
         XCUIDevice.shared.press(.home)
         sleep(4)
         shot("09-widgets-hidden")
+    }
+
+    /// A tap while the app is still coming back to the front is lost, so this waits until Settings is really chosen.
+    private func openSettings(_ app: XCUIApplication) {
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
+        let settings = app.tabBars.buttons.element(boundBy: 3)
+        for _ in 0..<5 where !settings.isSelected {
+            settings.tap()
+            sleep(1)
+        }
+        XCTAssertTrue(settings.isSelected, "Settings did not open")
     }
 
     /// Adds one of Moneta's widgets from the gallery.

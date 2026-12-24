@@ -24,3 +24,6 @@ public struct GlanceProvider: TimelineProvider {
         GlanceTimeline.entries(for: store.read(), seen: store.seen(), now: Date())
     }
 }
+
+/// Here and not in the domain, so that the rules about time do not know WidgetKit.
+extension GlanceEntry: TimelineEntry {}
