@@ -11,6 +11,8 @@ final class InsightsAppearanceUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = true
+        // The simulator keeps the appearance of an earlier run that was stopped half way.
+        XCUIDevice.shared.appearance = .light
     }
 
     override func tearDown() async throws {

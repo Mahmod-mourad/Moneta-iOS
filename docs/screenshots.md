@@ -54,3 +54,18 @@ Files are named `<module>-<screen>-<language>[-<scheme>].png` in `docs/screensho
 
 The failing states of the app lock and Log out are in `docs/screenshots/` too (`02-lock-*`, `02-locked-*`, `02-logout-failed.png`).
 
+## Ask Moneta and category suggestions (after v1.0.0)
+
+| Answer | Answer (Arabic) | Suggestion |
+|---|---|---|
+| ![Answer](screenshots/12-ask-en.png) | ![Answer in Arabic](screenshots/12-ask-ar.png) | ![Suggestion](screenshots/12-suggestion.png) |
+
+| Model turned off | Why there is no answer | Last month (dark) |
+|---|---|---|
+| ![Model turned off](screenshots/12-ai-off-settings.png) | ![Reason](screenshots/12-ai-off-ask.png) | ![Last month, dark](screenshots/12-summary-dark.png) |
+
+| Last month (Arabic) | Suggestion (Arabic) | Suggestion (largest text) |
+|---|---|---|
+| ![Last month in Arabic](screenshots/12-summary-ar.png) | ![Suggestion in Arabic](screenshots/12-suggestion-ar.png) | ![Suggestion, largest text](screenshots/12-suggestion-large.png) |
+
+The "device cannot run the model", "not ready" and "took too long" messages have unit tests but no picture.
