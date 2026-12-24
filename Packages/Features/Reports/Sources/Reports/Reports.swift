@@ -15,7 +15,7 @@ public struct ReportTransaction: Sendable {
 public struct ReportHistory: Sendable {
     let transactions: [ReportTransaction]
     public let isComplete: Bool
-    let isStale: Bool
+    public let isStale: Bool
 
     /// - Parameters:
     ///   - isComplete: False when a total over the transactions would be too small.

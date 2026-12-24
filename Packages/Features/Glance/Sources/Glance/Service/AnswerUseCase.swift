@@ -6,10 +6,12 @@ struct AnswerUseCase: Sendable {
 
     let store: GlanceStore
 
-    func execute(_ question: Question, now: Date) -> String {
+    /// - Parameter locale: The language of the phone and not the one chosen in the app: Siri speaks with the phone's voice,
+    ///   and the question was asked in it.
+    func execute(_ question: Question, now: Date, locale: Locale = .current) -> String {
         // The entry knows whether the month is over and whether the numbers are old.
         guard let entry = GlanceTimeline.entries(for: store.read(), seen: [], now: now).first else { return "" }
-        let text = GlanceText(entry.language)
+        let text = GlanceText(locale)
         guard case let .shown(numbers, isOld) = entry.state else {
             return text(entry.state == .hidden ? "glance.answer.hidden" : "glance.answer.empty")
         }

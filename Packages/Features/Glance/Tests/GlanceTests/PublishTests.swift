@@ -34,15 +34,15 @@ struct PublishTests {
         #expect(world.reloads == 3)
     }
 
-    @Test func anHourLaterOnlyTheDateIsSaved() async {
+    @Test func theDateIsNewAtMostOnceAnHourAndTheWidgetsLearnIt() async {
         await world.publish()
-        world.now += 3601
+        world.now += 3599
+        await world.publish()
+        #expect(world.reloads == 1)
+        world.now += 2
         await world.publish()
         #expect(world.saved?.savedAt == world.now)
-        #expect(world.reloads == 1)
-        world.now += 25 * 3600
-        await world.publish()
-        #expect(world.reloads == 2, "The widget said that they were old")
+        #expect(world.reloads == 2, "A widget would say a day after the first date that they are old")
     }
 
     @Test(arguments: [true, false]) func hiddenOrLockedNothingIsWorkedOutOrKept(isLocked: Bool) async {
@@ -91,6 +91,25 @@ struct PublishTests {
         #expect(world.reloads == 2)
     }
 
+    @Test func aDamagedFileIsRemovedWhenBalancesAreHidden() async throws {
+        await world.publish()
+        let file = world.folder.appending(path: "Glance/glance.json")
+        try Data(#"{"version":9,"total":"1234.56"}"#.utf8).write(to: file)
+        world.module.hide()
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+
+    /// The button of a widget that was not loaded again yet.
+    @Test(arguments: [true, false]) func aWarningIsNotNotedAfterHidingOrALogOut(isLogout: Bool) async throws {
+        await world.publish()
+        if isLogout { world.module.remove() } else { world.module.hide() }
+        try GlanceModule.markSeen(["Dining|near|1"], folder: world.folder)
+        #expect(GlanceStore(folder: world.folder).seen().isEmpty)
+        await world.publish()
+        try GlanceModule.markSeen(["Dining|near|1"], folder: world.folder)
+        #expect(GlanceStore(folder: world.folder).seen() == ["Dining|near|1"])
+    }
+
     /// The folder can be written in, but not removed.
     @Test func numbersThatCannotBeRemovedAreHidden() async throws {
         await world.publish()
@@ -117,12 +136,14 @@ struct AnswerTests {
         try GlanceStore(folder: folder).write(Glance(savedAt: Fixtures.now, language: language, content: content))
     }
 
-    @Test func theAnswerIsTheNumberInTheLanguageOfTheApp() throws {
+    @Test func theAnswerIsTheNumberInTheLanguageOfThePhone() throws {
         try save(.shown(Fixtures.numbers()))
         #expect(GlanceModule.balanceAnswer(folder: folder, now: Fixtures.now) == "Your total balance is €1,234.56.")
         #expect(GlanceModule.spendingAnswer(folder: folder, now: Fixtures.now) == "You have spent €40.00 this month.")
-        try save(.shown(Fixtures.numbers()), language: "de")
-        #expect(GlanceModule.balanceAnswer(folder: folder, now: Fixtures.now).contains("Dein Gesamtsaldo"))
+        // Arabic in the app and German on the phone: Siri has a German voice.
+        try save(.shown(Fixtures.numbers()), language: "ar")
+        let german = GlanceModule.balanceAnswer(folder: folder, now: Fixtures.now, locale: Locale(identifier: "de"))
+        #expect(german.contains("Dein Gesamtguthaben"))
     }
 
     @Test func hiddenEmptyAndUnknownSayWhatToDo() throws {
@@ -142,7 +163,10 @@ struct AnswerTests {
 
     @Test(arguments: ["en", "ar", "de"]) func everyTextIsTranslated(language: String) {
         let text = GlanceText(language)
-        for key in ["glance.empty", "glance.hidden", "glance.warning", "glance.inline", "glance.setting.subtitle"] {
+        for key in [
+            "glance.empty", "glance.hidden", "glance.warning", "glance.warning.reached", "glance.inline", "glance.old",
+            "glance.seen.action", "glance.notKnown", "glance.budgets.none", "glance.setting.subtitle"
+        ] {
             #expect(text(key) != key)
         }
     }

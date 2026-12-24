@@ -29,6 +29,9 @@ struct GlanceStore: Sendable {
         try encode(Array(all.suffix(40)), "seen.json")
     }
 
+    /// Also files that cannot be read.
+    var hasFiles: Bool { folder.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
+
     /// Everything, for log out.
     func remove() throws {
         guard let folder, FileManager.default.fileExists(atPath: folder.path) else { return }

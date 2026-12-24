@@ -13,7 +13,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dein Gesamtsaldo beträgt %@."
+            "value": "Dein Gesamtguthaben beträgt %@."
           }
         },
         "en": {
@@ -341,7 +341,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "From %@"
+            "value": "As of %@"
           }
         }
       }
@@ -467,19 +467,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الأدوات وSiri"
+            "value": "الأرصدة"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Widgets und Siri"
+            "value": "Kontostände"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Widgets and Siri"
+            "value": "Balances"
           }
         }
       }
@@ -565,7 +565,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Gesamtsaldo"
+            "value": "Gesamtguthaben"
           }
         },
         "en": {
@@ -618,6 +618,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Close to a limit"
+          }
+        }
+      }
+    },
+    "glance.warning.reached": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم بلوغ الحد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limit erreicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit reached"
+          }
+        }
+      }
+    },
+    "glance.seen.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديد التنبيه كمقروء"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Warnung als gesehen markieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark the warning as seen"
+          }
+        }
+      }
+    },
+    "glance.notKnown": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير متاح"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nicht verfügbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available"
+          }
+        }
+      }
+    },
+    "glance.percentLeft": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متبقٍ %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ übrig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ left"
           }
         }
       }

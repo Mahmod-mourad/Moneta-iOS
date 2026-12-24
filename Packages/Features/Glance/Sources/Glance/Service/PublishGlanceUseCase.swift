@@ -35,7 +35,11 @@ final class PublishGlanceUseCase {
     /// writing the file and asking, the last time.
     func hide() {
         generation += 1
-        guard let old = store.read() else { return }
+        guard let old = store.read() else {
+            // A damaged file, or one of another version, may still have numbers in it.
+            try? store.remove()
+            return
+        }
         if old.content != .hidden, !write(Glance(savedAt: now(), language: old.language, content: .hidden)) {
             // Old numbers must not stay when the person wants them hidden.
             try? store.remove()
@@ -46,6 +50,7 @@ final class PublishGlanceUseCase {
     func remove() {
         generation += 1
         let old = store.read()
+        let hadFiles = store.hasFiles
         do {
             try store.remove()
         } catch {
@@ -53,7 +58,7 @@ final class PublishGlanceUseCase {
             // The next best thing. It is tried again at the next start.
             if let old { write(Glance(savedAt: now(), language: old.language, content: .hidden)) }
         }
-        if old != nil { reload() }
+        if hadFiles { reload() }
     }
 
     private func save(_ content: Glance.Content, language: String) {
@@ -66,9 +71,9 @@ final class PublishGlanceUseCase {
             if content == .hidden { remove() }
             return
         }
-        // The date alone matters only to a widget that already says that it is old.
-        let wasOld = old.map { new.savedAt.timeIntervalSince($0.savedAt) >= GlanceTimeline.maximumAge } ?? true
-        if !isSame || wasOld { reload() }
+        // Also for the date alone, which is written at most once an hour: a widget worked out in advance when its numbers
+        // become old, from the date it had then.
+        reload()
     }
 
     @discardableResult

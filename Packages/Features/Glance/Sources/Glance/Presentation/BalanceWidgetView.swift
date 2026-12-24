@@ -15,6 +15,7 @@ public struct BalanceWidgetView: View {
             Label { Text(verbatim: "Moneta") } icon: { Image(systemName: "wallet.bifold") }
                 .font(DSFont.caption)
                 .foregroundStyle(DSColor.accent)
+                .widgetAccentable()
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
             HStack(alignment: .bottom, spacing: DSSpacing.md) {
@@ -25,7 +26,7 @@ public struct BalanceWidgetView: View {
     }
 
     private func figure(_ key: String, _ amount: Money?, _ text: GlanceText) -> some View {
-        GlanceFigure(title: text(key), value: amount?.formatted(locale: text.locale) ?? text("glance.unknown"))
+        GlanceFigure(title: text(key), value: amount?.formatted(locale: text.locale) ?? text("glance.notKnown"))
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

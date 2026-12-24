@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Observation
 import SwiftUI
@@ -39,6 +40,7 @@ public final class GlanceModule {
     ) {
         self.defaults = defaults
         hidesBalances = defaults.bool(forKey: Self.key)
+        if folder == nil { AppLogger.make(category: "glance").error("Widgets have no shared folder") }
         publishing = PublishGlanceUseCase(store: GlanceStore(folder: folder), now: now, reload: reload)
     }
 
@@ -60,17 +62,25 @@ public final class GlanceModule {
     /// The switch in Settings.
     public func makeSettingsSection() -> some View { HideBalancesView(viewModel: self) }
 
-    /// The answer to "what is my balance", in the language of the app.
-    public nonisolated static func balanceAnswer(folder: URL? = sharedFolder, now: Date = Date()) -> String {
-        AnswerUseCase(store: GlanceStore(folder: folder)).execute(.balance, now: now)
+    /// The answer to "what is my balance", in the language of the phone.
+    public nonisolated static func balanceAnswer(
+        folder: URL? = sharedFolder, now: Date = Date(), locale: Locale = .current
+    ) -> String {
+        AnswerUseCase(store: GlanceStore(folder: folder)).execute(.balance, now: now, locale: locale)
     }
 
-    public nonisolated static func spendingAnswer(folder: URL? = sharedFolder, now: Date = Date()) -> String {
-        AnswerUseCase(store: GlanceStore(folder: folder)).execute(.monthSpending, now: now)
+    public nonisolated static func spendingAnswer(
+        folder: URL? = sharedFolder, now: Date = Date(), locale: Locale = .current
+    ) -> String {
+        AnswerUseCase(store: GlanceStore(folder: folder)).execute(.monthSpending, now: now, locale: locale)
     }
 
     /// Marks the warnings in a widget as seen. They come back at a higher level or in another month.
     public nonisolated static func markSeen(_ warnings: [String], folder: URL? = sharedFolder) throws {
-        try GlanceStore(folder: folder).markSeen(warnings)
+        let store = GlanceStore(folder: folder)
+        // A widget that was not loaded again yet can still have the button. Its warnings name categories, which must not
+        // come back after hiding, or meet the next person.
+        guard case .shown = store.read()?.content else { return }
+        try store.markSeen(warnings)
     }
 }
