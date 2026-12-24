@@ -62,6 +62,14 @@ and the date. Nothing here has been done by the author's automated runs.
 4. Turn on quiet hours that include now and cross a limit. Nothing comes until they end.
 5. On a phone: leave the app closed after a payment and see if a background refresh ever gives the alert.
 
+## Reports
+
+1. Mock API running: open Reports for last month and add up one category by hand in the transaction list (filter by category). The numbers
+   are the same.
+2. Share the PDF in English and in Arabic and read it. The totals are the ones on the screen. Open the CSV in a spreadsheet.
+3. Turn the phone sideways and scroll through all charts. Tap a bar and a day.
+4. VoiceOver: on a chart, swipe up and down. It reads one category, month or day after the other. Then try the audio graph.
+
 ## Looks
 
 1. Dark mode: Home, Transfer review and result are readable and nothing is white on white.

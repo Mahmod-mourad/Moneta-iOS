@@ -167,3 +167,21 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 | Deletion waits for a transfer | Deletion not confirmed |
 |---|---|
 | ![Pending transfer](screenshots/11-delete-pending-en.png) | ![Not confirmed](screenshots/11-delete-unconfirmed-en.png) |
+
+## Reports (after v1.0.0)
+
+| This month | Day by day and shops | A category is chosen |
+|---|---|---|
+| ![Month](screenshots/08-month.png) | ![Trend](screenshots/08-month-2.png) | ![Chosen](screenshots/08-chosen.png) |
+
+| Preview of the PDF | Nothing in the period | A row is missing |
+|---|---|---|
+| ![Preview](screenshots/08-preview.png) | ![Empty](screenshots/08-empty.png) | ![Incomplete](screenshots/08-incomplete.png) |
+
+| Arabic | Dark | German |
+|---|---|---|
+| ![Arabic](screenshots/08-ar.png) | ![Dark](screenshots/08-dark.png) | ![German](screenshots/08-de.png) |
+
+| Largest text | PDF preview in Arabic | Sideways |
+|---|---|---|
+| ![Largest text](screenshots/08-large.png) | ![Arabic PDF](screenshots/08-preview-ar.png) | ![Sideways](screenshots/08-landscape.png) |
