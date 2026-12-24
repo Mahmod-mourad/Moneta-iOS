@@ -126,13 +126,4 @@ struct ExportTests {
         await model.make(set, report, text: text("en"))
         #expect(model.failures == 2)
     }
-
-    /// Run with TEST_RUNNER_REPORT_SAMPLES=<folder>. The files are in docs/samples.
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["REPORT_SAMPLES"] != nil), arguments: ["en", "ar", "de"])
-    func writeSamples(language: String) async throws {
-        let (set, report) = try await month(load(rows))
-        let folder = URL(filePath: ProcessInfo.processInfo.environment["REPORT_SAMPLES"] ?? "")
-        let file = folder.appending(path: "report-\(language).pdf")
-        try ReportPDF.data(set, report, text: text(language)).write(to: file)
-    }
 }
