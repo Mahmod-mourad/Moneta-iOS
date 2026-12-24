@@ -1,7 +1,7 @@
 import XCTest
 
 /// The real widgets on the real Home Screen. Skipped unless `WIDGETS=1` is set, because it changes the simulator's Home
-/// Screen and needs one without Moneta's widgets.
+/// Screen and needs one without Moneta's widgets. Deleting the app removes the ones from an earlier run.
 @MainActor
 final class WidgetUITests: XCTestCase {
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
