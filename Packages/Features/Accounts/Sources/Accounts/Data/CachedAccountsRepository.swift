@@ -2,6 +2,7 @@ import Core
 import Foundation
 import MonetaNetworking
 import NetworkingBridge
+import os
 
 /// The server is the truth; the store keeps the last answer for when it cannot be reached.
 struct CachedAccountsRepository: AccountsRepository {

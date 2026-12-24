@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import os
 import Sync
 
 /// The server's copies from the store, with the unsent edits from the sync queue on top.

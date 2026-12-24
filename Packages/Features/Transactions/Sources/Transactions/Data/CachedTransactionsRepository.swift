@@ -2,6 +2,7 @@ import Core
 import Foundation
 import MonetaNetworking
 import NetworkingBridge
+import os
 import Sync
 
 /// The server is the truth; the store keeps what was seen for when it cannot be reached.
