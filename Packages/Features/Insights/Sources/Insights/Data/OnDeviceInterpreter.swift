@@ -22,7 +22,7 @@ struct OnDeviceInterpreter: ModelInterpreter {
     """
 
     static func isArabic(_ text: String) -> Bool {
-        text.unicodeScalars.contains { (0x0600 ... 0x06FF).contains($0.value) }
+        text.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }
     }
 
     func status(for question: String) -> ModelStatus {

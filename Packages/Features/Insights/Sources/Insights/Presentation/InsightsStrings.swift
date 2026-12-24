@@ -74,7 +74,7 @@ enum InsightsStrings {
         let result = figures.isEmpty
             ? string("insights.nothing", locale: locale)
             : string(aggregateKey(answer.query.aggregate), locale: locale) + ": "
-            + figures.formatted(.list(type: .and).locale(locale))
+                + figures.formatted(.list(type: .and).locale(locale))
         return answer.isStale ? result + ". " + string("insights.stale", locale: locale) : result
     }
 }

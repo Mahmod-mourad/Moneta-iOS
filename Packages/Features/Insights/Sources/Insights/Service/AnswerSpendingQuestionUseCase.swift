@@ -27,9 +27,9 @@ struct AnswerSpendingQuestionUseCase: Sendable {
 
     func execute(_ question: String) async throws -> AskOutcome {
         let today = now()
-        let context = try await QuestionContext(
-            merchants: Array(Set(repository.ledger(since: today).entries.map(\.merchant))),
-            accounts: repository.accounts()
+        let context = QuestionContext(
+            merchants: Array(Set(try await repository.ledger(since: today).entries.map(\.merchant))),
+            accounts: try await repository.accounts()
         )
         let validator = QueryValidator(context: context, resolver: PeriodResolver(now: today, calendar: calendar))
         let read = try await interpret(question, context: context)

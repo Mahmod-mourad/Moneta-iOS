@@ -52,8 +52,8 @@ struct RulesGrammar {
         // be a word of the question that a shop or an account happens to be called.
         let previous = words[..<index].last { !articles.contains($0) }
         let isPlace = previous.map(placeWords.contains) == true
-        for size in 1 ... min(longest, words.count - index) {
-            let phrase = Array(words[index ..< index + size])
+        for size in 1...min(longest, words.count - index) {
+            let phrase = Array(words[index..<index + size])
             if let meaning = phrases[phrase] { rule = (size, meaning) }
             if isPlace { found += names[phrase, default: []].map { (size, $0) } }
         }
