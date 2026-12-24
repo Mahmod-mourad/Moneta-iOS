@@ -1,0 +1,46 @@
+/// Everything the app may count. No case can carry text, a number or a date, so an amount, a name or an
+/// IBAN cannot be recorded by mistake: it would not compile (ADR 024).
+public enum AnalyticsEvent: Hashable, Sendable, CaseIterable {
+    public enum Screen: String, Sendable, CaseIterable {
+        case home, transactions, transfer, settings, ask
+    }
+
+    public enum TransferOutcome: String, Sendable, CaseIterable {
+        case completed, declined, unknown
+    }
+
+    public enum QuestionOutcome: String, Sendable, CaseIterable {
+        case answeredByRules, answeredWithModel, unclear, incomplete, failed
+    }
+
+    public enum SuggestionChoice: String, Sendable, CaseIterable {
+        case accepted, dismissed
+    }
+
+    case signedIn
+    case screen(Screen)
+    case transfer(TransferOutcome)
+    case question(QuestionOutcome)
+    case suggestion(SuggestionChoice)
+
+    public static var allCases: [AnalyticsEvent] {
+        [.signedIn] + Screen.allCases.map(Self.screen) + TransferOutcome.allCases.map(Self.transfer)
+            + QuestionOutcome.allCases.map(Self.question) + SuggestionChoice.allCases.map(Self.suggestion)
+    }
+
+    /// The only thing that is written down.
+    public var name: String {
+        switch self {
+        case .signedIn: "signedIn"
+        case let .screen(screen): "screen.\(screen.rawValue)"
+        case let .transfer(outcome): "transfer.\(outcome.rawValue)"
+        case let .question(outcome): "question.\(outcome.rawValue)"
+        case let .suggestion(choice): "suggestion.\(choice.rawValue)"
+        }
+    }
+}
+
+/// Where events go. There is no server, so the app's own is `EventCounter`, on the phone.
+public protocol AnalyticsRecording: Sendable {
+    func record(_ event: AnalyticsEvent) async
+}
