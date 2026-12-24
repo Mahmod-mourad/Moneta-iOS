@@ -5,6 +5,7 @@ import Core
 import Foundation
 import Observability
 import Privacy
+import Reports
 import Settings
 import Transactions
 
@@ -41,6 +42,7 @@ final class AppEnvironment {
         self.storage = storage
         // Left behind if the app was stopped while an export was open.
         PrivacyModule.removeExportFiles()
+        ReportsModule.removeExportFiles()
         auth.onLogout { [weak self] in self?.removeSavedData() }
         // The next person's token is in place before their session is built, so this cannot wait until then.
         auth.onSessionExpired { [weak self] in self?.closeSession() }
@@ -111,6 +113,7 @@ final class AppEnvironment {
         leaving?.budgets.close()
         leaving?.counts.close()
         PrivacyModule.removeExportFiles()
+        ReportsModule.removeExportFiles()
         let removal = SavedDataRemoval(storage: storage) { [weak self] in self?.session?.user.id }
         Task {
             do {

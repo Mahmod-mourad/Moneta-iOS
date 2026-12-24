@@ -7,6 +7,7 @@ import Insights
 import MonetaNetworking
 import Observability
 import Privacy
+import Reports
 import Sync
 import Transactions
 import Transfers
@@ -21,6 +22,7 @@ struct UserSession {
     let insights: InsightsModule
     let budgets: BudgetsModule
     let privacy: PrivacyModule
+    let reports: ReportsModule
     let counts: SessionCounts
     let sync: SyncEngine
     let triggers: SyncTriggers
@@ -51,12 +53,11 @@ struct UserSession {
             try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) }
         }
         self.transactions = transactions
-        insights = Self.makeInsights(
-            accounts: accounts, transactions: transactions, defaults: defaults, counts: counts
-        )
+        insights = Self.makeInsights(accounts: accounts, transactions: transactions, defaults: defaults, counts: counts)
         let sources = Self.budgetSources(accounts: accounts, transactions: transactions, locale: about.locale)
         let budgets = BudgetsModule(client: client, folder: folder, sync: sync, sources: sources)
         self.budgets = budgets
+        reports = Self.makeReports(accounts: accounts, transactions: transactions, budgets: budgets)
         let balances = accounts.makeBalances()
         privacy = PrivacyModule(source: PersonalDataCollector(
             about: about, accounts: accounts, transactions: transactions,
@@ -143,6 +144,7 @@ struct UserSession {
 
     func erase() async {
         privacy.erase()
+        reports.erase()
         await counts.finish()
         // Before the caches are empty, or it would think that every budget is fine again.
         await budgets.erase()

@@ -61,6 +61,14 @@ public struct BudgetSummary: Equatable, Sendable {
     public let warnAt: Int
 }
 
+/// How much of a budget was used in a month.
+public struct BudgetUse: Sendable {
+    public let category: String
+    public let limit: Money
+    public let spent: Money
+    public let percent: Int
+}
+
 /// Every budget, for the export of a person's data.
 public struct BudgetList: Sendable {
     public let budgets: [BudgetSummary]
@@ -77,6 +85,7 @@ public final class BudgetsModule {
     private let memory: AlertFile
     private let center: any AlertCenter
     private let check: CheckAlertsUseCase
+    private let load: LoadBudgetsUseCase
     private let participant: BudgetParticipant
     private let budgets: BudgetsViewModel
     private let alerts: AlertsViewModel
@@ -113,6 +122,7 @@ public final class BudgetsModule {
         self.memory = memory
         self.center = center
         self.check = check
+        self.load = load
         self.words = words
         locale = sources.locale
         budgets = BudgetsViewModel(load: load, dropRefused: DropRefusedBudgetUseCase(repository: repository)) {
@@ -161,6 +171,15 @@ public final class BudgetsModule {
     public func wantsBackgroundChecks() async -> Bool {
         guard await center.permission() == .allowed else { return false }
         return await (try? repository.all().isEmpty) == false
+    }
+
+    /// What was spent in the month of `date`, compared with the limits of today. Nil when a transaction is missing.
+    public func use(inMonthOf date: Date) async throws -> [BudgetUse]? {
+        let overview = try await load.execute(in: date)
+        guard overview.isComplete else { return nil }
+        return overview.items.map {
+            BudgetUse(category: $0.budget.category, limit: $0.budget.limit, spent: $0.spent, percent: $0.percent)
+        }
     }
 
     /// Asks the bank first. Changes that are not sent yet are in it too.

@@ -18,7 +18,8 @@
             let first = value("cursor").flatMap(Int.init) ?? 0
             let limit = value("limit").flatMap(Int.init) ?? 50
             let search = value("q")?.lowercased()
-            let all = url.path.contains("acc_main") ? Array(0..<count) : []
+            let isTravel = isReports && url.path.contains("acc_travel")
+            let all = url.path.contains("acc_main") ? Array(0..<count) : isTravel ? Array(1_000..<1_020) : []
             let found = all.filter { search == nil || merchant($0).lowercased().contains(search ?? "") }
             let page = found.filter { $0 >= first }.prefix(limit)
             let next = page.last.flatMap { $0 < (found.last ?? 0) ? "\"\($0 + 1)\"" : nil } ?? "null"
@@ -31,8 +32,11 @@
 
         /// `-standInMonths` spreads the rows over the last 95 days in several categories, so that
         /// the last two full months have spending.
-        private static let coversMonths = ProcessInfo.processInfo.arguments.contains("-standInMonths")
+        private static let coversMonths = ProcessInfo.processInfo.arguments.contains("-standInMonths") || isReports
         private static let launch = Date()
+
+        /// `-standInReports` adds salaries, refunds and transfers to these months, and dollars on the travel card.
+        private static let isReports = ProcessInfo.processInfo.arguments.contains("-standInReports")
 
         /// `-standInMixed` is the same mix, all in the last minutes, so that it is in this month.
         private static let isMixed = ProcessInfo.processInfo.arguments.contains("-standInMixed")
@@ -40,13 +44,17 @@
         private static func date(_ index: Int) -> Date {
             if isMixed { return launch.addingTimeInterval(-Double(index)) }
             return coversMonths
-                ? launch.addingTimeInterval(-Double(index) * 19 * 3600)
+                ? launch.addingTimeInterval(-Double(index % 1_000) * 19 * 3600)
                 : Date(timeIntervalSince1970: 1_797_700_000 - Double(index) * 3600)
         }
 
         private static func spending(_ index: Int) -> (category: String, amount: String) {
             guard coversMonths || isMixed else { return ("Dining", "-4.50") }
             let kinds = [("Groceries", "-62.35"), ("Dining", "-18.90"), ("Transport", "-7.20"), ("Rent", "-95.00")]
+            if isReports, index % 10 == 9 {
+                let others = [("Income", "2400.00"), ("Dining", "12.50"), ("Transfer", "-300.00")]
+                return others[index / 10 % others.count]
+            }
             return kinds[index % kinds.count]
         }
 
@@ -64,9 +72,10 @@
             let category = index == 0 && uncategorized ? "Uncategorized" : spending.category
             let date = date(index)
                 .formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
+            let (account, currency) = index < 1_000 || !isReports ? ("acc_main", "EUR") : ("acc_travel", "USD")
             return """
-            {"id":"tx_\(index)","accountId":"acc_main","bookedAt":"\(date)","description":"Card payment",\
-            "merchant":"\(merchant(index))","category":"\(category)","amount":"\(amount)","currency":"EUR"}
+            {"id":"tx_\(index)","accountId":"\(account)","bookedAt":"\(date)","description":"Card payment",\
+            "merchant":"\(merchant(index))","category":"\(category)","amount":"\(amount)","currency":"\(currency)"}
             """
         }
     }

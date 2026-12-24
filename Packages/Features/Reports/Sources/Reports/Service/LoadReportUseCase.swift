@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 /// Everything the screen shows for one period.
@@ -53,8 +54,11 @@ actor LoadReportUseCase {
     }
 
     /// The transactions of the period in every currency, also transfers, for the table.
+    /// A table with a missing row would look whole, so then there is none.
     func entries(in period: ReportPeriod) async throws -> [ReportEntry] {
-        try await history(since: period.start).entries.filter { period.contains($0.bookedAt) }
+        let history = try await history(since: period.start)
+        guard history.isComplete else { throw AppError.unknown }
+        return history.entries.filter { period.contains($0.bookedAt) }
     }
 
     func invalidate() {

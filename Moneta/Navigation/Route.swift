@@ -12,4 +12,5 @@ enum Route: Hashable {
     /// With the server's name of its category.
     case budget(String)
     case budgetAlerts
+    case reports
 }

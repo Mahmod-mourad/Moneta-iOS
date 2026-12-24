@@ -138,6 +138,11 @@ struct LoadReportTests {
         #expect(try await useCase().entries(in: period(.month)).count == 3)
     }
 
+    @Test func thereIsNoTableWhenARowIsMissing() async throws {
+        source.set([Fixtures.entry("2026-12-02", "-5")], isComplete: false)
+        await #expect(throws: AppError.unknown) { try await useCase().entries(in: period(.month)) }
+    }
+
     /// Run with TEST_RUNNER_REPORT_PERF=1. The numbers are in docs/performance.md.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["REPORT_PERF"] == "1"), arguments: [10_000, 50_000])
     func howLongAYearTakes(count: Int) throws {

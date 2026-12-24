@@ -60,6 +60,7 @@ struct RootTabView: View {
                 header: auth.makeProfileCard(),
                 footer: VStack(spacing: DSSpacing.md) {
                     session.budgets.makeEntry { router.push(.budgets, on: .home) }
+                    session.reports.makeEntry { router.push(.reports, on: .home) }
                     if flags.isOn(.askMoneta) {
                         session.insights.makeEntry {
                             session.counts.count(.screen(.ask))
@@ -82,6 +83,31 @@ struct RootTabView: View {
         }
     }
 
+    private var budgetList: some View {
+        session.budgets.makeList(
+            onSelect: { router.push(.budget($0), on: .home) },
+            onAlertSettings: { router.push(.budgetAlerts, on: .home) }
+        )
+    }
+
+    private func budgetDetail(_ category: String) -> some View {
+        session.budgets.makeDetail(category: category) { month in
+            session.transactions.show(category: category, since: month)
+            router.showRoot(of: .transactions)
+        }
+    }
+
+    private func transactionDetail(_ id: String) -> some View {
+        session.transactions.makeDetail(id: id) { row in
+            if flags.isOn(.categorySuggestions) {
+                session.insights.makeSuggestion(
+                    transactionID: row.id, merchant: row.merchant, category: row.category,
+                    accept: { try await session.transactions.setCategory($0, for: row.id) }
+                )
+            }
+        }
+    }
+
     @ViewBuilder
     private func destination(for route: Route) -> some View {
         switch route {
@@ -93,26 +119,11 @@ struct RootTabView: View {
             #else
             EmptyView()
             #endif
-        case let .transaction(id):
-            session.transactions.makeDetail(id: id) { row in
-                if flags.isOn(.categorySuggestions) {
-                    session.insights.makeSuggestion(
-                        transactionID: row.id, merchant: row.merchant, category: row.category,
-                        accept: { try await session.transactions.setCategory($0, for: row.id) }
-                    )
-                }
-            }
-        case .budgets:
-            session.budgets.makeList(
-                onSelect: { router.push(.budget($0), on: .home) },
-                onAlertSettings: { router.push(.budgetAlerts, on: .home) }
-            )
-        case let .budget(category):
-            session.budgets.makeDetail(category: category) { month in
-                session.transactions.show(category: category, since: month)
-                router.showRoot(of: .transactions)
-            }
+        case let .transaction(id): transactionDetail(id)
+        case .budgets: budgetList
+        case let .budget(category): budgetDetail(category)
         case .budgetAlerts: session.budgets.makeAlertSettings()
+        case .reports: session.reports.makeScreen()
         case .ask: session.insights.makeAskScreen()
         case .privacy: session.privacy.makeScreen { auth.makeDeleteAccount() }
         }

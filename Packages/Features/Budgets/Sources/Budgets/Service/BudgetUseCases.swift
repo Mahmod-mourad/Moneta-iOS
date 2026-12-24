@@ -9,8 +9,9 @@ struct LoadBudgetsUseCase: Sendable {
     var now: @Sendable () -> Date = { Date() }
     var calendar: @Sendable () -> Calendar = { .current }
 
-    func execute() async throws -> BudgetOverview {
-        let month = BudgetMonth(containing: now(), calendar: calendar())
+    /// - Parameter date: A day of the month. Nil is today. The limits are always the ones of today.
+    func execute(in date: Date? = nil) async throws -> BudgetOverview {
+        let month = BudgetMonth(containing: date ?? now(), calendar: calendar())
         var saved = try await repository.all()
         if saved.isEmpty {
             // "You have no budgets" is only said when the bank said so.

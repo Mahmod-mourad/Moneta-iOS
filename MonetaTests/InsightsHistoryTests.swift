@@ -44,5 +44,7 @@ struct InsightsHistoryTests {
         #expect(history.isComplete == isComplete)
         let spending = try await UserSession.budgetSpending(accounts: accounts, transactions: transactions)(.now)
         #expect(spending.isComplete == isComplete)
+        let report = try await UserSession.reportHistory(accounts: accounts, transactions: transactions)(.now)
+        #expect(report.isComplete == isComplete)
     }
 }

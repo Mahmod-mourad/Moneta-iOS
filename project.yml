@@ -29,6 +29,8 @@ packages:
     path: Packages/Features/Insights
   Budgets:
     path: Packages/Features/Budgets
+  Reports:
+    path: Packages/Features/Reports
   Privacy:
     path: Packages/Features/Privacy
   MonetaNetworking:
