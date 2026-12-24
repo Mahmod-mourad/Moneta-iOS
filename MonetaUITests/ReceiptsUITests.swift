@@ -88,6 +88,35 @@ final class ReceiptsUITests: XCTestCase {
         shot("10-transaction")
     }
 
+    /// The scan is in no other place. Full screen and back must not lose it either.
+    func testAReadReceiptIsNotThrownAwayByAccident() {
+        let app = open("receipt-cafe-usd")
+        openList(app)
+        addSample(app)
+        app.buttons["receipts.picture"].tap()
+        let zoom = app.images["receipts.zoom"]
+        XCTAssertTrue(zoom.waitForExistence(timeout: 10))
+        let small = zoom.frame.width
+        app.buttons["Zoom in"].tap()
+        sleep(1)
+        XCTAssertGreaterThan(zoom.frame.width, small * 1.5)
+        shot("10-zoom-frames")
+        app.buttons["Zoom out"].tap()
+        sleep(1)
+        XCTAssertEqual(zoom.frame.width, small, accuracy: 1)
+        app.buttons["receipts.zoom.close"].tap()
+        XCTAssertEqual(app.textFields["Shop"].value as? String, "NORTHWIND COFFEE")
+        app.swipeDown(velocity: .fast)
+        app.buttons["receipts.close"].tap()
+        XCTAssertTrue(app.alerts["Discard this receipt?"].waitForExistence(timeout: 5))
+        shot("10-discard")
+        app.alerts.buttons["Keep editing"].tap()
+        XCTAssertEqual(app.textFields["Total"].value as? String, "10.66")
+        app.buttons["receipts.close"].tap()
+        app.alerts.buttons["Discard"].tap()
+        XCTAssertTrue(app.staticTexts["No receipts yet"].waitForExistence(timeout: 10))
+    }
+
     func testAWrongTotalIsSaidAndNothingIsKept() {
         let app = open("receipt-cafe-usd")
         openList(app)
@@ -96,8 +125,12 @@ final class ReceiptsUITests: XCTestCase {
         for _ in 0..<5 where !total.isHittable { app.swipeUp(velocity: .slow) }
         total.tap()
         total.typeText("x")
+        for _ in 0..<3 { app.swipeUp() }
         app.buttons["receipts.save"].tap()
-        XCTAssertTrue(element(app, "Enter an amount above zero").waitForExistence(timeout: 5))
+        let message = element(app, "Enter an amount above zero")
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        sleep(1)
+        XCTAssertTrue(message.isHittable, "The message is far above and nobody sees it")
         shot("10-wrong-total")
     }
 
