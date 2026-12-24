@@ -68,6 +68,14 @@ struct AnnotationEditTests {
         #expect(result.tags.last == "mine")
     }
 
+    /// A shortcut can be given any text.
+    @Test func aNoteFromOutsideIsCleanedBeforeItIsShown() {
+        let old = Annotation(note: "Old")
+        #expect(old.adding(note: "Lunch\u{202E}\u{0007} at 1").note == "Old\nLunch at 1")
+        #expect(old.adding(note: String(repeating: "a", count: 2000)).note.count == AnnotationRules.longestNote)
+        #expect(old.adding(note: nil) == old)
+    }
+
     @Test func rulesCleanWhatTheServerWouldRefuse() {
         let clean = AnnotationRules.clean(Annotation(
             note: "  a\u{202E}b\r\nc\u{0007} ", tags: [" Work ", "work", "", String(repeating: "x", count: 30), "a\nb"]

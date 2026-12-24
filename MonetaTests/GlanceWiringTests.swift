@@ -13,9 +13,9 @@ struct GlanceWiringTests {
     private let folder = URL.temporaryDirectory.appending(path: "glance-\(UUID().uuidString)")
     private var saved: Glance? { GlanceStore(folder: folder).read() }
 
-    private func environment(_ arguments: [String] = []) -> AppEnvironment {
-        let arguments = ["-uiTesting", "-standInReports", "-standInBudgets"] + arguments
-        let defaults = AppEnvironment.defaults(for: arguments)
+    private func environment(defaults: UserDefaults? = nil) -> AppEnvironment {
+        let arguments = ["-uiTesting", "-standInReports", "-standInBudgets"]
+        let defaults = defaults ?? AppEnvironment.defaults(for: arguments)
         return AppEnvironment(
             router: AppRouter(), settings: SettingsModule(defaults: defaults),
             auth: AuthModule(configuration: AppEnvironment.authConfiguration(for: arguments)),
@@ -49,12 +49,67 @@ struct GlanceWiringTests {
         #expect(saved?.content == .hidden)
     }
 
-    @Test func aShortcutOpensTheEditorAndSavesNothing() {
+    /// The person may come back, so the session is kept. It must not publish in the meantime.
+    @Test func afterTheServerEndedTheSessionNothingIsPublished() async throws {
+        let environment = environment()
+        _ = environment.session(for: SessionUser(id: "a-\(UUID().uuidString)"))
+        environment.auth.session.onExpired?()
+        #expect(await environment.syncInBackground() == false)
+        await environment.publishGlance()
+        #expect(saved == nil)
+    }
+
+    @Test func aStartWithoutASessionRemovesWhatWasLeft() throws {
+        let environment = environment()
+        try GlanceStore(folder: folder).write(Glance(savedAt: Date(), language: "en", content: .hidden))
+        environment.auth.session.onNoSession?()
+        #expect(saved == nil)
+    }
+
+    @Test func aStartHidesNumbersThatShouldNotBeThere() throws {
+        let numbers = GlanceNumbers(
+            total: nil, monthSpending: nil, budgets: nil, month: DateInterval(start: Date(), duration: 60)
+        )
+        try GlanceStore(folder: folder).write(Glance(savedAt: Date(), language: "en", content: .shown(numbers)))
+        let arguments = ["-uiTesting"]
+        let defaults = AppEnvironment.defaults(for: arguments)
+        GlanceModule(folder: nil, defaults: defaults, reload: {}).hidesBalances = true
+        let environment = environment(defaults: defaults)
+        #expect(environment.glance.hidesBalances)
+        #expect(saved?.content == .hidden)
+    }
+
+    @Test func aRequestWaitsForAnOpenSheet() async {
+        let router = AppRouter()
+        router.receive(.note("Lunch"))
+        var asked = 0
+        await router.applyPending {
+            asked += 1
+            #expect(router.selectedTab == .home)
+            return asked < 3
+        }
+        #expect(asked == 3)
+        #expect(router.selectedTab == .transactions)
+        #expect(router.pending == nil)
+    }
+
+    @Test func aRequestIsNotForTheNextPerson() async {
+        let environment = environment()
+        _ = environment.session(for: SessionUser(id: "a-\(UUID().uuidString)"))
+        environment.auth.session.onExpired?()
+        environment.router.receive(.note("Lunch"))
+        _ = environment.session(for: SessionUser(id: "b-\(UUID().uuidString)"))
+        #expect(environment.router.pending == nil)
+    }
+
+    @Test func aShortcutOpensTheEditorAndSavesNothing() async {
         let router = AppRouter()
         router.push(.transaction("old"), on: .transactions)
-        router.addNoteToNewest("Lunch")
+        router.receive(.note("Lunch"))
+        let id = router.pending?.id ?? UUID()
+        await router.applyPending { false }
         #expect(router.selectedTab == .transactions)
-        #expect(router.path(for: .transactions).wrappedValue == [.noteOnNewest("Lunch")])
+        #expect(router.path(for: .transactions).wrappedValue == [.noteOnNewest("Lunch", id: id)])
     }
 
     @Test func uiTestsWriteToTheSharedFolderOnlyWhenTheyAsk() {

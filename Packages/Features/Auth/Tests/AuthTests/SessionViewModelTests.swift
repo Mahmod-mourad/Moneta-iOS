@@ -36,9 +36,12 @@ struct SessionViewModelTests {
     @Test(.timeLimit(.minutes(1)))
     func noSavedSessionShowsSignIn() async {
         let model = make(FakeAuthRepository(.init(hasSession: .success(false))))
+        var told = 0
+        model.onNoSession = { told += 1 }
         let running = Task { await model.run() }
         await waitUntil { model.state == .signedOut(.noSession) }
         running.cancel()
+        #expect(told == 1)
         #expect(model.state == .signedOut(.noSession))
     }
 

@@ -67,7 +67,7 @@ public enum DeviceOwnerCheck: Equatable, Sendable {
 /// Everything else in the package is internal. The app never sees a token or a session state.
 @MainActor
 public final class AuthModule {
-    private let session: SessionViewModel
+    let session: SessionViewModel
     private let login: LoginViewModel
     private let account: AccountSectionViewModel
     private let lock: AppLockViewModel

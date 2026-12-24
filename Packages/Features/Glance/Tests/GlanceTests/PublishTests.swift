@@ -82,6 +82,25 @@ struct PublishTests {
         #expect(self.world.saved?.content == (isLogout ? nil : .hidden))
     }
 
+    @Test func hidingTakesTheNumbersOutAtOnce() async throws {
+        await world.publish()
+        try GlanceStore(folder: world.folder).markSeen(["Dining"])
+        world.module.hide()
+        #expect(world.saved?.content == .hidden)
+        #expect(GlanceStore(folder: world.folder).seen().isEmpty, "The warnings name categories")
+        #expect(world.reloads == 2)
+    }
+
+    /// The folder can be written in, but not removed.
+    @Test func numbersThatCannotBeRemovedAreHidden() async throws {
+        await world.publish()
+        let manager = FileManager.default
+        try manager.setAttributes([.posixPermissions: 0o500], ofItemAtPath: world.folder.path)
+        defer { try? manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: world.folder.path) }
+        world.module.remove()
+        #expect(world.saved?.content == .hidden)
+    }
+
     @Test func logOutRemovesEverythingAndReloadsOnce() async {
         await world.publish()
         world.module.remove()

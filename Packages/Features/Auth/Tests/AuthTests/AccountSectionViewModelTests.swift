@@ -118,6 +118,20 @@ struct AccountSectionViewModelTests {
         #expect(model.lockNotice == .lockSaveFailed)
     }
 
+    @Test func onlyALockThatChangedIsTold() async {
+        let lock = FakeAppLockRepository()
+        let model = make(lock: lock)
+        var told = 0
+        model.onLockChanged = { told += 1 }
+        model.load()
+        lock.failWrites()
+        await model.setLock(enabled: true, reason: "r")
+        #expect(told == 0)
+        lock.failWrites(false)
+        await model.setLock(enabled: true, reason: "r")
+        #expect(told == 1)
+    }
+
     @Test func turningOffNeedsNoCheck() async {
         let lock = FakeAppLockRepository(enabled: true)
         let owner = FakeDeviceOwner(result: .failure(.failed))

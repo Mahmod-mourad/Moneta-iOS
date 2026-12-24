@@ -36,7 +36,10 @@ final class PublishGlanceUseCase {
     func hide() {
         generation += 1
         guard let old = store.read() else { return }
-        if old.content != .hidden { write(Glance(savedAt: now(), language: old.language, content: .hidden)) }
+        if old.content != .hidden, !write(Glance(savedAt: now(), language: old.language, content: .hidden)) {
+            // Old numbers must not stay when the person wants them hidden.
+            try? store.remove()
+        }
         reload()
     }
 
