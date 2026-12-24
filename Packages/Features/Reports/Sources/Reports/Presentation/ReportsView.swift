@@ -23,7 +23,10 @@ struct ReportsView: View {
         .navigationTitle(text("reports.title"))
         .refreshable { await viewModel.refresh() }
         .task(id: scenePhase == .active) { if scenePhase == .active { await viewModel.refresh() } }
-        .onChange(of: viewModel.period) { Task { await viewModel.show() } }
+        .onChange(of: viewModel.period) {
+            export.discard()
+            Task { await viewModel.show() }
+        }
         .dsSheet(isPresented: $export.isShown) { ReportPreview(viewModel: export, text: text) }
         .onChange(of: export.failures) {
             AccessibilityNotification.Announcement(text("reports.export.failed")).post()
@@ -57,9 +60,13 @@ struct ReportsView: View {
         } else if let report = viewModel.report {
             if viewModel.currencies.count > 1 { currencies(text) }
             SummaryCard(report: report, text: text)
-            CategoryCard(report: report, text: text)
-            MonthsCard(report: report, text: text)
-            TrendCard(report: report, text: text)
+            // What was chosen in a chart belongs to its report.
+            Group {
+                CategoryCard(report: report, text: text)
+                MonthsCard(report: report, text: text)
+                TrendCard(report: report, text: text)
+            }
+            .id(ChartID(period: set.period, currency: report.currency))
             ShopsCard(report: report, text: text)
             if set.period.length == .month { ReportBudgetsCard(budgets: set.budgets, text: text) }
             ExportButton(viewModel: export, set: set, report: report, text: text)
@@ -80,4 +87,9 @@ struct ReportsView: View {
         .pickerStyle(.segmented)
         .accessibilityIdentifier("reports.currency")
     }
+}
+
+private struct ChartID: Hashable {
+    let period: ReportPeriod
+    let currency: Currency
 }

@@ -15,6 +15,7 @@ final class ReportsViewModel {
     /// The one the person chose. It stays when another period has it too.
     private var chosenCurrency: Currency?
 
+    private var requests = 0
     private let load: LoadReportUseCase
     private let now: () -> Date
     private let calendar: () -> Calendar
@@ -56,16 +57,19 @@ final class ReportsViewModel {
 
     var report: Report? { self.set?.reports.first { $0.currency == currency } }
 
-    /// Shows the period. The last one stays on screen until the new one is there, which is soon.
+    /// Shows the period. Numbers of another one are never under its name.
     func show() async {
-        let wanted = period
+        requests += 1
+        let (mine, wanted) = (requests, period)
+        if self.set?.period != wanted { state = .loading }
         do {
             let result = try await load.execute(wanted, now: now(), calendar: calendar())
-            if wanted == period { state = .loaded(result) }
+            // Only the newest request counts, also when an older one for the same period ends after it.
+            if mine == requests { state = .loaded(result) }
         } catch is CancellationError {
             return
         } catch {
-            guard wanted == period else { return }
+            guard mine == requests else { return }
             let code = (error as? AppError ?? .unknown).code
             AppLogger.make(category: "reports").error("A report could not be made: \(code, privacy: .public)")
             state = .failed
@@ -74,6 +78,9 @@ final class ReportsViewModel {
 
     /// Reads the transactions again.
     func refresh() async {
+        // Built again from its middle, which is in the same month in every time zone, in case the phone has travelled.
+        let middle = period.start.addingTimeInterval(period.end.timeIntervalSince(period.start) / 2)
+        period = ReportPeriod(period.length, containing: middle, calendar: calendar())
         await load.invalidate()
         await show()
     }

@@ -39,7 +39,8 @@ struct SummaryCard: View {
         }
         let amount = previous.formatted(locale: text.locale)
         let end = report.isPreviousCut ? ".sameDays" : ""
-        if change == 0 { return text("reports.change.same\(end)", amount) }
+        // "0% more" says nothing.
+        if abs(change) < Decimal(5) / 1000 { return text("reports.change.same\(end)", amount) }
         return text("reports.change.\(change > 0 ? "more" : "less")\(end)", text.percent(abs(change)), amount)
     }
 }

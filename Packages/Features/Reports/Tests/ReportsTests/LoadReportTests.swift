@@ -41,7 +41,9 @@ struct LoadReportTests {
 
     private func useCase(budgets: ReportBudgetsSource? = nil) -> LoadReportUseCase {
         let (source, budget) = (source, budget)
-        return LoadReportUseCase(rows: source.read, budgets: budgets ?? { _ in [budget] })
+        return LoadReportUseCase(
+            rows: source.read, budgets: budgets ?? { _ in ReportBudgets(items: [budget], isStale: false) }
+        )
     }
 
     private func period(_ length: PeriodLength, _ day: String = "2026-12-24") -> ReportPeriod {
@@ -110,6 +112,7 @@ struct LoadReportTests {
         #expect(!result.isComplete)
         #expect(result.reports.isEmpty)
         #expect(result.budgets == nil)
+        #expect(result.entries.isEmpty)
     }
 
     @Test func aFailedReadIsNotRemembered() async throws {
@@ -135,12 +138,24 @@ struct LoadReportTests {
             Fixtures.entry("2026-12-02", "-5"), Fixtures.entry("2026-12-03", "-9", "Transfer"),
             Fixtures.entry("2026-12-04", "-9", currency: .egp), Fixtures.entry("2026-11-30", "-1")
         ])
-        #expect(try await useCase().entries(in: period(.month)).count == 3)
+        #expect(try await useCase().execute(period(.month), now: now, calendar: calendar).entries.count == 3)
     }
 
-    @Test func thereIsNoTableWhenARowIsMissing() async throws {
-        source.set([Fixtures.entry("2026-12-02", "-5")], isComplete: false)
-        await #expect(throws: AppError.unknown) { try await useCase().entries(in: period(.month)) }
+    /// A payment came in, and only the year needed rows from further back.
+    @Test func aPeriodShownBeforeGetsThePaymentThatALongerOneFound() async throws {
+        source.set([Fixtures.entry("2026-12-02", "-5")])
+        let load = useCase()
+        _ = try await load.execute(period(.month), now: now, calendar: calendar)
+        source.set([Fixtures.entry("2026-12-02", "-5"), Fixtures.entry("2026-12-24", "-6")])
+        _ = try await load.execute(period(.year), now: now, calendar: calendar)
+        let month = try await load.execute(period(.month), now: now, calendar: calendar)
+        #expect(month.reports.first?.spending == Fixtures.eur("11"))
+        #expect(month.entries.count == 2)
+    }
+
+    @Test func budgetsFromSavedRowsMakeTheWholeReportOld() async throws {
+        let load = useCase { _ in ReportBudgets(items: [], isStale: true) }
+        #expect(try await load.execute(period(.month), now: now, calendar: calendar).isStale)
     }
 
     /// Run with TEST_RUNNER_REPORT_PERF=1. The numbers are in docs/performance.md.

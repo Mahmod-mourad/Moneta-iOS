@@ -119,7 +119,7 @@ not. Nothing else stood out as worth changing. This was recorded after the chang
 ### Working out a report (module 8)
 
 `LoadReportTests` with `TEST_RUNNER_REPORT_PERF=1`: all totals, months, days and shops of one period from made-up rows over two years, median of
-20 runs, iPhone 18 Pro simulator, Debug build, 2026-12-24. It runs in an actor, away from the main thread, and is kept until the data changes.
+20 runs, iPhone 18 Pro simulator, Debug build, 2026-12-24. It runs in an actor, away from the main thread, and is kept until new rows are read.
 
 | Rows | Month | Year |
 |---|---|---|

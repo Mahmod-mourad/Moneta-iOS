@@ -1,9 +1,11 @@
-import Core
 import Foundation
 
 /// Everything the screen shows for one period.
 struct ReportSet: Equatable, Sendable {
     let period: ReportPeriod
+    /// The transactions of the period in every currency, also transfers. The table is made from the same rows as the
+    /// reports, so that the two always agree. Empty when one is missing: a table without it would look whole.
+    let entries: [ReportEntry]
     /// One for each currency. Empty when nothing happened in the period or the months before.
     let reports: [Report]
     /// Of a month. Nil for other periods, and when what was spent is not known.
@@ -45,20 +47,14 @@ actor LoadReportUseCase {
         try Task.checkCancellation()
         let result = ReportSet(
             period: period,
+            entries: history.isComplete ? history.entries.filter { period.contains($0.bookedAt) } : [],
             // A total that is known to be too small is not worth showing.
             reports: history.isComplete ? ReportBuilder.reports(for: scope, entries: history.entries) : [],
-            budgets: limits, isComplete: history.isComplete, isStale: history.isStale
+            budgets: limits?.items, isComplete: history.isComplete,
+            isStale: history.isStale || limits?.isStale == true
         )
         if started == generation { finished[key] = result }
         return result
-    }
-
-    /// The transactions of the period in every currency, also transfers, for the table.
-    /// A table with a missing row would look whole, so then there is none.
-    func entries(in period: ReportPeriod) async throws -> [ReportEntry] {
-        let history = try await history(since: period.start)
-        guard history.isComplete else { throw AppError.unknown }
-        return history.entries.filter { period.contains($0.bookedAt) }
     }
 
     func invalidate() {
@@ -71,7 +67,11 @@ actor LoadReportUseCase {
         if let loaded, loaded.since <= start { return loaded.rows }
         let started = generation
         let new = try await rows(start)
-        if started == generation { loaded = (start, new) }
+        if started == generation {
+            loaded = (start, new)
+            // They may have a payment that the finished reports do not have yet.
+            finished = [:]
+        }
         return new
     }
 }

@@ -31,5 +31,6 @@ send it to somebody. The history can have 10,000 rows, several currencies, refun
 ## Consequences
 
 - Two currencies cannot be compared on one screen.
-- Budgets in an older month are compared with the limits of today, because old limits are not stored. The screen and the PDF say so.
+- Budgets in an older month are compared with the limits of today, because old limits are not stored, and payments in another currency are
+  converted with the rates of today. The screen and the PDF say so.
 - Reports use the same history as Ask Moneta, so the first year may take as long as loading it from the bank.

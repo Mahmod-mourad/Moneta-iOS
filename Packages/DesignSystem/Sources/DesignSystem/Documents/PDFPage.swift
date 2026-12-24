@@ -67,6 +67,9 @@ public final class PDFPage {
 
     public func space(_ height: CGFloat) { top += height }
 
+    /// Starts a new page when less than this is left.
+    public func keepTogether(_ height: CGFloat) { makeRoom(height) }
+
     /// `draw` gets the context with its origin at the top left of the picture.
     public func picture(height: CGFloat, draw: (CGContext) -> Void) {
         makeRoom(height)

@@ -13,13 +13,14 @@ export (ADR 025) already had a small page writer.
   both. Text stays text: it can be searched, copied and read aloud. The chart goes in as shapes, so it is sharp in print. Its numbers are in the
   table under it.
 - **The person sees the PDF before sharing it.** Files are written with complete protection to a temporary folder, and removed when the
-  preview closes, when the person leaves the screen or logs out, and at launch without a session.
+  preview closes, when the person leaves the screen or logs out, and at every start of the app.
 - **The CSV has every transaction of the period**, also transfers and other currencies, with ISO dates, a point in the amounts and English
-  headings, so that a spreadsheet can read it whatever the language. It starts with a byte order mark, because Excel shows Arabic wrongly
+  headings, so that a program reads it the same in every language. A spreadsheet that expects semicolons, as in Germany, has to import it. It starts with a byte order mark, because Excel shows Arabic wrongly
   without it.
-- **A name that starts with `=`, `+`, `-` or `@` gets an apostrophe in front.** A shop chooses its own name, and a spreadsheet would run it
+- **A name that starts with `=`, `+`, `-` or `@` gets an apostrophe in front, and semicolons and tabs in names become spaces.** A shop chooses its own name, and a spreadsheet would run it
   as a formula.
-- **No table when a transaction is missing**, for the same reason as in ADR 029.
+- **Both are made from the rows that the screen shows.** They always agree. When a transaction is missing there is neither, for the same reason
+  as in ADR 029. When the bank could not be reached, the PDF says so, and the names of the files end with `-saved`.
 
 ## Rejected
 

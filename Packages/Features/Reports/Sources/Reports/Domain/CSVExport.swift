@@ -18,7 +18,10 @@ enum CSVExport {
 
     /// A shop's name comes from outside. Starting with one of these, a spreadsheet would run it as a formula.
     private static func safe(_ text: String) -> String {
-        guard let first = text.unicodeScalars.first, "=+-@\t\r\n".unicodeScalars.contains(first) else { return text }
+        // Some spreadsheets start a new cell at one of these, and what follows would be the start of a formula.
+        let text = text.components(separatedBy: CharacterSet(charactersIn: ";\t\r\n")).joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+        guard let first = text.unicodeScalars.first, "=+-@".unicodeScalars.contains(first) else { return text }
         return "'" + text
     }
 

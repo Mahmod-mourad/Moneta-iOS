@@ -12,8 +12,8 @@ struct CSVExportTests {
 
     @Test(arguments: [
         ("Blue Bottle", "Blue Bottle"), ("Smith, Sons", "\"Smith, Sons\""), ("The \"Best\"", "\"The \"\"Best\"\"\""),
-        ("مطعم أبو علي، القاهرة", "مطعم أبو علي، القاهرة"), ("Two\nlines", "\"Two\nlines\""),
-        ("Two\r\nlines", "\"Two\r\nlines\""), ("", "")
+        ("مطعم أبو علي، القاهرة", "مطعم أبو علي، القاهرة"), ("Two\nlines", "Two lines"),
+        ("", ""), ("Cafe;=1+1", "Cafe =1+1"), ("Cafe\t@x", "Cafe @x")
     ])
     func namesAreQuotedWhenTheyNeedIt(shop: String, field: String) {
         #expect(line(shop: shop) == "2026-11-02,\(field),Dining,-4.5,EUR\r\n")
@@ -21,7 +21,7 @@ struct CSVExportTests {
 
     @Test(arguments: ["=1+1", "+1", "-1", "@SUM(A1)", "\t=1"])
     func aNameIsNeverAFormula(shop: String) {
-        #expect(line(shop: shop).contains(",'\(shop),"))
+        #expect(line(shop: shop).contains(",'\(shop.trimmingCharacters(in: .whitespaces)),"))
     }
 
     @Test func anAmountStaysANumber() {

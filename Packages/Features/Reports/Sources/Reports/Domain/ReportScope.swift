@@ -39,7 +39,10 @@ struct ReportScope: Sendable {
 
     private static func days(from start: Date, to end: Date, _ calendar: Calendar) -> [Date] {
         var days = [start]
-        while let last = days.last, let next = calendar.date(byAdding: .day, value: 1, to: last), next < end {
+        // Counted from the start, because after a day that begins at 01:00 every next one would, too.
+        while let day = calendar.date(byAdding: .day, value: days.count, to: start) {
+            let next = calendar.startOfDay(for: day)
+            guard next < end else { break }
             days.append(next)
         }
         return days

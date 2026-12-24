@@ -12,9 +12,10 @@ extension UserSession {
         ReportsModule(sources: ReportSources(
             history: reportHistory(accounts: accounts, transactions: transactions),
             budgets: { date in
-                try await budgets.use(inMonthOf: date)?.map {
+                guard let uses = try await budgets.use(inMonthOf: date) else { return nil }
+                return ReportBudgets(items: uses.items.map {
                     ReportBudget(category: $0.category, limit: $0.limit, spent: $0.spent, percent: $0.percent)
-                }
+                }, isStale: uses.isStale)
             },
             categoryName: { TransactionsModule.categoryName($0, locale: $1) }
         ))
@@ -24,10 +25,10 @@ extension UserSession {
     static func reportHistory(
         accounts: AccountsModule, transactions: TransactionsModule
     ) -> @Sendable (Date) async throws -> ReportHistory {
-        let hasEveryAccount = accounts.makeCompleteness()
-        return { date in
+        { date in
+            // The bank's list first, because the history covers the saved accounts, and there may be a new one.
+            let list = try await accounts.list()
             let history = try await transactions.history(since: date)
-            let isEveryAccountHere = try await hasEveryAccount()
             return ReportHistory(
                 transactions: history.rows.map {
                     ReportTransaction(
@@ -35,7 +36,7 @@ extension UserSession {
                         category: $0.category, amount: $0.amount
                     )
                 },
-                isComplete: history.isComplete && isEveryAccountHere, isStale: history.isStale
+                isComplete: history.isComplete && list.isComplete, isStale: history.isStale || list.isStale
             )
         }
     }

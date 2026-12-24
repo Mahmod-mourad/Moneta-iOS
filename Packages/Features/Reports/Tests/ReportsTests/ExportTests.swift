@@ -22,11 +22,13 @@ struct ExportTests {
         ReportText(locale: Locale(identifier: language), timeZone: calendar.timeZone) { name, _ in "[\(name)]" }
     }
 
-    private func load(_ entries: [ReportEntry], isComplete: Bool = true) -> LoadReportUseCase {
+    private func load(_ entries: [ReportEntry]) -> LoadReportUseCase {
         LoadReportUseCase(rows: { _ in
-            ReportRows(entries: entries, isComplete: isComplete, isStale: false)
+            ReportRows(entries: entries, isComplete: true, isStale: false)
         }, budgets: { _ in
-            [ReportBudget(category: "Dining", limit: Fixtures.eur("50"), spent: Fixtures.eur("40"), percent: 80)]
+            ReportBudgets(items: [
+                ReportBudget(category: "Dining", limit: Fixtures.eur("50"), spent: Fixtures.eur("40"), percent: 80)
+            ], isStale: false)
         })
     }
 
@@ -73,14 +75,15 @@ struct ExportTests {
     @Test func manyCategoriesGoOnToTheNextPage() async throws {
         let many = (0..<60).map { Fixtures.entry("2026-12-02", "-\($0 + 1)", "Category \($0)", shop: "Shop \($0)") }
         let document = try await pdf(many)
-        #expect(document.pageCount > 1)
-        #expect(plain(document.string).contains("[Category0]"))
+        #expect(document.pageCount == 3)
+        let words = plain(document.string)
+        #expect((0..<60).allSatisfy { words.contains("[Category\($0)]") })
     }
 
     @Test func theFilesAreThereOnlyWhileTheyAreShown() async throws {
         let load = load(rows)
         let (set, report) = try await month(load)
-        let model = ReportExportViewModel(export: ExportReportUseCase(load: load, draw: ReportPDF.data, files: files)) {
+        let model = ReportExportViewModel(export: ExportReportUseCase(draw: ReportPDF.data, files: files)) {
             Fixtures.cairo
         }
         await model.make(set, report, text: text("en"))
@@ -97,7 +100,7 @@ struct ExportTests {
     @Test func leavingWhileItIsMadeLeavesNoFiles() async throws {
         let load = load(rows)
         let (set, report) = try await month(load)
-        let model = ReportExportViewModel(export: ExportReportUseCase(load: load, draw: ReportPDF.data, files: files)) {
+        let model = ReportExportViewModel(export: ExportReportUseCase(draw: ReportPDF.data, files: files)) {
             Fixtures.cairo
         }
         let making = Task { await model.make(set, report, text: text("en")) }
@@ -111,8 +114,13 @@ struct ExportTests {
 
     @Test func aFailureIsShownAndCanBeRepeated() async throws {
         let (set, report) = try await month(load(rows))
-        let broken = load(rows, isComplete: false)
-        let model = ReportExportViewModel(export: ExportReportUseCase(load: broken, draw: ReportPDF.data, files: files))
+        // A file stands where the folder should be.
+        let blocked = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try Data().write(to: blocked)
+        let export = ExportReportUseCase(
+            draw: ReportPDF.data, files: TemporaryFiles(folder: blocked.appending(path: "reports"))
+        )
+        let model = ReportExportViewModel(export: export)
         await model.make(set, report, text: text("en"))
         #expect(model.hasFailed && model.failures == 1 && !model.isBusy && model.files == nil)
         await model.make(set, report, text: text("en"))

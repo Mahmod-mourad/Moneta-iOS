@@ -69,6 +69,13 @@ public struct BudgetUse: Sendable {
     public let percent: Int
 }
 
+/// The budgets of a month. Amounts in other currencies are converted with the demo rates.
+public struct BudgetUses: Sendable {
+    public let items: [BudgetUse]
+    /// True when the bank could not be reached and the transactions are the saved ones.
+    public let isStale: Bool
+}
+
 /// Every budget, for the export of a person's data.
 public struct BudgetList: Sendable {
     public let budgets: [BudgetSummary]
@@ -174,12 +181,13 @@ public final class BudgetsModule {
     }
 
     /// What was spent in the month of `date`, compared with the limits of today. Nil when a transaction is missing.
-    public func use(inMonthOf date: Date) async throws -> [BudgetUse]? {
+    public func use(inMonthOf date: Date) async throws -> BudgetUses? {
         let overview = try await load.execute(in: date)
         guard overview.isComplete else { return nil }
-        return overview.items.map {
+        let items = overview.items.map {
             BudgetUse(category: $0.budget.category, limit: $0.budget.limit, spent: $0.spent, percent: $0.percent)
         }
+        return BudgetUses(items: items, isStale: overview.isStale)
     }
 
     /// Asks the bank first. Changes that are not sent yet are in it too.

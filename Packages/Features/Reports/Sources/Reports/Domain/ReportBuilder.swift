@@ -3,15 +3,21 @@ import Foundation
 
 /// Every number of a report is computed here.
 enum ReportBuilder {
-    /// One report for each currency that was used in the period or in the months of the chart, the most used one first.
+    /// One report for each currency that was used in the period or in the months of the chart, the most used one of
+    /// the period first.
     static func reports(for scope: ReportScope, entries: [ReportEntry]) -> [Report] {
         let start = scope.historyStart
         let end = max(scope.period.end, scope.months.last ?? scope.period.end)
         let relevant = entries.filter { $0.bookedAt >= start && $0.bookedAt < end && EntryKind($0) != .transfer }
         return Dictionary(grouping: relevant, by: \.amount.currency)
-            .map { currency, rows in (report(for: scope, rows: rows, currency: currency), rows.count) }
-            .sorted { ($0.1, $1.0.currency.rawValue) > ($1.1, $0.0.currency.rawValue) }
-            .map(\.0)
+            .map { currency, rows in
+                let uses = rows.count { scope.period.contains($0.bookedAt) }
+                return (report: report(for: scope, rows: rows, currency: currency), uses: uses, all: rows.count)
+            }
+            .sorted {
+                ($0.uses, $0.all, $1.report.currency.rawValue) > ($1.uses, $1.all, $0.report.currency.rawValue)
+            }
+            .map(\.report)
     }
 
     private static func report(for scope: ReportScope, rows: [ReportEntry], currency: Currency) -> Report {

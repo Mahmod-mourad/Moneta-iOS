@@ -76,19 +76,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بالحدود الحالية. المبالغ المستردة تقلل المنفق من الميزانية."
+            "value": "بالحدود وأسعار الصرف التجريبية الحالية. المبالغ المستردة تقلل المنفق من الميزانية."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mit deinen heutigen Limits. Erstattungen senken, was bei einem Budget als ausgegeben zählt."
+            "value": "Mit den heutigen Limits und Demokursen. Erstattungen senken, was bei einem Budget als ausgegeben zählt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With the limits you have today. Refunds lower what counts as spent on a budget."
+            "value": "With the limits and demo exchange rates of today. Refunds lower what counts as spent on a budget."
           }
         }
       }
@@ -352,19 +352,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المصروفات مساوية للفترة السابقة (%@)."
+            "value": "المصروفات مقاربة للفترة السابقة (%@)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Die Ausgaben sind so hoch wie im Zeitraum davor (%@)."
+            "value": "Die Ausgaben sind etwa so hoch wie im Zeitraum davor (%@)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spending is the same as in the period before (%@)."
+            "value": "Spending is about the same as in the period before (%@)."
           }
         }
       }
@@ -375,19 +375,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المصروفات مساوية للأيام نفسها من الفترة السابقة (%@)."
+            "value": "المصروفات مقاربة للأيام نفسها من الفترة السابقة (%@)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Die Ausgaben sind so hoch wie in denselben Tagen des Zeitraums davor (%@)."
+            "value": "Die Ausgaben sind etwa so hoch wie in denselben Tagen des Zeitraums davor (%@)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spending is the same as in the same days of the period before (%@)."
+            "value": "Spending is about the same as in the same days of the period before (%@)."
           }
         }
       }
@@ -467,19 +467,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا توجد معاملات هنا أو في الشهور السابقة."
+            "value": "لا يوجد دخل أو مصروفات هنا أو في الشهور السابقة."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hier und in den Monaten davor gibt es keine Umsätze."
+            "value": "Hier und in den Monaten davor gibt es keine Einnahmen oder Ausgaben."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There are no transactions here or in the months before."
+            "value": "There is no income or spending here or in the months before."
           }
         }
       }

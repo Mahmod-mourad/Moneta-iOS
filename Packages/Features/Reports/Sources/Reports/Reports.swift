@@ -27,10 +27,21 @@ public struct ReportHistory: Sendable {
     }
 }
 
+/// The budgets of a month, and whether the bank could be asked about them.
+public struct ReportBudgets: Sendable {
+    let items: [ReportBudget]
+    let isStale: Bool
+
+    public init(items: [ReportBudget], isStale: Bool) {
+        self.items = items
+        self.isStale = isStale
+    }
+}
+
 /// What this feature asks the app for, so that it depends on no other feature.
 public struct ReportSources: Sendable {
     let history: @Sendable (Date) async throws -> ReportHistory
-    let budgets: @Sendable (Date) async throws -> [ReportBudget]?
+    let budgets: @Sendable (Date) async throws -> ReportBudgets?
     let categoryName: @Sendable (String, Locale) -> String
 
     /// - Parameters:
@@ -38,7 +49,7 @@ public struct ReportSources: Sendable {
     ///   - budgets: The budgets in the month of a date. Nil when what was spent on them is not known.
     public init(
         history: @escaping @Sendable (Date) async throws -> ReportHistory,
-        budgets: @escaping @Sendable (Date) async throws -> [ReportBudget]?,
+        budgets: @escaping @Sendable (Date) async throws -> ReportBudgets?,
         categoryName: @escaping @Sendable (String, Locale) -> String
     ) {
         self.history = history
@@ -62,7 +73,7 @@ public final class ReportsModule {
             )
         }, budgets: sources.budgets)
         reports = ReportsViewModel(load: load)
-        export = ReportExportViewModel(export: ExportReportUseCase(load: load, draw: ReportPDF.data))
+        export = ReportExportViewModel(export: ExportReportUseCase(draw: ReportPDF.data))
         categoryName = sources.categoryName
     }
 

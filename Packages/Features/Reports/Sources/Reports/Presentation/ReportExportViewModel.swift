@@ -51,6 +51,7 @@ final class ReportExportViewModel {
         running?.cancel()
         running = nil
         files = nil
+        hasFailed = false
         export.discard()
     }
 }

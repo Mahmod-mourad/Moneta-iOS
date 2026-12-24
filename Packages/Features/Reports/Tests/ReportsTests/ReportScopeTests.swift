@@ -74,4 +74,14 @@ struct ReportScopeTests {
         #expect(scope.days.count == 31)
         #expect(scope.days.last == Fixtures.date("2026-10-31", berlin))
     }
+
+    /// In Cairo the clocks go from midnight to 01:00 on 24 April 2026.
+    @Test func daysAfterTheClocksChangeStartAtMidnight() {
+        let calendar = Fixtures.cairo
+        let period = ReportPeriod(.month, containing: Fixtures.date("2026-04-10"), calendar: calendar)
+        let scope = ReportScope(period: period, now: Fixtures.date("2026-04-30 00:30"), calendar: calendar)
+        #expect(scope.days.count == 30)
+        #expect(scope.days.allSatisfy { $0 == calendar.startOfDay(for: $0) })
+        #expect(scope.days.last == Fixtures.date("2026-04-30"))
+    }
 }

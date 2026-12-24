@@ -12,7 +12,7 @@ struct ReportsViewModelTests {
         let now = now
         return ReportsViewModel(load: LoadReportUseCase(rows: { _ in
             ReportRows(entries: entries, isComplete: true, isStale: false)
-        }, budgets: { _ in [] }), now: { now }, calendar: { Fixtures.cairo })
+        }, budgets: { _ in nil }), now: { now }, calendar: { Fixtures.cairo })
     }
 
     @Test func itStartsWithThisMonthAndDoesNotGoToTheFuture() async {
@@ -56,11 +56,51 @@ struct ReportsViewModelTests {
         #expect(model.report?.currency == .egp)
     }
 
+    @Test func theNumbersOfAnotherPeriodAreNeverUnderItsName() async {
+        let model = model([Fixtures.entry("2026-12-02", "-5")])
+        await model.show()
+        model.step(by: -1)
+        async let shown: Void = model.show()
+        await Task.yield()
+        #expect(model.set?.period == nil || model.set?.period == model.period)
+        await shown
+        #expect(model.set?.period == model.period)
+    }
+
+    /// The first request is slow, and the bank has something new for the second.
+    @Test func anOlderRequestDoesNotReplaceANewerOne() async {
+        let gate = Gate()
+        let now = now
+        let model = ReportsViewModel(
+            load: LoadReportUseCase(rows: { _ in await gate.rows() }, budgets: { _ in nil }),
+            now: { now }, calendar: { Fixtures.cairo }
+        )
+        let old = Task { await model.show() }
+        while await gate.asked == 0 { await Task.yield() }
+        await model.refresh()
+        await gate.open()
+        await old.value
+        #expect(model.report?.spending == Fixtures.eur("2"))
+    }
+
+    @Test func aMonthStaysTheSameMonthInAnotherTimeZone() async {
+        var calendar = Fixtures.cairo
+        let now = now
+        let model = ReportsViewModel(
+            load: LoadReportUseCase(rows: { _ in
+                ReportRows(entries: [], isComplete: true, isStale: false)
+            }, budgets: { _ in nil }), now: { now }, calendar: { calendar }
+        )
+        calendar = Fixtures.calendar("America/New_York")
+        await model.refresh()
+        #expect(model.period.start == Fixtures.date("2026-12-01", calendar))
+    }
+
     @Test func aFailureCanBeTriedAgain() async {
         let box = Failing()
         let now = now
         let model = ReportsViewModel(
-            load: LoadReportUseCase(rows: { _ in try box.rows() }, budgets: { _ in [] }),
+            load: LoadReportUseCase(rows: { _ in try box.rows() }, budgets: { _ in nil }),
             now: { now }, calendar: { Fixtures.cairo }
         )
         await model.show()
@@ -77,5 +117,19 @@ private final class Failing: Sendable {
     func rows() throws -> ReportRows {
         if fails.withLock({ $0 }) { throw AppError.offline }
         return ReportRows(entries: [], isComplete: true, isStale: false)
+    }
+}
+
+/// Holds the first answer, with one payment of 1, until it is opened. Later answers have one of 2.
+private actor Gate {
+    private(set) var asked = 0
+    private var isOpen = false
+    func open() { isOpen = true }
+
+    func rows() async -> ReportRows {
+        asked += 1
+        let mine = asked
+        while mine == 1, !isOpen { await Task.yield() }
+        return ReportRows(entries: [Fixtures.entry("2026-12-02", "-\(mine)")], isComplete: true, isStale: false)
     }
 }

@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Reports: a week, month, quarter or year with income, spending by category, day by day and by shop, next to the period before. A month can be
-  shared as a PDF (English, Arabic, German) and every period as a CSV table.
+- Reports: a week, month, quarter or year with income, spending by category, day by day and by shop, next to the period before. Each can be
+  shared as a PDF (English, Arabic, German) and as a CSV table.
 - Budgets: a monthly limit per category, a notification when it gets close or is reached, quiet hours, and links to a budget. They
   sync, and are part of the export.
 - Notes, tags and your own category on a transaction, also without a connection. They sync when it is back, and the app asks when a

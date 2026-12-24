@@ -106,7 +106,8 @@ public final class TransactionsModule {
     }
 
     /// Every account's rows back to `date`, loading older pages when needed.
-    public func history(since date: Date) async throws -> TransactionsHistory {
+    /// Not on the main actor, because it goes through all of them.
+    public nonisolated func history(since date: Date) async throws -> TransactionsHistory {
         TransactionsHistory(try await historySince.execute(date))
     }
 

@@ -86,7 +86,8 @@ enum ReportPDF {
     /// Drawn as shapes, not as a picture, so it stays sharp when it is printed.
     private static func chart(_ report: Report, _ page: PDFPage, _ text: ReportText) {
         let isRightToLeft = text.locale.language.characterDirection == .rightToLeft
-        let view = CategoryChart(slices: report.categories, text: text)
+        // More would not fit on a page. The table has them all.
+        let view = CategoryChart(slices: Array(report.categories.prefix(15)), text: text)
             .frame(width: PDFPage.width)
             .environment(\.colorScheme, .light)
             .environment(\.locale, text.locale)
@@ -105,6 +106,8 @@ enum ReportPDF {
 
     private static func heading(_ key: String, _ page: PDFPage, _ text: ReportText) {
         page.space(12)
+        // Not alone at the end of a page.
+        page.keepTogether(60)
         page.paragraph(text(key), font: .boldSystemFont(ofSize: 13))
     }
 

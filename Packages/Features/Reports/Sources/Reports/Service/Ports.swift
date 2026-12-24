@@ -11,4 +11,4 @@ struct ReportRows: Sendable {
 
 typealias ReportRowsSource = @Sendable (Date) async throws -> ReportRows
 /// The budgets in the month of a date. Nil when what was spent on them is not known.
-typealias ReportBudgetsSource = @Sendable (Date) async throws -> [ReportBudget]?
+typealias ReportBudgetsSource = @Sendable (Date) async throws -> ReportBudgets?
