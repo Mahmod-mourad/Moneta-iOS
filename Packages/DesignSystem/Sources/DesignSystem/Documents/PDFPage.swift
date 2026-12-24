@@ -1,17 +1,26 @@
 import UIKit
 
 /// Puts lines of text on A4 pages from top to bottom, and starts a new page when one is full.
-final class PDFPage {
-    struct Cell {
+public final class PDFPage {
+    public struct Cell {
         let text: String
         /// Parts of the width between the margins.
         let from: CGFloat
         let to: CGFloat
-        var isAtEnd = false
+        var isAtEnd: Bool
+
+        public init(text: String, from: CGFloat, to: CGFloat, isAtEnd: Bool = false) {
+            self.text = text
+            self.from = from
+            self.to = to
+            self.isAtEnd = isAtEnd
+        }
     }
 
-    static let size = CGRect(x: 0, y: 0, width: 595, height: 842)
+    public static let size = CGRect(x: 0, y: 0, width: 595, height: 842)
     private static let margin: CGFloat = 40
+    /// Between the margins.
+    public static let width = size.width - 2 * margin
     private static let gap: CGFloat = 6
     private let context: UIGraphicsPDFRendererContext
     private let isRightToLeft: Bool
@@ -19,7 +28,7 @@ final class PDFPage {
     private var top: CGFloat = 0
     private var number = 0
 
-    init(_ context: UIGraphicsPDFRendererContext, locale: Locale) {
+    public init(_ context: UIGraphicsPDFRendererContext, locale: Locale) {
         self.context = context
         self.locale = locale
         isRightToLeft = locale.language.characterDirection == .rightToLeft
@@ -36,8 +45,8 @@ final class PDFPage {
     }
 
     /// Text that may take several lines.
-    func paragraph(_ text: String, font: UIFont, space: CGFloat = 6) {
-        let width = Self.size.width - 2 * Self.margin
+    public func paragraph(_ text: String, font: UIFont, space: CGFloat = 6) {
+        let width = Self.width
         let attributed = NSAttributedString(string: text, attributes: attributes(font, atEnd: false, wraps: true))
         let bounds = attributed.boundingRect(
             with: CGSize(width: width, height: .greatestFiniteMagnitude), options: .usesLineFragmentOrigin, context: nil
@@ -49,14 +58,24 @@ final class PDFPage {
 
     /// One line of a table. A text that does not fit is cut with "…". On a new page `header` is
     /// repeated first.
-    func row(_ cells: [Cell], font: UIFont, header: [Cell]? = nil) {
+    public func row(_ cells: [Cell], font: UIFont, header: [Cell]? = nil) {
         let height = ceil(font.lineHeight) + 4
         if makeRoom(height), let header { row(header, font: .boldSystemFont(ofSize: font.pointSize)) }
         draw(cells, font: font, height: height)
         top += height
     }
 
-    func space(_ height: CGFloat) { top += height }
+    public func space(_ height: CGFloat) { top += height }
+
+    /// `draw` gets the context with its origin at the top left of the picture.
+    public func picture(height: CGFloat, draw: (CGContext) -> Void) {
+        makeRoom(height)
+        context.cgContext.saveGState()
+        context.cgContext.translateBy(x: Self.margin, y: top)
+        draw(context.cgContext)
+        context.cgContext.restoreGState()
+        top += height
+    }
 
     @discardableResult
     private func makeRoom(_ height: CGFloat) -> Bool {
@@ -66,7 +85,7 @@ final class PDFPage {
     }
 
     private func draw(_ cells: [Cell], font: UIFont, height: CGFloat) {
-        let width = Self.size.width - 2 * Self.margin
+        let width = Self.width
         for cell in cells {
             let start = isRightToLeft ? 1 - cell.to : cell.from
             let frame = CGRect(
