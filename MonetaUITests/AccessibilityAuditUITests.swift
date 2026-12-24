@@ -36,13 +36,13 @@ final class AccessibilityAuditUITests: XCTestCase {
     ///   most likely the big status icon (a clock or a tick), which is hidden from VoiceOver on
     ///   purpose because the title next to it says the same thing. Not proven; every visible string
     ///   there is in the accessibility tree.
-    /// - Clipping in German at the normal size: the audit names captions and labels that the pictures show whole
-    ///   ("Referenznummer"). The run with the largest German text still checks clipping.
+    /// - Clipping of a few German captions at the normal size, listed in `isGermanCaptionSeenWhole`.
     private func isSystemArtifact(
         _ issue: XCUIAccessibilityAuditIssue, _ app: XCUIApplication, _ screen: String
     ) -> Bool {
         let type = issue.auditType
-        if screen.contains("(German)"), type == .textClipped { return true }
+        if screen.contains("(German)"), type == .textClipped, let label = issue.element?.label,
+           isGermanCaptionSeenWhole(label) { return true }
         if screen.contains("scrolled"), type == .contrast || type == .textClipped { return true }
         if type == .contrast, screen.contains("largest text") { return true }
         if let element = issue.element {
@@ -53,7 +53,9 @@ final class AccessibilityAuditUITests: XCTestCase {
                 let underABar = bars.contains { element.frame.intersects($0) }
                 if underABar || !element.isHittable { return true }
             }
-            if type == .textClipped, element.label.hasPrefix("Updated") { return true }
+            if type == .textClipped, ["Updated", "Aktualisiert"].contains(where: element.label.hasPrefix) {
+                return true
+            }
             return type == .textClipped && element.elementType == .searchField
         }
         if screen.hasPrefix("Transactions") {

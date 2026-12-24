@@ -51,6 +51,15 @@ extension XCTestCase {
         try? png.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
     }
 
+    /// German captions that the audit calls clipped and that the pictures show whole. Any other clipped German text
+    /// is a failure.
+    func isGermanCaptionSeenWhole(_ label: String) -> Bool {
+        [
+            "Die Sprache ändert sich sofort", "Hilft, Fragen auf Englisch zu lesen", "Mit Demokursen umgerechnet",
+            "Referenznummer", "Prüfe Betrag und Empfänger"
+        ].contains { label.hasPrefix($0) }
+    }
+
     /// Slow and held, so the scroll view counts it as a pull and not a flick.
     func pullToRefresh(_ app: XCUIApplication) {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))

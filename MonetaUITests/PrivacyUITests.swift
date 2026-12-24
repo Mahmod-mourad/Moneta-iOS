@@ -77,21 +77,28 @@ final class PrivacyUITests: XCTestCase {
     }
 
     func testPrivacyInArabicAndGerman() {
-        for (name, language) in [("ar", "العربية"), ("de", "Deutsch")] {
+        let languages = [
+            ("ar", "العربية", "تجهيز التصدير", "حذف نهائي"),
+            ("de", "Deutsch", "Export vorbereiten", "Endgültig löschen")
+        ]
+        for (name, language, export, delete) in languages {
             let app = openPrivacy(language: language)
             XCTAssertTrue(app.buttons["privacy.export"].waitForExistence(timeout: 10))
+            XCTAssertEqual(app.buttons["privacy.export"].label, export)
             shot("11-privacy-\(name)")
             openDeletion(app, password: "x")
+            XCTAssertEqual(app.buttons["privacy.delete.confirm"].label, delete)
             shot("11-delete-\(name)")
             app.terminate()
         }
     }
 }
 
-/// What the app switcher shows of an open sheet. Pictures for a person to look at.
+/// Takes a picture of what the app switcher shows of an open sheet, for a person to look at. It checks nothing by
+/// itself: the switcher shows an image, and its text cannot be read by a test.
 @MainActor
 final class AppSwitcherUITests: XCTestCase {
-    func testAnOpenSheetIsCoveredInTheAppSwitcher() {
+    func testPictureOfAnOpenSheetInTheAppSwitcher() {
         let app = launchSignedIn()
         app.tabBars.buttons.element(boundBy: 1).tap()
         let filter = app.buttons["Filter and sort"]
