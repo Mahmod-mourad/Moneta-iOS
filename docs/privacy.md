@@ -12,7 +12,7 @@ duties this project does not have.
 | App lock on or off | Keychain, this device only | Same | Account deleted or not known to the server any more, or turned off. A log out keeps it |
 | Accounts and balances | SwiftData, one folder per person, named with a hash | iOS default: encrypted until the first unlock. Not in backups | Log out, account deleted, another person signs in |
 | Transactions | Same folder | Same | Same |
-| Categories the person accepted | JSON in the same folder | Encrypted while the phone is locked. Not in backups | Same |
+| Notes, tags and own categories, and edits not sent yet | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Same. Edits that were not sent are lost then |
 | Event counts, 14 days, no text and no amounts (ADR 024) | JSON in the same folder | Encrypted until the first unlock. Not in backups | Same, or after 14 days |
 | Health reports from MetricKit, about the app and not a person | `Moneta/Diagnostics` | Same as the counts | Not at log out |
 | Language, on-device model on or off | `UserDefaults` | iOS default | When the app is deleted |
@@ -22,7 +22,7 @@ An expired session keeps the saved data, so the same person finds it again. It g
 
 ## What leaves the phone
 
-- Requests to the bank's server, which is the mock API in this project: sign-in, accounts, transactions, transfers, and the
+- Requests to the bank's server, which is the mock API in this project: sign-in, accounts, transactions, transfers, notes, tags and own categories, and the
   password again when an account is deleted. A debug build talks plain HTTP to `localhost`. A release build accepts only HTTPS.
 - Nothing else. There is no analytics service, no crash service, no ads and no tracking.
 - The AI features run on the device. Questions and answers are not saved and not sent. There is no server provider.
@@ -30,20 +30,19 @@ An expired session keeps the saved data, so the same person finds it again. It g
 
 ## Export (Settings > Privacy)
 
-The JSON file has the profile, the accounts, every transaction with the bank's description, the settings and the event counts. Amounts are text, so that
-no reader rounds them. The PDF has the profile, the accounts and the transactions without the description, in the language of the app.
+The JSON file has the profile, the accounts, every transaction with the bank's description and the person's note and tags, the settings and the event counts. Amounts are text, so that
+no reader rounds them. The PDF has the profile, the accounts and the transactions with notes and tags but without the description, in the language of the app.
 
 - If an account or rows are missing, or the bank could not be reached, both files say so, and the screen does too.
 - Transfers are in it as the transactions they made. Names and IBANs of recipients from the transfer records are not listed
   separately, because the app has no request for a list of transfers.
 - The PDF has category names in the language of the app. The JSON has the server's words.
-- Health reports, the app lock setting and the categories accepted on this phone are not listed separately. An accepted category is
-  the category of its transaction.
+- Health reports and the app lock setting are not listed. A category the person chose is the category of its transaction.
 
 ## Deleting the account
 
 1. The person enters the password again. An unlocked phone is not enough.
-2. The server deletes the profile, accounts, transactions, transfers and every session. It refuses while a transfer is
+2. The server deletes the profile, accounts, transactions, notes, transfers and every session. It refuses while a transfer is
    still on its way.
 3. When the server confirms, the app removes its own data and returns to the sign-in screen.
 

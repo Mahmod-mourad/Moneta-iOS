@@ -86,6 +86,20 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 |---|---|---|
 | ![Incomplete](screenshots/12-state-incomplete.png) | ![Saved rows](screenshots/12-state-saved.png) | ![Failed](screenshots/12-state-failed.png) |
 
+## Notes and sync (after v1.0.0)
+
+| Waiting to be sent | In the list | Changed in two places |
+|---|---|---|
+| ![Waiting](screenshots/06-note-waiting.png) | ![List](screenshots/06-list-waiting.png) | ![Conflict](screenshots/06-conflict.png) |
+
+| Refused by the server | Editor | Decision needed |
+|---|---|---|
+| ![Refused](screenshots/06-refused.png) | ![Editor](screenshots/06-editor.png) | ![Decision](screenshots/06-list-decision.png) |
+
+| Arabic | German | Editor, largest text |
+|---|---|---|
+| ![Arabic](screenshots/06-conflict-ar.png) | ![German](screenshots/06-conflict-de.png) | ![Largest text](screenshots/06-editor-large.png) |
+
 ## Privacy and German (after v1.0.0)
 
 | Privacy | Privacy (Arabic) | Privacy (German) |

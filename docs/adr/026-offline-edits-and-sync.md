@@ -1,0 +1,53 @@
+# ADR 026: Notes, tags and categories are edited offline and merged field by field
+
+Date: 2026-12-24. Status: accepted. Replaces ADR 019.
+
+## Context
+
+A person writes on a transaction in the metro and expects it to be there later, on every device. The phone and the server can
+then both change the same transaction before they meet. Until now an accepted category lived in a file on one phone.
+
+## Decision
+
+- **What can be edited offline:** a note, tags and the category of a transaction. **Transfers cannot.** A transfer depends on a
+  balance, a rate and a Face ID check that may be out of date when the connection returns, and a payment that leaves hours later
+  without the person looking is worse than an error now. The transfer form says that it needs a connection.
+- **Every edit is saved as an operation before anything is sent** (`SyncQueue`, SwiftData): id, order, time, tries, state and the
+  copy the person was looking at. It survives a killed app. `SyncEngine` is an actor that runs one sync at a time: bring in the
+  server's changes, then send the edits in order. After a failure it waits 2 seconds, then twice as long each time up to 5 minutes, with
+  some randomness.
+- **The server decides if an edit is based on the newest copy.** The app sends `If-Match: "<version>"`. A 409 comes with the
+  server's copy, and the app merges and tries again.
+- **Merging compares three copies** (what the person started from, theirs, the server's), field by field:
+  - only one side changed a field: that change wins;
+  - category changed on both sides: the last one to arrive wins, because it is one tap to change back;
+  - tags: additions and removals of both sides are combined;
+  - a note changed on both sides to different texts, or more than 10 tags after combining: **the person is asked**.
+- **A repeated edit does no harm.** If the answer to an edit is lost, the next try gets a 409 whose copy already has the same
+  values, and that counts as sent.
+- **`Packages/Sync` knows nothing about notes.** It depends on `Core` only. A feature registers a `SyncParticipant` that can pull and
+  push its own kind of document. Budgets (module 7) will be the second one.
+
+## Rejected
+
+- **Last writer wins for notes.** It needs no screen, but it silently deletes a text that someone wrote.
+- **Idempotency keys, as for transfers (ADR 015).** The version already says if an edit was applied. A second mechanism for the same
+  question would have to agree with the first.
+- **A clock to decide who was last.** Phone clocks are wrong, and can be set by hand.
+- **CRDTs.** They would merge the letters of two notes into a text nobody wrote, and need the whole history of each note.
+- **The engine inside `Core`, or inside Transactions.** `Core` has no business meaning and this has its own store and rules. Inside
+  Transactions, Budgets would have to import another feature.
+- **Reading everything on every sync instead of `GET /changes`.** Simple, but it grows with the history and cannot say what is new.
+
+## Consequences
+
+- An edit that waits for a decision, or that the server refused, holds back only its own transaction.
+- The server searches only the bank's words. The app adds matches in the notes of rows that are saved on the phone, so an old row
+  that was never loaded is not found by its note.
+- After the server restarts it does not know the cursor (410), and the app reads every annotation again.
+- **Background refresh is a request, not a promise.** iOS decides if and when it runs, and never after the person closed the app by
+  swiping. A sync there works only while the app is still in memory: a cold start in the background does nothing,
+  because the session is not restored before the app is opened. The simulator cannot schedule it, so it has not been seen running.
+- The queue file can be read after the first unlock, like the database, because a sync may run with a locked phone. The old category
+  file had complete protection.
+- Logging out deletes edits that were not sent.

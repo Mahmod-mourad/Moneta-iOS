@@ -43,6 +43,15 @@ and the date. Nothing here has been done by the author's automated runs.
 3. On a phone: open the filter sheet, then the app switcher. Only a lock may be visible.
 4. A German speaker reads every screen. In Xcode the German strings are marked "needs review".
 
+## Notes and sync
+
+1. Mock API running, phone in airplane mode (or stop the mock): write three notes, close the app by swiping, open it again. All three
+   say that they wait. Go online: the marks go away, and `GET /changes` has the notes.
+2. Write a note offline, change the same note with curl (`PATCH /transactions/:id`, `If-Match: "0"`), go online. The app asks.
+3. On a phone, with a build started from Xcode: put the app in the background, stop it in the debugger and run
+   `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.moneta.app.sync"]`.
+   A waiting note should be sent. Then leave the phone for a day and see if iOS ever does it by itself.
+
 ## Looks
 
 1. Dark mode: Home, Transfer review and result are readable and nothing is white on white.

@@ -30,6 +30,8 @@ Each claim names where it is checked.
 | English and Arabic (right to left), light and dark, largest text | 28 component snapshots (7 components, 4 variants each) and a full journey UI test in both languages. [ADR 017](docs/adr/017-component-snapshots-with-imagerenderer.md) |
 | Money is never a `Double` | `Decimal` everywhere, with tests. The IBAN checksum is written in Objective-C. [ADR 012](docs/adr/012-objective-c-iban-validator.md) |
 | The on-device model never produces a number | It can only name categories, and `Decimal` code adds up the rows. If it names fewer or more categories than the question has everyday words, no figure is shown. It can still pick a wrong category, so the screen shows how the question was read. `ModelFallbackTests`, [ADR 020](docs/adr/020-model-never-computes-money.md) |
+| An edit made offline is not lost and not sent twice | Edits are saved before they are sent and survive a killed app. `MockAPISyncTests` runs it against the real mock: the bank cannot save, the app is closed, the bank comes back, and version 1 arrives once. A run with a flaky connection is in `SyncEngineTests`. [ADR 026](docs/adr/026-offline-edits-and-sync.md) |
+| Two devices never overwrite each other's note | Three-way merge with `If-Match`. If both changed the note, the person chooses. `AnnotationEditTests` |
 | The client library stands alone | `MonetaNetworking` has no dependencies, a DocC catalog and a [runnable example](Examples/MonetaNetworkingExample). |
 
 ## Architecture
@@ -40,6 +42,8 @@ Feature-first: one Swift package per feature, with five layers inside it (view, 
 flowchart TD
     App["Moneta app (composition root)"] --> Observability
     Observability --> Core
+    App --> Sync --> Core
+    Transactions --> Sync
     App --> Auth & Accounts & Transactions & Transfers & Settings & Insights & Privacy
     Auth & Accounts & Transactions & Transfers --> NB[NetworkingBridge]
     Auth & Accounts & Transactions & Transfers --> MN
@@ -56,6 +60,7 @@ flowchart TD
 | `Packages/DesignSystem` | Tokens and components |
 | `Packages/MonetaNetworking` | API client, retry, token store actor. No dependencies |
 | `Packages/Observability` | Event counts, MetricKit reports and feature flags. Nothing is sent |
+| `Packages/Sync` | Saved edits, the sync engine and its waiting times. Knows no feature |
 | `Packages/NetworkingBridge` | Turns networking errors into app errors |
 | `Packages/Features/Accounts` | Accounts and the total |
 | `Packages/Features/Transactions` | Transaction list, search, filters, details |
@@ -67,7 +72,7 @@ flowchart TD
 
 Decisions are written as ADRs, each with a rejected alternative:
 
-[001 Feature-first modularization](docs/adr/001-feature-first-modularization.md) · [002 Dependency injection by hand](docs/adr/002-dependency-injection.md) · [003 In-app language switch](docs/adr/003-in-app-language-switch.md) · [004 Networking in its own package](docs/adr/004-networking-as-its-own-package.md) · [005 Token refresh with an actor](docs/adr/005-token-refresh-with-an-actor.md) · [006 Keychain storage choices](docs/adr/006-keychain-storage-choices.md) · [007 App lock lives in Auth](docs/adr/007-app-lock-lives-in-auth.md) · [008 Money conversion and demo rates](docs/adr/008-money-conversion-and-demo-rates.md) · [009 Cache-first transaction feed](docs/adr/009-cache-first-transaction-feed.md) · [010 Search cancellation with tasks](docs/adr/010-search-cancellation-with-tasks.md) · [011 UIKit transaction list](docs/adr/011-uikit-transaction-list.md) · [012 Objective-C IBAN validator](docs/adr/012-objective-c-iban-validator.md) · [013 Error mapping and session client](docs/adr/013-networking-bridge-and-session-client.md) · [014 Transfer state machine](docs/adr/014-transfer-state-machine.md) · [015 Idempotency key per confirmed quote](docs/adr/015-idempotency-and-quotes.md) · [016 Unknown outcome](docs/adr/016-unknown-outcome.md) · [017 Component snapshots with ImageRenderer](docs/adr/017-component-snapshots-with-imagerenderer.md) · [018 On-device model and Arabic](docs/adr/018-on-device-model-and-arabic.md) · [019 Category override](docs/adr/019-category-override.md) · [020 The model never computes money](docs/adr/020-model-never-computes-money.md) · [022 Category suggestion](docs/adr/022-category-suggestion.md) · [023 Monthly figures without a model](docs/adr/023-monthly-summary-without-a-model.md) · [024 Observability on the device](docs/adr/024-observability-on-the-device.md) · [025 Export and deletion](docs/adr/025-export-and-delete-in-the-app.md)
+[001 Feature-first modularization](docs/adr/001-feature-first-modularization.md) · [002 Dependency injection by hand](docs/adr/002-dependency-injection.md) · [003 In-app language switch](docs/adr/003-in-app-language-switch.md) · [004 Networking in its own package](docs/adr/004-networking-as-its-own-package.md) · [005 Token refresh with an actor](docs/adr/005-token-refresh-with-an-actor.md) · [006 Keychain storage choices](docs/adr/006-keychain-storage-choices.md) · [007 App lock lives in Auth](docs/adr/007-app-lock-lives-in-auth.md) · [008 Money conversion and demo rates](docs/adr/008-money-conversion-and-demo-rates.md) · [009 Cache-first transaction feed](docs/adr/009-cache-first-transaction-feed.md) · [010 Search cancellation with tasks](docs/adr/010-search-cancellation-with-tasks.md) · [011 UIKit transaction list](docs/adr/011-uikit-transaction-list.md) · [012 Objective-C IBAN validator](docs/adr/012-objective-c-iban-validator.md) · [013 Error mapping and session client](docs/adr/013-networking-bridge-and-session-client.md) · [014 Transfer state machine](docs/adr/014-transfer-state-machine.md) · [015 Idempotency key per confirmed quote](docs/adr/015-idempotency-and-quotes.md) · [016 Unknown outcome](docs/adr/016-unknown-outcome.md) · [017 Component snapshots with ImageRenderer](docs/adr/017-component-snapshots-with-imagerenderer.md) · [018 On-device model and Arabic](docs/adr/018-on-device-model-and-arabic.md) · [019 Category override](docs/adr/019-category-override.md) · [020 The model never computes money](docs/adr/020-model-never-computes-money.md) · [022 Category suggestion](docs/adr/022-category-suggestion.md) · [023 Monthly figures without a model](docs/adr/023-monthly-summary-without-a-model.md) · [024 Observability on the device](docs/adr/024-observability-on-the-device.md) · [025 Export and deletion](docs/adr/025-export-and-delete-in-the-app.md) · [026 Offline edits and sync](docs/adr/026-offline-edits-and-sync.md)
 
 ## What works
 
@@ -132,7 +137,9 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - No TestFlight or App Store build, because there is no paid Apple Developer membership. [docs/release.md](docs/release.md) says what is missing.
 - The component snapshots were recorded on the iPhone 18 Pro simulator with iOS 27.2 and also pass on the iPhone 17e. Other systems were not tried. `DSTextField` and the loading spinners are not in them.
 - Ask Moneta understands few ways of asking, on purpose: a word it does not know means "I did not understand" and no figure. In the last measurement (one run in the simulator, on questions I wrote and had already seen before the final design, so not a blind test; `ModelEvaluation`, [ADR 018](docs/adr/018-on-device-model-and-arabic.md)) the rules and the model together answered 6 of 21 money questions, refused the 9 other requests, and gave no wrong answer. Code refused all 9 before the model was asked. Arabic uses the fixed rules only, because Apple's model does not list Arabic.
-- Category suggestions were scored on 120 names I invented, not on bank data ([ADR 022](docs/adr/022-category-suggestion.md)). An accepted category cannot be undone except by logging out. It stays on this device, and searching for the new category name may not find the row.
+- Category suggestions were scored on 120 names I invented, not on bank data ([ADR 022](docs/adr/022-category-suggestion.md)).
+- Notes, tags and categories sync with the server ([ADR 026](docs/adr/026-offline-edits-and-sync.md)). Transfers are never queued offline. Logging out drops edits that were not sent. Background refresh is asked for, but it has never been seen running: the simulator cannot schedule it, and it only works while the app is still in memory.
+- Searching for a word in a note finds only rows that are saved on the phone, because the server searches the bank's words.
 - Spending figures leave out transfers unless you ask for them, and a refund does not lower them ([ADR 020](docs/adr/020-model-never-computes-money.md)). If one transaction or one account cannot be read, for example because of its currency, Ask Moneta shows no figure for any period it touches (for an account: for every period), and the last-month card disappears without a message.
 - A suggestion waits 4 seconds for the model. The first model request took about 4 seconds in the simulator, so the first suggestion may use keywords only.
 - MetricKit delivers only on a real phone, so no real report has been seen, only the conversion tested. The feature flags ship inside the app, so they cannot switch a feature off after release.

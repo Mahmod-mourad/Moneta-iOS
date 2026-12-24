@@ -9,13 +9,13 @@ nothing was checked on a real iPhone. File protection is not enforced on the sim
 |---|---|---|
 | Someone picks up an unlocked phone | Optional app lock after 30 seconds, Face ID for each transfer, password for deleting the account | The lock is off until the person turns it on |
 | Someone looks at the app switcher | A cover hides the app and its sheets as soon as it is not active | The system's own share sheet and prompts are not ours to cover |
-| A stolen, locked phone | Keychain items stay on the device. Exports and accepted categories are encrypted while locked | Accounts, transactions and event counts can be read by the system after the first unlock since a restart |
+| A stolen, locked phone | Keychain items stay on the device. Exports are encrypted while locked | Accounts, transactions, notes, unsent edits and event counts can be read by the system after the first unlock since a restart |
 | A backup is read | A person's folder is left out of backups. Keychain items are for this device only | |
 | Another person signs in on the same phone | Folders are per person, and other folders are removed at sign-in | |
 | The network is watched | A release build accepts only HTTPS | No certificate pinning |
 | A stolen refresh token | Tokens are used once. Using one twice ends the whole session (mock API) | |
 | Guessing a password | 5 tries a minute at sign-in and when deleting the account (mock API) | The server is a mock |
-| Text from the server tries to change what the app does | Shop and account names are data: they cannot change how a question is read, and in an export they stay text | The model may pick a wrong category. The screen shows how the question was read |
+| Text from the server tries to change what the app does | Shop names, account names and notes from another device are data: they cannot change how a question is read, and in an export they stay text | The model may pick a wrong category. The screen shows how the question was read |
 | Secrets in logs | Log lines are fixed texts. Requests are logged without bodies, query values or headers that hold secrets | |
 
 ## Decisions worth knowing

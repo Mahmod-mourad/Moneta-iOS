@@ -121,6 +121,8 @@ nothing about Swift. It now defaults to Swift, and a 300-line file was checked t
 The last full run of every package is the table under "Coverage, measured": 730 tests on 2026-12-24. Three were added after it and pass. Insights is at 87.5% because no
 unit test calls Apple's real model.
 
+`SyncUITests` (seven tests: waiting, sent, changed in two places, refused, and the conflict screen in Arabic, German and with the largest
+text, with an audit) and `MockAPISyncTests` (one test, needs a mock that was just started) are run by name, not by a lane.
 `ObservabilityUITests` (two tests: flags turn features off, and a transfer leaves only a count) is run by name, not by a lane.
 `InsightsStatesUITests` shows every message of the Insights screens with a stand-in model that only debug builds have.
 

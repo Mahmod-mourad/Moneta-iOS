@@ -34,8 +34,11 @@ A spending limit for one `Category` over a period (for example 200 EUR for Groce
 **Category**
 A label that groups transactions (Groceries, Rent, Salary). One transaction has one category.
 
-**Category override**
-The category the person accepted for one transaction. Kept on the device and shown in place of the server's. The `Transaction` itself is not edited.
+**Annotation**
+What the person added to one `Transaction`: a note, tags and their own category. It has a version and is kept by the server too. The bank's part of the transaction is never edited.
+
+**Edit**
+A change to an annotation that is saved on the phone and waits to be sent. It is pending, needs a decision (changed in two places) or was refused.
 
 **Base currency**
 The currency the total on Home is shown in: EUR. Balances are converted with fixed demo rates.

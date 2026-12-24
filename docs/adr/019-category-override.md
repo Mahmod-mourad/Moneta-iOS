@@ -1,6 +1,6 @@
 # ADR 019: An accepted category is an override, not an edit
 
-Date: 2026-12-23. Status: accepted.
+Date: 2026-12-23. Status: replaced by [ADR 026](026-offline-edits-and-sync.md).
 
 ## Context
 
