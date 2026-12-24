@@ -48,6 +48,21 @@ struct EventCounterTests {
         #expect(days.last == "2027-01-12")
     }
 
+    @Test func aDayWithoutEventsStillCountsTowardsTheTwoWeeks() async {
+        let folder = temporaryFolder()
+        for offset in [0, 17, 30] {
+            let counter = EventCounter(folder: folder) { [day] in day.addingTimeInterval(Double(offset) * 86400) }
+            await counter.record(.sessionOpened)
+        }
+        #expect(await EventCounter(folder: folder).all().keys.sorted() == ["2027-01-10", "2027-01-23"])
+    }
+
+    @Test func theFolderIsLeftOutOfBackups() async throws {
+        let folder = temporaryFolder()
+        await EventCounter(folder: folder).record(.sessionOpened)
+        #expect(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+    }
+
     @Test func aDamagedFileCountsAsEmpty() async throws {
         let folder = temporaryFolder()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

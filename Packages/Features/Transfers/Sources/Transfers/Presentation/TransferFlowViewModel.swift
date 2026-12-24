@@ -24,13 +24,14 @@ public enum OwnerCheckResult: Sendable, Equatable {
     case unavailable
 }
 
-/// How a transfer ended, and nothing else about it, so the app can count results.
+/// What came of a transfer, and nothing else about it, so the app can count results.
 public enum TransferResult: Sendable, Equatable {
     case completed
     /// Refused before a transfer existed.
     case refused
     /// Accepted first and turned down later.
     case declined
+    /// Sending got no answer. It can happen again when the same transfer is resent, and another result can follow.
     case unknown
 
     init?(entering state: TransferState, from old: TransferState) {

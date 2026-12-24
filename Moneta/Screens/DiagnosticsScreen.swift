@@ -5,7 +5,8 @@ import SwiftUI
 /// What this phone has counted, for a developer. It is not in release builds, so it is not translated.
 struct DiagnosticsScreen: View {
     let flags: FeatureFlags
-    let telemetry: Telemetry
+    let counts: SessionCounts
+    let health: HealthReportStore
     @State private var events: [(name: String, count: Int)] = []
     @State private var reports: [HealthReport] = []
 
@@ -19,7 +20,8 @@ struct DiagnosticsScreen: View {
             } header: { Text(verbatim: "Events, all days") }
             Section {
                 if reports.isEmpty { Text(verbatim: "None yet. MetricKit delivers about once a day, on a phone.") }
-                ForEach(reports, id: \.end) { report in
+                ForEach(reports.indices, id: \.self) { index in
+                    let report = reports[index]
                     row(
                         report.end.formatted(date: .abbreviated, time: .omitted),
                         "\(report.launches) launches, \(report.crashes) crashes, \(report.hangs) hangs"
@@ -28,11 +30,10 @@ struct DiagnosticsScreen: View {
             } header: { Text(verbatim: "MetricKit") }
         }
         .task {
-            await telemetry.finish()
-            let days = await telemetry.events.all().values
+            let days = await counts.all().values
             let totals = days.reduce(into: [String: Int]()) { $0.merge($1, uniquingKeysWith: +) }
             events = totals.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
-            reports = await telemetry.health.all()
+            reports = await health.all()
         }
     }
 

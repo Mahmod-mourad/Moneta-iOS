@@ -3,39 +3,59 @@ import Insights
 import Observability
 import Transfers
 
-/// Connects what the features report to the counters on this phone. Nothing is sent anywhere (ADR 024).
+/// Reports from MetricKit about the app, not about a person, so they stay after a log out (ADR 024).
 @MainActor
 final class Telemetry {
-    let events: EventCounter
     let health: HealthReportStore
     private let listener: MetricKitListener
-    /// One after the other, so that clearing at log out cannot be overtaken by an older event.
-    private var last: Task<Void, Never>?
 
     init(folder: URL) {
-        events = EventCounter(folder: folder)
         health = HealthReportStore(folder: folder)
         listener = MetricKitListener(store: health)
     }
 
     func start() { listener.start() }
+}
 
-    func count(_ event: AnalyticsEvent) {
-        enqueue { [events] in await events.record(event) }
+/// What one signed-in person did, as counts in their own folder. Nothing is sent anywhere (ADR 024).
+@MainActor
+final class SessionCounts {
+    /// Nil when the person has no folder. Then nothing is counted.
+    private let events: EventCounter?
+    private var isClosed = false
+    /// One after the other, so that the last step of `close()` is the last thing that happens.
+    private var last: Task<Void, Never>?
+
+    init(folder: URL?) {
+        events = folder.map { EventCounter(folder: $0.appending(path: "Counts")) }
     }
 
-    /// At log out: how the last person used the app is not for the next one.
-    func clearEvents() {
-        enqueue { [events] in await events.clear() }
+    /// A transfer or a question may finish after its person has logged out. It is not counted then.
+    func count(_ event: AnalyticsEvent) {
+        guard !isClosed else { return }
+        enqueue { await $0.record(event) }
+    }
+
+    /// At log out, or when someone else signs in.
+    func close() {
+        guard !isClosed else { return }
+        isClosed = true
+        enqueue { await $0.clear() }
     }
 
     /// Everything counted so far is written.
     func finish() async { await last?.value }
 
-    private func enqueue(_ work: @escaping @Sendable () async -> Void) {
+    func all() async -> EventCounter.Counts {
+        await finish()
+        return await events?.all() ?? [:]
+    }
+
+    private func enqueue(_ work: @escaping @Sendable (EventCounter) async -> Void) {
+        guard let events else { return }
         last = Task { [last] in
             await last?.value
-            await work()
+            await work(events)
         }
     }
 }

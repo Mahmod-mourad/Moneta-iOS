@@ -40,6 +40,8 @@ final class AppEnvironment {
     /// The features that hold `user`'s data. Anyone else's saved data is removed first.
     func session(for user: SessionUser) -> UserSession {
         if let session, session.user == user { return session }
+        // The server ended the last session, so there was no log out. Its unfinished work must not be counted.
+        session?.counts.close()
         do {
             try storage.removeAll(except: user.id)
         } catch {
@@ -49,19 +51,19 @@ final class AppEnvironment {
         let folder = try? storage.directory(for: user.id)
         let session = UserSession(
             user: user, folder: folder, client: auth.apiClient, connectivity: connectivity,
-            defaults: defaults, telemetry: telemetry, deviceOwner: auth.makeDeviceOwnerCheck()
+            defaults: defaults, deviceOwner: auth.makeDeviceOwnerCheck()
         )
         self.session = session
-        telemetry.count(.sessionOpened)
+        session.counts.count(.sessionOpened)
         return session
     }
 
     /// A chosen log out leaves nothing behind. An expired session keeps the cache.
-    private func removeSavedData() {
+    func removeSavedData() {
         let leaving = session
         session = nil
         router.reset()
-        telemetry.clearEvents()
+        leaving?.counts.close()
         let removal = SavedDataRemoval(storage: storage) { [weak self] in self?.session?.user.id }
         Task {
             do {

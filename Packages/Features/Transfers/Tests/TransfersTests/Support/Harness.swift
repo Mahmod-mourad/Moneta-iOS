@@ -59,7 +59,13 @@ let mainAccount = TransferAccount(id: "acc_main", name: "Main Account", balance:
 let travelAccount = TransferAccount(id: "acc_travel", name: "Travel Card", balance: amount("50.00", .usd))
 
 @MainActor
+final class ResultLog {
+    var results: [TransferResult] = []
+}
+
+@MainActor
 struct Harness {
+    let log = ResultLog()
     let model: TransferFlowViewModel
     let repository = FakeTransfersRepository()
     let owner = FakeOwner()
@@ -71,6 +77,7 @@ struct Harness {
         let owner = owner
         let refreshed = refreshed
         let keys = keys
+        let log = log
         model = TransferFlowViewModel(
             quote: QuoteTransferUseCase(validate: ValidateTransferUseCase(), repository: repository),
             submit: SubmitTransferUseCase(repository: repository),
@@ -78,7 +85,8 @@ struct Harness {
             accounts: { accounts },
             confirmOwner: { await owner.check($0) },
             onBalancesChanged: { refreshed.bump() },
-            makeKey: { keys.next() }
+            makeKey: { keys.next() },
+            onResult: { log.results.append($0) }
         )
     }
 

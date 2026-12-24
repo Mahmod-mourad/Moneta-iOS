@@ -28,7 +28,7 @@ struct RootTabView: View {
                 }
             }
         }
-        .onChange(of: router.selectedTab, initial: true) { _, tab in telemetry.count(AnalyticsEvent(tab)) }
+        .onChange(of: router.selectedTab, initial: true) { _, tab in session.counts.count(AnalyticsEvent(tab)) }
         .environment(\.locale, settings.locale)
         .environment(\.layoutDirection, settings.layoutDirection)
     }
@@ -51,7 +51,7 @@ struct RootTabView: View {
                 footer: VStack(spacing: DSSpacing.md) {
                     if flags.isOn(.askMoneta) {
                         session.insights.makeEntry {
-                            telemetry.count(.screen(.ask))
+                            session.counts.count(.screen(.ask))
                             router.push(.ask, on: .home)
                         }
                     }
@@ -77,7 +77,7 @@ struct RootTabView: View {
         case .errorSample: ErrorSampleScreen()
         case .diagnostics:
             #if DEBUG
-            DiagnosticsScreen(flags: flags, telemetry: telemetry)
+            DiagnosticsScreen(flags: flags, counts: session.counts, health: telemetry.health)
             #else
             EmptyView()
             #endif

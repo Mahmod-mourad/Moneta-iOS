@@ -6,7 +6,8 @@ public enum AnalyticsEvent: Hashable, Sendable, CaseIterable {
     }
 
     public enum TransferOutcome: String, Sendable, CaseIterable {
-        /// `refused` never became a transfer. `declined` did, and the bank turned it down later.
+        /// `refused` never became a transfer. `declined` did, and the bank turned it down later. `unknown` means
+        /// that sending got no answer: one transfer can be counted there, even twice, and then as `completed`.
         case completed, refused, declined, unknown
     }
 
@@ -20,6 +21,7 @@ public enum AnalyticsEvent: Hashable, Sendable, CaseIterable {
 
     /// The signed-in app opened, after a sign-in or a restored session.
     case sessionOpened
+    /// The screen came up. Unlocking the app counts it again.
     case screen(Screen)
     case transfer(TransferOutcome)
     case question(QuestionOutcome)
@@ -40,9 +42,4 @@ public enum AnalyticsEvent: Hashable, Sendable, CaseIterable {
         case let .suggestion(choice): "suggestion.\(choice.rawValue)"
         }
     }
-}
-
-/// Where events go. There is no server, so the app's own is `EventCounter`, on the phone.
-public protocol AnalyticsRecording: Sendable {
-    func record(_ event: AnalyticsEvent) async
 }

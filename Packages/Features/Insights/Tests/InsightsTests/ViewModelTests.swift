@@ -115,13 +115,16 @@ struct ViewModelTests {
 
     @Test func aRejectedSuggestionSavesNothingAndStaysAway() async {
         var saved: [String] = []
+        var events: [InsightsEvent] = []
         let viewModel = SuggestionViewModel(
-            suggest: SuggestCategoryUseCase(), merchant: "Central Pharmacy", current: "Uncategorized"
-        ) { saved.append($0) }
+            suggest: SuggestCategoryUseCase(), merchant: "Central Pharmacy", current: "Uncategorized",
+            accept: { saved.append($0) }, onEvent: { events.append($0) }
+        )
         await viewModel.load()
         viewModel.dismiss()
         await viewModel.accept()
         await viewModel.load()
+        #expect(events == [.suggestionDismissed])
         #expect(saved.isEmpty)
         #expect(viewModel.suggestion == nil)
     }

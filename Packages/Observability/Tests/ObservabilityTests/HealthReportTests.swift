@@ -29,8 +29,10 @@ private final class Diagnostics: MXDiagnosticPayload, @unchecked Sendable {
     override var timeStampEnd: Date { Date(timeIntervalSince1970: 86400) }
     override var crashDiagnostics: [MXCrashDiagnostic]? { [Crash(5), Crash(5), Crash(nil)] }
     override var hangDiagnostics: [MXHangDiagnostic]? { [Hang(0.4), Hang(2.5)] }
-    override var cpuExceptionDiagnostics: [MXCPUExceptionDiagnostic]? { nil }
-    override var diskWriteExceptionDiagnostics: [MXDiskWriteExceptionDiagnostic]? { nil }
+    override var cpuExceptionDiagnostics: [MXCPUExceptionDiagnostic]? { [MXCPUExceptionDiagnostic()] }
+    override var diskWriteExceptionDiagnostics: [MXDiskWriteExceptionDiagnostic]? {
+        [MXDiskWriteExceptionDiagnostic(), MXDiskWriteExceptionDiagnostic()]
+    }
 }
 
 private final class Bucket: MXHistogramBucket<UnitDuration>, @unchecked Sendable {
@@ -56,14 +58,46 @@ private final class Memory: MXMemoryMetric, @unchecked Sendable {
     override var peakMemoryUsage: Measurement<UnitInformationStorage> { .init(value: 97_000, unit: .kilobytes) }
 }
 
+private final class Hangs: MXAppResponsivenessMetric, @unchecked Sendable {
+    override var histogrammedApplicationHangTime: MXHistogram<UnitDuration> { Histogram() }
+}
+
+// Each number is a different power of two, so a sum shows exactly which ones are in it.
+private final class Foreground: MXForegroundExitData, @unchecked Sendable {
+    override var cumulativeNormalAppExitCount: Int { 1 }
+    override var cumulativeMemoryResourceLimitExitCount: Int { 2 }
+    override var cumulativeBadAccessExitCount: Int { 4 }
+    override var cumulativeAbnormalExitCount: Int { 8 }
+    override var cumulativeIllegalInstructionExitCount: Int { 16 }
+    override var cumulativeAppWatchdogExitCount: Int { 32 }
+}
+
+private final class Background: MXBackgroundExitData, @unchecked Sendable {
+    override var cumulativeNormalAppExitCount: Int { 1 }
+    override var cumulativeMemoryPressureExitCount: Int { 2 }
+    override var cumulativeMemoryResourceLimitExitCount: Int { 4 }
+    override var cumulativeCPUResourceLimitExitCount: Int { 8 }
+    override var cumulativeBadAccessExitCount: Int { 16 }
+    override var cumulativeAbnormalExitCount: Int { 32 }
+    override var cumulativeIllegalInstructionExitCount: Int { 64 }
+    override var cumulativeAppWatchdogExitCount: Int { 128 }
+    override var cumulativeSuspendedWithLockedFileExitCount: Int { 256 }
+    override var cumulativeBackgroundTaskAssertionTimeoutExitCount: Int { 512 }
+}
+
+private final class Exits: MXAppExitMetric, @unchecked Sendable {
+    override var foregroundExitData: MXForegroundExitData { Foreground() }
+    override var backgroundExitData: MXBackgroundExitData { Background() }
+}
+
 private final class Metrics: MXMetricPayload, @unchecked Sendable {
     override var timeStampBegin: Date { Date(timeIntervalSince1970: 0) }
     override var timeStampEnd: Date { Date(timeIntervalSince1970: 86400) }
     override var latestApplicationVersion: String { "1.1.0" }
     override var applicationLaunchMetrics: MXAppLaunchMetric? { Launches() }
     override var memoryMetrics: MXMemoryMetric? { Memory() }
-    override var applicationResponsivenessMetrics: MXAppResponsivenessMetric? { nil }
-    override var applicationExitMetrics: MXAppExitMetric? { nil }
+    override var applicationResponsivenessMetrics: MXAppResponsivenessMetric? { Hangs() }
+    override var applicationExitMetrics: MXAppExitMetric? { Exits() }
 }
 
 struct HealthReportTests {
@@ -75,6 +109,8 @@ struct HealthReportTests {
         #expect(report.crashes == 3)
         #expect(report.hangs == 2)
         #expect(report.longestHangMilliseconds == 2500)
+        #expect(report.cpuExceptions == 1)
+        #expect(report.diskWriteExceptions == 2)
         await store.add([report])
         let file = try String(contentsOf: folder.appending(path: "health.json"), encoding: .utf8)
         #expect(file.contains("crashesBySignal"))
@@ -88,6 +124,15 @@ struct HealthReportTests {
         #expect(report.peakMemoryMegabytes == 97)
         #expect(report.appVersion == "1.1.0")
         #expect(report.crashes == 0)
+        #expect(report.hangs == 7)
+        #expect(report.longestHangMilliseconds == 900)
+    }
+
+    /// Normal exits, and memory pressure in the background, are not problems.
+    @Test func onlyAbnormalExitsAreCounted() {
+        let report = HealthReport(Metrics())
+        #expect(report.abnormalForegroundExits == 2 + 4 + 8 + 16 + 32)
+        #expect(report.abnormalBackgroundExits == 1024 - 1 - 1 - 2)
     }
 
     @Test func theNewestReportsAreKeptAndSurviveARestart() async {

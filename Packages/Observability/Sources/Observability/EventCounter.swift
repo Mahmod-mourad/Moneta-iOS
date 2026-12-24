@@ -2,10 +2,11 @@ import Core
 import Foundation
 
 /// Counts events per day in one small file on the phone. Nothing is sent anywhere.
-public actor EventCounter: AnalyticsRecording {
+public actor EventCounter {
     /// Day (`2026-12-24`, in GMT), then event name, then how often.
     public typealias Counts = [String: [String: Int]]
 
+    /// Today and the 13 days before it. Older ones go when the next event is counted.
     static let daysKept = 14
     private let file: JSONFile<Counts>
     private let now: @Sendable () -> Date
@@ -18,11 +19,16 @@ public actor EventCounter: AnalyticsRecording {
     }
 
     public func record(_ event: AnalyticsEvent) {
-        let day = now().formatted(.iso8601.year().month().day())
+        let today = now()
+        let day = Self.name(of: today)
+        let oldest = Self.name(of: today.addingTimeInterval(-Double(Self.daysKept - 1) * 86400))
         counts[day, default: [:]][event.name, default: 0] += 1
-        for old in counts.keys.sorted().dropLast(Self.daysKept) { counts[old] = nil }
+        // The names sort like the days they stand for.
+        counts = counts.filter { $0.key >= oldest }
         file.write(counts)
     }
+
+    private static func name(of date: Date) -> String { date.formatted(.iso8601.year().month().day()) }
 
     public func all() -> Counts { counts }
 

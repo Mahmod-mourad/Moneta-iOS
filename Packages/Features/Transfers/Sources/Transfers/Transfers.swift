@@ -15,7 +15,7 @@ public final class TransfersModule {
     ///     it. A transfer is only sent after `.passed`.
     ///   - onBalancesChanged: Called when a transfer is accepted and again when it settles, so Home
     ///     and the transaction list can load again.
-    ///   - onResult: Told how each transfer ended. It gets no amount, name or account.
+    ///   - onResult: Told what came of a transfer (`TransferResult`). It gets no amount, name or account.
     public convenience init(
         client: APIClient,
         accounts: @escaping @Sendable () async throws -> [TransferAccount],
