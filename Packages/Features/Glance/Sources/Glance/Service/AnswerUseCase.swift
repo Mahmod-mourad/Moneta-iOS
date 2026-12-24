@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 /// The sentence for a question to Siri or Shortcuts, from the same numbers as the widgets.
@@ -15,11 +16,13 @@ struct AnswerUseCase: Sendable {
         guard case let .shown(numbers, isOld) = entry.state else {
             return text(entry.state == .hidden ? "glance.answer.hidden" : "glance.answer.empty")
         }
-        let amount = question == .balance ? numbers.total : numbers.monthSpending
+        let (amount, sum): (Money?, GlanceNumbers.Sum) = question == .balance
+            ? (numbers.total, .total) : (numbers.monthSpending, .monthSpending)
         guard let amount else { return text("glance.answer.unknown") }
         let key = question == .balance ? "glance.answer.balance" : "glance.answer.spending"
-        let answer = text(key, amount.formatted(locale: text.locale))
-        guard isOld, let savedAt = entry.savedAt else { return answer }
-        return "\(answer) \(text("glance.answer.old", text.day(savedAt)))"
+        var sentences = [text(key, amount.formatted(locale: text.locale))]
+        if numbers.converted.contains(sum) { sentences.append(text("glance.answer.converted")) }
+        if isOld, let savedAt = entry.savedAt { sentences.append(text("glance.answer.old", text.day(savedAt))) }
+        return sentences.joined(separator: " ")
     }
 }

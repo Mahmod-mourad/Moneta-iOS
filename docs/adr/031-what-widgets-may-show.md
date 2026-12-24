@@ -28,6 +28,10 @@ files shared with the app. Anyone who picks up the phone can look at it.
 - **The "Seen" button** in the budgets widget writes a second file, so that the app and the widget never write the same one. A warning comes
   back at a higher level or in the next month.
 
+- **A sum with another currency in it says so.** There is room for one number, so the total and the spending of the month are converted to euros
+  with the demo rates, as on Home. The widget puts "≈" in front, and Siri says that other currencies were converted. A report keeps the
+  currencies apart (ADR 029), so its euro figure can be smaller.
+
 ## Rejected
 
 - **Hiding the numbers only in the view.** They would still be in a file that a second process reads, and one forgotten view would show them.

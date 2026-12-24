@@ -19,14 +19,17 @@ public struct BalanceWidgetView: View {
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
             HStack(alignment: .bottom, spacing: DSSpacing.md) {
-                figure("glance.total", numbers.total, text)
-                if family == .systemMedium { figure("glance.month", numbers.monthSpending, text) }
+                figure("glance.total", numbers.total, numbers.converted.contains(.total), text)
+                if family == .systemMedium {
+                    figure("glance.month", numbers.monthSpending, numbers.converted.contains(.monthSpending), text)
+                }
             }
         }
     }
 
-    private func figure(_ key: String, _ amount: Money?, _ text: GlanceText) -> some View {
-        GlanceFigure(title: text(key), value: amount?.formatted(locale: text.locale) ?? text("glance.notKnown"))
+    private func figure(_ key: String, _ amount: Money?, _ isConverted: Bool, _ text: GlanceText) -> some View {
+        let value = amount.map { (isConverted ? "≈ " : "") + $0.formatted(locale: text.locale) }
+        return GlanceFigure(title: text(key), value: value ?? text("glance.notKnown"))
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

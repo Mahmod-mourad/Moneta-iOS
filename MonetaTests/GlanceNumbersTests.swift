@@ -73,6 +73,7 @@ struct GlanceNumbersTests {
         let found = try #require(await numbers(session))
         #expect(found.total == Money(amount: 100, currency: .eur))
         #expect(found.monthSpending == Money(amount: 44, currency: .eur))
+        #expect(found.converted.isEmpty, "Everything is in euros")
         #expect(found.month.start.formatted(.iso8601) == "2026-12-01T00:00:00Z")
         #expect(found.month.end.formatted(.iso8601) == "2027-01-01T00:00:00Z")
         #expect(found.budgets?.map(\.percent) == [88])

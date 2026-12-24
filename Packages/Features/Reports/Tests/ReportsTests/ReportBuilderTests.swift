@@ -117,7 +117,7 @@ struct WidgetSpendingTests {
 
     private func spending(
         _ rows: [Row], isComplete: Bool = true, rate: Decimal? = 2
-    ) -> Money? {
+    ) -> (amount: Money, isConverted: Bool)? {
         let transactions = rows.enumerated().map { index, row in
             ReportTransaction(
                 id: "\(index)", bookedAt: Fixtures.date(row.day), merchant: "Shop", category: row.category,
@@ -137,8 +137,10 @@ struct WidgetSpendingTests {
             Row("2026-12-02", "4", "Dining", .eur), Row("2026-12-02", "-50", "Transfer", .eur),
             Row("2026-12-02", "900", "Income", .eur), Row("2026-11-30", "-7", "Dining", .eur)
         ]
-        #expect(spending(rows) == Fixtures.eur("16"))
-        #expect(spending([]) == Fixtures.eur("0"))
+        #expect(spending(rows)?.amount == Fixtures.eur("16"))
+        #expect(spending(rows)?.isConverted == true)
+        #expect(spending(Array(rows.suffix(4)))?.isConverted == false)
+        #expect(spending([])?.amount == Fixtures.eur("0"))
     }
 
     @Test func aTotalThatWouldBeTooSmallIsNotGiven() {

@@ -713,6 +713,29 @@
           }
         }
       }
+    },
+    "glance.answer.converted": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُوّلت العملات الأخرى بأسعار تجريبية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Andere Währungen sind mit Demo-Kursen umgerechnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other currencies are converted with demo rates."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

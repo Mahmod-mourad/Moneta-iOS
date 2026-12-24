@@ -146,6 +146,18 @@ struct AnswerTests {
         #expect(german.contains("Dein Gesamtguthaben"))
     }
 
+    /// The rates are not live ones, and a report shows the currencies apart.
+    @Test func aSumWithAnotherCurrencySaysSo() throws {
+        let numbers = GlanceNumbers(
+            total: Fixtures.money("5"), monthSpending: Fixtures.money("4"), budgets: nil, month: Fixtures.month,
+            converted: [.monthSpending]
+        )
+        try save(.shown(numbers))
+        #expect(!GlanceModule.balanceAnswer(folder: folder, now: Fixtures.now).contains("converted"))
+        #expect(GlanceModule.spendingAnswer(folder: folder, now: Fixtures.now)
+            == "You have spent €4.00 this month. Other currencies are converted with demo rates.")
+    }
+
     @Test func hiddenEmptyAndUnknownSayWhatToDo() throws {
         #expect(GlanceModule.balanceAnswer(folder: Fixtures.folder(), now: Fixtures.now).contains("sign in first"))
         try save(.hidden)

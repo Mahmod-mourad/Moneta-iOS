@@ -116,9 +116,12 @@ public final class AccountsModule {
     }
 
     /// The total that Home shows, from the saved accounts. Nil when one of them is missing.
-    public func savedTotal() async -> Money? {
+    ///
+    /// - Returns: The total, and whether an account in another currency was converted for it.
+    public func savedTotal() async -> (amount: Money, isConverted: Bool)? {
         guard let saved = await repository.cached() else { return nil }
-        return LoadAccountsUseCase.overview(saved).total
+        guard let total = LoadAccountsUseCase.overview(saved).total else { return nil }
+        return (total, saved.accounts.contains { $0.balance.currency != total.currency })
     }
 
     /// Loads the accounts again, for after money moved.

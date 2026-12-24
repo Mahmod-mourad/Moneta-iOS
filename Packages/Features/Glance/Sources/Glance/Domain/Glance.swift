@@ -29,17 +29,24 @@ public struct GlanceNumbers: Codable, Equatable, Sendable {
     let budgets: [GlanceBudget]?
     /// The month that the spending and the budgets are about.
     let month: DateInterval
+    /// Which sums have money of another currency in them. The rates are not live ones, so it is said next to them.
+    let converted: Set<Sum>
 
-    public init(total: Money?, monthSpending: Money?, budgets: [GlanceBudget]?, month: DateInterval) {
+    public enum Sum: String, Codable, Sendable { case total, monthSpending }
+
+    public init(
+        total: Money?, monthSpending: Money?, budgets: [GlanceBudget]?, month: DateInterval, converted: Set<Sum> = []
+    ) {
         self.total = total
         self.monthSpending = monthSpending
         // The fullest first, because a widget has room for few.
         self.budgets = budgets?.sorted { ($0.percent, $1.category) > ($1.percent, $0.category) }
         self.month = month
+        self.converted = converted
     }
 
     /// The numbers that are still true in another month.
-    var withoutMonth: Self { Self(total: total, monthSpending: nil, budgets: nil, month: month) }
+    var withoutMonth: Self { Self(total: total, monthSpending: nil, budgets: nil, month: month, converted: converted) }
 }
 
 public struct GlanceBudget: Codable, Equatable, Identifiable, Sendable {

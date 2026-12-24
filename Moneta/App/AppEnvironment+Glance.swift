@@ -82,9 +82,13 @@ extension UserSession {
         // A cancelled question is not an answer, and rows that became old in between are none either.
         guard !Task.isCancelled, budgetUses?.isStale != true else { return nil }
         let uses = budgetUses?.items
+        let total = await accounts.savedTotal()
+        let spending = ReportsModule.spending(in: month, of: history) { AccountsModule.convert($0, to: .eur) }
+        var converted: Set<GlanceNumbers.Sum> = []
+        if total?.isConverted == true { converted.insert(.total) }
+        if spending?.isConverted == true { converted.insert(.monthSpending) }
         return GlanceNumbers(
-            total: await accounts.savedTotal(),
-            monthSpending: ReportsModule.spending(in: month, of: history) { AccountsModule.convert($0, to: .eur) },
+            total: total?.amount, monthSpending: spending?.amount,
             budgets: uses?.map { use in
                 GlanceBudget(
                     category: use.category, name: TransactionsModule.categoryName(use.category, locale: locale),
@@ -92,7 +96,7 @@ extension UserSession {
                     level: use.isReached ? .reached : use.isNear ? .near : .fine
                 )
             },
-            month: month
+            month: month, converted: converted
         )
     }
 }
