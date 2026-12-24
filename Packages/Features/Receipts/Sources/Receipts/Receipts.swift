@@ -1,0 +1,79 @@
+import Core
+import DesignSystem
+import Foundation
+import SwiftUI
+
+/// The public entry point of the Receipts feature. One instance serves one signed-in person.
+///
+/// Pictures are read on the phone and kept on the phone. Nothing here can move money or change what the bank booked.
+@MainActor
+public final class ReceiptsModule {
+    private let list: ReceiptsViewModel
+    private let flow: AddReceiptFlow
+
+    /// - Parameters:
+    ///   - folder: The person's folder. Nil keeps receipts only until the app is closed.
+    ///   - transactions: The person's transactions from a date on.
+    public init(
+        folder: URL?, transactions: @escaping @Sendable (Date) async throws -> [ReceiptTransaction]
+    ) {
+        let repository = LocalReceiptsRepository(folder: folder)
+        let find = FindMatchesUseCase(transactions: transactions, calendar: .receipts, now: { Date() })
+        list = ReceiptsViewModel(repository: repository, find: find)
+        flow = AddReceiptFlow(
+            read: ReadReceiptUseCase(
+                images: ImagePreparer(), recognizer: VisionTextRecognizer(),
+                parser: ReceiptParser(calendar: .receipts), now: { Date() }
+            ),
+            find: find, save: SaveReceiptUseCase(repository: repository, now: { Date() })
+        )
+    }
+
+    /// The button that leads to all receipts.
+    public func makeEntry(action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label { Text("receipts.title", bundle: .module) } icon: { Image(systemName: "doc.text.viewfinder") }
+        }
+        .accessibilityIdentifier("receipts.entry")
+    }
+
+    /// Every receipt, those without a transaction first.
+    ///
+    /// `hint` gets the shop and the transaction that the person chose, and may offer a category for it.
+    public func makeList(
+        @ViewBuilder hint: @escaping (String, ReceiptTransaction) -> some View
+    ) -> some View {
+        ReceiptsView(viewModel: list, flow: flow) { AnyView(hint($0, $1)) }
+    }
+
+    /// The receipts of one transaction, for under its details.
+    public func makeSection(for transaction: ReceiptTransaction) -> some View {
+        ReceiptSection(viewModel: list, flow: flow, transaction: transaction).id(transaction.id)
+    }
+
+    /// Removes the pictures and what was read from them, before the person's folder is deleted.
+    public func erase() async { await list.erase() }
+}
+
+extension Calendar {
+    /// Receipts print Gregorian dates, whatever calendar the phone shows.
+    static var receipts: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
+    }
+}
+
+/// Makes the view models of the sheet that adds a receipt.
+@MainActor
+struct AddReceiptFlow {
+    let read: ReadReceiptUseCase
+    let find: FindMatchesUseCase
+    let save: SaveReceiptUseCase
+
+    func start(for transaction: ReceiptTransaction?, locale: Locale) -> AddReceiptViewModel {
+        AddReceiptViewModel(read: read) { [find, save] draft in
+            ReviewViewModel(draft: draft, for: transaction, locale: locale, find: find, save: save)
+        }
+    }
+}

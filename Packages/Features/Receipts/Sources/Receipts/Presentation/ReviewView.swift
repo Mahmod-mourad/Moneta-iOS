@@ -1,0 +1,128 @@
+import Core
+import DesignSystem
+import SwiftUI
+
+/// What was read, next to where it was read. Everything can be changed, and nothing is kept before Save.
+struct ReviewView: View {
+    @Bindable var viewModel: ReviewViewModel
+    let hint: CategoryHint?
+    let onSaved: () -> Void
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Form {
+            Section {
+                MarkedPicture(jpeg: viewModel.draft.jpeg, regions: viewModel.regions)
+                    .listRowInsets(EdgeInsets())
+            } footer: {
+                note(viewModel.draft.reading.isEmpty ? "receipts.review.nothing" : "receipts.review.footer")
+            }
+            if viewModel.hasFailed { SaveProblem() }
+            ReviewFields(viewModel: viewModel)
+            MatchSection(viewModel: viewModel)
+            if let hint, let chosen = viewModel.chosen, !viewModel.merchant.isEmpty {
+                Section { hint(viewModel.merchant, chosen) }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+        }
+        .tint(DSColor.accent)
+        .scrollDismissesKeyboard(.interactively)
+        // Typing asks once it stops for a moment.
+        .task(id: viewModel.details) {
+            guard (try? await Task.sleep(for: .milliseconds(300))) != nil else { return }
+            await viewModel.findMatches()
+        }
+        .onChange(of: viewModel.failedAttempts) {
+            let key = viewModel.totalIsWrong ? "receipts.total.wrong" : "receipts.saveFailed"
+            AccessibilityNotification.Announcement(receiptText(key, locale)).post()
+        }
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button { Task { if await viewModel.save() { onSaved() } } } label: {
+                    Text("receipts.save", bundle: .module)
+                }
+                .disabled(viewModel.isSaving)
+                .accessibilityIdentifier("receipts.save")
+            }
+        }
+    }
+
+    /// The system's own grey for a footer is under 4.5:1.
+    private func note(_ key: LocalizedStringKey) -> some View {
+        Text(key, bundle: .module).foregroundStyle(DSColor.textSecondary)
+    }
+}
+
+private struct SaveProblem: View {
+    var body: some View {
+        Label { Text("receipts.saveFailed", bundle: .module) } icon: {
+            Image(systemName: "exclamationmark.circle.fill")
+        }
+        .foregroundStyle(DSColor.danger)
+    }
+}
+
+/// The transactions it may belong to, or the one it was opened from.
+private struct MatchSection: View {
+    @Bindable var viewModel: ReviewViewModel
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Section {
+            if let fixed = viewModel.fixed {
+                MatchRow(transaction: fixed)
+            } else {
+                ForEach(viewModel.matches) { match in
+                    choice(match.transaction) { MatchRow(transaction: match.transaction) }
+                }
+                choice(nil) { Text("receipts.match.none", bundle: .module) }
+            }
+        } header: {
+            Text("receipts.match.title", bundle: .module)
+        } footer: {
+            VStack(alignment: .leading, spacing: DSSpacing.sm) {
+                if viewModel.hasOtherAmount { Text("receipts.match.otherAmount", bundle: .module) }
+                if viewModel.matchesAreUnknown { Text("receipts.match.unknown", bundle: .module) }
+                if viewModel.fixed == nil { Text("receipts.match.footer", bundle: .module) }
+            }
+            .foregroundStyle(DSColor.textSecondary)
+        }
+    }
+
+    private func choice(_ transaction: ReceiptTransaction?, @ViewBuilder label: () -> some View) -> some View {
+        let isChosen = viewModel.chosen == transaction
+        return Button { viewModel.chosen = transaction } label: {
+            HStack {
+                label().frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle").foregroundStyle(DSColor.accent)
+            }
+        }
+        .foregroundStyle(DSColor.textPrimary)
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+        .accessibilityIdentifier("receipts.match.\(transaction?.id ?? "none")")
+    }
+}
+
+struct MatchRow: View {
+    let transaction: ReceiptTransaction
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        AdaptiveRow {
+            VStack(alignment: .leading, spacing: DSSpacing.xs) {
+                Text(verbatim: transaction.merchant).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
+                Text(verbatim: transaction.bookedAt.receiptDay(locale))
+                    .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
+            }
+        } value: {
+            AmountLabel(transaction.amount)
+        }
+    }
+}
+
+extension Date {
+    func receiptDay(_ locale: Locale) -> String {
+        formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: .receipts))
+    }
+}

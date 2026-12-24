@@ -2,10 +2,10 @@ import CoreGraphics
 import Core
 import Foundation
 
+enum Certainty: Equatable, Sendable { case high, medium, low }
+
 /// Something that may be what was looked for. Never used before the person has seen it.
 struct Candidate<Value: Equatable & Sendable>: Equatable, Sendable {
-    enum Certainty: Equatable, Sendable { case high, medium, low }
-
     let value: Value
     /// 0 to 1. Points for how it was found, times how sure the recognizer is. Not a measured probability.
     let score: Double

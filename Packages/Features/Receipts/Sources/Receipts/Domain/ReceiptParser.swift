@@ -8,6 +8,8 @@ struct ReceiptParser: Sendable {
     let calendar: Calendar
 
     private static let most = 3
+    /// A photo of a book page or worse must not keep the phone busy. No receipt has this many pieces of text.
+    private static let mostBlocks = 600
     /// What has to be paid. It wins over a "total" before service or tax.
     private static let dueWords = [
         "grand total", "amount due", "total due", "zu zahlen", "gesamtbetrag", "المبلغ المستحق", "الإجمالي النهائي"
@@ -30,7 +32,7 @@ struct ReceiptParser: Sendable {
     ]
 
     func read(_ blocks: [TextBlock], now: Date) -> ReceiptReading {
-        let rows = ReceiptRow.rows(from: blocks)
+        let rows = ReceiptRow.rows(from: Array(blocks.prefix(Self.mostBlocks)))
         return ReceiptReading(
             totals: totals(rows), currencies: currencies(rows), dates: dates(rows, now), merchants: merchants(rows, now)
         )
