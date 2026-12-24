@@ -37,7 +37,8 @@ extension RulesVocabulary {
         having: "habe|hab|haben|hat|geld|konto",
         unsupported: """
         in essen|in der essen|bei essen|aus essen|von essen|
-        ist für ausgaben|ist für kosten|ist für zahlungen|ist für zahlung|ist für die zahlung
+        ist für ausgaben|ist für kosten|ist für zahlungen|ist für zahlung|ist für die zahlung|
+        ist für die ausgaben|ist für meine ausgaben|ist für die kosten|ist für die zahlungen
         """,
         topics: """
         wohnung|mittagessen|abendessen|zug|benzin|tanken|medikamente|zahnarzt|film|filme|konzert|konzerte|spiele|

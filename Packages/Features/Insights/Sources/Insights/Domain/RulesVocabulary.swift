@@ -65,10 +65,13 @@ struct RulesVocabulary {
         spending: """
         spend|spending|cost|costs|pay|expenses|purchases|purchase|payments|payment|مصاريف|مصروف|صرف
         """,
-        paid: "spent|paid|i spend|i pay|cost me|صرفت|دفعت|كلفتني|كلفني",
+        paid: """
+        spent|paid|i spend|i pay|cost me|did the rent cost|did my rent cost|
+        expenses did i have|payments did i have|purchases did i have|spending did i have|صرفت|دفعت|كلفتني|كلفني
+        """,
         having: "have|money|account|فلوس|حساب",
         unsupported: """
-        do i have|have to|have i to|to spend|to pay|
+        do i have|have to|have i to|to spend|to pay|paid to my|paid to me|في كام|
         is for spending|is for expenses|is for payments|is for payment|is for purchases|is for purchase
         """,
         topics: """

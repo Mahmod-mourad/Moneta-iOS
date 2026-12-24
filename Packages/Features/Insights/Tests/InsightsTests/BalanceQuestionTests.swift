@@ -19,6 +19,8 @@ struct BalanceQuestionTests {
         "Wie viel ist auf meinem Konto für Zahlungen", "Wie viel Geld ist in meinem Konto für die Miete Kosten",
         "Wie viel ist für Ausgaben", "Wie viel ist in Savings für Ausgaben",
         "في كام في الحساب للمصاريف", "كام فلوس في حساب مصاريف", "كام في الحساب من فلوس المصاريف",
+        "How much was paid to my account", "What was paid to my savings", "How much is paid to me",
+        "في كام للمصاريف", "Wie viel ist für die Ausgaben", "Wie viel ist für meine Ausgaben",
         "How much have I للمصاريف", "كام have I مصاريف", "كام money للمصاريف"
     ])
     func isRefused(question: String) {
@@ -31,6 +33,8 @@ struct BalanceQuestionTests {
         "How much money did I spend on food", "How much money have I spent", "How much have I paid for rent",
         "How much money did I pay for rent from my account", "How much did I spend from my Savings",
         "What did the rent cost", "How much has rent cost me", "How much did the food cost in May",
+        "What expenses did I have last month", "How many payments did I have", "How much money did the rent cost",
+        "How much was paid to Carrefour",
         "How much was spent from my account",
         "Wie viel Geld habe ich für Miete ausgegeben", "Was hat die Miete gekostet",
         "Wie viel habe ich von Savings ausgegeben",
