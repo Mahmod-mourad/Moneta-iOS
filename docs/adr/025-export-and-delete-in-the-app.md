@@ -10,6 +10,7 @@ Transactions, Insights, Settings and the event counts. Features may not depend o
 ## Decision
 - A `Privacy` package makes the files and shows the screen. It gets one closure that returns plain `PersonalData`. The app collects
   that from the features' facades (`PersonalDataCollector`).
+- The PDF is drawn in the presentation layer, because pages need UIKit, and handed to the use case as a closure.
 - Deleting the account lives in Auth, because it is about the session. The app puts Auth's view at the end of the Privacy screen.
 - The server deletes first. Nothing is removed from the phone until it confirms. If the session is unknown to the server, the phone
   is cleared too, since the person asked for that, but the app does not claim that the account is gone.

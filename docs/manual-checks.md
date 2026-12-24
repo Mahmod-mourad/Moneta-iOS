@@ -36,6 +36,13 @@ and the date. Nothing here has been done by the author's automated runs.
    otherwise.
 5. Stop the mock API before the first question. The screen should say the transactions could not be loaded.
 
+## Privacy and German
+
+1. Settings > Privacy > Prepare export. Share the PDF to Files and read it, also in Arabic. Compare two amounts with the app.
+2. Delete the account against the mock API, then try to sign in. Restart the mock to get the demo person back.
+3. On a phone: open the filter sheet, then the app switcher. Only a lock may be visible.
+4. A German speaker reads every screen. In Xcode the German strings are marked "needs review".
+
 ## Looks
 
 1. Dark mode: Home, Transfer review and result are readable and nothing is white on white.

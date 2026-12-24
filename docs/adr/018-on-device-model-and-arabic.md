@@ -107,3 +107,16 @@ refusals.
 Also since that review: for a question, the switch is read again after the model answers, so turning it off
 drops an answer that was on its way. A suggestion already being worked out can still appear. A suggestion
 waits 4 seconds for the model instead of 10.
+
+## Fourth update, 2026-12-24: one vocabulary per language
+
+German was first added to the same word list as English and Arabic. A review found that this broke the main promise: "hat",
+"fur" and "MIT" are harmless little words in German (*hat*, *für*, *mit*), so "How much did I spend on a hat?" was answered
+with all spending. Now each question is read with one vocabulary at a time, and an answer is given only if all vocabularies
+together find exactly one reading. English and Arabic stay in one vocabulary, because people mix them and share no words.
+
+Rejected: a list of words to refuse in English. It has to be complete to be safe, and nobody can know that it is.
+Rejected: choosing the vocabulary from the language of the app. People ask in another language than the one of the menus.
+
+Two things German does differently: "in Essen" is refused, because Essen is a city and also means food, and "habe ich" needs a
+word for paying or earning, because "Wie viele Abos habe ich?" asks what there is and not what was paid.

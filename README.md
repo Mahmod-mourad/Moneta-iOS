@@ -40,13 +40,13 @@ Feature-first: one Swift package per feature, with five layers inside it (view, 
 flowchart TD
     App["Moneta app (composition root)"] --> Observability
     Observability --> Core
-    App --> Auth & Accounts & Transactions & Transfers & Settings & Insights
+    App --> Auth & Accounts & Transactions & Transfers & Settings & Insights & Privacy
     Auth & Accounts & Transactions & Transfers --> NB[NetworkingBridge]
     Auth & Accounts & Transactions & Transfers --> MN
     NB --> MN[MonetaNetworking]
     NB --> Core
-    Auth & Accounts & Transactions & Transfers & Insights --> Core
-    Auth & Accounts & Transactions & Transfers & Settings & Insights --> DS[DesignSystem]
+    Auth & Accounts & Transactions & Transfers & Insights & Privacy --> Core
+    Auth & Accounts & Transactions & Transfers & Settings & Insights & Privacy --> DS[DesignSystem]
     DS --> Core
 ```
 
@@ -60,9 +60,10 @@ flowchart TD
 | `Packages/Features/Accounts` | Accounts and the total |
 | `Packages/Features/Transactions` | Transaction list, search, filters, details |
 | `Packages/Features/Transfers` | Transfer form, review, Face ID confirmation, sending, status |
-| `Packages/Features/Auth` | Sign-in, session, app lock |
+| `Packages/Features/Auth` | Sign-in, session, app lock, deleting the account |
 | `Packages/Features/Settings` | Language |
 | `Packages/Features/Insights` | Spending questions, category suggestions, last month's figures, the AI switch |
+| `Packages/Features/Privacy` | What is stored and sent, and the export as JSON and PDF |
 
 Decisions are written as ADRs, each with a rejected alternative:
 
@@ -73,11 +74,12 @@ Decisions are written as ADRs, each with a rejected alternative:
 - Sign in against a local mock bank API, restore the session at launch, log out. Tokens live only in the Keychain, and the request log carries no token, body or query value.
 - Offline, timeout, server error and an ended session each have their own message and a way forward.
 - App lock with Face ID, Touch ID or passcode after 30 seconds in the background, and a cover over the app switcher.
-- English and Arabic, switchable inside the app.
+- English, Arabic and German (newer than v1.0.0), switchable inside the app. No native speaker has checked the German yet.
+- Privacy (newer than v1.0.0): a plain summary of what is stored and sent, an export of all data as a PDF and a JSON file, and deleting the account after entering the password again. The server deletes first, and only then the phone. [docs/privacy.md](docs/privacy.md), [ADR 025](docs/adr/025-export-and-delete-in-the-app.md).
 - Home: accounts with balances and a total in EUR, converted with fixed demo rates.
 - Transactions: grouped by day, paged by cursor, cached, with search, filters, sorting and details.
 - Transfers: send money to an IBAN from any account in EUR, USD, EGP, AED or SAR. The server prices it first (rate, fee, what leaves your account) and the review screen shows that price. Declined, refused, price changed, still processing and "we do not know yet" each have their own screen.
-- Ask Moneta (newer than the v1.0.0 release): type "how much did I spend on food last month" in English or Arabic and get the figure, how the question was read, and the rows behind it. Fixed rules read the question. In English, Apple's on-device model can name the category for a few everyday words the rules do not cover ("films", "flat").
+- Ask Moneta (newer than the v1.0.0 release): type "how much did I spend on food last month" in English, Arabic or German and get the figure, how the question was read, and the rows behind it. Fixed rules read the question. In English, Apple's on-device model can name the category for a few everyday words the rules do not cover ("films", "flat").
 - Category suggestions from keywords and the on-device model, applied only when you accept. Last month's figures against the month before. A switch in Settings turns the model off.
 - Counts of closed events (no text, no amounts) and a summary of MetricKit reports, kept on the phone and shown on a debug-only screen. Two feature flags in a bundled file ([ADR 024](docs/adr/024-observability-on-the-device.md)).
 
@@ -113,8 +115,9 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 ## Known limitations
 
 - Tested on iOS 27 simulators only. The deployment target is iOS 26, which has not been run, and nothing has been run on a real device.
-- VoiceOver has not been run. Apple's accessibility audit (`performAccessibilityAudit`) runs on six screens (Home, Transactions, the transfer form, review, result and Settings) in English, in Arabic and at the largest text size, and passes. It does not visit sign-in, the lock screen, the filter sheet or the error states. A second test, `InsightsAppearanceUITests`, audits Ask Moneta, transaction details with a suggestion, and Settings in dark mode, in Arabic and at the largest text size, with its own suppressions listed in the file. It does not audit an answer or the error messages. It passes with suppressions, and they are broad: contrast is skipped in the largest-text run and in every scrolled pass, contrast and clipping are skipped for anything under a bar or not tappable, unnamed Transactions findings are skipped, and unnamed findings on the result screen are skipped. Each rule is in `MonetaUITests/AccessibilityAuditUITests.swift` with its reason, and suppressed findings are printed in the test log. A real defect of the same kind in the same place would be hidden.
+- VoiceOver has not been run. Apple's accessibility audit (`performAccessibilityAudit`) runs on seven screens (Home, Transactions, the transfer form, review, result, Settings and Privacy) in English, Arabic and German, and at the largest text size in English and German, and passes. It does not visit sign-in, the lock screen, the filter sheet, the sheet that deletes the account or the error states. Arabic at the largest size was not audited. A second test, `InsightsAppearanceUITests`, audits Ask Moneta, transaction details with a suggestion, and Settings in dark mode, in Arabic, in German and at the largest text size, with its own suppressions listed in the file. It does not audit an answer or the error messages. It passes with suppressions, and they are broad: contrast is skipped in the largest-text run and in every scrolled pass, contrast and clipping are skipped for anything under a bar or not tappable, unnamed Transactions findings are skipped, and unnamed findings on the result screen are skipped. Each rule is in `MonetaUITests/AccessibilityAuditUITests.swift` with its reason, and suppressed findings are printed in the test log. A real defect of the same kind in the same place would be hidden.
 - The Keychain survives deleting the app, so a reinstall restores the old session and the app lock setting.
+- Designed with GDPR principles in mind, which is not a claim of legal compliance. What is and is not covered is in [docs/privacy.md](docs/privacy.md), and the threats considered are in [docs/security.md](docs/security.md).
 - The app lock protects the screen, not the stored data. The passcode fallback screen has not been exercised.
 - Logging out while the server is unreachable removes the session from the device only.
 - There is no real server. A release build points at a placeholder HTTPS address. The local-network exception used in development is removed from release builds by a build step (checked in the plist of an unsigned Release simulator build, not in a signed archive).

@@ -15,7 +15,7 @@ mkdir -p "$OUT"
 path_for() {
   case "$1" in
     Core|DesignSystem|MonetaNetworking|NetworkingBridge|Observability) echo "Packages/$1" ;;
-    Accounts|Auth|Insights|Settings|Transactions|Transfers) echo "Packages/Features/$1" ;;
+    Accounts|Auth|Insights|Privacy|Settings|Transactions|Transfers) echo "Packages/Features/$1" ;;
     *) return 1 ;;
   esac
 }

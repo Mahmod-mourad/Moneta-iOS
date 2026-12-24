@@ -64,6 +64,7 @@ These are the ones to read first.
 
 - Landscape is covered only on the lock screen. Dark mode is covered by the component snapshots and, for Ask Moneta, a suggestion and Settings, by `InsightsAppearanceUITests`; other screens were not checked in it. The largest text size is covered by the accessibility audit and by the snapshots.
 - No test checks that a screenshot matches its state. A human looked at each one.
+- `AppSwitcherUITests` only takes a picture. Whether an open sheet is covered there is checked by a person.
 - UI tests wait on real time in places (five app lock tests sleep 31 seconds) and share simulator state.
 - Nothing has run on a real device or on iOS 26.
 
@@ -127,7 +128,8 @@ The `ui` lane runs the journey and the transfer tests (21), all passing. The acc
 
 ## What the accessibility audit does not check
 
-`AccessibilityAuditUITests` runs Apple's audit on six screens in three runs. Some findings are suppressed
+`AccessibilityAuditUITests` runs Apple's audit on seven screens (Home, Transactions, the transfer form, review, result, Settings
+and Privacy) in five runs: English, Arabic and German, and English and German at the largest text size. Some findings are suppressed
 because they came from the system (the translucent bars, the search bar, one unnamed item on the result screen),
 and the largest-text run and the scrolled passes skip contrast. The rules work on screen name and audit type,
 not on one named element, so a real defect of the same kind on the same screen would be hidden. The
@@ -136,6 +138,9 @@ The last run of the audit (Xcode 27.3, 2026-12-24) printed 81 suppressed finding
 That was on the iPhone 18 Pro. On an iPhone 17e the Arabic test reported the "Clear text" button of the system search
 field as too small. That button is Apple's and was left as it is.
 
-`InsightsAppearanceUITests` (three tests: dark, Arabic, largest text) audits Ask Moneta, transaction details with a
+A few German captions that the audit calls clipped, and that the pictures show whole, are listed by name in
+`isGermanCaptionSeenWhole`. Any other clipped German text fails.
+
+`InsightsAppearanceUITests` (four tests: dark, Arabic, German, largest text) audits Ask Moneta, transaction details with a
 suggestion, and Settings in the same way. Its exceptions are listed in the file. It does not audit an answer, an
 error message or the filter sheet.
