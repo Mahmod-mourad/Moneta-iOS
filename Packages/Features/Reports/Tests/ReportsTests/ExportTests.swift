@@ -129,6 +129,21 @@ struct ExportTests {
         #expect(!FileManager.default.fileExists(atPath: files.folder.path))
     }
 
+    /// The table is written last, so everything is there when it appears. The preview must not open afterwards.
+    @Test func leavingRightAfterTheFilesWereWrittenRemovesThem() async throws {
+        let (set, report) = try await month(load(rows))
+        let model = ReportExportViewModel(export: ExportReportUseCase(draw: ReportPDF.data, files: files)) {
+            Fixtures.cairo
+        }
+        let making = Task { await model.make(set, report, text: text("en")) }
+        let table = files.folder.appending(path: "Moneta-month-2026-12-01.csv")
+        while !FileManager.default.fileExists(atPath: table.path) { try await Task.sleep(for: .microseconds(50)) }
+        model.discard()
+        await making.value
+        #expect(!model.isShown)
+        #expect(!FileManager.default.fileExists(atPath: files.folder.path))
+    }
+
     @Test func aFailureIsShownAndCanBeRepeated() async throws {
         let (set, report) = try await month(load(rows))
         // A file stands where the folder should be.
