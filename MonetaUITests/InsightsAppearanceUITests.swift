@@ -6,6 +6,9 @@ import XCTest
 final class InsightsAppearanceUITests: XCTestCase {
     private let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
 
+    /// Read before each audit, because the audit changes the text size and the list may drop the card.
+    private var cardTop = CGFloat.infinity
+
     override func setUp() async throws {
         continueAfterFailure = true
     }
@@ -54,6 +57,7 @@ final class InsightsAppearanceUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 15), "No row to open")
         row.tap()
         let accept = app.buttons["insights.suggestion.accept"]
+        if name == "large" { look(app, "12-look-details-large") }
         // The list only builds a row when it is near the screen, and at the largest size it is far down.
         for _ in 0..<6 where !accept.waitForExistence(timeout: 4) { app.swipeUp() }
         XCTAssertTrue(accept.exists, "No suggestion")
@@ -75,7 +79,7 @@ final class InsightsAppearanceUITests: XCTestCase {
 
     /// Not reported, and printed as `AUDIT-SUPPRESSED` instead:
     /// - contrast of a disabled button (the Ask button with no question), which WCAG exempts;
-    /// - contrast and clipping for something under a bar, or on a scrolled screen, where the audit reads
+    /// - contrast and clipping for something under a bar, and contrast on a scrolled screen, where the audit reads
     ///   the blur of the bars as the background, as in `AccessibilityAuditUITests`;
     /// - clipping of one Arabic word, "بقالة", which the pictures show whole;
     /// - Dynamic Type on lines of the details list at the normal size: which lines changes with the language;
@@ -84,13 +88,13 @@ final class InsightsAppearanceUITests: XCTestCase {
     private func isArtifact(
         _ issue: XCUIAccessibilityAuditIssue, _ app: XCUIApplication, _ name: String, scrolled: Bool
     ) -> Bool {
-        // The largest-text run stays strict about this, and its picture shows these lines growing.
-        if issue.auditType == .dynamicType, name.hasPrefix("12-look-suggestion"), !name.hasSuffix("large") {
-            return true
+        // Only the lines above the card. The largest-text run checks them strictly before it scrolls.
+        if issue.auditType == .dynamicType, name.hasPrefix("12-look-suggestion"), let element = issue.element {
+            return element.frame.maxY < cardTop
         }
         if issue.auditType == .elementDetection, issue.element == nil, name == "12-look-summary-ar" { return true }
         guard issue.auditType == .contrast || issue.auditType == .textClipped else { return false }
-        if scrolled { return true }
+        if scrolled, issue.auditType == .contrast || issue.element == nil { return true }
         guard let element = issue.element else { return false }
         if issue.auditType == .contrast, !element.isEnabled { return true }
         if issue.auditType == .textClipped, element.label == "بقالة" { return true }
@@ -101,6 +105,8 @@ final class InsightsAppearanceUITests: XCTestCase {
     private func look(_ app: XCUIApplication, _ name: String, scrolled: Bool = false) {
         sleep(1)
         shot(name)
+        let title = app.staticTexts["insights.suggestion.title"].firstMatch
+        cardTop = title.exists ? title.frame.minY : .infinity
         do {
             try app.performAccessibilityAudit { issue in
                 let place = issue.element.map { "\($0.label) \($0.elementType.rawValue) \($0.frame)" } ?? "?"

@@ -59,6 +59,23 @@ of the debug build to the sign-in screen. Average **3.12 s**, relative standard 
 this is a baseline to compare against, not a statement about how the app feels. It has not been compared with
 anything. No change was made because of it.
 
+### On-device model (module 12)
+
+`ModelPerformance` (`TEST_RUNNER_MODEL_PERF=1`), iOS 27.2 simulator on an M1 Mac with 16 GB, Debug build,
+2026-12-24. Seven requests of each kind, three runs with the Mac otherwise quiet:
+
+| Request | First | Median of the next 6 | Slowest of those |
+|---|---|---|---|
+| Name the category in a question | 3.6 to 4.4 s | 0.96 to 1.13 s | 0.98 to 1.23 s |
+| Suggest a category for a shop | 0.70 to 0.90 s | 0.61 to 0.69 s | 0.67 to 0.74 s |
+
+The shop requests ran second, so their "first" already had the model loaded. The fixed rules take under
+0.1 ms per question. The app's own memory grew by about 3.5 MB on the first question. The model itself runs in a
+system process and its memory was **not** measured.
+
+On a busy Mac the same requests took up to 17 s, which is why there is a time limit (ADR 018). In two of those
+earlier runs the first question also failed, with "Simulator is not supported" from Apple's safety model in the log.
+
 ## What was not done
 
 - No Time Profiler or Allocations trace of the app doing real work. `xctrace record --launch` works on the

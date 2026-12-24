@@ -12,6 +12,11 @@ struct SuggestionCard: View {
         // Without a suggestion the row is empty, and VoiceOver would stop on it and say nothing.
         .accessibilityHidden(viewModel.suggestion == nil)
         .task { await viewModel.load() }
+        // The model can take seconds, so the person may already be past the row when the card appears.
+        .onChange(of: viewModel.suggestion?.category) { _, category in
+            guard let category else { return }
+            announce("insights.suggestion.title", InsightsStrings.categoryName(category, locale: locale))
+        }
         // On success the focused button disappears, and on failure the text is above it.
         .onChange(of: viewModel.accepted) { _, category in
             guard let category else { return }
@@ -31,6 +36,7 @@ struct SuggestionCard: View {
         DSCard {
             VStack(alignment: .leading, spacing: DSSpacing.sm) {
                 Text("insights.suggestion.title", bundle: .module).font(DSFont.caption)
+                    .accessibilityIdentifier("insights.suggestion.title")
                 InsightsStrings.category(suggestion.category).font(DSFont.title)
                 Text(confidence(suggestion.confidence), bundle: .module).font(DSFont.caption)
                 if suggestion.usedModel {
@@ -44,7 +50,10 @@ struct SuggestionCard: View {
                 }
                 .buttonStyle(.ds(.primary))
                 .accessibilityIdentifier("insights.suggestion.accept")
-                Button { viewModel.dismiss() } label: {
+                Button {
+                    viewModel.dismiss()
+                    announce("insights.suggestion.dismissed")
+                } label: {
                     Text("insights.suggestion.reject", bundle: .module)
                 }
                 .buttonStyle(.ds(.secondary))

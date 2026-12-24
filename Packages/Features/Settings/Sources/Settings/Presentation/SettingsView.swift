@@ -11,6 +11,7 @@ struct SettingsView<AccountSection: View>: View {
                 Text("settings.language.title", bundle: .module)
                     .font(DSFont.headline)
                     .foregroundStyle(DSColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 DSCard {
                     VStack(spacing: 0) {
                         ForEach(AppLanguage.allCases, id: \.self) { language in

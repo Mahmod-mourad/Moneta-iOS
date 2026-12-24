@@ -24,3 +24,4 @@ The choice stays on this device only. Server search still matches the server's c
 the new name does not find the row unless the text also matches something else. A damaged file is logged
 and ignored, and the choices in it are lost. A file that only cannot be read at the moment is
 kept: saving fails with a message instead of overwriting it.
+There is no undo for an accepted category yet, other than logging out, which clears them all.

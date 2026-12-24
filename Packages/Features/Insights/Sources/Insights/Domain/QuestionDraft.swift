@@ -5,11 +5,12 @@ struct QuestionDraft: Equatable, Sendable {
     let topics: Int
 
     /// Adds the categories a model named. Nil when it named none, dropped one that code had read, or
-    /// named more than the question mentions.
+    /// did not name exactly one more for each everyday word. With fewer, "films and medicine" could be
+    /// answered with the total for medicine alone.
     func completed(with categories: [String]) -> QueryProposal? {
         let named = Set(categories)
         let known = Set(proposal.categories)
-        guard !named.isEmpty, named.isSuperset(of: known), named.count <= known.count + topics else { return nil }
+        guard !named.isEmpty, named.isSuperset(of: known), named.count == known.count + topics else { return nil }
         var completed = proposal
         completed.categories = categories
         return completed

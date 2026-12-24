@@ -82,3 +82,23 @@ design was made, so they are no longer a blind test.
 
 Rejected: a task group for the limit. It waits for all its children, so a stuck request would still block.
 Not verified: whether an abandoned request keeps using power after the app stops waiting for it.
+
+## Fourth update, 2026-12-24: every everyday word needs a category
+
+A security review found that the model could leave out part of a question. "How much did I spend on films and
+medicine" could have been answered with the total for medicine alone, which looks right and is too small. Now
+the model must name exactly one new category for each everyday word, or the answer is refused. The cost is
+that two words for one category ("power and water") are refused as well.
+
+Measured again (iOS 27.2 simulator, one run, the same questions, no longer blind):
+
+| Set | Money questions answered right | Other requests refused | Wrong answers |
+|---|---|---|---|
+| Held-out (10 + 5) | 2 of 10 | 5 of 5 | 0 |
+| Development (11 + 4) | 4 of 11 | 4 of 4 | 0 |
+
+So the model adds little today. Most of the unanswered questions never reach it, because they hold a word
+that code does not know. That is the price of never showing a wrong figure.
+
+Also since that review: the switch is read again after the model answers, so turning it off drops an answer
+that was on its way, and a suggestion waits 4 seconds for the model instead of 10.

@@ -42,6 +42,11 @@ struct InsightsStringsTests {
         #expect(stale.contains(InsightsStrings.string("insights.stale", locale: english)))
     }
 
+    @Test func aTimeOutDoesNotClaimTheQuestionWasUnclear() {
+        let text = InsightsStrings.announcement(.done(.unclear(.tookTooLong)), locale: english)
+        #expect(text == InsightsStrings.string("insights.model.tookTooLong", locale: english))
+    }
+
     /// A missing translation would read its key out loud.
     @Test(arguments: ["en", "ar"])
     func everyStateIsAnnouncedInWords(language: String) {

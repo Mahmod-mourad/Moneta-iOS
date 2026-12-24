@@ -70,7 +70,8 @@ struct AskView: View {
         case .loading: LoadingView(message: Text("insights.loading", bundle: .module))
         case .failed: notice("insights.failed")
         case let .done(.unclear(status)):
-            notice("insights.unclear")
+            // After a time-out nobody knows whether the question was clear.
+            if status != .tookTooLong { notice("insights.unclear") }
             if let reason = InsightsStrings.statusKey(status) { notice(reason) }
         case .done(.incomplete): notice("insights.incomplete")
         case let .done(.answer(answer)): AnswerView(answer: answer)

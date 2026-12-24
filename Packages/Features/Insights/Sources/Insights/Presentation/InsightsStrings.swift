@@ -62,6 +62,7 @@ enum InsightsStrings {
         case .loading: keys = ["insights.loading"]
         case .failed: keys = ["insights.failed"]
         case .done(.incomplete): keys = ["insights.incomplete"]
+        case .done(.unclear(.tookTooLong)): keys = ["insights.model.tookTooLong"]
         case let .done(.unclear(status)): keys = ["insights.unclear", statusKey(status)].compactMap(\.self)
         case let .done(.answer(answer)): return announcement(answer, locale: locale)
         }

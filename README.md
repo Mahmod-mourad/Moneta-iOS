@@ -29,6 +29,7 @@ Each claim names where it is checked.
 | A 10,000-row list stays light | UIKit list inside SwiftUI: 97 MB against 124 MB for `List` (measured below). [ADR 011](docs/adr/011-uikit-transaction-list.md) |
 | English and Arabic (right to left), light and dark, largest text | 28 component snapshots (7 components, 4 variants each) and a full journey UI test in both languages. [ADR 017](docs/adr/017-component-snapshots-with-imagerenderer.md) |
 | Money is never a `Double` | `Decimal` everywhere, with tests. The IBAN checksum is written in Objective-C. [ADR 012](docs/adr/012-objective-c-iban-validator.md) |
+| The on-device model never produces a number | It can only name categories, and `Decimal` code adds up the rows. If it leaves out part of a question, no figure is shown. `ModelFallbackTests`, [ADR 020](docs/adr/020-model-never-computes-money.md) |
 | The client library stands alone | `MonetaNetworking` has no dependencies, a DocC catalog and a [runnable example](Examples/MonetaNetworkingExample). |
 
 ## Architecture
@@ -37,13 +38,13 @@ Feature-first: one Swift package per feature, with five layers inside it (view, 
 
 ```mermaid
 flowchart TD
-    App["Moneta app (composition root)"] --> Auth & Accounts & Transactions & Transfers & Settings
+    App["Moneta app (composition root)"] --> Auth & Accounts & Transactions & Transfers & Settings & Insights
     Auth & Accounts & Transactions & Transfers --> NB[NetworkingBridge]
     Auth & Accounts & Transactions & Transfers --> MN
     NB --> MN[MonetaNetworking]
     NB --> Core
-    Auth & Accounts & Transactions & Transfers --> Core
-    Auth & Accounts & Transactions & Transfers & Settings --> DS[DesignSystem]
+    Auth & Accounts & Transactions & Transfers & Insights --> Core
+    Auth & Accounts & Transactions & Transfers & Settings & Insights --> DS[DesignSystem]
     DS --> Core
 ```
 
@@ -58,10 +59,11 @@ flowchart TD
 | `Packages/Features/Transfers` | Transfer form, review, Face ID confirmation, sending, status |
 | `Packages/Features/Auth` | Sign-in, session, app lock |
 | `Packages/Features/Settings` | Language |
+| `Packages/Features/Insights` | Spending questions, category suggestions, last month's figures, the AI switch |
 
 Decisions are written as ADRs, each with a rejected alternative:
 
-[001 Feature-first modularization](docs/adr/001-feature-first-modularization.md) · [002 Dependency injection by hand](docs/adr/002-dependency-injection.md) · [003 In-app language switch](docs/adr/003-in-app-language-switch.md) · [004 Networking in its own package](docs/adr/004-networking-as-its-own-package.md) · [005 Token refresh with an actor](docs/adr/005-token-refresh-with-an-actor.md) · [006 Keychain storage choices](docs/adr/006-keychain-storage-choices.md) · [007 App lock lives in Auth](docs/adr/007-app-lock-lives-in-auth.md) · [008 Money conversion and demo rates](docs/adr/008-money-conversion-and-demo-rates.md) · [009 Cache-first transaction feed](docs/adr/009-cache-first-transaction-feed.md) · [010 Search cancellation with tasks](docs/adr/010-search-cancellation-with-tasks.md) · [011 UIKit transaction list](docs/adr/011-uikit-transaction-list.md) · [012 Objective-C IBAN validator](docs/adr/012-objective-c-iban-validator.md) · [013 Error mapping and session client](docs/adr/013-networking-bridge-and-session-client.md) · [014 Transfer state machine](docs/adr/014-transfer-state-machine.md) · [015 Idempotency key per confirmed quote](docs/adr/015-idempotency-and-quotes.md) · [016 Unknown outcome](docs/adr/016-unknown-outcome.md) · [017 Component snapshots with ImageRenderer](docs/adr/017-component-snapshots-with-imagerenderer.md)
+[001 Feature-first modularization](docs/adr/001-feature-first-modularization.md) · [002 Dependency injection by hand](docs/adr/002-dependency-injection.md) · [003 In-app language switch](docs/adr/003-in-app-language-switch.md) · [004 Networking in its own package](docs/adr/004-networking-as-its-own-package.md) · [005 Token refresh with an actor](docs/adr/005-token-refresh-with-an-actor.md) · [006 Keychain storage choices](docs/adr/006-keychain-storage-choices.md) · [007 App lock lives in Auth](docs/adr/007-app-lock-lives-in-auth.md) · [008 Money conversion and demo rates](docs/adr/008-money-conversion-and-demo-rates.md) · [009 Cache-first transaction feed](docs/adr/009-cache-first-transaction-feed.md) · [010 Search cancellation with tasks](docs/adr/010-search-cancellation-with-tasks.md) · [011 UIKit transaction list](docs/adr/011-uikit-transaction-list.md) · [012 Objective-C IBAN validator](docs/adr/012-objective-c-iban-validator.md) · [013 Error mapping and session client](docs/adr/013-networking-bridge-and-session-client.md) · [014 Transfer state machine](docs/adr/014-transfer-state-machine.md) · [015 Idempotency key per confirmed quote](docs/adr/015-idempotency-and-quotes.md) · [016 Unknown outcome](docs/adr/016-unknown-outcome.md) · [017 Component snapshots with ImageRenderer](docs/adr/017-component-snapshots-with-imagerenderer.md) · [018 On-device model and Arabic](docs/adr/018-on-device-model-and-arabic.md) · [019 Category override](docs/adr/019-category-override.md) · [020 The model never computes money](docs/adr/020-model-never-computes-money.md) · [022 Category suggestion](docs/adr/022-category-suggestion.md) · [023 Monthly figures without a model](docs/adr/023-monthly-summary-without-a-model.md)
 
 ## What works
 
@@ -72,6 +74,8 @@ Decisions are written as ADRs, each with a rejected alternative:
 - Home: accounts with balances and a total in EUR, converted with fixed demo rates.
 - Transactions: grouped by day, paged by cursor, cached, with search, filters, sorting and details.
 - Transfers: send money to an IBAN from any account in EUR, USD, EGP, AED or SAR. The server prices it first (rate, fee, what leaves your account) and the review screen shows that price. Declined, refused, price changed, still processing and "we do not know yet" each have their own screen.
+- Ask Moneta (newer than the v1.0.0 release): type "how much did I spend on food last month" in English or Arabic and get the figure, how the question was read, and the rows behind it. Fixed rules read the question. In English, Apple's on-device model can name the category for a few everyday words the rules do not cover ("films", "flat").
+- Category suggestions from keywords and the on-device model, applied only when you accept. Last month's figures against the month before. A switch in Settings turns the model off.
 
 ### Scrolling 10,000 rows
 
@@ -116,6 +120,9 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - CI: on GitHub, lint, size limits, architecture rules and a secret scan run on pushes to `main` and `ci/**` and on pull requests. They passed on `main` (last completed run 2026-12-22). The build and tests do **not** run there: the hosted macOS runners only have Xcode up to 26.6 and this project needs 27.2, so that job is manual and has never passed. Tests run locally through Fastlane. The mock API's workflow is written but has never run.
 - No TestFlight or App Store build, because there is no paid Apple Developer membership. [docs/release.md](docs/release.md) says what is missing.
 - The component snapshots match only on the iPhone 18 Pro simulator with iOS 27.2. `DSTextField` and the loading spinners are not in them.
+- Ask Moneta understands few ways of asking, on purpose: a word it does not know means "I did not understand" and no figure. In the last measurement (one run on questions I wrote myself, so not a blind test) the rules and the model together answered 6 of 21 money questions, refused the 9 other requests, and gave no wrong answer. Arabic uses the fixed rules only, because Apple's model does not list Arabic.
+- Category suggestions were scored on 120 names I invented, not on bank data ([ADR 022](docs/adr/022-category-suggestion.md)). An accepted category cannot be undone except by logging out.
+- The on-device model has only been run in the simulator. Its memory and energy use were not measured.
 - Transfers: Face ID is checked on the phone only. The mock server accepts any signed-in request, so the app is the only gate. A real bank would bind the confirmation to a key in the Secure Enclave and check it on the server. The link between what you confirm and what is sent is enforced by the app's types and tests, not by a cryptographic signature.
 - Transfers: the idempotency key lives in memory. If the app is killed while the outcome is unknown, the key is lost, and sending again makes a new transfer. The saved key would need the Keychain.
 - Transfers: the transfer routes exist only in the mock API. The mock keeps its data in memory, never prunes old transfers, and has no rate limit on transfers.

@@ -47,3 +47,8 @@ What this does not show: that Core ML is a poor fit in general. The training set
 thousand real labelled rows the result could turn around. The BERT run used the default language setting,
 which probably explains its Arabic score; that was not looked into. The training names were written by
 someone who had seen the test names, so the scores are more likely too high than too low.
+## Update, 2026-12-24: the model alone cannot suggest Transfer
+
+Transfers are left out of spending totals (ADR 020). A shop could choose a name that talks the model into
+"Transfer", and a tap on accept would hide that payment from the totals. So Transfer is only suggested when
+the keywords say it too. Whether a crafted name really steers the model was not tested.

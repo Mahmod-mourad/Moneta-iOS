@@ -18,6 +18,8 @@ enum SuggestionPolicy {
         guard let category = keyword ?? model, Categories.all.contains(category), category != current else {
             return nil
         }
+        // A transfer is left out of spending totals, so a shop's name must not be able to talk a model into it.
+        if keyword == nil, category == Categories.transfer { return nil }
         let confidence: SuggestionConfidence = keyword != nil && model != nil ? .high : .medium
         // A row that already has a known category is only questioned when both agree.
         if Categories.all.contains(current), confidence != .high { return nil }

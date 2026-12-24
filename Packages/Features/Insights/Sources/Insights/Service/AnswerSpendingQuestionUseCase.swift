@@ -53,7 +53,9 @@ struct AnswerSpendingQuestionUseCase: Sendable {
 
     private func status(for question: String) -> ModelStatus {
         guard let model else { return .available }
-        return setting?.isOn ?? true ? model.status(for: question) : .switchedOff
+        // A reason the switch cannot fix comes first: turning it on would not help an Arabic question.
+        let status = model.status(for: question)
+        return status == .available && !(setting?.isOn ?? true) ? .switchedOff : status
     }
 
     /// Fixed rules first. The model only names categories for everyday words in a question that code has
@@ -61,10 +63,15 @@ struct AnswerSpendingQuestionUseCase: Sendable {
     private func interpret(_ question: String, context: QuestionContext) async throws -> Reading {
         if let proposal = try await rules.interpret(question, context: context) { return Reading(proposal: proposal) }
         let status = status(for: question)
-        guard let model, status == .available,
-              let draft = RulesQuestionParser(context: context).draft(question) else { return Reading(status: status) }
+        let draft = RulesQuestionParser(context: context).draft(question)
+        // Code refuses this question before any model, so the switch is not the reason.
+        if draft == nil, status == .switchedOff { return Reading() }
+        guard let model, let draft, status == .available else { return Reading(status: status) }
         do {
             let categories = try await Deadline.run(modelLimit) { try await model.categories(in: question) }
+            // The switch may have been turned off while the model was reading.
+            let status = self.status(for: question)
+            guard status == .available else { return Reading(status: status) }
             return Reading(proposal: categories.flatMap(draft.completed), usedModel: true)
         } catch {
             try Task.checkCancellation()

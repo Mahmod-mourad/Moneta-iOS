@@ -6,7 +6,7 @@ protocol ModelCategorizer: Sendable {
 struct SuggestCategoryUseCase: Sendable {
     var model: (any ModelCategorizer)?
     var setting: (any AISettingRepository)?
-    var modelLimit = Deadline.model
+    var modelLimit = Deadline.suggestion
 
     func execute(merchant: String, current: String) async throws -> CategorySuggestion? {
         let text = String(merchant.prefix(80))

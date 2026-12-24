@@ -914,7 +914,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يساعد في فهم الأسئلة بالإنجليزية واقتراح التصنيفات. يعمل على هذا الجهاز، ولا تُرسل أسئلتك إلى أي مكان. عند إيقافه تُستخدم قواعد ثابتة."
+            "value": "يساعد في فهم الأسئلة بالإنجليزية واقتراح الفئات. يعمل على هذا الجهاز، ولا تُرسل أسئلتك إلى أي مكان. عند إيقافه تُستخدم قواعد ثابتة."
           }
         }
       }
@@ -949,6 +949,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "استغرق النموذج المحلي وقتًا طويلًا. حاول مرة أخرى أو استخدم أحد الأمثلة."
+          }
+        }
+      }
+    },
+    "insights.suggestion.dismissed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestion dismissed"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تجاهل الاقتراح"
           }
         }
       }

@@ -5,9 +5,11 @@ import Testing
 
 private final class CountingModel: ModelInterpreter, ModelCategorizer {
     private let count = Mutex(0)
+    private let state: ModelStatus
+    init(state: ModelStatus = .available) { self.state = state }
     var calls: Int { count.withLock { $0 } }
 
-    func status(for question: String) -> ModelStatus { .available }
+    func status(for question: String) -> ModelStatus { state }
     func categories(in question: String) async throws -> [String]? {
         count.withLock { $0 += 1 }
         return ["Rent"]
@@ -16,6 +18,16 @@ private final class CountingModel: ModelInterpreter, ModelCategorizer {
     func category(for merchant: String) async throws -> String? {
         count.withLock { $0 += 1 }
         return "Health"
+    }
+}
+
+/// The person turns the switch off before the model has answered.
+private struct SwitchingOffModel: ModelInterpreter {
+    let setting: UserDefaultsAISettingRepository
+    func status(for question: String) -> ModelStatus { .available }
+    func categories(in question: String) async throws -> [String]? {
+        setting.setOn(false)
+        return ["Rent"]
     }
 }
 
@@ -55,6 +67,18 @@ struct AISettingTests {
         #expect(model.calls == 1)
     }
 
+    /// Turning the switch on would not help these people, so it is not the reason they are given.
+    @Test(arguments: [ModelStatus.languageUnsupported, .deviceNotEligible])
+    func aReasonTheSwitchCannotFixComesFirst(state: ModelStatus) async throws {
+        let model = CountingModel(state: state)
+        #expect(try await outcome("what did my flat cost me", isOn: false, model: model) == .unclear(state))
+        #expect(model.calls == 0)
+    }
+
+    @Test func aQuestionTheModelWouldNeverSeeDoesNotBlameTheSwitch() async throws {
+        #expect(try await outcome("delete my data", isOn: false, model: CountingModel()) == .unclear(.available))
+    }
+
     @Test func theRulesStillAnswerWhenItIsOff() async throws {
         let found = try await outcome("how much did I spend", isOn: false, model: CountingModel())
         guard case let .answer(answer) = found else { Issue.record("No answer: \(found)"); return }
@@ -67,6 +91,15 @@ struct AISettingTests {
         let found = try await useCase.execute(merchant: "Central Pharmacy", current: "Uncategorized")
         #expect(found == CategorySuggestion(category: "Health", confidence: .medium, usedModel: false))
         #expect(model.calls == 0)
+    }
+
+    @Test func turningItOffWhileTheModelReadsDropsItsAnswer() async throws {
+        let setting = UserDefaultsAISettingRepository(defaults: try defaults())
+        let model = SwitchingOffModel(setting: setting)
+        let useCase = AnswerSpendingQuestionUseCase(
+            repository: OneRowLedger(), rules: RulesInterpreter(), model: model, setting: setting
+        )
+        #expect(try await useCase.execute("what did my flat cost me") == .unclear(.switchedOff))
     }
 
     @MainActor

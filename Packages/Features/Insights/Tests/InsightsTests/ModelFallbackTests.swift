@@ -74,6 +74,18 @@ struct ModelFallbackTests {
         #expect(answer(try await outcome("how much did films and rent cost", kept))?.usedModel == true)
     }
 
+    /// The total for one of two things asked about would look right and be too small.
+    @Test(arguments: [
+        ("how much did I spend on films and medicine", "Health"),
+        ("how much did I spend on restaurants and films", "Dining")
+    ])
+    func aModelThatLeavesAThingOutMeansUnclear(question: String, named: String) async throws {
+        let model = ScriptedModel(result: .success([named]))
+        #expect(try await outcome(question, model) == .unclear(.available))
+        let both = ScriptedModel(result: .success([named, "Entertainment"]))
+        #expect(answer(try await outcome(question, both))?.query.categories == [named, "Entertainment"])
+    }
+
     @Test func aFailingOrInvalidModelMeansUnclear() async throws {
         let failing = ScriptedModel(result: .failure(CocoaError(.featureUnsupported)))
         let invalid = ScriptedModel(result: .success(["Pizza"]))

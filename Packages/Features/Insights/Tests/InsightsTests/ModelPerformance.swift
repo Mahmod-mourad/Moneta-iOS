@@ -20,18 +20,21 @@ struct ModelPerformance {
     private func measure(_ name: String, _ work: () async throws -> String) async {
         let before = Self.footprintMB()
         var times: [Double] = []
+        var errors = 0
         for _ in 0..<7 {
             let start = ContinuousClock.now
-            let answer = await (try? work()) ?? "error"
-            times.append(Double((ContinuousClock.now - start).components.attoseconds) / 1e18
-                + Double((ContinuousClock.now - start).components.seconds))
-            if times.count < 3 { print("PERF \(name) said \(answer)") }
+            let answer = try? await work()
+            let time = ContinuousClock.now - start
+            times.append(time / .seconds(1))
+            errors += answer == nil ? 1 : 0
+            if times.count < 3 { print("PERF \(name) said \(answer ?? "error")") }
         }
         let later = times.dropFirst().sorted()
         let text = [times[0], later[later.count / 2], later[later.count - 1]]
             .map { $0.formatted(.number.precision(.fractionLength(2))) }
         let gained = (Self.footprintMB() - before).formatted(.number.precision(.fractionLength(1)))
-        print("PERF \(name): first \(text[0]) s, median of 6 \(text[1]) s, slowest \(text[2]) s, app +\(gained) MB")
+        print("PERF \(name): first \(text[0]) s, median of 6 \(text[1]) s, slowest \(text[2]) s")
+        print("PERF \(name): app +\(gained) MB, errors \(errors)")
     }
 
     @Test func report() async {

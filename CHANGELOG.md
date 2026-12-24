@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Ask Moneta: spending questions in English and Arabic, answered on the device by fixed rules. Apple's on-device
+  model can name a category for some everyday English words. It never produces a figure.
+- Category suggestions that change nothing until accepted, and last month's figures.
+- A switch in Settings that turns the on-device model off, and a time limit on every request to it.
+- Fixed: the values on the transaction details screen were too light to read comfortably (under 4.5:1).
+
 ## 1.0.0 (2026-12-23)
 
 The first release is a source release on GitHub. There is no installable build, no TestFlight and no

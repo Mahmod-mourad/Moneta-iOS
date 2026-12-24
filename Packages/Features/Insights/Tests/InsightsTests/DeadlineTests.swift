@@ -45,8 +45,16 @@ struct DeadlineTests {
     }
 
     @Test func cancellingTheCallerStopsTheWaitAtOnce() async throws {
+        let (started, signal) = AsyncStream<Void>.makeStream()
+        let task = Task {
+            try await Deadline.run(.seconds(30)) {
+                signal.yield()
+                return try await StuckModel().categories(in: "")
+            }
+        }
+        // The wait has begun, so this is a cancellation during it and not before it.
+        for await _ in started { break }
         let start = clock.now
-        let task = Task { try await Deadline.run(.seconds(30)) { try await StuckModel().categories(in: "") } }
         task.cancel()
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(clock.now - start < .seconds(4))

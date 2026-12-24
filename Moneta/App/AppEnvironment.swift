@@ -85,9 +85,18 @@ final class AppEnvironment {
         return NetworkPathConnectivity()
     }
 
+    /// Release builds ignore the flag.
+    private static func isUITesting(_ arguments: [String]) -> Bool {
+        #if DEBUG
+            return arguments.contains("-uiTesting")
+        #else
+            return false
+        #endif
+    }
+
     /// `-uiTesting` gets a fresh temporary folder.
     static func storage(for arguments: [String]) -> UserStorage {
-        guard arguments.contains("-uiTesting") else { return UserStorage() }
+        guard isUITesting(arguments) else { return UserStorage() }
         return UserStorage(root: URL.temporaryDirectory.appending(path: "uitesting-\(UUID().uuidString)"))
     }
 
@@ -145,7 +154,7 @@ final class AppEnvironment {
 
     /// `-uiTesting` gets a fresh private suite; anything else gets the real store.
     static func defaults(for arguments: [String]) -> UserDefaults {
-        guard arguments.contains("-uiTesting") else { return .standard }
+        guard isUITesting(arguments) else { return .standard }
         let name = "moneta.uitesting"
         // `init(suiteName:)` only returns nil for the app's own bundle id or the global
         // domain, neither of which this name is. The fallback is not expected to run.
