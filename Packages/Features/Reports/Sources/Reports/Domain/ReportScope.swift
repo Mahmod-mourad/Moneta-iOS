@@ -1,0 +1,54 @@
+import Foundation
+
+/// Every date boundary of a report, worked out once and not for each transaction.
+struct ReportScope: Sendable {
+    let period: ReportPeriod
+    /// The period before. While the period is still going on, only as much of it as has passed of this one: a month
+    /// that is three days old would otherwise always look cheap.
+    let previous: Range<Date>
+    /// True when `previous` was cut like that.
+    let isPreviousCut: Bool
+    /// The first moments of the days up to today.
+    let days: [Date]
+    /// The first moments of the months in the chart over time, and the end of the last one.
+    let months: [Date]
+    let calendar: Calendar
+
+    /// How far back transactions are needed.
+    var historyStart: Date { min(previous.lowerBound, months.first ?? period.start) }
+
+    init(period: ReportPeriod, now: Date, calendar: Calendar) {
+        self.period = period
+        self.calendar = calendar
+        let before = period.moved(by: -1, calendar: calendar)
+        isPreviousCut = period.contains(now)
+        previous = before.start..<(isPreviousCut ? Self.samePoint(of: now, period, before, calendar) : before.end)
+        days = Self.days(from: period.start, to: min(period.end, max(now, period.start)), calendar)
+        months = Self.months(for: period, calendar)
+    }
+
+    /// The end of the same day, counted from the start, and never past the end of the period before.
+    private static func samePoint(
+        of now: Date, _ period: ReportPeriod, _ before: ReportPeriod, _ calendar: Calendar
+    ) -> Date {
+        let passed = calendar.dateComponents([.month, .day], from: period.start, to: calendar.startOfDay(for: now))
+        var end = calendar.date(byAdding: .month, value: passed.month ?? 0, to: before.start) ?? before.start
+        end = calendar.date(byAdding: .day, value: (passed.day ?? 0) + 1, to: end) ?? end
+        return min(end, before.end)
+    }
+
+    private static func days(from start: Date, to end: Date, _ calendar: Calendar) -> [Date] {
+        var days = [start]
+        while let last = days.last, let next = calendar.date(byAdding: .day, value: 1, to: last), next < end {
+            days.append(next)
+        }
+        return days
+    }
+
+    /// Six months that end with the period's last one, or all twelve of a year.
+    private static func months(for period: ReportPeriod, _ calendar: Calendar) -> [Date] {
+        let last = calendar.dateInterval(of: .month, for: period.end.addingTimeInterval(-1))?.start ?? period.start
+        let count = period.length == .year ? 12 : 6
+        return (-(count - 1)...1).compactMap { calendar.date(byAdding: .month, value: $0, to: last) }
+    }
+}

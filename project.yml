@@ -67,6 +67,7 @@ targets:
       - package: Insights
       - package: Privacy
       - package: Budgets
+      - package: Reports
       - package: Observability
       - package: Sync
     info:
