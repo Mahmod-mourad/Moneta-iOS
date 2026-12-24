@@ -66,7 +66,10 @@ struct ReceiptParserTests {
                 box: CGRect(x: 0, y: Double(index) / 3000, width: 1, height: 0.0002), confidence: 1
             )
         }
-        let clock = ContinuousClock()
-        #expect(clock.measure { _ = parser.read(blocks, now: now) } < .seconds(5))
+        // The time this thread worked. On a clock, a busy computer would fail the test.
+        let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+        _ = parser.read(blocks, now: now)
+        let seconds = Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start) / 1e9
+        #expect(seconds < 5)
     }
 }
