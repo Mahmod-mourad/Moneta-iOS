@@ -54,19 +54,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This phone keeps your accounts, transactions and notes, so you can see them offline. They are removed when you log out."
+            "value": "This phone keeps your accounts, transactions, notes, budgets and receipts, so you can see them offline. They are removed when you log out."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يحتفظ هذا الهاتف بحساباتك ومعاملاتك وملاحظاتك لتراها دون اتصال. تُحذف عند تسجيل الخروج."
+            "value": "يحتفظ هذا الهاتف بحساباتك ومعاملاتك وملاحظاتك وميزانياتك وإيصالاتك لتراها دون اتصال. تُحذف عند تسجيل الخروج."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dieses iPhone speichert deine Konten, Umsätze und Notizen, damit du sie offline siehst. Beim Abmelden werden sie entfernt."
+            "value": "Dieses iPhone speichert deine Konten, Umsätze, Notizen, Budgets und Belege, damit du sie offline siehst. Beim Abmelden werden sie entfernt."
           }
         }
       }
