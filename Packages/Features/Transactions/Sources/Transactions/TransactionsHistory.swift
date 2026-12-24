@@ -7,6 +7,8 @@ public struct TransactionsHistoryRow: Sendable {
     public let accountID: String
     public let bookedAt: Date
     public let merchant: String
+    /// The bank's own line about it.
+    public let summary: String
     public let category: String
     public let amount: Money
 }
@@ -24,7 +26,7 @@ extension TransactionsHistoryRow {
     init(_ row: Transaction) {
         self.init(
             id: row.id, accountID: row.accountID, bookedAt: row.bookedAt,
-            merchant: row.merchant, category: row.category, amount: row.amount
+            merchant: row.merchant, summary: row.summary, category: row.category, amount: row.amount
         )
     }
 }

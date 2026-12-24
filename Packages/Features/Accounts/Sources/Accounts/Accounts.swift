@@ -7,12 +7,30 @@ import SwiftUI
 public struct AccountSummary: Sendable {
     public let id: String
     public let name: String
+    /// "current", "travel", "savings" or "other".
+    public let kind: String
     public let balance: Money
 
-    public init(id: String, name: String, balance: Money) {
-        self.id = id
-        self.name = name
-        self.balance = balance
+    init(_ account: Account) {
+        id = account.id
+        name = account.name
+        kind = account.kind.rawValue
+        balance = account.balance
+    }
+}
+
+/// Every account, with what is known about the list itself.
+public struct AccountsList: Sendable {
+    public let accounts: [AccountSummary]
+    /// False when the server sent an account this app cannot read. Its transactions are missing too.
+    public let isComplete: Bool
+    /// True when the server could not be asked and these are the saved ones.
+    public let isStale: Bool
+
+    init(_ snapshot: AccountsSnapshot, isStale: Bool) {
+        accounts = snapshot.accounts.map(AccountSummary.init)
+        isComplete = snapshot.isComplete
+        self.isStale = isStale
     }
 }
 
@@ -52,7 +70,7 @@ public final class AccountsModule {
             } else {
                 try await repository.refresh().accounts
             }
-            return accounts.map { AccountSummary(id: $0.id, name: $0.name, balance: $0.balance) }
+            return accounts.map(AccountSummary.init)
         }
     }
 
@@ -61,9 +79,18 @@ public final class AccountsModule {
     public func makeBalances() -> @Sendable () async throws -> [AccountSummary] {
         let repository = repository
         return {
-            try await repository.refresh().accounts.map {
-                AccountSummary(id: $0.id, name: $0.name, balance: $0.balance)
-            }
+            try await repository.refresh().accounts.map(AccountSummary.init)
+        }
+    }
+
+    /// The server's accounts, or the saved ones when it cannot be reached. For the export of a person's data.
+    public func list() async throws -> AccountsList {
+        do {
+            return AccountsList(try await repository.refresh(), isStale: false)
+        } catch {
+            try Task.checkCancellation()
+            guard let saved = await repository.cached() else { throw error }
+            return AccountsList(saved, isStale: true)
         }
     }
 

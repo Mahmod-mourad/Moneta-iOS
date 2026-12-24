@@ -16,8 +16,7 @@ struct PersonDetails: Sendable {
 @MainActor
 struct PersonalDataCollector {
     let about: PersonDetails
-    let balances: @Sendable () async throws -> [AccountSummary]
-    let savedAccounts: @Sendable () async throws -> [AccountSummary]
+    let accounts: AccountsModule
     let transactions: TransactionsModule
     let insights: InsightsModule
     let counts: SessionCounts
@@ -25,29 +24,26 @@ struct PersonalDataCollector {
     func collect() async throws -> PersonalData {
         // An export without its person would look complete and not be.
         guard let profile = about.profile() else { throw AppError.unknown }
+        // The accounts first: the history covers the accounts that are saved, so a new one must be saved by then.
+        let list = try await accounts.list()
         let history = try await transactions.history(since: .distantPast)
-        let (summaries, areSaved) = try await accounts()
+        let locale = Locale(identifier: about.language())
         return PersonalData(
             profile: .init(name: profile.name, email: profile.email, memberSince: profile.memberSince),
-            accounts: summaries.map { .init(id: $0.id, name: $0.name, balance: $0.balance) },
+            accounts: list.accounts.map { .init(id: $0.id, name: $0.name, kind: $0.kind, balance: $0.balance) },
             transactions: history.rows.map {
                 .init(
                     id: $0.id, accountID: $0.accountID, bookedAt: $0.bookedAt,
-                    merchant: $0.merchant, category: $0.category, amount: $0.amount
+                    texts: .init(merchant: $0.merchant, description: $0.summary),
+                    category: .init(
+                        name: $0.category, title: TransactionsModule.categoryName($0.category, locale: locale)
+                    ),
+                    amount: $0.amount
                 )
             },
-            isComplete: history.isComplete, isStale: history.isStale || areSaved,
+            isComplete: list.isComplete && history.isComplete, isStale: list.isStale || history.isStale,
             settings: ["language": about.language(), "onDeviceModel": insights.isModelAllowed ? "on" : "off"],
             usageCounts: await counts.all()
         )
-    }
-
-    private func accounts() async throws -> (summaries: [AccountSummary], areSaved: Bool) {
-        do {
-            return (try await balances(), false)
-        } catch {
-            try Task.checkCancellation()
-            return (try await savedAccounts(), true)
-        }
     }
 }

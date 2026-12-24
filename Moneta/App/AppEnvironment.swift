@@ -3,6 +3,7 @@ import Auth
 import Core
 import Foundation
 import Observability
+import Privacy
 import Settings
 import Transactions
 
@@ -34,6 +35,8 @@ final class AppEnvironment {
         self.settings = settings
         self.auth = auth
         self.storage = storage
+        // Left behind if the app was stopped while an export was open.
+        PrivacyModule.removeExportFiles()
         auth.onLogout { [weak self] in self?.removeSavedData() }
     }
 
@@ -67,6 +70,7 @@ final class AppEnvironment {
         session = nil
         router.reset()
         leaving?.counts.close()
+        PrivacyModule.removeExportFiles()
         let removal = SavedDataRemoval(storage: storage) { [weak self] in self?.session?.user.id }
         Task {
             do {

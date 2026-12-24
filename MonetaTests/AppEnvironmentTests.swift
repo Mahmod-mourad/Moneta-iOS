@@ -23,6 +23,18 @@ struct AppEnvironmentTests {
         #expect(environment.router.selectedTab == .home)
     }
 
+    /// Logging out on the lock screen happens before the person's session is built.
+    @Test func exportFilesAreGoneAfterALogOutWithNoSession() throws {
+        let environment = AppEnvironment.make(arguments: ["-uiTesting"])
+        let folder = URL.temporaryDirectory.appending(path: "MonetaExport")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        environment.removeSavedData()
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        _ = AppEnvironment.make(arguments: ["-uiTesting"])
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
+    }
+
     @Test func readsTheServerAddressFromTheInfoPlist() {
         let info: [String: Any] = ["MonetaAPIBaseURL": "http://localhost:3000"]
         #expect(AppEnvironment.apiBaseURL(from: info, allowsPlainHTTP: true)?.absoluteString == "http://localhost:3000")

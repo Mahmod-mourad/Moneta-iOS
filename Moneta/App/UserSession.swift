@@ -47,7 +47,7 @@ struct UserSession {
         self.insights = insights
         let balances = accounts.makeBalances()
         privacy = PrivacyModule(source: PersonalDataCollector(
-            about: about, balances: balances, savedAccounts: directory, transactions: transactions,
+            about: about, accounts: accounts, transactions: transactions,
             insights: insights, counts: counts
         ).collect)
         // Transfers asks the app, not Accounts or Auth, so it depends on neither (ADR 013).

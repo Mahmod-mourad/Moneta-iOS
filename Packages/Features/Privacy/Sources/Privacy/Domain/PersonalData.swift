@@ -18,28 +18,53 @@ public struct PersonalData: Sendable {
     public struct Account: Sendable {
         let id: String
         let name: String
+        let kind: String
         let balance: Money
 
-        public init(id: String, name: String, balance: Money) {
+        public init(id: String, name: String, kind: String, balance: Money) {
             self.id = id
             self.name = name
+            self.kind = kind
             self.balance = balance
         }
     }
 
     public struct Transaction: Sendable {
+        public struct Category: Sendable {
+            /// The server's word, for the JSON file.
+            let name: String
+            /// In the language of the app, for the PDF.
+            let title: String
+
+            public init(name: String, title: String) {
+                self.name = name
+                self.title = title
+            }
+        }
+
+        public struct Texts: Sendable {
+            let merchant: String
+            /// The bank's own line about the transaction.
+            let description: String
+
+            public init(merchant: String, description: String) {
+                self.merchant = merchant
+                self.description = description
+            }
+        }
+
         let id: String
         let accountID: String
         let bookedAt: Date
-        let merchant: String
-        let category: String
+        let texts: Texts
+        let category: Category
         let amount: Money
 
-        public init(id: String, accountID: String, bookedAt: Date, merchant: String, category: String, amount: Money) {
+        public init(id: String, accountID: String, bookedAt: Date, texts: Texts, category: Category, amount: Money) {
             self.id = id
             self.accountID = accountID
             self.bookedAt = bookedAt
-            self.merchant = merchant
+            self.texts = texts
             self.category = category
             self.amount = amount
         }
@@ -48,7 +73,7 @@ public struct PersonalData: Sendable {
     let profile: Profile
     let accounts: [Account]
     let transactions: [Transaction]
-    /// False when some rows could not be loaded or read. The export then says so.
+    /// False when some accounts or rows could not be loaded or read. The export then says so.
     let isComplete: Bool
     /// True when the server could not be asked and the rows are the ones saved on this phone.
     let isStale: Bool

@@ -7,8 +7,9 @@ func moment(_ text: String) -> Date { (try? Date(text, strategy: .iso8601)) ?? .
 func transaction(_ id: String, _ amount: String, _ currency: Currency = .eur, merchant: String = "Rewe")
     -> PersonalData.Transaction {
     PersonalData.Transaction(
-        id: id, accountID: "acc_main", bookedAt: moment("2026-12-02T10:30:00Z"), merchant: merchant,
-        category: "Groceries", amount: money(amount, currency)
+        id: id, accountID: "acc_main", bookedAt: moment("2026-12-02T10:30:00Z"),
+        texts: .init(merchant: merchant, description: "Card payment 4711"),
+        category: .init(name: "Groceries", title: "Lebensmittel"), amount: money(amount, currency)
     )
 }
 
@@ -20,7 +21,7 @@ func sample(_ transactions: [PersonalData.Transaction], isComplete: Bool = true,
     -> PersonalData {
     PersonalData(
         profile: .init(name: "Layla Hassan", email: "demo@moneta.test", memberSince: moment("2023-03-14T00:00:00Z")),
-        accounts: [.init(id: "acc_main", name: "Main Account", balance: money("4820.35"))],
+        accounts: [.init(id: "acc_main", name: "Main Account", kind: "current", balance: money("4820.35"))],
         transactions: transactions, isComplete: isComplete, isStale: isStale,
         settings: ["language": "de"], usageCounts: ["2026-12-02": ["screen.home": 3]]
     )

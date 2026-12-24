@@ -6,9 +6,9 @@ import Foundation
 enum ExportJSON {
     private struct File: Encodable {
         struct Profile: Encodable { let name, email, memberSince: String }
-        struct Account: Encodable { let id, name, balance, currency: String }
+        struct Account: Encodable { let id, name, kind, balance, currency: String }
         struct Transaction: Encodable {
-            let id, accountId, bookedAt, merchant, category, amount, currency: String
+            let id, accountId, bookedAt, merchant, description, category, amount, currency: String
         }
 
         let format = "moneta-export"
@@ -31,12 +31,15 @@ enum ExportJSON {
                 memberSince: data.profile.memberSince.formatted(.iso8601.year().month().day())
             ),
             accounts: data.accounts.map {
-                .init(id: $0.id, name: $0.name, balance: text($0.balance), currency: $0.balance.currency.rawValue)
+                .init(
+                    id: $0.id, name: $0.name, kind: $0.kind,
+                    balance: text($0.balance), currency: $0.balance.currency.rawValue
+                )
             },
             transactions: data.transactions.map {
                 .init(
                     id: $0.id, accountId: $0.accountID, bookedAt: $0.bookedAt.formatted(.iso8601),
-                    merchant: $0.merchant, category: $0.category,
+                    merchant: $0.texts.merchant, description: $0.texts.description, category: $0.category.name,
                     amount: text($0.amount), currency: $0.amount.currency.rawValue
                 )
             },

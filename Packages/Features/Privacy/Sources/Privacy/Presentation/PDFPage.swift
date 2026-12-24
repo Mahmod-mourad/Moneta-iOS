@@ -15,12 +15,14 @@ final class PDFPage {
     private static let gap: CGFloat = 6
     private let context: UIGraphicsPDFRendererContext
     private let isRightToLeft: Bool
+    private let locale: Locale
     private var top: CGFloat = 0
     private var number = 0
 
-    init(_ context: UIGraphicsPDFRendererContext, isRightToLeft: Bool) {
+    init(_ context: UIGraphicsPDFRendererContext, locale: Locale) {
         self.context = context
-        self.isRightToLeft = isRightToLeft
+        self.locale = locale
+        isRightToLeft = locale.language.characterDirection == .rightToLeft
         startPage()
     }
 
@@ -28,7 +30,8 @@ final class PDFPage {
         context.beginPage()
         number += 1
         top = Self.size.height - Self.margin + 8
-        draw([Cell(text: number.formatted(), from: 0, to: 1, isAtEnd: true)], font: .systemFont(ofSize: 8), height: 12)
+        let text = number.formatted(.number.locale(locale))
+        draw([Cell(text: text, from: 0, to: 1, isAtEnd: true)], font: .systemFont(ofSize: 8), height: 12)
         top = Self.margin
     }
 

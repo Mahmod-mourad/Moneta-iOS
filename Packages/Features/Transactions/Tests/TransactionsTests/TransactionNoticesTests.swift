@@ -60,3 +60,11 @@ private struct IdleRepository: TransactionsRepository {
     func backfill() async throws -> FeedReach { throw AppError.offline }
     func search(_ text: String, accountIDs: [String]) async throws -> SearchResult { throw AppError.offline }
 }
+
+struct CategoryNameTests {
+    @Test func followsTheLanguageAndKeepsAnUnknownOne() {
+        #expect(CategoryStyle.name("Groceries", locale: Locale(identifier: "de")) == "Lebensmittel")
+        #expect(CategoryStyle.name("Groceries", locale: Locale(identifier: "ar")) != "Groceries")
+        #expect(CategoryStyle.name("Pets", locale: Locale(identifier: "de")) == "Pets")
+    }
+}

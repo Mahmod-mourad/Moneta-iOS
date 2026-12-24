@@ -18,6 +18,7 @@ struct ExportJSONTests {
         let profile = try #require(export["profile"] as? [String: String])
         #expect(profile == ["name": "Layla Hassan", "email": "demo@moneta.test", "memberSince": "2023-03-14"])
         #expect((export["accounts"] as? [[String: String]])?.first?["balance"] == "4820.35")
+        #expect((export["accounts"] as? [[String: String]])?.first?["kind"] == "current")
         #expect(export["settings"] as? [String: String] == ["language": "de"])
         #expect((export["usageCounts"] as? [String: [String: Int]])?["2026-12-02"] == ["screen.home": 3])
     }
@@ -29,6 +30,8 @@ struct ExportJSONTests {
         let row = try #require((export["transactions"] as? [[String: String]])?.first)
         #expect(row["amount"] == amount)
         #expect(row["currency"] == "AED")
+        #expect(row["category"] == "Groceries")
+        #expect(row["description"] == "Card payment 4711")
         #expect(row["bookedAt"] == "2026-12-02T10:30:00Z")
     }
 
@@ -62,6 +65,7 @@ struct ExportPDFTests {
         #expect(text.contains("demo@moneta.test"))
         #expect(text.contains("Rewe"))
         #expect(!text.contains("privacy."), "A text is missing")
+        #expect(text.contains("Lebensmittel"), "The PDF uses the category's name in the language of the app")
     }
 
     /// Attached to the test result, for a person to look at.
@@ -84,18 +88,20 @@ struct ExportPDFTests {
 
     /// The last row must not fall off the page.
     @Test func everyRowIsOnAPage() throws {
-        let rows = (1...300).map { transaction("t\($0)", "-1.00", merchant: "Shop \($0)") }
+        let rows = (1...300).map { transaction("t\($0)", "-1.00", merchant: "Shop \($0)!") }
         let pdf = try document(sample(rows), "en")
         let text = try #require(pdf.string)
         #expect(pdf.pageCount > 3)
-        for number in 1...300 { #expect(text.contains("Shop \(number)")) }
+        for number in 1...300 { #expect(text.contains("Shop \(number)!")) }
     }
 
     @Test func aVeryLongNameTakesOneLine() throws {
         let long = String(repeating: "Very long shop name ", count: 30)
         let pdf = try document(sample([transaction("t1", "-1.00", merchant: long)]), "en")
         #expect(pdf.pageCount == 1)
-        #expect(pdf.string?.contains("1.00") == true)
+        let text = try #require(pdf.string)
+        #expect(text.contains("1.00"))
+        #expect(text.components(separatedBy: "Very long").count < 5, "The name was not cut")
     }
 
     @Test func saysOnTheFirstPageWhenRowsAreMissing() throws {
@@ -133,7 +139,9 @@ struct ExportViewModelTests {
     private let folder = URL.temporaryDirectory.appending(path: "export-tests-\(UUID().uuidString)")
 
     private func make(_ source: @escaping PersonalDataSource) -> ExportViewModel {
-        ExportViewModel(export: ExportDataUseCase(source: source, files: ExportFiles(folder: folder)))
+        ExportViewModel(export: ExportDataUseCase(
+            source: source, drawPDF: { _, _, _ in Data("%PDF".utf8) }, files: ExportFiles(folder: folder)
+        ))
     }
 
     @Test func readyFilesAreRemovedWhenThePersonLeaves() async throws {
@@ -173,5 +181,35 @@ struct ExportViewModelTests {
         await model.export(locale: Locale(identifier: "en"))
         guard case let .ready(result) = model.state else { Issue.record("Not ready"); return }
         #expect(!result.isComplete)
+    }
+
+    /// Leaving stops the work too, so that coming back does not run two at once.
+    @Test(.timeLimit(.minutes(1)))
+    func leavingStopsTheWork() async {
+        let (stopped, stop) = AsyncStream.makeStream(of: Bool.self)
+        let model = make {
+            do { try await Task.sleep(for: .seconds(60)) } catch { stop.yield(true); throw error }
+            return sample([])
+        }
+        let running = Task { await model.export(locale: Locale(identifier: "en")) }
+        while model.state != .preparing { await Task.yield() }
+        await Task.yield()
+        model.discard()
+        for await _ in stopped { break }
+        await running.value
+        #expect(model.state == .idle)
+    }
+
+    @Test func voiceOverHearsWhatIsMissing() {
+        let file = URL(filePath: "/x")
+        let english = Locale(identifier: "en")
+        func said(_ isComplete: Bool, _ isStale: Bool) -> String? {
+            let result = ExportResult(json: file, pdf: file, isComplete: isComplete, isStale: isStale)
+            return PrivacyStrings.announcement(.ready(result), locale: english)
+        }
+        #expect(said(true, false) == "Your export is ready")
+        #expect(said(false, false)?.contains("missing") == true)
+        #expect(said(true, true)?.contains("saved on this phone") == true)
+        #expect(PrivacyStrings.announcement(.preparing, locale: english) == nil)
     }
 }

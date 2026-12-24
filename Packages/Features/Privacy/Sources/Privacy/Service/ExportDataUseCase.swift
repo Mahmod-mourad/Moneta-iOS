@@ -19,6 +19,8 @@ struct ExportResult: Equatable, Sendable {
 /// the screen in the meantime.
 struct ExportDataUseCase: Sendable {
     let source: PersonalDataSource
+    /// Drawing pages needs UIKit, so it is handed in.
+    let drawPDF: @Sendable (PersonalData, Date, Locale) -> Data
     var files = ExportFiles()
     var now: @Sendable () -> Date = { Date() }
 
@@ -26,10 +28,11 @@ struct ExportDataUseCase: Sendable {
     @concurrent
     func prepare(locale: Locale) async throws -> PreparedExport {
         let data = try await source()
+        try Task.checkCancellation()
         let date = now()
         return try PreparedExport(
             json: ExportJSON.data(data, exportedAt: date),
-            pdf: ExportPDF.data(data, exportedAt: date, locale: locale, timeZone: .current),
+            pdf: drawPDF(data, date, locale),
             day: date.formatted(.iso8601.year().month().day()),
             isComplete: data.isComplete, isStale: data.isStale
         )

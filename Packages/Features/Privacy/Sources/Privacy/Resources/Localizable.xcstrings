@@ -100,19 +100,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app counts which screens and features you use, without amounts or text. The counts stay on this phone."
+            "value": "The app counts which screens and features you use, and keeps reports about its own crashes and speed. They have no amounts and no text of yours, and they stay on this phone."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يعدّ التطبيق الشاشات والميزات التي تستخدمها، دون مبالغ أو نصوص. تبقى الأعداد على هذا الهاتف."
+            "value": "يعدّ التطبيق الشاشات والميزات التي تستخدمها، ويحتفظ بتقارير عن أعطاله وسرعته. لا تحتوي على مبالغ أو نصوص منك، وتبقى على هذا الهاتف."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Die App zählt, welche Bildschirme und Funktionen du nutzt, ohne Beträge oder Texte. Die Zahlen bleiben auf diesem Telefon."
+            "value": "Die App zählt, welche Bildschirme und Funktionen du nutzt, und behält Berichte über ihre eigenen Abstürze und ihr Tempo. Darin stehen keine Beträge und keine Texte von dir, und sie bleiben auf diesem Telefon."
           }
         }
       }
@@ -330,19 +330,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Some transactions are missing from this export."
+            "value": "Some accounts or transactions are missing from this export."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بعض المعاملات غير موجودة في هذا التصدير."
+            "value": "بعض الحسابات أو المعاملات غير موجودة في هذا التصدير."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "In diesem Export fehlen einige Umsätze."
+            "value": "In diesem Export fehlen einige Konten oder Umsätze."
           }
         }
       }
@@ -422,19 +422,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Some transactions are missing from this export."
+            "value": "Some accounts or transactions are missing from this export."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بعض المعاملات غير موجودة في هذا التصدير."
+            "value": "بعض الحسابات أو المعاملات غير موجودة في هذا التصدير."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "In diesem Export fehlen einige Umsätze."
+            "value": "In diesem Export fehlen einige Konten oder Umsätze."
           }
         }
       }

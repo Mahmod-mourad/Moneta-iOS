@@ -7,11 +7,13 @@ enum ExportPDF {
     private static let body = UIFont.systemFont(ofSize: 9)
     private static let bold = UIFont.boldSystemFont(ofSize: 9)
 
-    static func data(_ data: PersonalData, exportedAt: Date, locale: Locale, timeZone: TimeZone) -> Data {
+    static func data(
+        _ data: PersonalData, exportedAt: Date, locale: Locale, timeZone: TimeZone = .current
+    ) -> Data {
         let format = UIGraphicsPDFRendererFormat()
         format.documentInfo = [kCGPDFContextTitle as String: text("privacy.pdf.title", locale)]
         return UIGraphicsPDFRenderer(bounds: PDFPage.size, format: format).pdfData { context in
-            let page = PDFPage(context, isRightToLeft: locale.language.characterDirection == .rightToLeft)
+            let page = PDFPage(context, locale: locale)
             let date = { (value: Date) in DateFormatting.string(from: value, locale: locale, timeZone: timeZone) }
             page.paragraph(text("privacy.pdf.title", locale), font: .boldSystemFont(ofSize: 20))
             page.paragraph("\(text("privacy.pdf.date", locale)): \(date(exportedAt))", font: body)
@@ -62,7 +64,7 @@ enum ExportPDF {
         for row in data.transactions {
             let account = names[row.accountID] ?? row.accountID
             let amount = row.amount.formatted(locale: locale)
-            let texts = [date(row.bookedAt), row.merchant, row.category, account, amount]
+            let texts = [date(row.bookedAt), row.texts.merchant, row.category.title, account, amount]
             page.row(cells(texts), font: body, header: header)
         }
     }

@@ -1,3 +1,4 @@
+import Core
 import SwiftUI
 
 /// The localized name and symbol of a server category. An unknown one keeps the server's word.
@@ -17,12 +18,19 @@ struct CategoryStyle {
     init(_ category: String) {
         if let symbol = Self.symbols[category] {
             // Built first: an interpolation inside the key would look up "category.%@".
-            let key = "category." + category.lowercased()
-            title = Text(LocalizedStringKey(key), bundle: .module)
+            title = Text(LocalizedStringKey(Self.key(category)), bundle: .module)
             systemImage = symbol
         } else {
             title = Text(verbatim: category)
             systemImage = "tag"
         }
+    }
+
+    private static func key(_ category: String) -> String { "category." + category.lowercased() }
+
+    static func name(_ category: String, locale: Locale) -> String {
+        guard symbols[category] != nil else { return category }
+        return Bundle.module.localizedBundle(for: locale)
+            .localizedString(forKey: key(category), value: category, table: nil)
     }
 }

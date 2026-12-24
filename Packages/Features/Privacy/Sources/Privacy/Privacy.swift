@@ -8,9 +8,9 @@ public final class PrivacyModule {
 
     /// - Parameter source: Collects everything the app knows about the person.
     public init(source: @escaping PersonalDataSource) {
-        export = ExportViewModel(export: ExportDataUseCase(source: source))
-        // Files of an export that was open when the app was stopped.
-        export.discard()
+        export = ExportViewModel(export: ExportDataUseCase(source: source) { data, date, locale in
+            ExportPDF.data(data, exportedAt: date, locale: locale)
+        })
     }
 
     /// The row in Settings that opens the screen.
@@ -35,6 +35,10 @@ public final class PrivacyModule {
         PrivacyView(viewModel: export, deletion: deletion())
     }
 
-    /// Removes export files, at log out.
+    /// Stops an export that is running and removes its files.
     public func erase() { export.discard() }
+
+    /// Removes files an export left when the app was stopped. Needs nobody signed in: a person can log out on the
+    /// lock screen before anything of theirs is built.
+    public static func removeExportFiles() { ExportFiles().removeAll() }
 }

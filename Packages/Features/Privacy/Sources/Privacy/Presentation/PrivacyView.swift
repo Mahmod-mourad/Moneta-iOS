@@ -96,13 +96,8 @@ private struct ExportSection: View {
     }
 
     private func announce(_ state: ExportViewModel.State) {
-        let key: String? = switch state {
-        case .ready: "privacy.export.ready"
-        case .failed: "privacy.export.failed"
-        case .idle, .preparing: nil
-        }
-        guard let key else { return }
-        AccessibilityNotification.Announcement(PrivacyStrings.string(key, locale: locale)).post()
+        guard let text = PrivacyStrings.announcement(state, locale: locale) else { return }
+        AccessibilityNotification.Announcement(text).post()
     }
 }
 

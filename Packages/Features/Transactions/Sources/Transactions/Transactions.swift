@@ -84,6 +84,11 @@ public final class TransactionsModule {
         TransactionsHistory(try await historySince.execute(date))
     }
 
+    /// A category in `locale`'s language, for text outside a view. An unknown one keeps the server's word.
+    public static func categoryName(_ category: String, locale: Locale) -> String {
+        CategoryStyle.name(category, locale: locale)
+    }
+
     /// Keeps the category the person accepted, on this device, and shows it in the list.
     public func setCategory(_ category: String, for transactionID: String) async throws {
         list.show(category: try await saveCategory.execute(category, for: transactionID), for: transactionID)

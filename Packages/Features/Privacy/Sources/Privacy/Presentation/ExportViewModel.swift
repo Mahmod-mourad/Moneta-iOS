@@ -15,6 +15,7 @@ final class ExportViewModel {
     private let useCase: ExportDataUseCase
     /// Goes up when the person leaves, so that an export that is still running is thrown away.
     private var round = 0
+    private var running: Task<PreparedExport, any Error>?
 
     init(export: ExportDataUseCase) { useCase = export }
 
@@ -23,7 +24,9 @@ final class ExportViewModel {
         state = .preparing
         let current = round
         do {
-            let prepared = try await useCase.prepare(locale: locale)
+            let task = Task { [useCase] in try await useCase.prepare(locale: locale) }
+            running = task
+            let prepared = try await task.value
             guard current == round else { return }
             state = .ready(try useCase.save(prepared))
         } catch {
@@ -37,6 +40,8 @@ final class ExportViewModel {
     /// Removes the files. Called when the person leaves the screen or logs out.
     func discard() {
         round += 1
+        running?.cancel()
+        running = nil
         state = .idle
         useCase.discard()
     }
