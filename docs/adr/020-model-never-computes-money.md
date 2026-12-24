@@ -41,15 +41,18 @@ refused, but must not change the figure of one the rules can read:
 
 - A shop or an account is read only after a place word, as in "at Carrefour" or "from my savings". "How much did I
   pay Carrefour" is not understood any more.
-- A name made only of numbers, words the rules know and reserved words (exceptions, comparisons, dates) is ignored.
-- A name that has a reserved word or a period in it, or that can also be read as another name plus known words, makes the
-  question refused. So a shop really called "Next Door" cannot be asked about by name.
-- **Rejected:** a list of reserved words alone. No list is complete, and the other rules also stop what it misses.
-- **Rejected:** taking the shorter name when both fit. "Blue Bottle Coffee" would become the shop "Blue Bottle" with
-  the category Dining, which is a different figure.
+- A name is ignored when it has a reserved word (an exception, a comparison, a date) or a period in it, or is made
+  only of numbers and words the rules know. So a shop really called "Next Door" cannot be asked about by name.
+- The parser tries every reading of the question: with each name that fits and without it. Two different readings mean the
+  question is refused. That is what makes the rule hold for names nobody thought of. `HostileNameTests` turns every run of
+  words in nine questions into a name and checks it.
+- **Rejected:** a list of reserved words alone. No list is complete.
+- **Rejected:** taking the longest or the shortest name that fits. With the longest, a crafted name takes over. With the
+  shortest, "Blue Bottle Coffee" becomes the shop "Blue Bottle" with the category Dining.
 
 **What is left:**
 
 - After a place word, any other word that is also a shop's name is read as that shop: "on weekdays", "in Nov" or
   "on pizza". The answer shows the shop under "I understood".
 - A shop whose name is only words the rules know, such as "Coffee", is read as the category.
+- If one person's bank has both "Blue Bottle" and "Blue Bottle Coffee", asking about the longer one is refused.

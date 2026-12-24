@@ -50,10 +50,35 @@ struct HostileNameTests {
         #expect(after.figures.map(\.amount) == before.figures.map(\.amount))
     }
 
-    @Test func anAccountNamedLikeAPeriodNeverChangesTheFigure() async throws {
-        let question = "how much did I spend from my Savings last month"
-        #expect(try await outcome(question, CraftedLedger()) != .unclear(.available))
-        #expect(try await outcome(question, CraftedLedger(account: "Savings last month")) == .unclear(.available))
+    /// The rule itself, not chosen examples: every run of words of a readable question becomes the name of a
+    /// shop and of an account. The question is then read as before, or refused.
+    @Test(arguments: [
+        "how much did I spend at Carrefour from my Main Account last month",
+        "how much did I spend from my Savings at Blue Bottle Coffee last month",
+        "how much did I spend with my Main Account at Shop 1 in november",
+        "average restaurants at Dean and David this year", "how much did I spend on food last month",
+        "how many times did I pay for taxi in Carrefour", "how much did I spend on films and rent last month",
+        "صرفت كام في كارفور من Main Account الشهر اللي فات", "دفعت كام إيجار الشهر ده"
+    ])
+    func noNameChangesHowAQuestionIsRead(question: String) {
+        let shops = ["Carrefour", "Blue Bottle Coffee", "Dean and David", "Shop 1", "كارفور"]
+        let accounts = [LedgerAccount(id: "a", name: "Main Account"), LedgerAccount(id: "b", name: "Savings")]
+        func read(_ shops: [String], _ accounts: [LedgerAccount]) -> [QueryProposal?] {
+            let parser = RulesQuestionParser(context: QuestionContext(merchants: shops, accounts: accounts))
+            return [parser.parse(question), parser.draft(question)?.proposal]
+        }
+        let plain = read(shops, accounts)
+        #expect(plain != [nil, nil], "The test needs a question that can be read")
+        let words = question.split(separator: " ").map(String.init)
+        for start in words.indices {
+            for end in start..<words.count {
+                let name = words[start...end].joined(separator: " ")
+                let withShop = read(shops + [name], accounts)
+                let withAccount = read(shops, [LedgerAccount(id: "x", name: name)] + accounts)
+                #expect(withShop == plain || withShop == [nil, nil], "shop \(name)")
+                #expect(withAccount == plain || withAccount == [nil, nil], "account \(name)")
+            }
+        }
     }
 
     @Test(arguments: [
