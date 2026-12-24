@@ -43,14 +43,14 @@ changes with it.
 | Insights | 47.7% | 87.4% | 83 |
 | Budgets | 44.5% | 90.8% | 101 |
 | Privacy | 53.2% | 96.9% | 19 |
-| Reports | 40.0% | 96.0% | 61 |
-| Glance | 62.1% | 94.5% | 31 |
+| Reports | 40.0% | 96.0% | 64 |
+| Glance | 62.1% | 94.5% | 35 |
 
-The packages that modules 7 to 9 changed were measured again after their last fixes. Together 996. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+The packages that modules 7 to 9 changed were measured again after their last fixes. Together 1003. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
 Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`), how long a report takes (`TEST_RUNNER_REPORT_PERF=1`), the widget pictures (`TEST_RUNNER_WIDGET_PICTURES`). The rest passed.
 
-Not measured: the `Moneta` app target (composition root, 58 unit tests) and the UI test run.
+Not measured: the `Moneta` app target (composition root, 59 unit tests) and the UI test run.
 
 ### What the low numbers are
 
@@ -123,7 +123,7 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 996 tests on 2026-12-24, some of the packages in a second run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
+The last full run of every package is the table under "Coverage, measured": 1003 tests on 2026-12-24, some of the packages in a second run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
 Insights is at 87.4% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
