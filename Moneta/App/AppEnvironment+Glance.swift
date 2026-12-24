@@ -12,7 +12,11 @@ extension AppEnvironment {
     /// Everything that changes what may be shown, apart from new numbers.
     func watchGlance() {
         glance.onChange = { [weak self] in Task { await self?.publishGlance() } }
-        auth.onNoSession { [glance] in glance.remove() }
+        // The app may have been stopped in the middle of a log out.
+        auth.onNoSession { [glance, removeAlerts] in
+            glance.remove()
+            removeAlerts()
+        }
         auth.onLockChanged { [weak self] in
             guard let self else { return }
             if auth.isAppLockOn { glance.hide() }

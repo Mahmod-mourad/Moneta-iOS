@@ -37,13 +37,15 @@ struct AppEnvironmentTests {
         #expect(!FileManager.default.fileExists(atPath: folder.path))
     }
 
-    private func environment(root: URL, removals: @escaping () -> Void) -> AppEnvironment {
+    private func environment(
+        root: URL, defaults: UserDefaults = .standard, removals: @escaping () -> Void
+    ) -> AppEnvironment {
         AppEnvironment(
             router: AppRouter(), settings: SettingsModule(defaults: AppEnvironment.defaults(for: ["-uiTesting"])),
             auth: AuthModule(configuration: AppEnvironment.authConfiguration(for: ["-uiTesting"])),
             storage: UserStorage(root: root),
             telemetry: Telemetry(folder: AppEnvironment.diagnosticsFolder(for: ["-uiTesting"])),
-            removeAlerts: removals
+            defaults: defaults, removeAlerts: removals
         )
     }
 
@@ -65,6 +67,20 @@ struct AppEnvironmentTests {
         _ = environment.session(for: SessionUser(id: "second"))
         #expect(removals == 1)
         #expect(environment.router.selectedTab == .home)
+    }
+
+    /// One person logs out, the next signs in while that is still going on, and the app is stopped.
+    @Test func anInterruptedLogOutDoesNotDeleteTheNextPersonsData() throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        let storage = UserStorage(root: root)
+        _ = try storage.directory(for: "first")
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let environment = environment(root: root, defaults: defaults) {}
+        SavedDataRemoval(storage: storage, defaults: defaults) { nil }.start()
+        _ = environment.session(for: SessionUser(id: "second"))
+        let second = try storage.directory(for: "second")
+        SavedDataRemoval.finishInterrupted(storage: storage, defaults: defaults)
+        #expect(FileManager.default.fileExists(atPath: second.path))
     }
 
     @Test func thePersonWhoComesBackKeepsTheirAlerts() throws {

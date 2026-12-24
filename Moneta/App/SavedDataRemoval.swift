@@ -24,6 +24,10 @@ struct SavedDataRemoval {
         defaults.removeObject(forKey: Self.key)
     }
 
+    /// Someone else signed in, and everything of the person before is gone. Tried again at the next start, it would delete
+    /// what the new person saved.
+    static func isDone(defaults: UserDefaults) { defaults.removeObject(forKey: key) }
+
     /// At the start of the app, before anyone is signed in. The log out promised that everything would go.
     static func finishInterrupted(storage: UserStorage, defaults: UserDefaults) {
         guard defaults.bool(forKey: key) else { return }

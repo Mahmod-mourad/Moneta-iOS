@@ -23,7 +23,7 @@ final class AppEnvironment {
     private let storage: UserStorage
     private let connectivity: any ConnectivityMonitoring
     private let defaults: UserDefaults
-    private let removeAlerts: () -> Void
+    let removeAlerts: () -> Void
     /// The server ended the session. It is kept for the case that the same person comes back, and does nothing meanwhile.
     private(set) var isSessionClosed = false
     private var lastUser: SessionUser?
@@ -73,6 +73,7 @@ final class AppEnvironment {
         do {
             // Also when that person's session was never built, because the app was started after it ended.
             if try storage.removeAll(except: user.id) { forgetPerson() }
+            SavedDataRemoval.isDone(defaults: defaults)
         } catch {
             forgetPerson()
             AppLogger.make(category: "app").error("Another person's saved data could not be removed")
