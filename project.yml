@@ -73,6 +73,9 @@ targets:
         # Bound to the build settings so one number (MARKETING_VERSION) drives what the app reports.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The short sync in the background (BackgroundSync.swift).
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.moneta.app.sync]
         UILaunchScreen:
           UIColorName: LaunchBackground
         CFBundleLocalizations: [en, ar, de]
@@ -112,6 +115,11 @@ targets:
       - target: Moneta
       - package: Core
       - package: Observability
+      - package: Accounts
+      - package: Insights
+      - package: MonetaNetworking
+      - package: Sync
+      - package: Transactions
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app.tests

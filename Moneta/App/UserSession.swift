@@ -74,26 +74,32 @@ struct UserSession {
         accounts: AccountsModule, transactions: TransactionsModule, defaults: UserDefaults, counts: SessionCounts
     ) -> InsightsModule {
         let directory = accounts.makeDirectory()
-        let hasEveryAccount = accounts.makeCompleteness()
         return InsightsModule(
-            history: { date in
-                let history = try await transactions.history(since: date)
-                let rows = history.rows.map {
-                    InsightsTransaction(
-                        id: $0.id, accountID: $0.accountID, bookedAt: $0.bookedAt,
-                        merchant: $0.merchant, category: $0.category, amount: $0.amount
-                    )
-                }
-                // Without one of the accounts, a total would be too small and look right.
-                let isEveryAccountHere = try await hasEveryAccount()
-                return InsightsHistory(
-                    transactions: rows, isComplete: history.isComplete && isEveryAccountHere, isStale: history.isStale
-                )
-            },
+            history: insightsHistory(accounts: accounts, transactions: transactions),
             accounts: { try await directory().map { InsightsAccount(id: $0.id, name: $0.name) } },
             defaults: defaults,
             onEvent: { counts.count(AnalyticsEvent($0)) }
         )
+    }
+
+    /// The rows for questions about spending. Without one of the accounts, a total would be too small and look right.
+    static func insightsHistory(
+        accounts: AccountsModule, transactions: TransactionsModule
+    ) -> @Sendable (Date) async throws -> InsightsHistory {
+        let hasEveryAccount = accounts.makeCompleteness()
+        return { date in
+            let history = try await transactions.history(since: date)
+            let isEveryAccountHere = try await hasEveryAccount()
+            let rows = history.rows.map {
+                InsightsTransaction(
+                    id: $0.id, accountID: $0.accountID, bookedAt: $0.bookedAt,
+                    merchant: $0.merchant, category: $0.category, amount: $0.amount
+                )
+            }
+            return InsightsHistory(
+                transactions: rows, isComplete: history.isComplete && isEveryAccountHere, isStale: history.isStale
+            )
+        }
     }
 
     func erase() async {

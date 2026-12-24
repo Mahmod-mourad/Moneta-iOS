@@ -25,7 +25,7 @@ public struct InsightsTransaction: Sendable {
 
 public struct InsightsHistory: Sendable {
     let transactions: [InsightsTransaction]
-    let isComplete: Bool
+    public let isComplete: Bool
     let isStale: Bool
 
     public init(transactions: [InsightsTransaction], isComplete: Bool, isStale: Bool) {

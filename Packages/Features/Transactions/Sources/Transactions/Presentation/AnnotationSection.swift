@@ -15,11 +15,12 @@ struct AnnotationSection: View {
                 Text("transactions.note.edit", bundle: .module).font(DSFont.body)
             }
             .accessibilityIdentifier("transaction.note.edit")
+            // On the button: on the section, the list would attach one sheet to every row in it.
+            .dsSheet(isPresented: $isEditing) {
+                AnnotationEditor(transaction: transaction, viewModel: viewModel)
+            }
         } header: {
             Text("transactions.note.title", bundle: .module)
-        }
-        .dsSheet(isPresented: $isEditing) {
-            AnnotationEditor(transaction: transaction, viewModel: viewModel)
         }
     }
 }

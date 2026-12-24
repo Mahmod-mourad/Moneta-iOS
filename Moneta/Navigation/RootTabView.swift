@@ -32,6 +32,9 @@ struct RootTabView: View {
         .onChange(of: router.selectedTab, initial: true) { _, tab in session.counts.count(AnalyticsEvent(tab)) }
         // Also on the first launch, for what was left unsent the last time.
         .task(id: scenePhase == .active) { if scenePhase == .active { await session.sync.sync() } }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { Task { await BackgroundSync.schedule(for: session.sync) } }
+        }
         .task { await session.triggers.watchConnectivity() }
         .environment(\.locale, settings.locale)
         .environment(\.layoutDirection, settings.layoutDirection)

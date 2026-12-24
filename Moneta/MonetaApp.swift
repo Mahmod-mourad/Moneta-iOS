@@ -16,5 +16,8 @@ struct MonetaApp: App {
             .environment(\.locale, environment.settings.locale)
             .environment(\.layoutDirection, environment.settings.layoutDirection)
         }
+        // Only for the person whose session is still in memory. When the system started the app again for this,
+        // nobody is signed in yet, and it ends at once.
+        .backgroundTask(.appRefresh(BackgroundSync.taskID)) { await environment.syncInBackground() }
     }
 }

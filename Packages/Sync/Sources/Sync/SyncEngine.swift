@@ -55,6 +55,11 @@ public actor SyncEngine {
         try await queue().all().filter { $0.collection == collection }
     }
 
+    /// Whether a later run has something to send. Edits that wait for the person do not count.
+    public func hasUnsentEdits() async -> Bool {
+        (try? await queue().all().contains { $0.state == .pending }) ?? false
+    }
+
     /// Sends an edit again that waited for the person, with another payload if they changed it.
     public func retry(_ id: UUID, payload: Data? = nil) async throws {
         try await queue().set(.pending, for: id, payload: payload)

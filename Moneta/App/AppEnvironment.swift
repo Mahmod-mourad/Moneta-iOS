@@ -64,6 +64,13 @@ final class AppEnvironment {
         return session
     }
 
+    /// Stops early when the system takes the time back: that cancels the task, and with it the run.
+    func syncInBackground() async {
+        guard let sync = session?.sync else { return }
+        await sync.sync()
+        await BackgroundSync.schedule(for: sync)
+    }
+
     /// A chosen log out leaves nothing behind. An expired session keeps the cache.
     func removeSavedData() {
         let leaving = session
