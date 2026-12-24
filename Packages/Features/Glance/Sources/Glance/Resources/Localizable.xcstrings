@@ -53,19 +53,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أرصدتك مخفية. افتح Moneta لرؤيتها."
+            "value": "الأرصدة مخفية هنا. راجع إعدادات Moneta."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Deine Kontostände sind ausgeblendet. Öffne Moneta, um sie zu sehen."
+            "value": "Kontostände sind hier ausgeblendet. Siehe Einstellungen in Moneta."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your balances are hidden. Open Moneta to see them."
+            "value": "Balances are hidden here. See Moneta's settings."
           }
         }
       }
@@ -237,19 +237,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الأرصدة مخفية. افتح Moneta لرؤيتها."
+            "value": "الأرصدة مخفية هنا. راجع إعدادات Moneta."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Kontostände sind ausgeblendet. Öffne Moneta, um sie zu sehen."
+            "value": "Kontostände sind hier ausgeblendet. Siehe Einstellungen in Moneta."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Balances are hidden. Open Moneta to see them."
+            "value": "Balances are hidden here. See Moneta's settings."
           }
         }
       }
@@ -444,7 +444,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت الرؤية"
+            "value": "تحديد كمقروء"
           }
         },
         "de": {
@@ -576,29 +576,6 @@
         }
       }
     },
-    "glance.unknown": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "افتح Moneta"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Moneta öffnen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Moneta"
-          }
-        }
-      }
-    },
     "glance.warning": {
       "extractionState": "manual",
       "localizations": {
@@ -611,7 +588,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Limit fast erreicht"
+            "value": "Nahe am Limit"
           }
         },
         "en": {
@@ -726,7 +703,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Andere Währungen sind mit Demo-Kursen umgerechnet."
+            "value": "Andere Währungen sind mit Demokursen umgerechnet."
           }
         },
         "en": {

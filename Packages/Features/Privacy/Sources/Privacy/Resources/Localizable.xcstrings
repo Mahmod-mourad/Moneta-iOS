@@ -66,7 +66,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dieses Telefon speichert deine Konten, Umsätze und Notizen, damit du sie offline siehst. Beim Abmelden werden sie entfernt."
+            "value": "Dieses iPhone speichert deine Konten, Umsätze und Notizen, damit du sie offline siehst. Beim Abmelden werden sie entfernt."
           }
         }
       }
@@ -112,7 +112,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Die App zählt, welche Bildschirme und Funktionen du nutzt, und behält Berichte über ihre eigenen Abstürze und ihr Tempo. Darin stehen keine Beträge und keine Texte von dir, und sie bleiben auf diesem Telefon."
+            "value": "Die App zählt, welche Bildschirme und Funktionen du nutzt, und behält Berichte über ihre eigenen Abstürze und ihr Tempo. Darin stehen keine Beträge und keine Texte von dir, und sie bleiben auf diesem iPhone."
           }
         }
       }
@@ -135,7 +135,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Deine Fragen zu Ausgaben werden auf diesem Telefon gelesen. Sie werden weder gespeichert noch gesendet."
+            "value": "Deine Fragen zu Ausgaben werden auf diesem iPhone gelesen. Sie werden weder gespeichert noch gesendet."
           }
         }
       }
@@ -319,7 +319,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Der Export konnte nicht erstellt werden. Prüfe deine Verbindung und den freien Speicher auf diesem Telefon und versuche es dann noch einmal."
+            "value": "Der Export konnte nicht erstellt werden. Prüfe deine Verbindung und den freien Speicher auf diesem iPhone und versuche es dann noch einmal."
           }
         }
       }
@@ -365,7 +365,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Die Bank war nicht erreichbar. Der Export enthält, was auf diesem Telefon gespeichert ist."
+            "value": "Die Bank war nicht erreichbar. Der Export enthält, was auf diesem iPhone gespeichert ist."
           }
         }
       }
@@ -457,7 +457,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Die Bank war nicht erreichbar. Das ist der Stand auf dem Telefon."
+            "value": "Die Bank war nicht erreichbar. Das ist der Stand auf dem iPhone."
           }
         }
       }
@@ -629,19 +629,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Merchant"
+            "value": "Shop"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "التاجر"
+            "value": "المتجر"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Händler"
+            "value": "Geschäft"
           }
         }
       }

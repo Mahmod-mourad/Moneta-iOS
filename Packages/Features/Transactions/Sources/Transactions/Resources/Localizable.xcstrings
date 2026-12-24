@@ -283,19 +283,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Merchant or description"
+            "value": "Shop or description"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "التاجر أو الوصف"
+            "value": "المتجر أو الوصف"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Händler oder Beschreibung"
+            "value": "Geschäft oder Beschreibung"
           }
         }
       }
@@ -1744,7 +1744,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Das konnte auf deinem Telefon nicht gesichert werden. Versuche es noch einmal."
+            "value": "Das konnte nicht auf deinem iPhone gesichert werden. Versuche es noch einmal."
           }
         }
       }
@@ -1813,7 +1813,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Auf diesem Telefon"
+            "value": "Auf diesem iPhone"
           }
         }
       }
@@ -1882,7 +1882,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Version dieses Telefons behalten"
+            "value": "Version dieses iPhones behalten"
           }
         }
       }
@@ -1974,7 +1974,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sie ist nur auf diesem Telefon."
+            "value": "Sie ist nur auf diesem iPhone."
           }
         }
       }
@@ -2008,19 +2008,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drop the change"
+            "value": "Undo my change"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تجاهل التغيير"
+            "value": "التراجع عن تغييري"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Änderung verwerfen"
+            "value": "Meine Änderung zurücknehmen"
           }
         }
       }

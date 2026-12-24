@@ -963,7 +963,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Löscht dein Konto und deine Daten bei der Bank und auf diesem Telefon. Nur App-Einstellungen wie die Sprache und Berichte über Abstürze und Tempo der App bleiben."
+            "value": "Löscht dein Konto und deine Daten bei der Bank und auf diesem iPhone. Nur App-Einstellungen wie die Sprache und Berichte über Abstürze und Tempo der App bleiben."
           }
         }
       }
@@ -1020,19 +1020,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your profile, accounts, transactions and transfers are deleted on the server and on this phone. This cannot be undone. Export your data first if you want to keep it. The pictures of receipts are not in the export.\n\nEnter your password to go on."
+            "value": "Your profile, accounts, transactions and transfers are deleted on the server and on this phone. This cannot be undone. Export your data first if you want to keep it. The pictures of receipts are deleted too. They are not in the export.\n\nEnter your password to go on."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سيُحذف ملفك الشخصي وحساباتك ومعاملاتك وتحويلاتك من الخادم ومن هذا الهاتف. لا يمكن التراجع عن ذلك. صدّر بياناتك أولًا إذا أردت الاحتفاظ بها. صور الإيصالات ليست ضمن الملف المُصدَّر.\n\nأدخل كلمة المرور للمتابعة."
+            "value": "سيُحذف ملفك الشخصي وحساباتك ومعاملاتك وتحويلاتك من الخادم ومن هذا الهاتف. لا يمكن التراجع عن ذلك. صدّر بياناتك أولًا إذا أردت الاحتفاظ بها. تُحذف صور الإيصالات أيضًا، وهي ليست ضمن الملف المُصدَّر.\n\nأدخل كلمة المرور للمتابعة."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dein Profil, deine Konten, Umsätze und Überweisungen werden auf dem Server und auf diesem Telefon gelöscht. Das lässt sich nicht rückgängig machen. Exportiere deine Daten vorher, wenn du sie behalten möchtest. Die Belegbilder sind nicht im Export.\n\nGib dein Passwort ein, um fortzufahren."
+            "value": "Dein Profil, deine Konten, Umsätze und Überweisungen werden auf dem Server und auf diesem iPhone gelöscht. Das lässt sich nicht rückgängig machen. Exportiere deine Daten vorher, wenn du sie behalten möchtest. Auch die Belegbilder werden gelöscht. Sie sind nicht im Export.\n\nGib dein Passwort ein, um fortzufahren."
           }
         }
       }
@@ -1147,7 +1147,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Die Bank hat es nicht bestätigt, dein Konto besteht also vielleicht noch. Von diesem Telefon wurde nichts entfernt. Versuche es noch einmal."
+            "value": "Die Bank hat es nicht bestätigt, dein Konto besteht also vielleicht noch. Von diesem iPhone wurde nichts entfernt. Versuche es noch einmal."
           }
         }
       }

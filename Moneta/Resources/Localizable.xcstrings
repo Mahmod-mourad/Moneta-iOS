@@ -94,29 +94,6 @@
         }
       }
     },
-    "common.sampleData": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sample data, not real"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بيانات تجريبية وليست حقيقية"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Beispieldaten, nicht echt"
-          }
-        }
-      }
-    },
     "home.showLoading": {
       "extractionState": "manual",
       "localizations": {
@@ -205,29 +182,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Deine Umsätze erscheinen hier."
-          }
-        }
-      }
-    },
-    "transactions.empty.action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add transaction"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إضافة معاملة"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Umsatz hinzufügen"
           }
         }
       }

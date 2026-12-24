@@ -467,7 +467,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قريب من الحد"
+            "value": "اقتربت من الحد"
           }
         },
         "de": {
@@ -1048,7 +1048,7 @@
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Das konnte nicht auf deinem Handy gesichert werden. Versuche es noch einmal."
+            "value": "Das konnte nicht auf deinem iPhone gesichert werden. Versuche es noch einmal."
           }
         },
         "en": {
@@ -1111,7 +1111,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يقبله البنك"
+            "value": "لم يقبل البنك التغيير"
           }
         },
         "de": {

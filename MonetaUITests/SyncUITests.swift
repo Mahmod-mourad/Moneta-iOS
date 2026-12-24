@@ -92,7 +92,7 @@ final class SyncUITests: XCTestCase {
         writeNote(app, note: "Coffee with Sam", tag: nil)
         XCTAssertTrue(element(app, "did not accept this change").waitForExistence(timeout: 10))
         shot("06-refused")
-        app.buttons["Drop the change"].tap()
+        app.buttons["Undo my change"].tap()
         XCTAssertTrue(element(app, "Nothing added yet").waitForExistence(timeout: 5), "The note is still there")
     }
 

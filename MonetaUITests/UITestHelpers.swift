@@ -61,7 +61,7 @@ extension XCTestCase {
     func isGermanCaptionSeenWhole(_ label: String) -> Bool {
         [
             "Die Sprache ändert sich sofort", "Hilft, Fragen auf Englisch zu lesen", "Mit Demokursen umgerechnet",
-            "Referenznummer", "Prüfe Betrag und Empfänger", "Dieses Telefon speichert deine Konten",
+            "Referenznummer", "Prüfe Betrag und Empfänger", "Dieses iPhone speichert deine Konten",
             "Die App spricht nur mit dem Server", "Die App zählt, welche Bildschirme", "Deine Fragen zu Ausgaben"
         ].contains { label.hasPrefix($0) }
     }
