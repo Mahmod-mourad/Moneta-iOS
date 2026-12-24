@@ -53,10 +53,27 @@ struct GlanceWiringTests {
     @Test func afterTheServerEndedTheSessionNothingIsPublished() async throws {
         let environment = environment()
         _ = environment.session(for: SessionUser(id: "a-\(UUID().uuidString)"))
+        try GlanceStore(folder: folder).write(shown)
         environment.auth.session.onExpired?()
+        #expect(saved == nil, "The numbers of the last session are still there")
         #expect(await environment.syncInBackground() == false)
         await environment.publishGlance()
         #expect(saved == nil)
+    }
+
+    private var shown: Glance {
+        let month = DateInterval(start: Date(), duration: 60)
+        return Glance(savedAt: Date(), language: "en", content: .shown(
+            GlanceNumbers(total: Money(amount: 5, currency: .eur), monthSpending: nil, budgets: nil, month: month)
+        ))
+    }
+
+    /// Before anything is worked out again. The next answer may take a minute.
+    @Test func hidingTakesTheNumbersOutBeforeItReturns() throws {
+        let environment = environment()
+        try GlanceStore(folder: folder).write(shown)
+        environment.glance.hidesBalances = true
+        #expect(saved?.content == .hidden)
     }
 
     @Test func aStartWithoutASessionRemovesWhatWasLeft() throws {
