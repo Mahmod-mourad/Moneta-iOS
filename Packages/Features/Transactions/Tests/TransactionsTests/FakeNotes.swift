@@ -14,6 +14,8 @@ final class FakeNotes: Sendable {
         var losesNextAnswer = false
         var refusesWith: Int?
         var edits = 0
+        /// Nil never fails.
+        var changeRequestsLeft: Int?
     }
 
     private let state = Mutex(State())
@@ -34,6 +36,8 @@ final class FakeNotes: Sendable {
     func loseNextAnswer() { state.withLock { $0.losesNextAnswer = true } }
     func refuse(with status: Int?) { state.withLock { $0.refusesWith = status } }
 
+    func failAfterChangeRequests(_ count: Int?) { state.withLock { $0.changeRequestsLeft = count } }
+
     /// The mock keeps everything in memory.
     func restart() { state.withLock { $0 = State(epoch: "two") } }
 
@@ -46,7 +50,12 @@ final class FakeNotes: Sendable {
 
     func answer(_ request: URLRequest, _ url: URL) throws -> HTTPResponse {
         try state.withLock { state in
-            url.path == "/changes" ? Self.changes(url, state) : try Self.edit(request, url.lastPathComponent, &state)
+            guard url.path == "/changes" else { return try Self.edit(request, url.lastPathComponent, &state) }
+            if let left = state.changeRequestsLeft {
+                guard left > 0 else { throw URLError(.networkConnectionLost) }
+                state.changeRequestsLeft = left - 1
+            }
+            return Self.changes(url, state)
         }
     }
 

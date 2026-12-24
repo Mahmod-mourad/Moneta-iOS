@@ -6,6 +6,8 @@ struct AnnotationEditor: View {
     let transaction: Transaction
     let viewModel: AnnotationViewModel
     @State private var draft: Annotation
+    /// Stays as it was, also when a sync changes the transaction while the editor is open.
+    @State private var opened: Annotation
     @State private var newTag = ""
     @Environment(\.dismiss) private var dismiss
 
@@ -13,6 +15,7 @@ struct AnnotationEditor: View {
         self.transaction = transaction
         self.viewModel = viewModel
         _draft = State(initialValue: transaction.annotation)
+        _opened = State(initialValue: transaction.annotation)
     }
 
     var body: some View {
@@ -112,6 +115,6 @@ struct AnnotationEditor: View {
     private func save() {
         // A tag that was typed but not added is meant to be there.
         addTag()
-        Task { if await viewModel.save(draft) { dismiss() } }
+        Task { if await viewModel.save(draft, from: opened) { dismiss() } }
     }
 }

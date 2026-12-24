@@ -1,0 +1,79 @@
+import Core
+import Foundation
+import Testing
+@testable import Sync
+
+struct SyncStopTests {
+    let server = FakeParticipant()
+    let sleep = FakeSleep()
+    let url = URL.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)/queue.store")
+
+    private func engine() -> SyncEngine {
+        let sleep = sleep
+        return SyncEngine(url: url, participants: [server], backoff: SyncBackoff(jitter: { 1 })) {
+            try await sleep($0)
+        }
+    }
+
+    private func left(_ engine: SyncEngine) async throws -> [String] {
+        try await engine.operations(in: "notes").map { String(bytes: $0.payload, encoding: .utf8) ?? "?" }
+    }
+
+    @Test func cancellingTheCallerStopsTheRunAndKeepsTheEdit() async throws {
+        server.hold(true)
+        let engine = engine()
+        try await engine.add([edit("1")])
+        let caller = Task { await engine.sync() }
+        #expect(await eventually { server.log == ["pull"] })
+        caller.cancel()
+        await caller.value
+        #expect(try await left(engine) == ["1"])
+        #expect(sleep.asked.isEmpty)
+    }
+
+    /// The app goes to the background and comes back at once: the second request must not be lost with the first run.
+    @Test func aSyncAskedForWhileACancelledRunEndsStillHappens() async throws {
+        server.hold(true)
+        let engine = engine()
+        try await engine.add([edit("1")])
+        let caller = Task { await engine.sync() }
+        #expect(await eventually { server.log == ["pull"] })
+        server.finishHeldPullsAfterCancellation(true)
+        caller.cancel()
+        try await Task.sleep(for: .milliseconds(20))
+        let second = Task { await engine.sync() }
+        try await Task.sleep(for: .milliseconds(20))
+        server.hold(false)
+        await caller.value
+        await second.value
+        #expect(try await left(engine).isEmpty)
+    }
+
+    /// Someone else signed in while a retry was waiting.
+    @Test func aClosedEngineSendsNothingAndKeepsTheEdits() async throws {
+        server.failPull(.serverUnavailable)
+        let engine = engine()
+        try await engine.add([edit("1")])
+        #expect(await eventually { sleep.asked.count == 1 })
+        server.failPull(nil)
+        let before = server.log
+        engine.close()
+        sleep.wake()
+        await engine.sync()
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(server.log == before)
+        #expect(try await left(self.engine()) == ["1"])
+    }
+
+    @Test func aLogOutDeletesTheEditsAndSendsNothingMore() async throws {
+        server.failPull(.offline)
+        let engine = engine()
+        try await engine.add([edit("1")])
+        await engine.erase()
+        server.failPull(nil)
+        await engine.sync()
+        await #expect(throws: (any Error).self) { try await engine.add([edit("2")]) }
+        #expect(!server.log.contains("1"))
+        #expect(try await left(self.engine()).isEmpty)
+    }
+}

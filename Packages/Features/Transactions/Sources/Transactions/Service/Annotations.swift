@@ -8,7 +8,8 @@ struct AnnotationProblem: Equatable, Sendable {
         case refused
     }
 
-    let operationID: UUID
+    /// The edits it is about, oldest first: the one that is stuck and those made after it.
+    let operationIDs: [UUID]
     let kind: Kind
 }
 
@@ -57,9 +58,10 @@ struct AnnotationProblemUseCase: Sendable {
 struct EditAnnotationUseCase: Sendable {
     let repository: any AnnotationsRepository
 
-    func execute(_ new: Annotation, for transactionID: String) async throws {
-        let old = try await repository.current(for: transactionID)
-        let edit = AnnotationEdit(from: old, to: AnnotationRules.clean(new))
+    /// - Parameter opened: What the person saw when they began. Not what is there now: a sync may have brought in
+    ///   something they never saw, and it would look as if they had removed it.
+    func execute(_ new: Annotation, from opened: Annotation, for transactionID: String) async throws {
+        let edit = AnnotationEdit(from: opened, to: AnnotationRules.clean(new))
         guard !edit.isEmpty else { return }
         try await repository.save(edit, for: transactionID)
     }
@@ -73,8 +75,9 @@ struct SetCategoryUseCase: Sendable {
     func execute(_ category: String, for transactionID: String) async throws {
         let name = category.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name.count <= Self.longestName else { throw AppError.unknown }
-        var annotation = try await repository.current(for: transactionID)
+        let opened = try await repository.current(for: transactionID)
+        var annotation = opened
         annotation.category = name
-        try await EditAnnotationUseCase(repository: repository).execute(annotation, for: transactionID)
+        try await EditAnnotationUseCase(repository: repository).execute(annotation, from: opened, for: transactionID)
     }
 }

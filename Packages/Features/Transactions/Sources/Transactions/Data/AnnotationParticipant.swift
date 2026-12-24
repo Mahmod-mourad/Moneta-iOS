@@ -20,9 +20,7 @@ struct AnnotationParticipant: SyncParticipant {
         do {
             try await readChanges(into: store)
         } catch APIError.unexpectedStatus(410) {
-            // The server no longer knows how far this phone had read, so it reads everything again.
-            try await store.forgetAnnotations()
-            do { try await readChanges(into: store) } catch { throw APIErrorMapping.translate(error) }
+            do { try await readEverything(into: store) } catch { throw APIErrorMapping.translate(error) }
         } catch {
             throw APIErrorMapping.translate(error)
         }
@@ -68,6 +66,22 @@ struct AnnotationParticipant: SyncParticipant {
             // A cursor that stands still would ask for the same page for ever.
             hasMore = page.hasMore && page.cursor != cursor
         }
+    }
+
+    /// For when the server no longer knows how far this phone had read. The old copies stay until all the new ones are
+    /// here: if the connection drops half way, nothing disappears from the screen.
+    private func readEverything(into store: TransactionStore) async throws {
+        var copies: [String: ServerAnnotation] = [:]
+        var cursor: String?
+        var hasMore = true
+        while hasMore {
+            try Task.checkCancellation()
+            let page = try await client.send(AnnotationEndpoints.changes(since: cursor))
+            for item in page.items { copies[item.transactionId] = item.copy }
+            hasMore = page.hasMore && page.cursor != cursor
+            cursor = page.cursor
+        }
+        try await store.replaceAnnotations(with: copies, cursor: cursor)
     }
 
     private func openStore() async throws -> TransactionStore {

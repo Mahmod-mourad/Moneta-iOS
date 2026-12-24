@@ -36,6 +36,12 @@ struct TransactionNoticesTests {
         #expect(viewModel.notices == [.needsAttention(1, first: nil), .unsent(2, isSending: false)])
     }
 
+    @Test func aFailedReadIsSaidWhenNothingIsUnsent() async {
+        let viewModel = viewModel(status: SyncStatus(phase: .waiting(.serverUnavailable)))
+        await viewModel.watchSync()
+        #expect(viewModel.notices == [.notesNotUpdated])
+    }
+
     @Test func aNoticeAboutOneTransactionOpensIt() {
         let notices: [TransactionNotice] = [.offline, .needsAttention(1, first: "x")]
         let content = CollectionContent([], groupedByDay: false, notices: notices, footer: nil, calendar: .current)

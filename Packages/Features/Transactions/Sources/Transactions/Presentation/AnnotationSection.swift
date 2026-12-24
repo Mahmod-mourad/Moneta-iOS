@@ -10,7 +10,7 @@ struct AnnotationSection: View {
     var body: some View {
         Section {
             AnnotationText(annotation: transaction.annotation, emptyNote: "transactions.note.none")
-            SyncMarker(state: transaction.syncState)
+            SyncMarker(state: transaction.syncState, saysSynced: transaction.annotation != Annotation())
             Button { isEditing = true } label: {
                 Text("transactions.note.edit", bundle: .module).font(DSFont.body)
             }

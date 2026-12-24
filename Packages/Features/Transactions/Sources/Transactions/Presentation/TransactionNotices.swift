@@ -28,6 +28,8 @@ struct NoticeBanner: View {
                 isSending ? "transactions.sync.sending \(count)" : "transactions.sync.waiting \(count)",
                 bundle: .module
             ))
+        case .notesNotUpdated:
+            banner("exclamationmark.icloud", Text("transactions.sync.notUpdated", bundle: .module))
         case let .needsAttention(count, _):
             banner("exclamationmark.bubble", Text("transactions.sync.attention \(count)", bundle: .module))
         }

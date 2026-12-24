@@ -88,23 +88,27 @@ actor SyncQueue {
         try save()
     }
 
-    func remove(_ id: UUID) throws {
-        for record in try records(id) { modelContext.delete(record) }
-        try save()
-    }
-
     func countAttempt(_ id: UUID) throws {
         for record in try records(id) { record.attempts += 1 }
         try save()
     }
 
-    /// `payload` replaces the edit, for when the person decided what to send.
-    func set(_ state: SyncOperation.State, for id: UUID, payload: Data? = nil) throws {
-        for record in try records(id) {
-            record.state = state.rawValue
-            if state == .pending { record.attempts = 0 }
-            if let payload { record.payload = payload }
-        }
+    func set(_ state: SyncOperation.State, for id: UUID) throws {
+        for record in try records(id) { record.state = state.rawValue }
+        try save()
+    }
+
+    /// Puts one edit in the place of several, at the position of the first. In one save, so none is lost in between.
+    func join(_ ids: [UUID], into payload: Data) throws {
+        let joined = try records().filter { ids.contains($0.id) }
+        guard let first = joined.first else { return }
+        (first.payload, first.state, first.attempts) = (payload, SyncOperation.State.pending.rawValue, 0)
+        for record in joined.dropFirst() { modelContext.delete(record) }
+        try save()
+    }
+
+    func remove(_ ids: [UUID]) throws {
+        for record in try records() where ids.contains(record.id) { modelContext.delete(record) }
         try save()
     }
 

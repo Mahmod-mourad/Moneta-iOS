@@ -13,6 +13,8 @@ enum TransactionNotice: Hashable {
     case searchSaved
     /// Edits that the server does not have yet.
     case unsent(Int, isSending: Bool)
+    /// Nothing is unsent, but changes made elsewhere could not be read.
+    case notesNotUpdated
     /// Edits that wait for the person. `first` is one of them that can be opened.
     case needsAttention(Int, first: String?)
 }

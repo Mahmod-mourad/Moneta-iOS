@@ -79,10 +79,19 @@ public actor TokenStore {
         return tokens?.accessToken
     }
 
-    /// Returns an access token that is not `stale`, refreshing once if that is needed.
-    func refreshedAccessToken(replacing stale: String) async throws -> String {
+    /// The access token and the session it belongs to.
+    func currentAccess() throws -> (token: String, session: Int)? {
         try loadIfNeeded()
-        guard let current = tokens else { throw APIError.sessionExpired }
+        return tokens.map { ($0.accessToken, generation) }
+    }
+
+    /// Returns an access token that is not `stale`, refreshing once if that is needed.
+    ///
+    /// - Parameter session: The session the request was made in. If someone else signed in since, the request is not
+    ///   theirs and gets no token.
+    func refreshedAccessToken(replacing stale: String, in session: Int? = nil) async throws -> String {
+        try loadIfNeeded()
+        guard let current = tokens, session == nil || session == generation else { throw APIError.sessionExpired }
         // Someone already refreshed: the token that just got a 401 is not the current one.
         if current.accessToken != stale { return current.accessToken }
         let running: Flight

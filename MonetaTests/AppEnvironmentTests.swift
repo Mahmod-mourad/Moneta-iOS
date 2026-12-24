@@ -1,4 +1,4 @@
-import Auth
+@testable import Auth
 import Foundation
 @testable import Moneta
 import Testing
@@ -33,6 +33,16 @@ struct AppEnvironmentTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         _ = AppEnvironment.make(arguments: ["-uiTesting"])
         #expect(!FileManager.default.fileExists(atPath: folder.path))
+    }
+
+    /// After an expired session the old sync engine may still have a retry waiting.
+    @Test func whenSomeoneElseSignsInTheOldSyncIsClosed() async throws {
+        let environment = AppEnvironment.make(arguments: ["-uiTesting"])
+        let old = environment.session(for: SessionUser(id: "a-\(UUID().uuidString)")).sync
+        let new = environment.session(for: SessionUser(id: "b-\(UUID().uuidString)")).sync
+        #expect(old !== new)
+        await #expect(throws: CancellationError.self) { try await old.add([]) }
+        try await new.add([])
     }
 
     @Test func readsTheServerAddressFromTheInfoPlist() {

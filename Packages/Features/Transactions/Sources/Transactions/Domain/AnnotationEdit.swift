@@ -25,6 +25,18 @@ struct AnnotationEdit: Codable, Equatable, Sendable {
         if old.category != new.category { category = CategoryChange(to: new.category) }
     }
 
+    /// Several edits of one transaction as one, oldest first.
+    init(joining edits: [AnnotationEdit]) {
+        for edit in edits {
+            if let next = edit.note { note = NoteChange(from: note?.from ?? next.from, to: next.to) }
+            if let next = edit.category { category = next }
+            let (added, removed) = (addedTags, removedTags)
+            addedTags = added.filter { !AnnotationRules.contains(edit.removedTags, $0) } + edit.addedTags
+            removedTags = removed.filter { !AnnotationRules.contains(edit.addedTags, $0) } + edit.removedTags
+        }
+        if let note, note.from == note.to { self.note = nil }
+    }
+
     var isEmpty: Bool { note == nil && addedTags.isEmpty && removedTags.isEmpty && category == nil }
 
     /// What the person sees while the edit is on its way. Also "my version" when there is a conflict.

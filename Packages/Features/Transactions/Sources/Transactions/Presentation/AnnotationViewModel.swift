@@ -24,8 +24,8 @@ final class AnnotationViewModel {
     }
 
     /// True when it is saved. The list hears about it from the sync.
-    func save(_ annotation: Annotation) async -> Bool {
-        await run { try await edit.execute(annotation, for: transactionID) }
+    func save(_ annotation: Annotation, from opened: Annotation) async -> Bool {
+        await run { try await edit.execute(annotation, from: opened, for: transactionID) }
     }
 
     func decide(_ choice: AnnotationChoice) async {

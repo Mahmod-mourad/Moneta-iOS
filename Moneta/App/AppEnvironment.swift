@@ -43,8 +43,10 @@ final class AppEnvironment {
     /// The features that hold `user`'s data. Anyone else's saved data is removed first.
     func session(for user: SessionUser) -> UserSession {
         if let session, session.user == user { return session }
-        // The server ended the last session, so there was no log out. Its unfinished work must not be counted.
+        // The server ended the last session, so there was no log out. Its unfinished work must not be counted, or
+        // sent as if it were the new person's.
         session?.counts.close()
+        session?.sync.close()
         do {
             try storage.removeAll(except: user.id)
         } catch {

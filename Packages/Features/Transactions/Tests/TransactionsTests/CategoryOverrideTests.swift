@@ -48,11 +48,13 @@ struct CategoryOverrideTests {
         #expect(categories(try await repository.refresh(accountIDs: ["a"])) == ["Dining"])
     }
 
-    @Test func aDamagedFileFromBeforeTheSyncIsIgnored() async throws {
+    @Test func aDamagedFileFromBeforeTheSyncIsIgnoredAndKept() async throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try Data("not json".utf8).write(to: folder.appending(path: "category-overrides.json"))
+        let file = folder.appending(path: "category-overrides.json")
+        try Data("not json".utf8).write(to: file)
         bank.set([100], for: "a")
         #expect(categories(try await repository().refresh(accountIDs: ["a"])) == ["Dining"])
+        #expect(try Data(contentsOf: file) == Data("not json".utf8))
     }
 
     @Test(arguments: ["", "   ", String(repeating: "x", count: 41)])

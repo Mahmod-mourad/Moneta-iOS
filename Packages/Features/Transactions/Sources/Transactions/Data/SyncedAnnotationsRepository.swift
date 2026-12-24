@@ -20,8 +20,10 @@ struct SyncedAnnotationsRepository: AnnotationsRepository {
         let copies: [String: ServerAnnotation]
         let edits: [String: [SyncOperation]]
         do {
-            copies = try await store.value?.annotations() ?? [:]
+            // The edits first. An edit that is sent in between is then laid over a copy that already has it, which
+            // changes nothing. The other way round it would be in neither.
             edits = Dictionary(grouping: try await sync.operations(in: AnnotationParticipant.name), by: \.documentID)
+            copies = try await store.value?.annotations() ?? [:]
         } catch {
             logger.error("The notes, tags and categories could not be read")
             return rows
@@ -51,35 +53,32 @@ struct SyncedAnnotationsRepository: AnnotationsRepository {
     }
 
     func problem(for transactionID: String) async throws -> AnnotationProblem? {
-        guard let operation = try await edits(for: transactionID).first(where: { $0.state != .pending }) else {
-            return nil
-        }
-        guard operation.state == .needsDecision, let edit = Self.edit(in: operation) else {
-            return AnnotationProblem(operationID: operation.id, kind: .refused)
-        }
+        let operations = try await edits(for: transactionID)
+        guard let stuck = operations.first(where: { $0.state != .pending }) else { return nil }
+        let ids = operations.map(\.id)
+        guard stuck.state == .needsDecision else { return AnnotationProblem(operationIDs: ids, kind: .refused) }
         let theirs = try await copy(for: transactionID)
-        return AnnotationProblem(
-            operationID: operation.id, kind: .conflict(mine: edit.applied(to: theirs), theirs: theirs)
-        )
+        let mine = Self.joined(operations).applied(to: theirs)
+        return AnnotationProblem(operationIDs: ids, kind: .conflict(mine: mine, theirs: theirs))
     }
 
     func resolve(
         _ problem: AnnotationProblem, for transactionID: String, keeping choice: AnnotationChoice
     ) async throws {
         // Read again: the server's copy may have moved while the person was choosing.
-        guard let operation = try await edits(for: transactionID).first(where: { $0.id == problem.operationID })
-        else { return }
+        let operations = try await edits(for: transactionID).filter { problem.operationIDs.contains($0.id) }
+        let ids = operations.map(\.id)
         let theirs = try await copy(for: transactionID)
-        guard let edit = Self.edit(in: operation) else { return try await sync.discard(operation.id) }
+        let edit = Self.joined(operations)
         let next = switch (problem.kind, choice) {
         case (.refused, .theirs): AnnotationEdit(from: theirs, to: theirs)
         case (_, .mine): edit.keepingMine(over: theirs)
         case (.conflict, .theirs): edit.keepingTheirs(over: theirs)
         }
         if next.isEmpty {
-            try await sync.discard(operation.id)
+            try await sync.discard(ids)
         } else {
-            try await sync.retry(operation.id, payload: try JSONEncoder().encode(next))
+            try await sync.resolve(ids, with: try JSONEncoder().encode(next))
         }
     }
 
@@ -100,6 +99,10 @@ struct SyncedAnnotationsRepository: AnnotationsRepository {
 
     private static func edit(in operation: SyncOperation) -> AnnotationEdit? {
         try? JSONDecoder().decode(AnnotationEdit.self, from: operation.payload)
+    }
+
+    private static func joined(_ operations: [SyncOperation]) -> AnnotationEdit {
+        AnnotationEdit(joining: operations.compactMap(edit(in:)))
     }
 
     private static func applying(_ operations: [SyncOperation], to annotation: Annotation) -> Annotation {

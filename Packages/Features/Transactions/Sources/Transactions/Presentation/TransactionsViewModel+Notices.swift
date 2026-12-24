@@ -9,6 +9,8 @@ extension TransactionsViewModel {
         }
         if syncStatus.pending > 0 {
             notices.append(.unsent(syncStatus.pending, isSending: syncStatus.phase == .syncing))
+        } else if case .waiting = syncStatus.phase, isOnline, failure == nil {
+            notices.append(.notesNotUpdated)
         }
         if filter.isActive, let since = coveredSince {
             if isLoadingHistory {

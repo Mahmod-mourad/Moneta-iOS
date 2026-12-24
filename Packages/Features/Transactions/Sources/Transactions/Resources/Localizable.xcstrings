@@ -1335,6 +1335,52 @@
         }
       }
     },
+    "transactions.sync.notUpdated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes to your notes from other devices could not be loaded."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذر تحميل تغييرات ملاحظاتك من الأجهزة الأخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Änderungen an deinen Notizen von anderen Geräten konnten nicht geladen werden."
+          }
+        }
+      }
+    },
+    "transactions.sync.synced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved with your bank"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ لدى البنك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bei deiner Bank gespeichert"
+          }
+        }
+      }
+    },
     "transactions.sync.pending": {
       "extractionState": "manual",
       "localizations": {

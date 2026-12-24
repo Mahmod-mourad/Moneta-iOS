@@ -70,10 +70,11 @@ extension TransactionStore {
         try modelContext.save()
     }
 
-    /// Before everything is read again from the start.
-    func forgetAnnotations() throws {
-        for record in try modelContext.fetch(FetchDescriptor<AnnotationRecord>()) { modelContext.delete(record) }
+    /// After everything was read again from the start, or to forget it all.
+    func replaceAnnotations(with copies: [String: ServerAnnotation], cursor: String?) throws {
+        for record in try modelContext.fetch(FetchDescriptor<AnnotationRecord>())
+            where copies[record.transactionID] == nil { modelContext.delete(record) }
         for record in try modelContext.fetch(FetchDescriptor<AnnotationCursorRecord>()) { modelContext.delete(record) }
-        try modelContext.save()
+        try save(copies, cursor: cursor)
     }
 }

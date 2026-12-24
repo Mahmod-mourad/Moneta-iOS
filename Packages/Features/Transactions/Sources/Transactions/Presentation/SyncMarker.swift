@@ -1,13 +1,15 @@
 import DesignSystem
 import SwiftUI
 
-/// Says that something about this transaction is not on the server yet. Nothing when it is.
+/// Says that something about this transaction is not on the server yet. When it is, only if asked for.
 struct SyncMarker: View {
     let state: AnnotationSyncState
+    var saysSynced = false
 
     var body: some View {
         switch state {
-        case .synced: EmptyView()
+        case .synced:
+            if saysSynced { label("transactions.sync.synced", "checkmark.icloud") }
         case .pending: label("transactions.sync.pending", "clock")
         case .needsAttention: label("transactions.sync.problem", "exclamationmark.bubble")
         }

@@ -17,7 +17,11 @@ public actor SyncEngine {
     private var run: Task<Void, Never>?
     private var retry: Task<Void, Never>?
     private var runAgain = false
-    private var isClosed = false
+    /// Asked for while a cancelled run was ending, which will not do it any more.
+    private var startAfterRun = false
+    /// Readable without waiting for the actor, so that closing works at once.
+    private nonisolated let closed = Mutex(false)
+    private nonisolated var isClosed: Bool { closed.withLock { $0 } }
     private var failures = 0
     private var status = SyncStatus()
     private var listeners: [UUID: AsyncStream<SyncStatus>.Continuation] = [:]
@@ -60,15 +64,15 @@ public actor SyncEngine {
         (try? await queue().all().contains { $0.state == .pending }) ?? false
     }
 
-    /// Sends an edit again that waited for the person, with another payload if they changed it.
-    public func retry(_ id: UUID, payload: Data? = nil) async throws {
-        try await queue().set(.pending, for: id, payload: payload)
+    /// Sends what the person decided, in the place of the edits it was made from.
+    public func resolve(_ ids: [UUID], with payload: Data) async throws {
+        try await queue().join(ids, into: payload)
         await publish()
         start()
     }
 
-    public func discard(_ id: UUID) async throws {
-        try await queue().remove(id)
+    public func discard(_ ids: [UUID]) async throws {
+        try await queue().remove(ids)
         await publish()
         start()
     }
@@ -77,8 +81,9 @@ public actor SyncEngine {
     /// Cancelling the caller stops the run.
     public func sync() async {
         start()
-        guard let run else { return }
-        await withTaskCancellationHandler { await run.value } onCancel: { run.cancel() }
+        while let run, !Task.isCancelled {
+            await withTaskCancellationHandler { await run.value } onCancel: { run.cancel() }
+        }
     }
 
     /// The current status first, then every change.
@@ -92,11 +97,22 @@ public actor SyncEngine {
         }
     }
 
-    /// Stops for good and deletes the unsent edits, for a log out.
-    public func erase() async {
-        isClosed = true
+    /// Stops for good and keeps the unsent edits. For when someone else signed in: a waiting retry would otherwise
+    /// send this person's edits with the other one's session.
+    public nonisolated func close() {
+        closed.withLock { $0 = true }
+        Task { await stop() }
+    }
+
+    private func stop() {
         retry?.cancel()
         run?.cancel()
+    }
+
+    /// Stops for good and deletes the unsent edits, for a log out.
+    public func erase() async {
+        closed.withLock { $0 = true }
+        stop()
         await run?.value
         do {
             try await queue().erase()
@@ -127,8 +143,8 @@ extension SyncEngine {
         guard !isClosed else { return }
         retry?.cancel()
         retry = nil
-        guard run == nil else {
-            runAgain = true
+        if let run {
+            if run.isCancelled { startAfterRun = true } else { runAgain = true }
             return
         }
         run = Task { await runUntilDone() }
@@ -142,7 +158,10 @@ extension SyncEngine {
             status.phase = .syncing
             await publish()
             do {
-                for participant in participants.withLock({ $0 }) { try await participant.pull() }
+                for participant in participants.withLock({ $0 }) {
+                    try checkOpen()
+                    try await participant.pull()
+                }
                 failure = try await sendEverything()
             } catch {
                 failure = error
@@ -150,6 +169,15 @@ extension SyncEngine {
         } while runAgain && failure == nil && !Task.isCancelled && !isClosed
         run = nil
         await finish(failure)
+        if startAfterRun {
+            startAfterRun = false
+            start()
+        }
+    }
+
+    private func checkOpen() throws {
+        try Task.checkCancellation()
+        if isClosed { throw CancellationError() }
     }
 
     /// Returns the last failure of a single edit, which does not stop the others.
@@ -158,7 +186,7 @@ extension SyncEngine {
         // Later edits of a document build on earlier ones, so they wait together.
         var blocked: Set<[String]> = []
         for operation in try await queue().all() {
-            try Task.checkCancellation()
+            try checkOpen()
             let document = [operation.collection, operation.documentID]
             guard !blocked.contains(document) else { continue }
             guard operation.state == .pending,
@@ -187,7 +215,7 @@ extension SyncEngine {
     private func send(_ operation: SyncOperation, to participant: any SyncParticipant) async throws -> Bool {
         let result = try await participant.push(operation)
         switch result {
-        case .sent: try await queue().remove(operation.id)
+        case .sent: try await queue().remove([operation.id])
         case .needsDecision: try await queue().set(.needsDecision, for: operation.id)
         case .refused: try await queue().set(.refused, for: operation.id)
         }

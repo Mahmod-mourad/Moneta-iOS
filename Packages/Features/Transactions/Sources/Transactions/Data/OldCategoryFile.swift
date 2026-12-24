@@ -20,7 +20,7 @@ actor OldCategoryFile {
         isDone = true
         do {
             let data = try Data(contentsOf: url)
-            let old = (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+            let old = try JSONDecoder().decode([String: String].self, from: data)
             let edits = try old.sorted { $0.key < $1.key }.map { id, category in
                 try SyncedAnnotationsRepository.queued(
                     AnnotationEdit(from: Annotation(), to: Annotation(category: category)), for: id
@@ -28,6 +28,9 @@ actor OldCategoryFile {
             }
             if !edits.isEmpty { try await add(edits) }
             try FileManager.default.removeItem(at: url)
+        } catch is DecodingError {
+            // Trying again would not help. The file stays, and goes with the person's folder at log out.
+            AppLogger.make(category: "transactions").error("The accepted categories are damaged")
         } catch {
             // On a locked phone it cannot be read yet, so it is tried again.
             isDone = false

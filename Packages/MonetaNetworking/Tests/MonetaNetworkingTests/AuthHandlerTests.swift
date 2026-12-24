@@ -66,6 +66,18 @@ struct AuthHandlerTests {
         #expect(setup.fixture.persistence.stored == Tokens.new)
     }
 
+    /// A request made by one person must never be sent again as another one.
+    @Test func aRequestIsNotReplayedInTheSessionOfSomeoneElse() async throws {
+        let setup = try makeSetup(server: FakeAuthServer(validToken: "access-9"))
+        let store = setup.fixture.store
+        setup.server.beforeNextAnswer {
+            try await store.startSession(with: TokenPair(accessToken: "access-9", refreshToken: "refresh-9"))
+        }
+        await #expect(throws: APIError.sessionExpired) { try await setup.client.send(profile) }
+        #expect(setup.server.authorizations == ["Bearer access-1"])
+        #expect(try await store.accessToken() == "access-9")
+    }
+
     @Test func aSecond401EndsTheSessionAndDoesNotLoop() async throws {
         let setup = try makeSetup(server: FakeAuthServer(validToken: nil))
         await #expect(throws: APIError.sessionExpired) { try await setup.client.send(profile) }

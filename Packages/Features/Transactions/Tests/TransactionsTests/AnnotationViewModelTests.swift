@@ -14,7 +14,7 @@ struct AnnotationViewModelTests {
     }
 
     @Test func savesACleanedEdit() async throws {
-        #expect(await viewModel().save(Annotation(note: " Lunch ")))
+        #expect(await viewModel().save(Annotation(note: " Lunch "), from: Annotation()))
         #expect(try await repository.current(for: "a").note == "Lunch")
     }
 
@@ -22,17 +22,17 @@ struct AnnotationViewModelTests {
     @Test func aSaveThatFailsSaysSoAndCanBeRepeated() async {
         let viewModel = viewModel()
         repository.state.withLock { $0.isBroken = true }
-        #expect(await viewModel.save(Annotation(note: "Lunch")) == false)
+        #expect(await viewModel.save(Annotation(note: "Lunch"), from: Annotation()) == false)
         #expect(viewModel.failed)
         repository.state.withLock { $0.isBroken = false }
-        #expect(await viewModel.save(Annotation(note: "Lunch")))
+        #expect(await viewModel.save(Annotation(note: "Lunch"), from: Annotation()))
         #expect(!viewModel.failed)
     }
 
     @Test func aDecisionIsPassedOnAndTheQuestionGoesAway() async {
         let viewModel = viewModel()
         await viewModel.decide(.mine)
-        repository.state.withLock { $0.problem = AnnotationProblem(operationID: UUID(), kind: .refused) }
+        repository.state.withLock { $0.problem = AnnotationProblem(operationIDs: [UUID()], kind: .refused) }
         await viewModel.load()
         #expect(viewModel.problem?.kind == .refused)
         await viewModel.decide(.theirs)

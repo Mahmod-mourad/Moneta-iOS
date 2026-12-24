@@ -10,6 +10,7 @@ final class FakeAuthServer: HTTPTransport {
         var override: Int?
         var authorizations: [String?] = []
         var rejected = 0
+        var beforeNextAnswer: (@Sendable () async throws -> Void)?
     }
 
     private let state: Mutex<State>
@@ -25,11 +26,20 @@ final class FakeAuthServer: HTTPTransport {
     var rejected: Int { state.withLock { $0.rejected } }
     var requestCount: Int { state.withLock { $0.authorizations.count } }
 
+    /// Something that happens while the next request is on its way.
+    func beforeNextAnswer(_ action: @escaping @Sendable () async throws -> Void) {
+        state.withLock { $0.beforeNextAnswer = action }
+    }
+
     func accept(_ token: String?) {
         state.withLock { $0.validToken = token }
     }
 
     func send(_ request: URLRequest) async throws -> HTTPResponse {
+        if let action = state.withLock({ state in
+            defer { state.beforeNextAnswer = nil }
+            return state.beforeNextAnswer
+        }) { try await action() }
         let status: Int = state.withLock { state in
             let header = request.value(forHTTPHeaderField: "Authorization")
             state.authorizations.append(header)

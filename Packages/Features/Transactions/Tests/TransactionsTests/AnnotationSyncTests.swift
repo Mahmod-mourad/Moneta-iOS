@@ -10,32 +10,7 @@ struct AnnotationSyncTests {
     let bank = FakeBank()
     let folder = URL.temporaryDirectory.appending(path: "notes-\(UUID().uuidString)")
 
-    private struct Phone {
-        let sync: SyncEngine
-        let transactions: CachedTransactionsRepository
-        var notes: SyncedAnnotationsRepository { transactions.annotations }
-
-        func write(_ id: String, _ change: (inout Annotation) -> Void) async throws {
-            var annotation = try await notes.current(for: id)
-            change(&annotation)
-            try await EditAnnotationUseCase(repository: notes).execute(annotation, for: id)
-        }
-
-        func row(_ id: String) async -> Transaction? {
-            await transactions.cached().rows.first { $0.id == id }
-        }
-    }
-
-    /// Called again with the same files, it is the app after a relaunch.
-    private func launch() async throws -> Phone {
-        bank.set([100, 90], for: "a")
-        let sync = SyncEngine(url: folder.appending(path: "queue.store"))
-        let transactions = CachedTransactionsRepository(
-            client: bank.client, storeURL: folder.appending(path: "t.store"), sync: sync
-        )
-        _ = try? await transactions.refresh(accountIDs: ["a"])
-        return Phone(sync: sync, transactions: transactions)
-    }
+    private func launch() async throws -> Phone { try await .launch(bank, folder) }
 
     @Test func anEditMadeOfflineIsThereAfterARelaunchAndIsSentWhenTheNetworkIsBack() async throws {
         _ = try await launch()
@@ -89,42 +64,6 @@ struct AnnotationSyncTests {
         #expect(await phone.row("a-100")?.syncState == .synced)
     }
 
-    @Test(arguments: [(AnnotationChoice.mine, "Mine"), (.theirs, "Theirs")])
-    func twoDifferentNotesWaitForThePerson(choice: AnnotationChoice, expected: String) async throws {
-        let phone = try await launch()
-        bank.fail(.notConnectedToInternet)
-        try await phone.write("a-100") { $0.note = "Mine" }
-        bank.notes.change("a-100") { $0.note = "Theirs" }
-        bank.fail(nil)
-        await phone.sync.sync()
-
-        #expect(await phone.row("a-100")?.syncState == .needsAttention)
-        #expect(bank.notes.entry("a-100")?.note == "Theirs")
-        let problem = try #require(try await phone.notes.problem(for: "a-100"))
-        #expect(problem.kind == .conflict(mine: Annotation(note: "Mine"), theirs: Annotation(note: "Theirs")))
-
-        try await phone.notes.resolve(problem, for: "a-100", keeping: choice)
-        await phone.sync.sync()
-        #expect(bank.notes.entry("a-100")?.note == expected)
-        #expect(await phone.row("a-100")?.annotation.note == expected)
-        #expect(await phone.row("a-100")?.syncState == .synced)
-        #expect(try await phone.notes.problem(for: "a-100") == nil)
-    }
-
-    @Test(arguments: [400, 404])
-    func aRefusedEditStaysOnThePhoneUntilThePersonDropsIt(status: Int) async throws {
-        let phone = try await launch()
-        bank.notes.refuse(with: status)
-        try await phone.write("a-100") { $0.note = "Mine" }
-        await phone.sync.sync()
-        #expect(await phone.row("a-100")?.annotation.note == "Mine")
-        let problem = try #require(try await phone.notes.problem(for: "a-100"))
-        #expect(problem.kind == .refused)
-        try await phone.notes.resolve(problem, for: "a-100", keeping: .theirs)
-        #expect(await phone.row("a-100")?.annotation == Annotation())
-        #expect(await phone.row("a-100")?.syncState == .synced)
-    }
-
     /// The mock keeps notes in memory. After its restart the phone must not show ones that are gone.
     @Test func aServerThatStartedAgainIsReadFromTheBeginning() async throws {
         let phone = try await launch()
@@ -137,6 +76,23 @@ struct AnnotationSyncTests {
         #expect(await phone.row("a-90")?.annotation.note == "New")
         #expect(await phone.row("a-100")?.annotation == Annotation(tags: ["later"]))
         #expect(bank.notes.entry("a-100")?.version == 1)
+    }
+
+    /// The connection drops while everything is read again: the saved notes must not disappear.
+    @Test func notesStayWhenReadingEverythingAgainFails() async throws {
+        let phone = try await launch()
+        for id in ["a-100", "a-90", "x"] { bank.notes.change(id) { $0.note = "Old" } }
+        await phone.sync.sync()
+        bank.notes.restart()
+        for id in ["a-100", "x", "y"] { bank.notes.change(id) { $0.note = "New" } }
+        bank.notes.failAfterChangeRequests(2)
+        await phone.sync.sync()
+        #expect(await phone.row("a-100")?.annotation.note == "Old")
+        #expect(await phone.row("a-90")?.annotation.note == "Old")
+        bank.notes.failAfterChangeRequests(nil)
+        await phone.sync.sync()
+        #expect(await phone.row("a-100")?.annotation.note == "New")
+        #expect(await phone.row("a-90")?.annotation == Annotation())
     }
 
     @Test func savingWhatIsAlreadyThereSendsNothing() async throws {

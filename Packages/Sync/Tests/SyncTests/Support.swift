@@ -14,6 +14,7 @@ final class FakeParticipant: SyncParticipant {
         var running = 0
         var mostAtOnce = 0
         var isHeld = false
+        var ignoresCancellation = false
     }
 
     let collection = "notes"
@@ -25,6 +26,9 @@ final class FakeParticipant: SyncParticipant {
     func failPull(_ error: AppError?) { state.withLock { $0.pullFailure = error } }
     func hold(_ isHeld: Bool) { state.withLock { $0.isHeld = isHeld } }
 
+    /// Like a request whose answer is already on its way.
+    func finishHeldPullsAfterCancellation(_ value: Bool) { state.withLock { $0.ignoresCancellation = value } }
+
     func pull() async throws {
         let failure = state.withLock { state in
             state.log.append("pull")
@@ -33,7 +37,14 @@ final class FakeParticipant: SyncParticipant {
             return state.pullFailure
         }
         defer { state.withLock { $0.running -= 1 } }
-        while state.withLock({ $0.isHeld }) { try await Task.sleep(for: .milliseconds(1)) }
+        while state.withLock({ $0.isHeld }) {
+            do {
+                try await Task.sleep(for: .milliseconds(1))
+            } catch {
+                guard state.withLock({ $0.ignoresCancellation }) else { throw error }
+                await Task.yield()
+            }
+        }
         if let failure { throw failure }
     }
 

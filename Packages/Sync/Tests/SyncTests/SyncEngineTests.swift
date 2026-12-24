@@ -91,7 +91,7 @@ struct SyncEngineTests {
         let first = try #require(try await engine.operations(in: "notes").first)
         #expect(first.state == .needsDecision)
 
-        try await engine.retry(first.id, payload: Data("1, decided".utf8))
+        try await engine.resolve([first.id], with: Data("1, decided".utf8))
         #expect(try await eventually { try await left(engine).isEmpty })
         #expect(server.log.filter { $0 != "pull" } == ["1", "3", "1, decided", "2"])
     }
@@ -105,7 +105,7 @@ struct SyncEngineTests {
         #expect(await !engine.hasUnsentEdits())
         await engine.sync()
         #expect(server.log.filter { $0 == "1" }.count == 1)
-        try await engine.discard(try #require(try await engine.operations(in: "notes").first).id)
+        try await engine.discard([try #require(try await engine.operations(in: "notes").first).id])
         #expect(try await left(engine).isEmpty)
     }
 
@@ -136,30 +136,6 @@ struct SyncEngineTests {
         server.hold(false)
         #expect(try await eventually { try await left(engine).isEmpty })
         #expect(server.log.filter { $0 != "pull" } == ["1", "2"])
-    }
-
-    @Test func cancellingTheCallerStopsTheRunAndKeepsTheEdit() async throws {
-        server.hold(true)
-        let engine = engine()
-        try await engine.add([edit("1")])
-        let caller = Task { await engine.sync() }
-        #expect(await eventually { server.log == ["pull"] })
-        caller.cancel()
-        await caller.value
-        #expect(try await left(engine) == ["1"])
-        #expect(sleep.asked.isEmpty)
-    }
-
-    @Test func aLogOutDeletesTheEditsAndSendsNothingMore() async throws {
-        server.failPull(.offline)
-        let engine = engine()
-        try await engine.add([edit("1")])
-        await engine.erase()
-        server.failPull(nil)
-        await engine.sync()
-        await #expect(throws: (any Error).self) { try await engine.add([edit("2")]) }
-        #expect(!server.log.contains("1"))
-        #expect(try await left(self.engine()).isEmpty)
     }
 
     @Test func theStatusCountsWhatWaitsAndWhatNeedsThePerson() async throws {
