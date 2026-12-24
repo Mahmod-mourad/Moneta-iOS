@@ -85,3 +85,25 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 | History incomplete | Saved rows only | Loading failed |
 |---|---|---|
 | ![Incomplete](screenshots/12-state-incomplete.png) | ![Saved rows](screenshots/12-state-saved.png) | ![Failed](screenshots/12-state-failed.png) |
+
+## Privacy and German (after v1.0.0)
+
+| Privacy | Privacy (Arabic) | Privacy (German) |
+|---|---|---|
+| ![Privacy](screenshots/11-privacy-en.png) | ![Privacy in Arabic](screenshots/11-privacy-ar.png) | ![Privacy in German](screenshots/11-privacy-de.png) |
+
+| Delete account | Delete account (Arabic) | Delete account (German) |
+|---|---|---|
+| ![Delete account](screenshots/11-delete-en.png) | ![Delete account in Arabic](screenshots/11-delete-ar.png) | ![Delete account in German](screenshots/11-delete-de.png) |
+
+| Export ready | Wrong password | After deleting |
+|---|---|---|
+| ![Export ready](screenshots/11-privacy-ready-en.png) | ![Wrong password](screenshots/11-delete-wrong-en.png) | ![Clean sign-in](screenshots/11-delete-done-en.png) |
+
+| Home (German) | Transactions (German) | Settings (German) |
+|---|---|---|
+| ![Home in German](screenshots/11-home-de.png) | ![Transactions in German](screenshots/11-transactions-de.png) | ![Settings in German](screenshots/11-settings-de.png) |
+
+| Review (German) | Review (German, largest text) | An open sheet in the app switcher |
+|---|---|---|
+| ![Review in German](screenshots/11-review-de.png) | ![Review in German, largest text](screenshots/11-review-large-de.png) | ![Covered sheet](screenshots/11-app-switcher-sheet.png) |

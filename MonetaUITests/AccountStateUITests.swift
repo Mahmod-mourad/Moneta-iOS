@@ -10,7 +10,7 @@ final class AccountStateUITests: XCTestCase {
     @MainActor
     func testWithoutAPasscodeTheSwitchIsDisabledAndSaysWhy() {
         let app = openAccount("noPasscode")
-        let lock = app.switches.firstMatch
+        let lock = appLockSwitch(app)
         XCTAssertTrue(lock.waitForExistence(timeout: 5))
         XCTAssertFalse(lock.isEnabled)
         expect(app, "Set a passcode on this device first", shot: "20-lock-no-passcode")
@@ -21,14 +21,14 @@ final class AccountStateUITests: XCTestCase {
         let app = openAccount("ownerAlwaysFails")
         turnOnLock(app)
         expect(app, "The app lock stays off", shot: "20-lock-check-failed")
-        XCTAssertEqual(app.switches.firstMatch.value as? String, "0")
+        XCTAssertEqual(appLockSwitch(app).value as? String, "0")
     }
 
     @MainActor
     func testAnUnreadableSettingShowsNoSwitch() {
         let app = openAccount("lockUnreadable")
         expect(app, "read the app lock setting", shot: "20-lock-unreadable")
-        XCTAssertFalse(app.switches.firstMatch.exists)
+        XCTAssertFalse(appLockSwitch(app).exists)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Tap to try again'")).firstMatch.exists)
         let messages = app.descendants(matching: .staticText)
             .matching(NSPredicate(format: "label CONTAINS 'read the app lock setting'"))
@@ -79,7 +79,7 @@ final class AccountStateUITests: XCTestCase {
     /// Taps the switch itself: a tap in the middle of the row does not always flip it.
     @MainActor
     private func turnOnLock(_ app: XCUIApplication) {
-        let lock = app.switches.firstMatch
+        let lock = appLockSwitch(app)
         XCTAssertTrue(lock.waitForExistence(timeout: 5))
         lock.tap()
     }
@@ -89,7 +89,7 @@ final class AccountStateUITests: XCTestCase {
         // A debug-only launch argument shortens the 30 seconds, so the test does not wait for them.
         let app = openAccount(scenario, extra: ["-appLockSeconds", "2"])
         turnOnLock(app)
-        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: app.switches.firstMatch)
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: appLockSwitch(app))
         waitForExpectations(timeout: 5)
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 3)

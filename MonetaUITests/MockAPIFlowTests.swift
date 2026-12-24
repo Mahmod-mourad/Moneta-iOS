@@ -181,7 +181,7 @@ final class MockAPIFlowTests: XCTestCase {
     func testAppLockWithFaceID() {
         let app = signInToHome()
         app.tabBars.firstMatch.buttons["Settings"].tap()
-        let lock = app.switches.firstMatch
+        let lock = appLockSwitch(app)
         XCTAssertTrue(lock.waitForExistence(timeout: 5))
         lock.tap()
         answerPrompt(matches: true)

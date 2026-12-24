@@ -61,6 +61,15 @@ extension XCTestCase {
         ].contains { label.hasPrefix($0) }
     }
 
+    /// By name, because Settings has more than one switch. Scrolls until the switch is clear of the tab bar.
+    func appLockSwitch(_ app: XCUIApplication) -> XCUIElement {
+        let lock = app.switches["account.lock.toggle"].firstMatch
+        guard lock.waitForExistence(timeout: 5) else { return lock }
+        let bar = app.tabBars.firstMatch
+        for _ in 0..<6 where bar.exists && lock.frame.maxY > bar.frame.minY { app.swipeUp(velocity: .slow) }
+        return lock
+    }
+
     /// Slow and held, so the scroll view counts it as a pull and not a flick.
     func pullToRefresh(_ app: XCUIApplication) {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))

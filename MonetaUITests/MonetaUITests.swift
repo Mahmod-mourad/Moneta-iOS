@@ -69,7 +69,7 @@ final class MonetaUITests: XCTestCase {
         let app = launchSignedIn()
         openSettings(app)
 
-        let lock = app.switches.firstMatch
+        let lock = appLockSwitch(app)
         XCTAssertTrue(lock.waitForExistence(timeout: 5), "No app lock switch")
         XCTAssertEqual(lock.value as? String, "0")
         lock.tap()
@@ -84,7 +84,7 @@ final class MonetaUITests: XCTestCase {
     func testComingBackAfterTheTimeoutShowsTheLockScreen() {
         let app = launchSignedIn(extra: ["-appLockSeconds", "2"])
         openSettings(app)
-        let lock = app.switches.firstMatch
+        let lock = appLockSwitch(app)
         XCTAssertTrue(lock.waitForExistence(timeout: 5))
         lock.tap()
         expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
@@ -107,7 +107,7 @@ final class MonetaUITests: XCTestCase {
         // The real 30 second timeout: five seconds away is well inside it.
         let app = launchSignedIn()
         openSettings(app)
-        let lock = app.switches.firstMatch
+        let lock = appLockSwitch(app)
         XCTAssertTrue(lock.waitForExistence(timeout: 5))
         lock.tap()
         expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
@@ -126,7 +126,7 @@ final class MonetaUITests: XCTestCase {
     func testLoggingOutFromTheLockScreenAndSigningInAgainOpensTheApp() {
         let app = launchSignedIn(extra: ["-appLockSeconds", "2"])
         openSettings(app)
-        let lock = app.switches.firstMatch
+        let lock = appLockSwitch(app)
         XCTAssertTrue(lock.waitForExistence(timeout: 5))
         lock.tap()
         expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)
@@ -160,7 +160,7 @@ final class MonetaUITests: XCTestCase {
         app.launch()
         signIn(app)
         openSettings(app)
-        let lock = app.switches.firstMatch
+        let lock = appLockSwitch(app)
         for _ in 0 ..< 6 where !lock.isHittable { app.swipeUp() }
         lock.tap()
         expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: lock)

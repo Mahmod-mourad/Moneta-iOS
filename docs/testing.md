@@ -23,29 +23,37 @@ The feature packages are iOS only, so `swift test` does not work for them. Use `
 
 The logic number is the one that says something. The views in `Presentation` are covered by UI tests, not unit tests, and a unit test run cannot see them, which is why the "all" number is lower.
 
-Measured on 2026-12-22, iPhone 18 Pro simulator on iOS 27.2, Debug build, line coverage:
+Measured on 2026-12-24, iPhone 18 Pro simulator on iOS 27.2, Xcode 27.3, Debug build, line coverage. This run was in a
+temporary folder, where `xccov` showed no source files, so the numbers were read with `llvm-cov` from the same coverage data.
+The two tools count lines in slightly different ways, so do not compare a small change with an older table.
 
 | Package | all | logic | unit tests |
 |---|---|---|---|
-| Core | 65.8% | 65.8% | 45 |
-| DesignSystem | 6.8% | 6.8% | 19 (12 before the snapshots) |
+| Core | 70.2% | 70.2% | 48 |
+| DesignSystem | 49.1% | 49.1% | 21 |
 | MonetaNetworking | 98.0% | 98.0% | 146 |
 | NetworkingBridge | 100.0% | 100.0% | 4 |
-| Auth | 41.5% | 73.4% | 185 (179 when the coverage was measured) |
-| Accounts | 46.6% | 96.5% | 24 (23 when the coverage was measured) |
-| Transactions | 37.1% | 97.5% | 67 (40 when the coverage was measured) |
-| Transfers | 51.8% | 98.2% | 93 (89 when the coverage was measured) |
-| Settings | 16.8% | 100.0% | 8 |
-| Insights (measured 2026-12-24) | 44.7% | 89.6% | 71 (64 when the coverage was measured) |
-| Observability | not measured | not measured | 15 |
+| Observability | 92.2% | 92.2% | 15 |
+| Auth | 45.2% | 75.2% | 202 |
+| Accounts | 51.4% | 97.0% | 28 |
+| Transactions | 42.8% | 97.6% | 68 |
+| Transfers | 51.6% | 98.2% | 93 |
+| Settings | 16.4% | 100.0% | 9 |
+| Insights | 47.7% | 87.5% | 78 |
+| Privacy | 57.5% | 95.0% | 18 |
 
-Not measured: the `Moneta` app target (composition root, 34 unit tests) and the UI test run.
+Together 730. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+`TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`). The rest passed.
+
+Not measured: the `Moneta` app target (composition root, 37 unit tests) and the UI test run.
 
 ### What the low numbers are
 
-- **Core 65.8%**: `SystemKeychain` (53 lines) and `Connectivity` (17 lines) have no tests inside the package. `SystemKeychain` is tested in the app target (`MonetaTests/SystemKeychainTests`) against the real Keychain, so this number understates it. `Connectivity` wraps the system network monitor and has no test; the UI tests use a stand-in for it.
-- **DesignSystem 6.8%**: tokens and components are mostly views. 12 tests cover tokens and text field kinds. 7 snapshot tests (7 components x 4 variants = 28 pictures, ADR 017) check what the components look like. The 6.8% was measured before the snapshots and has not been measured again. `DSTextField`, `ProgressView` and loading states are not in the snapshots because `ImageRenderer` cannot draw them.
-- **Auth logic 73.4%**: the gap is `LocalAuthenticationAuthenticator` (17 lines, the real `LAContext` call), and `UITestingTransport` and `UITestingDevice` (112 lines of debug-only stand-ins). The real Face ID prompt cannot run in a unit test. Its result mapping is tested.
+- **Core 70.2%**: `SystemKeychain` (53 lines) and `Connectivity` (17 lines) have no tests inside the package. `SystemKeychain` is tested in the app target (`MonetaTests/SystemKeychainTests`) against the real Keychain, so this number understates it. `Connectivity` wraps the system network monitor and has no test; the UI tests use a stand-in for it.
+- **DesignSystem 49.1%**: tokens and components are mostly views. 7 snapshot tests (7 components x 4 variants = 28 pictures,
+  ADR 017) check what the components look like. `DSTextField`, `ProgressView` and loading states are not in the snapshots because
+  `ImageRenderer` cannot draw them. The row that stacks at large text sizes and the sheet cover are only seen in UI tests.
+- **Auth logic 75.2%**: the gap is `LocalAuthenticationAuthenticator` (17 lines, the real `LAContext` call), and `UITestingTransport` and `UITestingDevice` (112 lines of debug-only stand-ins). The real Face ID prompt cannot run in a unit test. Its result mapping is tested.
 - **Auth, Transactions, Transfers "all"**: the views.
 
 ## The tests that guard money
@@ -110,14 +118,9 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-Last full run of every package (2026-12-24, `scripts/coverage.sh`): Core 45, DesignSystem 19, MonetaNetworking 146,
-NetworkingBridge 4, Auth 185, Accounts 24, Transactions 58, Transfers 89, Settings 8, Insights 64. That was 642: 639
-passed and 3 in Insights are measurements that are skipped unless you ask for them (`TEST_RUNNER_MODEL_EVAL=1`,
-`TEST_RUNNER_MODEL_PERF=1`). Coverage of the logic layers in that run: Insights 89.6% (44.7% of all its files),
-Transactions 97.4%. The calls to Apple's model are the main part not covered, because no unit test calls a real model.
-Six tests were added to Insights after that run (70 now; the 3 measurements are skipped, the rest pass), which makes 648.
-The Observability package came after it: 15 tests of its own, one more in Insights and four more in Transfers, so 668.
-Module 14 added nine to Transactions (67 now, one of them a measurement run by hand with `TEST_RUNNER_HISTORY_PERF=1`), so 677.
+The last full run of every package is the table under "Coverage, measured": 730 tests on 2026-12-24. Insights is at 87.5% because no
+unit test calls Apple's real model.
+
 `ObservabilityUITests` (two tests: flags turn features off, and a transfer leaves only a count) is run by name, not by a lane.
 `InsightsStatesUITests` shows every message of the Insights screens with a stand-in model that only debug builds have.
 
@@ -134,8 +137,8 @@ because they came from the system (the translucent bars, the search bar, one unn
 and the largest-text run and the scrolled passes skip contrast. The rules work on screen name and audit type,
 not on one named element, so a real defect of the same kind on the same screen would be hidden. The
 suppressed findings are printed as `AUDIT-SUPPRESSED|...` in the test log. VoiceOver itself was not run.
-The last run of the audit (Xcode 27.3, 2026-12-24) printed 81 suppressed findings across the three tests, and zero reported ones.
-That was on the iPhone 18 Pro. On an iPhone 17e the Arabic test reported the "Clear text" button of the system search
+The last run of the audit (Xcode 27.3, 2026-12-24) printed 163 suppressed findings across the five tests, and zero reported ones.
+The normal sizes ran on the iPhone 18 Pro and the largest text on the iPhone 17e. In an earlier run on an iPhone 17e the Arabic test reported the "Clear text" button of the system search
 field as too small. That button is Apple's and was left as it is.
 
 A few German captions that the audit calls clipped, and that the pictures show whole, are listed by name in
