@@ -3,6 +3,7 @@ import XCTest
 /// What the budgets say when the bank cannot be reached or a transaction cannot be read.
 @MainActor
 final class BudgetProblemsUITests: XCTestCase {
+    /// Too little spent would look like good news, so the screen says when something is missing.
     func testMissingAndOldNumbersAreSaid() {
         let missing = openBudgets(["-standInBudgets", "-standInUnreadable", "-notificationsDenied"])
         XCTAssertTrue(element(missing, "Some transactions").waitForExistence(timeout: 10), "It looks complete")

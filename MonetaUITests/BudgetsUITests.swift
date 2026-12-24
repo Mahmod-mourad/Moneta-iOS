@@ -125,7 +125,6 @@ final class BudgetsUITests: XCTestCase {
         shot("07-waiting")
     }
 
-    /// Too little spent would look like good news, so the screen says when something is missing.
     func testInArabic() { look("ar", language: "العربية") }
     func testInGerman() { look("de", language: "Deutsch") }
     func testInDarkMode() {

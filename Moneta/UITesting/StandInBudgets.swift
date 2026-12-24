@@ -7,15 +7,16 @@
     final class StandInBudgets: StandInPart {
         /// `-standInRefusesBudgets`: no change is ever accepted.
         private let refuses: Bool
-        /// `-standInBudgetsDown`: budgets cannot be reached, and everything else can.
-        private let isDown: Bool
+        /// `-standInBudgetsDown`: the list is given once. Then budgets cannot be reached, and everything else can.
+        private let goesDown: Bool
+        private let wasRead = Mutex(false)
         private let entries: Mutex<[String: [String: any Sendable]]>
 
         /// `-standInBudgets` starts with three: one fine, one near its limit and one over it, for the rows that
         /// `-standInMixed` gives.
         init(arguments: [String]) {
             refuses = arguments.contains("-standInRefusesBudgets")
-            isDown = arguments.contains("-standInBudgetsDown")
+            goesDown = arguments.contains("-standInBudgetsDown")
             guard arguments.contains("-standInBudgets") else {
                 entries = Mutex([:])
                 return
@@ -27,7 +28,11 @@
         func handles(_ path: String) -> Bool { path.hasPrefix("/budgets") }
 
         func respond(to request: URLRequest) throws -> HTTPResponse {
-            if isDown { throw URLError(.cannotConnectToHost) }
+            let isFirst = wasRead.withLock { wasRead in
+                defer { wasRead = true }
+                return !wasRead
+            }
+            if goesDown, !isFirst { throw URLError(.cannotConnectToHost) }
             return try entries.withLock { entries in
                 guard let category = request.url?.lastPathComponent, request.httpMethod == "PUT" else {
                     return try Self.json(["items": Array(entries.values)])
