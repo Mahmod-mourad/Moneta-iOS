@@ -21,6 +21,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     ///   in the list, so nothing was under the bar, the contrast finding went away.
     /// - The search field's placeholder "may be clipped": it is the system's search bar and the
     ///   screenshots at the largest size show the text fitting.
+    /// - "Clear text" in the search field is too small: it is the system's own button in the system's search bar.
     /// - "Updated 7 seconds ago" on Home "may be clipped": it is a self-updating relative date, the
     ///   finding comes and goes with the number of seconds, and the screenshot shows it whole.
     /// - Unnamed Dynamic Type and clipping findings on Transactions: they stay with a one-row list
@@ -46,6 +47,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         if screen.contains("scrolled"), type == .contrast || type == .textClipped { return true }
         if type == .contrast, screen.contains("largest text") { return true }
         if let element = issue.element {
+            if type == .hitRegion, element.label == "Clear text", screen.contains("one row") { return true }
             let bars = [app.tabBars.firstMatch.frame, app.navigationBars.firstMatch.frame]
                 .map { $0.insetBy(dx: 0, dy: -30) }
             if type == .contrast || type == .textClipped {
@@ -84,6 +86,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         // Long screens: look at the part below the fold too.
         if app.scrollViews.firstMatch.exists, !screen.contains("scrolled") {
             app.swipeUp()
+            // While the page still moves, the picture and the elements do not fit together.
+            sleep(2)
             let range = screen.range(of: "(")
             audit(app, screen.replacingOccurrences(of: "(", with: "scrolled (", range: range))
             app.swipeDown()

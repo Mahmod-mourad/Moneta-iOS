@@ -40,6 +40,9 @@ final class WidgetUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         sleep(4)
         shot("09-widgets-hidden")
+        let hidden = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Balances are hidden'"))
+        XCTAssertGreaterThanOrEqual(hidden.count, 2, "A widget still shows its numbers")
     }
 
     /// A tap while the app is still coming back to the front is lost, so this waits until Settings is really chosen.

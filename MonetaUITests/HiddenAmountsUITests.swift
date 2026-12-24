@@ -19,7 +19,7 @@ final class HiddenAmountsUITests: XCTestCase {
 
     private func tab(_ index: Int, _ app: XCUIApplication) { app.tabBars.buttons.element(boundBy: index).tap() }
 
-    /// A currency sign next to a digit. A percentage or a date is not an amount.
+    /// A currency sign or code next to a digit. A percentage or a date is not an amount.
     private func amounts(_ app: XCUIApplication) -> [String] {
         let query = app.descendants(matching: .any).matching(
             NSPredicate(format: "label MATCHES %@ OR value MATCHES %@", Self.money, Self.money)
@@ -27,7 +27,8 @@ final class HiddenAmountsUITests: XCTestCase {
         return query.allElementsBoundByIndex.map(\.label)
     }
 
-    private static let money = "(?s).*([€$£]\\s?[0-9]|[0-9]\\s?[€$£]).*"
+    private static let sign = "([€$£]|EUR|USD|AED|SAR|EGP)"
+    private static let money = "(?s).*(\(sign)\\s?[0-9]|[0-9]\\s?\(sign)).*"
 
     private func hasNoAmounts(_ app: XCUIApplication, _ name: String) {
         sleep(1)
