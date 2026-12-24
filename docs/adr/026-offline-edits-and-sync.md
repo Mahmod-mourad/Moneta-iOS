@@ -30,7 +30,7 @@ then both change the same transaction before they meet. Until now an accepted ca
   replaced and they are asked again. The screen counts the runs that ended and does not compare the status, because a fast run starts and
   ends between two frames. A UI test that failed at random found that the old version could stay on screen. "Try again" on a refused edit sends it as it was written, so a change from elsewhere leads to a question.
 - **`Packages/Sync` knows nothing about notes.** It depends on `Core` only. A feature registers a `SyncParticipant` that can pull and
-  push its own kind of document. Budgets (module 7) will be the second one.
+  push its own kind of document. Budgets (module 7) and receipts (module 10) are the others.
 
 - **One feature that cannot be read does not stop the others** (added with budgets, module 7). Before, a server without `/budgets` would
   have kept every note from being sent. A feature whose changes could not be read sends nothing in that run. Without a connection or a

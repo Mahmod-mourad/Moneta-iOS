@@ -41,8 +41,8 @@ A widget on the Lock Screen and a budget notification on a locked screen show th
 
 ## Export (Settings > Privacy)
 
-The JSON file has the profile, the accounts, every transaction with the bank's description and the person's note and tags, the budgets, the settings and the event counts. Amounts are text, so that
-no reader rounds them. The PDF has the profile, the accounts, the budgets and the transactions with notes and tags but without the description, in the language of the app.
+The JSON file has the profile, the accounts, every transaction with the bank's description and the person's note and tags, the budgets, what receipts say, the language and on-device model settings, and the event counts. Amounts are text, so that
+no reader rounds them. The PDF has the profile, the accounts, the budgets, the receipts and the transactions with notes and tags but without the description, in the language of the app.
 
 - If an account or rows are missing, or the bank could not be reached, both files say so, and the screen does too.
 - Transfers are in it as the transactions they made. Names and IBANs of recipients from the transfer records are not listed
@@ -50,7 +50,7 @@ no reader rounds them. The PDF has the profile, the accounts, the budgets and th
 - The PDF has category names in the language of the app. The JSON has the server's words.
 - Receipts are listed with shop, total and day. Their pictures are not in the export.
 - The alert choices (which alerts, quiet hours) are not listed.
-- Health reports and the app lock setting are not listed. A category the person chose is the category of its transaction.
+- Health reports, the app lock setting and the "Hide balances" choice are not listed. A category the person chose is the category of its transaction.
 
 ## Deleting the account
 

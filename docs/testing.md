@@ -76,7 +76,7 @@ These are the ones to read first.
 
 ## Known gaps
 
-- Landscape is covered only on the lock screen and in Reports. Dark mode is covered by the component snapshots and, for Ask Moneta, a suggestion and Settings, by `InsightsAppearanceUITests`; other screens were not checked in it. The largest text size is covered by the accessibility audit and by the snapshots.
+- Landscape is covered only on the lock screen and in Reports. Dark mode is covered by the component snapshots, by `InsightsAppearanceUITests` (Ask Moneta, a suggestion, Settings) and by the dark mode tests of Budgets, Reports and Receipts. Home, the transaction list and the transfer screens were not checked in it. The largest text size is covered by the accessibility audit and by the snapshots.
 - No test checks that a screenshot matches its state. A human looked at each one.
 - `AppSwitcherUITests` only takes a picture. Whether an open sheet is covered there is checked by a person.
 - UI tests wait on real time in places (app lock tests sleep 3 to 5 seconds, and one test against the real mock 31) and share simulator state.
@@ -113,7 +113,7 @@ simulator above. After re-recording, open every changed picture before committin
 
 ```sh
 swiftlint lint --strict --quiet            # style, function length, complexity
-bash scripts/check-size.sh --all           # 250 lines per file (Swift)
+bash scripts/check-size.sh --all           # 250 lines of code per file, 400 for tests; blank lines and comments do not count
 bash scripts/check-architecture.sh --all   # layers, money rules, no feature imports another feature
 bundle exec fastlane ios test              # app unit tests
 bundle exec fastlane ios packages          # every package on the simulator
@@ -140,8 +140,8 @@ transactions, and checks after each step that nothing is told twice and nothing 
 largest text, with Apple's accessibility audit) use the stand-in bank. `MockAPIReportTests` needs the real mock and adds up one month by itself.
 `SampleReportTests` writes the PDFs in `docs/samples` when `TEST_RUNNER_REPORT_SAMPLES` names a folder.
 `HiddenAmountsUITests` (four tests) turns "Hide balances" on, walks through Home, budgets, reports, Ask Moneta, transactions and the transfer form
-in English and partly in Arabic, opens a receipt, and fails if any label has a currency sign beside a digit. It also checks that the review of a transfer still shows the amount.
-`WidgetUITests` puts both widgets on the real Home Screen of the simulator, hides the balances and looks again. `ShortcutsUITests` runs the
+in English and partly in Arabic, opens a receipt, and fails if any label has a currency sign or code (EUR, USD, AED, SAR, EGP) beside a digit. It also checks that the review of a transfer still shows the amount.
+`WidgetUITests` puts both widgets on the real Home Screen of the simulator, hides the balances, and checks that both say so. `ShortcutsUITests` runs the
 three shortcuts in Apple's Shortcuts app. Both leave the app and change the simulator, so they are skipped unless `TEST_RUNNER_WIDGETS=1` is
 set, and the app has to be uninstalled first. `WidgetPictureTests` draws the widgets in three languages and at the largest text size.
 `ReceiptsUITests` (13 tests) hands a drawn receipt to the real recognition and checks what is kept, in three languages, in dark mode and with

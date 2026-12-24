@@ -1,8 +1,8 @@
 # Screenshots
 
-All pictures come from the UI tests and run against a built-in stand-in server, so rows such as "Shop 1" are generated. The sample-state buttons at the bottom of Home are leftovers from module 1. The offline shots use a stand-in connectivity signal, so they show how the screens react to it, not the system network monitor.
+Most pictures come from UI tests against a built-in stand-in server, so rows such as "Shop 1" are generated. Those named `07-live-*` come from the real mock API, and `09-draw-*` are drawn by a unit test. The sample-state buttons at the bottom of Home are leftovers from module 1. The offline shots use a stand-in connectivity signal, so they show how the screens react to it, not the system network monitor.
 
-Files are named `<module>-<screen>-<language>[-<scheme>].png` in `docs/screenshots/`.
+File names in `docs/screenshots/` start with the module and the screen. Some also have the language or the scheme.
 
 | Home | Transactions | Details |
 |---|---|---|
@@ -188,7 +188,7 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 
 ## Widgets and Shortcuts (after v1.0.0)
 
-The first two rows are the simulator's Home Screen, the app and Apple's Shortcuts app. The others are drawn by a test from the same views.
+The first three rows are the simulator's Home Screen, the app and Apple's Shortcuts app. The others are drawn by a test from the same views.
 
 | On the Home Screen | Balances hidden | Home with balances hidden | The setting |
 |---|---|---|---|

@@ -1,14 +1,15 @@
 # Checks that need a person
 
-Tests cannot do these. Each takes a few minutes on a simulator or a phone. Write down what you saw
-and the date. Nothing here has been done by the author's automated runs.
+Each takes a few minutes on a simulator or a phone. Write down what you saw
+and the date. Tests cover parts of some of these on the simulator. The steps are here
+because a person has not done them, or because they need a phone.
 
 ## Face ID (real device or a simulator with Face ID enrolled)
 
-1. Features > Face ID > Enrolled in the simulator menu.
+1. On a simulator, enrol Face ID with the commands in [TOOLCHAIN.md](TOOLCHAIN.md).
 2. Open Transfer, fill the form with 100.00 EUR to any valid IBAN, tap Review.
-3. Tap Confirm. Choose Features > Face ID > Matching Face. The transfer should complete.
-4. Repeat and choose Non-matching Face. Nothing is sent, and the screen says the check failed.
+3. Tap Confirm. Show a matching face (same page). The transfer should complete.
+4. Repeat with a face that does not match. Nothing is sent, and the screen says the check failed.
 5. Cancel the prompt. Go back, change the amount, review again. Face ID must be asked again.
 6. Tap Confirm twice quickly. Only one transfer may appear in Transactions.
 

@@ -33,7 +33,9 @@ simulator build only. A signed device archive has not been built, so check its I
 
 ## Steps once an account and a server exist
 
-1. Pay for the membership and create an App Store Connect record for `com.moneta.app`.
+1. Pay for the membership and create an App Store Connect record for `com.moneta.app`. Register
+   `com.moneta.app.widgets` and the App Group `group.com.moneta.app` too. Remote push also needs its own entitlement,
+   which the project does not have.
 2. Point `MONETA_API_BASE_URL` for Release at the real HTTPS server.
 3. Raise `CURRENT_PROJECT_VERSION` for every upload (and `MARKETING_VERSION` for a new release).
 4. Archive with a distribution certificate, upload, and test through TestFlight.

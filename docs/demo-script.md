@@ -14,5 +14,5 @@ what is on screen. Do not call it a bank: it is a demo with mock data.
 | 1:50 | Settings: switch to Arabic | "English and Arabic, with right-to-left layout. Dark mode and large text are covered by snapshot tests." |
 | 2:00 | Stop | |
 
-Before recording: check Face ID is enrolled in the simulator (Features, Face ID), the mock is on a free port, and
+Before recording: check Face ID is enrolled in the simulator (see `docs/TOOLCHAIN.md`), the mock is on a free port, and
 nothing in the Transfers flow is left over from a previous run.

@@ -12,13 +12,13 @@ Arabic or German, so some of what is read will be wrong. A wrong amount that loo
 - **Apple's Vision reads the text on the phone**, with English, Arabic and German, and without language correction, which changes numbers.
 - **Plain Swift rules find the shop, total, currency and date in the lines.** They return candidates with a certainty (clear, please check,
   only a guess), never one silent answer. The certainty is made of points for how a value was found. It is not a measured probability.
-- **Lines that disagree lower each other.** Two different totals, an amount with a loose digit before it ("1 234,50"), or a total that got smaller
-  later are never called clear, and the other values are offered. A wrong total that is called clear is the worst thing this feature can do.
+- **Lines that disagree lower each other.** Two different totals of the same kind, an amount with a loose digit before it ("1 234,50"), or a total
+  that got smaller later are never called clear, and the other values are offered. A larger "grand total" or "total with tax" after a "total" wins and can be clear. A wrong total that is called clear is the worst thing this feature can do.
 - **A tilted photo is turned straight before lines are made**, because at 4 degrees the word "total" stands next to the amount of another line.
 - **The day is kept as a day and not as a moment.** Midnight in Cairo is the day before in London, and the paper says the same in both.
 - **Nothing is kept until the person taps Save.** The review shows where each value was found in the picture, and every field can be changed.
-- **A receipt never changes a transaction and never moves money.** Transactions with this amount (up to 20% more for a tip) from one day before to
-  seven days after are offered. None is chosen in advance.
+- **A receipt never changes a transaction and never moves money.** Up to three transactions are offered: with this amount, or up to 20% more
+  for a tip if the shop's name fits too, from one day before to seven days after. None is chosen in advance.
 - **Pictures are made smaller while they are decoded** (6 million pixels in all, so that a long receipt stays wide enough to read), and lose the place and time that the camera wrote into them.
 - **A store that cannot be opened is reported and not reset.** The caches in this app are deleted when they are damaged, but here is the only copy.
   For the same reason a receipt is refused, with a message, when the person's folder cannot be made.
@@ -33,7 +33,7 @@ Arabic or German, so some of what is read will be wrong. A wrong amount that loo
 ## Consequences
 
 - How well real receipts are read is **not known**. The rules were written against 12 text fixtures, 24 short cases with difficult totals and 5 drawn pictures that I made myself.
-  They pass all of them, which says that the rules do what they were written for, and nothing more.
+  The tests for all of them pass. One text in six and one picture are not receipts, and for the blurry picture passing only means that no wrong value is called more than a guess. This says that the rules do what they were written for, and nothing more.
 - Pages that were scanned in one go become one picture, one under the other. With many pages each one gets fewer pixels.
 - A refund is not recognised: a negative total is left out and the person has to write it.
 - The list of purchased things is not read.

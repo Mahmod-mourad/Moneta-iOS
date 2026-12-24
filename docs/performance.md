@@ -1,6 +1,6 @@
 # Performance and memory
 
-All numbers come from the iPhone 18 Pro simulator, iOS 27.2, Debug build, on one Mac. Nothing here was
+Unless a section says otherwise, the numbers come from the iPhone 18 Pro simulator, iOS 27.2, Debug build, on one Mac. Nothing here was
 measured on a device. Simulator numbers are good for comparing two versions of the same code and poor for
 saying how the app feels on a phone.
 

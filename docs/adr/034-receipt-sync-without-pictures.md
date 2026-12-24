@@ -11,7 +11,7 @@ or an address.
 
 - **The shop, the total, the day, the transaction and the time it was added are synced. The picture never is.** The server has no field for it and refuses unknown ones.
   The screen says so before the first picture is taken.
-- **The last change wins**, as with budgets. Only the transaction can change after saving, and the person can see it and change it back.
+- **The last change that arrives wins.** Unlike a budget, a receipt change carries no id, so one that is sent again after a lost answer can replace a later change from another phone. Only the transaction can change after saving, and the person can see it and change it back.
 - **The server never removes a receipt whose picture is on this phone**, also when it was deleted on another one. The picture is the only copy.
   A receipt that came from another phone goes when the server says so.
 - **A deleted receipt stays as a hidden row until the server knows**, so that a list read in between cannot bring it back. The server
