@@ -28,6 +28,12 @@ struct OtherDevice {
         return try XCTUnwrap(rows.max { $0.bookedAt < $1.bookedAt })
     }
 
+    /// With every field, so that a test can see that there is no other one.
+    func receipts() async throws -> [[String: Any]] {
+        let answer = try JSONSerialization.jsonObject(with: try await send("GET", "receipts")) as? [String: Any]
+        return try XCTUnwrap(answer?["items"] as? [[String: Any]])
+    }
+
     /// Every payment of last month in one currency, added up without the app's code.
     func spendingLastMonth(currency: String) async throws -> Decimal {
         var calendar = Calendar(identifier: .gregorian)

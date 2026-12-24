@@ -6,19 +6,19 @@ import UniformTypeIdentifiers
 
 /// Makes pictures smaller while they are decoded, so that a 48 megapixel photo is never in memory at full size.
 struct ImagePreparer: ImagePreparing {
-    /// Enough to read the small print of a long receipt.
-    static let longestSide = 2400
+    /// Counted together and not as the longest side: a receipt six times as long as it is wide would be 400 pixels
+    /// wide then, which is too few to read, and this is the only copy.
+    static let keptPixels = 6_000_000.0
+    /// More than any kept picture has, for when it is shown as it is.
+    static let fullSize = 100_000
     /// A small file can claim to be a huge picture.
     private static let mostPixels = 200_000_000
 
     @concurrent
     func prepare(_ data: Data) async throws -> Data {
         guard let source = CGImageSourceCreateWithData(data as CFData, Self.uncached),
-              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-              let width = properties[kCGImagePropertyPixelWidth] as? Int,
-              let height = properties[kCGImagePropertyPixelHeight] as? Int,
-              width > 0, height > 0, width <= Self.mostPixels / height,
-              let image = Self.thumbnail(source, pixels: Self.longestSide)
+              let size = Self.size(source), Int(size.width) <= Self.mostPixels / Int(size.height),
+              let image = Self.thumbnail(source, pixels: Self.longestSide(of: size))
         else { throw ReceiptProblem.unreadableImage }
         let result = NSMutableData()
         guard let target = CGImageDestinationCreateWithData(result, UTType.jpeg.identifier as CFString, 1, nil)
@@ -27,6 +27,23 @@ struct ImagePreparer: ImagePreparing {
         CGImageDestinationAddImage(target, image, [kCGImageDestinationLossyCompressionQuality: 0.7] as CFDictionary)
         guard CGImageDestinationFinalize(target) else { throw ReceiptProblem.unreadableImage }
         return result as Data
+    }
+
+    private static func longestSide(of size: CGSize) -> Int {
+        let share = min(1, (keptPixels / (size.width * size.height)).squareRoot())
+        return max(1, Int(max(size.width, size.height) * share))
+    }
+
+    /// As it is stored, so width and height may be the other way round on the screen.
+    private static func size(_ source: CGImageSource) -> CGSize? {
+        guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int, width > 0,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int, height > 0 else { return nil }
+        return CGSize(width: width, height: height)
+    }
+
+    static func size(_ jpeg: Data) -> CGSize? {
+        CGImageSourceCreateWithData(jpeg as CFData, uncached).flatMap(size)
     }
 
     static var uncached: CFDictionary { [kCGImageSourceShouldCache: false] as CFDictionary }

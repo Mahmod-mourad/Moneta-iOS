@@ -37,8 +37,8 @@ struct ImagePreparerTests {
         let photo = try Pictures.jpeg(width: 6000, height: 4000, orientation: 6)
         #expect(try Pictures.properties(photo)[kCGImagePropertyGPSDictionary] != nil)
         let kept = try Pictures.properties(try await ImagePreparer().prepare(photo))
-        #expect(kept[kCGImagePropertyPixelWidth] as? Int == 1600)
-        #expect(kept[kCGImagePropertyPixelHeight] as? Int == 2400)
+        #expect(kept[kCGImagePropertyPixelWidth] as? Int == 2000)
+        #expect(kept[kCGImagePropertyPixelHeight] as? Int == 3000)
         #expect(kept[kCGImagePropertyGPSDictionary] == nil)
     }
 
@@ -46,6 +46,13 @@ struct ImagePreparerTests {
         let small = try Pictures.jpeg(width: 300, height: 200)
         let kept = try Pictures.properties(try await ImagePreparer().prepare(small))
         #expect(kept[kCGImagePropertyPixelWidth] as? Int == 300)
+    }
+
+    /// As the scanner cuts out a long one. 1,000 pixels across 48 letters is about what a phone shows them with.
+    @Test func aLongReceiptStaysReadable() async throws {
+        let kept = try Pictures.properties(try await ImagePreparer().prepare(Pictures.jpeg(width: 2000, height: 12000)))
+        #expect(kept[kCGImagePropertyPixelWidth] as? Int == 1000)
+        #expect(kept[kCGImagePropertyPixelHeight] as? Int == 6000)
     }
 
     @Test func whatIsNotAPictureIsRefused() async throws {

@@ -49,7 +49,7 @@ struct MarkedPicture: View {
     }
 
     @concurrent
-    private static func decode(_ jpeg: Data) async -> CGImage? { ImagePreparer.image(jpeg, pixels: 1600) }
+    private static func decode(_ jpeg: Data) async -> CGImage? { ImagePreparer.image(jpeg, pixels: ImagePreparer.fullSize) }
 }
 
 /// Full screen. Pinch or double tap to zoom.

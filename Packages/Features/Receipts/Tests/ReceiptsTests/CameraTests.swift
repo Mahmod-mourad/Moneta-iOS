@@ -5,6 +5,7 @@ import Testing
 @MainActor
 struct CameraTests {
     /// The permission as the system remembers it, and what the person answers.
+    @MainActor
     private final class Permission {
         var status: AVAuthorizationStatus
         var questions = 0

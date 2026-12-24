@@ -8,15 +8,29 @@ enum AmountReader {
         /// With cents written out. "3" may be a number of things, "3.00" is money.
         let hasDecimals: Bool
         /// False for `1.234`, which is one thousand in one country and one and a bit in another.
-        let isCertain: Bool
+        var isCertain: Bool
+        /// The value together with the digits before it: "1 234,50" is one amount, "3 125.00" may be three things.
+        var joined: Decimal?
     }
 
     static func amounts(in text: String) -> [Amount] {
         DigitText.tokens(in: text).compactMap { token in
             // The whole token, so that no part of a date, a time or a telephone number is taken for money.
             let money = /\d{1,3}(?:[.,']\d{3})+(?:[.,]\d{1,2})?|\d{1,7}(?:[.,]\d{1,2})?/
-            return token.wholeMatch(of: money) == nil ? nil : amount(token)
+            guard token.wholeMatch(of: money) != nil, var amount = amount(token) else { return nil }
+            if let front = front(of: token, in: text) {
+                amount.isCertain = false
+                amount.joined = Self.amount(front + token)?.value
+            }
+            return amount
         }
+    }
+
+    /// Digits that stand one space before an amount that starts with three digits.
+    private static func front(of token: String, in text: String) -> String? {
+        guard token.contains(/^\d{3}(?:\D|$)/), let range = text.range(of: token) else { return nil }
+        let before = text[..<range.lowerBound]
+        return before.firstMatch(of: /(?:^|[^\d.,'\/:-])(\d{1,3})[.,']? $/).map { String($0.output.1) }
     }
 
     private static func amount(_ text: String) -> Amount? {

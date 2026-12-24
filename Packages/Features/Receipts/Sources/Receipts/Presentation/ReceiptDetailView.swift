@@ -51,7 +51,7 @@ struct ReceiptDetailView: View {
         }
         .task {
             guard receipt.hasPicture else { return }
-            image = await viewModel.image(receipt.id, pixels: ImagePreparer.longestSide)
+            image = await viewModel.image(receipt.id, pixels: ImagePreparer.fullSize)
             isMissing = image == nil
         }
         .task {
