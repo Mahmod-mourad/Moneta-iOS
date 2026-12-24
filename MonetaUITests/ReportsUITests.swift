@@ -57,6 +57,18 @@ final class ReportsUITests: XCTestCase {
         shot("08-empty")
     }
 
+    func testATapOnAChartChoosesAndStays() {
+        let app = open()
+        let callout = app.descendants(matching: .any)["reports.category.callout"].firstMatch
+        XCTAssertTrue(callout.waitForExistence(timeout: 10))
+        let before = callout.label
+        let chart = app.descendants(matching: .any)["reports.category.chart"].firstMatch
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        sleep(1)
+        XCTAssertNotEqual(callout.label, before, "The tap chose nothing")
+        shot("08-chosen")
+    }
+
     func testAMissingTransactionGivesNoTotals() {
         let app = open(["-standInUnreadable"])
         XCTAssertTrue(element(app, "Not every transaction is here").waitForExistence(timeout: 10))
@@ -91,13 +103,17 @@ final class ReportsUITests: XCTestCase {
         let app = open(extra, language: language)
         XCTAssertTrue(app.segmentedControls["reports.currency"].waitForExistence(timeout: 10))
         let export = app.buttons["reports.export"]
-        for page in 1...20 {
+        var isAtEnd = false
+        for page in 1...20 where !isAtEnd {
             shot("08-\(name)-\(page)")
             audit(app, "\(name) \(page)")
             let before = export.exists ? export.frame : .null
             app.swipeUp(velocity: .slow)
-            if export.exists, export.frame == before { break }
+            sleep(1)
+            isAtEnd = export.exists && abs(export.frame.minY - before.minY) < 2
         }
+        // A chart under the finger must not hold the page.
+        XCTAssertTrue(isAtEnd, "The page does not scroll to its end")
         export.tap()
         XCTAssertTrue(app.buttons["reports.share.pdf"].waitForExistence(timeout: 10))
         sleep(1)

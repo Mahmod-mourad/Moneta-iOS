@@ -31,6 +31,10 @@ struct CategoryCard: View {
                 }
                 CategoryChart(slices: report.categories, text: text, selected: shown?.name)
                     .chartYSelection(value: $selected)
+                    // A tap, as in `MonthsCard`.
+                    .chartGesture { chart in
+                        SpatialTapGesture().onEnded { chart.selectYValue(at: $0.location.y) }
+                    }
                     .accessibilityIdentifier("reports.category.chart")
             }
         }
@@ -79,7 +83,7 @@ struct CategoryChart: View {
         .chartYAxis {
             // Beside the bars. By itself the PDF puts the names on top of them.
             AxisMarks(preset: .extended, position: .leading) { value in
-                AxisValueLabel {
+                AxisValueLabel(centered: true) {
                     if let name = value.as(String.self) {
                         Text(verbatim: name).font(DSFont.caption).foregroundStyle(labels)
                     }

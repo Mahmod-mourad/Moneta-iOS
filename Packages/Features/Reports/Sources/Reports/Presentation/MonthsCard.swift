@@ -49,6 +49,10 @@ struct MonthsCard: View {
         }
         .chartYAxis { amountAxis(text) }
         .chartXSelection(value: $selected)
+        // A tap, and it stays. The drag that charts use by themselves would stop the page from scrolling.
+        .chartGesture { chart in
+            SpatialTapGesture().onEnded { chart.selectXValue(at: $0.location.x) }
+        }
         .frame(height: 220)
         .accessibilityIdentifier("reports.months.chart")
     }
