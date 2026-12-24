@@ -67,18 +67,39 @@ struct WidgetPictureTests {
         let folder = URL(filePath: ProcessInfo.processInfo.environment["WIDGET_PICTURES"] ?? "")
         for look in Self.looks {
             let size = room(look)
-            let host = UIHostingController(rootView: view(look).padding(16).background(DSColor.surface))
-            host.safeAreaRegions = []
-            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: size.width + 32, height: size.height + 32))
-            window.rootViewController = host
-            window.isHidden = false
-            window.layoutIfNeeded()
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = 3
-            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { context in
-                window.layer.render(in: context.cgContext)
-            }
-            try #require(image.pngData()).write(to: folder.appending(path: "09-draw-\(look.name).png"))
+            try Self.draw(
+                view(look).padding(16).background(DSColor.surface), named: look.name,
+                size: CGSize(width: size.width + 32, height: size.height + 32), in: folder
+            )
         }
+        // The ring of the Lock Screen: a number, an old one, hidden, and nothing to show.
+        let shown = Fixtures.numbers(budgets: [Fixtures.budget("Groceries", 85, .near)])
+        let rings: [(String, GlanceEntry.State)] = [
+            ("ring", .shown(shown, isOld: false)), ("ring-old", .shown(shown, isOld: true)), ("ring-hidden", .hidden),
+            ("ring-empty", .empty)
+        ]
+        for (name, state) in rings {
+            let entry = GlanceEntry(date: Fixtures.now, state: state, language: "en", savedAt: Fixtures.now)
+            try Self.draw(
+                BudgetAccessoryView(entry: entry).frame(width: 76, height: 76).padding(12).background(.black)
+                    .environment(\.colorScheme, .dark),
+                named: name, size: CGSize(width: 100, height: 100), in: folder
+            )
+        }
+    }
+
+    private static func draw(_ view: some View, named name: String, size: CGSize, in folder: URL) throws {
+        let host = UIHostingController(rootView: view)
+        host.safeAreaRegions = []
+        let window = UIWindow(frame: CGRect(origin: .zero, size: size))
+        window.rootViewController = host
+        window.isHidden = false
+        window.layoutIfNeeded()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { context in
+            window.layer.render(in: context.cgContext)
+        }
+        try #require(image.pngData()).write(to: folder.appending(path: "09-draw-\(name).png"))
     }
 }
