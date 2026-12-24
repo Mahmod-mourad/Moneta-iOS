@@ -49,6 +49,7 @@ final class AppEnvironment {
         // Left behind if the app was stopped while an export was open.
         PrivacyModule.removeExportFiles()
         ReportsModule.removeExportFiles()
+        SavedDataRemoval.finishInterrupted(storage: storage, defaults: defaults)
         auth.onLogout { [weak self] in self?.removeSavedData() }
         // The next person's token is in place before their session is built, so this cannot wait until then.
         auth.onSessionExpired { [weak self] in self?.closeSession() }
@@ -124,11 +125,13 @@ final class AppEnvironment {
         session = nil
         // At once and without the session: on the lock screen there is none yet.
         forgetPerson()
+        leaving?.sync.close()
         leaving?.budgets.close()
         leaving?.counts.close()
         PrivacyModule.removeExportFiles()
         ReportsModule.removeExportFiles()
-        let removal = SavedDataRemoval(storage: storage) { [weak self] in self?.session?.user.id }
+        let removal = SavedDataRemoval(storage: storage, defaults: defaults) { [weak self] in self?.session?.user.id }
+        removal.start()
         Task {
             do {
                 try await removal.run { await leaving?.erase() }

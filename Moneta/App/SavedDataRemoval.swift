@@ -1,4 +1,5 @@
 import Core
+import Foundation
 
 /// What a chosen log out removes from the device, in the order that keeps the next person's data.
 ///
@@ -6,13 +7,31 @@ import Core
 /// person to keep is asked for after the wait, not before it. Asking before would delete the new
 /// person's folder along with the old one.
 struct SavedDataRemoval {
+    private static let key = "savedData.removalIsPending"
     let storage: UserStorage
+    /// Remembers a removal that did not come to its end.
+    let defaults: UserDefaults
     /// The id of whoever is signed in right now, or nil.
     let currentUserID: @MainActor () -> String?
+
+    /// Before the first wait: the app may be stopped at any time after it.
+    func start() { defaults.set(true, forKey: Self.key) }
 
     @MainActor
     func run(erase: () async -> Void) async throws {
         await erase()
         try storage.removeAll(except: currentUserID())
+        defaults.removeObject(forKey: Self.key)
+    }
+
+    /// At the start of the app, before anyone is signed in. The log out promised that everything would go.
+    static func finishInterrupted(storage: UserStorage, defaults: UserDefaults) {
+        guard defaults.bool(forKey: key) else { return }
+        do {
+            try storage.removeAll()
+            defaults.removeObject(forKey: key)
+        } catch {
+            AppLogger.make(category: "app").error("Saved data of an earlier log out could not be removed")
+        }
     }
 }
