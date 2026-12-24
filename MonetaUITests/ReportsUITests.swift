@@ -104,13 +104,17 @@ final class ReportsUITests: XCTestCase {
         XCTAssertTrue(app.segmentedControls["reports.currency"].waitForExistence(timeout: 10))
         let export = app.buttons["reports.export"]
         var isAtEnd = false
-        for page in 1...20 where !isAtEnd {
+        var last = CGRect.null
+        for page in 1...20 {
+            // Measured before the audit, which changes the text size for a moment.
+            let frame = export.exists ? export.frame : .null
+            isAtEnd = !frame.isNull && !last.isNull && abs(frame.minY - last.minY) < 2
+            if isAtEnd { break }
+            last = frame
             shot("08-\(name)-\(page)")
             audit(app, "\(name) \(page)")
-            let before = export.exists ? export.frame : .null
             app.swipeUp(velocity: .slow)
             sleep(1)
-            isAtEnd = export.exists && abs(export.frame.minY - before.minY) < 2
         }
         // A chart under the finger must not hold the page.
         XCTAssertTrue(isAtEnd, "The page does not scroll to its end")
