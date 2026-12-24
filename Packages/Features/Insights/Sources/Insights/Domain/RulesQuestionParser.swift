@@ -60,6 +60,7 @@ struct RulesQuestionParser {
         private var merchants: [String] = []
         private var accounts: [String] = []
         private var asksForSpending = false
+        private var asksWhatWasPaid = false
         private var asksWhatIsThere = false
         private(set) var topics = 0
 
@@ -77,7 +78,7 @@ struct RulesQuestionParser {
                 accounts.append(name)
                 return accounts.count == 1
             case .topic: topics += 1
-            case .spending: asksForSpending = true
+            case let .spending(isPaid): (asksForSpending, asksWhatWasPaid) = (true, asksWhatWasPaid || isPaid)
             case .having: asksWhatIsThere = true
             case .unsupported: return false
             case .filler: break
@@ -86,10 +87,11 @@ struct RulesQuestionParser {
         }
 
         /// "How much" alone may be about a balance, so a word for spending or earning is needed, or a
-        /// kind of answer about something named. "How many subscriptions do I have" is not about payments either.
+        /// kind of answer about something named. "Wie viele Abos habe ich" is not about payments either.
         private var isAboutSpendingOrIncome: Bool {
-            asksForSpending || categories.contains(Categories.income)
-                || (!asksWhatIsThere && !aggregates.isEmpty && (!categories.isEmpty || !merchants.isEmpty))
+            if categories.contains(Categories.income) { return true }
+            guard !asksWhatIsThere else { return asksWhatWasPaid }
+            return asksForSpending || (!aggregates.isEmpty && (!categories.isEmpty || !merchants.isEmpty))
         }
 
         /// Two periods or kinds of answer is a comparison too.

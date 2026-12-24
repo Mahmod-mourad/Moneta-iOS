@@ -10,9 +10,11 @@ struct RulesVocabulary {
     let aggregates: [(SpendingAggregate, String)]
     /// Words that ask about money going out.
     let spending: String
-    /// "I have", which asks what is there and not what was paid, unless a word for paying or earning is there too.
+    /// "Paid" and "spent": words for spending that has happened.
+    let paid: String
+    /// "I have", which asks what is there and not what was paid, unless a word from `paid` or for income is there too.
     let having: String
-    /// Questions about a balance, a debt or a city, made of words that are harmless one by one.
+    /// Questions about a balance, a budget, a debt or a city, made of words that are harmless one by one.
     let unsupported: String
     /// Everyday words that a model may turn into a category. A list, not a guess: any other unknown word,
     /// such as a shop or "yesterday", means the question is not understood.
@@ -62,8 +64,10 @@ struct RulesVocabulary {
         spend|spent|spending|cost|costs|pay|paid|expenses|purchases|purchase|payments|payment|
         صرفت|دفعت|كلفتني|كلفني|مصاريف|مصروف|صرف
         """,
+        // Only needed where "have" has a meaning of its own.
+        paid: "",
         having: "",
-        unsupported: "do i have|have to",
+        unsupported: "do i have|have to|have i to|may i|to spend|to pay",
         topics: """
         flat|house|apartment|landlord|cafe|cafes|lunch|dinner|takeaway|train|trains|fuel|petrol|
         getting around|getting around town|medicine|medicines|dentist|film|films|concert|concerts|games|

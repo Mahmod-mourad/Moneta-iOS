@@ -120,3 +120,7 @@ Rejected: choosing the vocabulary from the language of the app. People ask in an
 
 Two things German does differently: "in Essen" is refused, because Essen is a city and also means food, and "habe ich" needs a
 word for paying or earning, because "Wie viele Abos habe ich?" asks what there is and not what was paid.
+
+The module check then found budget questions that were answered with past spending: "How much may I spend on food?" was read as the
+month of May, and "Wie viel Geld habe ich für Ausgaben" as spending. "may I", "have I to", "to spend" and "to pay" are refused
+now, and with "habe ich" only a word for something already paid or earned counts.

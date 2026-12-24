@@ -107,4 +107,21 @@ struct RulesQuestionParserTests {
         let proposal = RulesQuestionParser(context: hostile).parse("how much did I spend last month")
         #expect(proposal == QueryProposal(period: .lastMonth, asksForSpending: true))
     }
+
+    /// Money that may or must be spent is a budget or a debt. No figure of past spending answers it.
+    @Test(arguments: [
+        "How much may I spend on food?", "How much have I to pay", "How much money have I to spend on rent",
+        "How much is there to spend", "how much did i have to pay for rent"
+    ])
+    func whatMayOrMustBeSpentIsRefused(question: String) {
+        let parser = RulesQuestionParser(context: QuestionContext(merchants: [], accounts: []))
+        #expect(parser.parse(question) == nil)
+        #expect(parser.draft(question) == nil)
+    }
+
+    @Test func mayIsStillAMonth() {
+        let parser = RulesQuestionParser(context: QuestionContext(merchants: [], accounts: []))
+        #expect(parser.parse("how much did I spend in May")?.period == .month(5))
+        #expect(parser.parse("how much have I spent on food in May")?.period == .month(5))
+    }
 }

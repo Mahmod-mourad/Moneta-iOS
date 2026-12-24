@@ -86,7 +86,13 @@ public final class AccountsModule {
     /// The server's accounts, or the saved ones when it cannot be reached. For the export of a person's data.
     public func list() async throws -> AccountsList {
         do {
-            return AccountsList(try await repository.refresh(), isStale: false)
+            var snapshot = try await repository.refresh()
+            // The history covers the saved accounts, so one that could not be saved has no transactions there.
+            if let saved = await repository.cached() {
+                let missing = Set(snapshot.accounts.map(\.id)).subtracting(saved.accounts.map(\.id))
+                snapshot.isComplete = snapshot.isComplete && missing.isEmpty
+            }
+            return AccountsList(snapshot, isStale: false)
         } catch {
             try Task.checkCancellation()
             guard let saved = await repository.cached() else { throw error }

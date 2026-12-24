@@ -4,7 +4,7 @@ import Foundation
 struct RulesGrammar {
     enum Meaning {
         case categories([String]), period(SpendingPeriod), aggregate(SpendingAggregate)
-        case merchant(String), account(String), topic, spending, having, unsupported, filler
+        case merchant(String), account(String), topic, spending(isPaid: Bool), having, unsupported, filler
 
         func isSameKind(as other: Meaning) -> Bool {
             switch (self, other) {
@@ -28,7 +28,8 @@ struct RulesGrammar {
         placeWords = Set(Self.words(in: vocabulary.placeWords).joined())
         articles = Set(Self.words(in: vocabulary.articles).joined())
         add(vocabulary.filler, .filler)
-        add(vocabulary.spending, .spending)
+        add(vocabulary.spending, .spending(isPaid: false))
+        add(vocabulary.paid, .spending(isPaid: true))
         add(vocabulary.having, .having)
         add(vocabulary.unsupported, .unsupported)
         add(vocabulary.topics, .topic)

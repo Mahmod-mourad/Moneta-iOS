@@ -78,7 +78,9 @@ struct GermanQuestionTests {
 
     /// How many there are is not how many payments were booked. English refuses "do I have" for the same reason.
     @Test(arguments: [
-        "Wie viele Abos habe ich?", "Wie viele Rechnungen habe ich diesen Monat", "Wie viel Miete habe ich"
+        "Wie viele Abos habe ich?", "Wie viele Rechnungen habe ich diesen Monat", "Wie viel Miete habe ich",
+        "Wie viel Geld habe ich für Ausgaben", "Wie viel habe ich für die Zahlung",
+        "Wie viel habe ich in der Essen ausgegeben"
     ])
     func havingIsNotSpending(question: String) {
         #expect(parser().parse(question) == nil)

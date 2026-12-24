@@ -32,9 +32,10 @@ extension RulesVocabulary {
             (.average, "durchschnitt|im durchschnitt|durchschnittlich"),
             (.largest, "größte|größten|teuerste|teuersten")
         ],
-        spending: "ausgegeben|bezahlt|gezahlt|gekostet|kosten|ausgaben|zahlung|zahlungen",
+        spending: "kosten|ausgaben|zahlung|zahlungen",
+        paid: "ausgegeben|bezahlt|gezahlt|gekostet",
         having: "habe|hab|haben|hat",
-        unsupported: "in essen|bei essen|aus essen|von essen",
+        unsupported: "in essen|in der essen|bei essen|aus essen|von essen",
         topics: """
         wohnung|mittagessen|abendessen|zug|benzin|tanken|medikamente|zahnarzt|film|filme|konzert|konzerte|spiele|
         wasser|urlaub|cafe|cafes|hotel|hotels|internet|gas|streaming

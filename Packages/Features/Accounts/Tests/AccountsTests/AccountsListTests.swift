@@ -46,4 +46,17 @@ struct AccountsListTests {
         server.fail(.notConnectedToInternet)
         #expect(try await module.list().isComplete == false)
     }
+
+    /// The history covers the saved accounts. One that could not be saved has no transactions in it.
+    @Test func anAccountThatCouldNotBeSavedMakesTheListIncomplete() async throws {
+        server.respond(json: """
+        {"items":[
+        {"id":"a","name":"Main","type":"current","currency":"EUR","balance":"1.00"},
+        {"id":"big","name":"Big","type":"current","currency":"EUR","balance":"99999999999999999999.00"}
+        ]}
+        """)
+        let list = try await module().list()
+        #expect(list.accounts.map(\.id) == ["a", "big"])
+        #expect(!list.isComplete)
+    }
 }
