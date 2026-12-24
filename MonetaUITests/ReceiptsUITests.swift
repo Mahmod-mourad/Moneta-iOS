@@ -164,7 +164,10 @@ final class ReceiptsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["receipts.photos"].isEnabled)
         shot("10-camera-denied")
     }
+}
 
+/// Languages, colours and text size.
+extension ReceiptsUITests {
     func testInArabic() { look("ar", "receipt-restaurant-ar", language: "العربية") }
     func testInGerman() { look("de", "receipt-markt-eur", language: "Deutsch") }
     func testInDarkMode() {
