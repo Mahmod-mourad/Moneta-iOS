@@ -19,15 +19,18 @@ TEST_RUNNER_MEASURE_SCROLL=1 xcodebuild test-without-building -project Moneta.xc
   -destination "$destination" -derivedDataPath build/dd \
   -only-testing:MonetaUITests/ScrollPerformanceUITests/testScrollCollectionView > "$out/test.log" 2>&1 &
 test_run=$!
+trap 'kill "$test_run" 2> /dev/null || true' EXIT
 
 for _ in $(seq 120); do
   pgrep -f 'Bundle/Application/.*/Moneta.app/Moneta( |$)' > /dev/null && break
   sleep 1
 done
 simulator=$(xcrun simctl list devices booted | sed -nE 's/^ *iPhone 18 Pro \(([0-9A-F-]+)\).*/\1/p' | head -1)
+[ -n "$simulator" ] || { echo "No booted iPhone 18 Pro. See $out/test.log" >&2; exit 1; }
 xcrun xctrace record --template 'Time Profiler' --device "$simulator" --all-processes \
   --time-limit "${1:-40}s" --output "$trace" > "$out/xctrace.log" 2>&1 || true
-wait "$test_run"
+[ -d "$trace" ] || { echo "Nothing was recorded. See $out/xctrace.log" >&2; exit 1; }
+wait "$test_run" || echo "The UI test failed, so the numbers below may cover less than usual. See $out/test.log" >&2
 xcrun xctrace export --input "$trace" --output "$out/profile.xml" \
   --xpath '/trace-toc/run[@number="1"]/data/table[@schema="time-profile"]' > /dev/null
 python3 scripts/time-profile.py "$out/profile.xml"
