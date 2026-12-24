@@ -124,7 +124,7 @@ Transactions after it, and that package was run again. `scripts/coverage.sh` sho
 Insights is at 87.4% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
-Arabic, German and with the largest text, with an audit) and `MockAPISyncTests` (one test, needs a mock that was just started) are run by name, not by a lane.
+Arabic, German and with the largest text; the audit runs on the first conflict screen only) and `MockAPISyncTests` (one test, needs a mock that was just started) are run by name, not by a lane.
 `ObservabilityUITests` (two tests: flags turn features off, and a transfer leaves only a count) is run by name, not by a lane.
 `InsightsStatesUITests` shows every message of the Insights screens with a stand-in model that only debug builds have.
 
