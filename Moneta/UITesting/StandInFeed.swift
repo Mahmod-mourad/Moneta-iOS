@@ -23,7 +23,8 @@
             let found = all.filter { search == nil || merchant($0).lowercased().contains(search ?? "") }
             let page = found.filter { $0 >= first }.prefix(limit)
             let next = page.last.flatMap { $0 < (found.last ?? 0) ? "\"\($0 + 1)\"" : nil } ?? "null"
-            let json = "{\"items\":[\(page.map(row).joined(separator: ","))],\"nextCursor\":\(next)}"
+            let rows = page.map { row($0, isTravel: isTravel) }.joined(separator: ",")
+            let json = "{\"items\":[\(rows)],\"nextCursor\":\(next)}"
             return HTTPResponse(status: 200, data: Data(json.utf8))
         }
 
@@ -66,15 +67,16 @@
             return "Shop \(index)"
         }
 
-        private static func row(_ index: Int) -> String {
+        private static func row(_ index: Int, isTravel: Bool) -> String {
             let spending = spending(index)
             let amount = hasUnreadableRow && index == 2 ? "unreadable" : spending.amount
             let category = index == 0 && uncategorized ? "Uncategorized" : spending.category
             let date = date(index)
                 .formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
-            let (account, currency) = index < 1_000 || !isReports ? ("acc_main", "EUR") : ("acc_travel", "USD")
+            let (account, currency) = isTravel ? ("acc_travel", "USD") : ("acc_main", "EUR")
+            let id = isTravel ? "tx_travel_\(index)" : "tx_\(index)"
             return """
-            {"id":"tx_\(index)","accountId":"\(account)","bookedAt":"\(date)","description":"Card payment",\
+            {"id":"\(id)","accountId":"\(account)","bookedAt":"\(date)","description":"Card payment",\
             "merchant":"\(merchant(index))","category":"\(category)","amount":"\(amount)","currency":"\(currency)"}
             """
         }
