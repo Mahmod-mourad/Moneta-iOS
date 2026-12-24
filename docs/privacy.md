@@ -13,6 +13,7 @@ duties this project does not have.
 | Accounts and balances | SwiftData, one folder per person, named with a hash | iOS default: encrypted until the first unlock. Not in backups | Log out, account deleted, another person signs in |
 | Transactions | Same folder | Same | Same |
 | Notes, tags and own categories, and edits not sent yet | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Same. Edits that were not sent are lost then |
+| Budgets, alert choices and which alerts were given | SwiftData and a JSON file in the same folder | Encrypted until the first unlock. Not in backups | Same. Notifications that are still shown are taken back |
 | Event counts, 14 days, no text and no amounts (ADR 024) | JSON in the same folder | Encrypted until the first unlock. Not in backups | Same, or after 14 days |
 | Health reports from MetricKit, about the app and not a person | `Moneta/Diagnostics` | Same as the counts | Not at log out |
 | Language, on-device model on or off | `UserDefaults` | iOS default | When the app is deleted |
@@ -22,27 +23,31 @@ An expired session keeps the saved data, so the same person finds it again. It g
 
 ## What leaves the phone
 
-- Requests to the bank's server, which is the mock API in this project: sign-in, accounts, transactions, transfers, notes, tags and own categories, and the
+- Requests to the bank's server, which is the mock API in this project: sign-in, accounts, transactions, transfers, notes, tags and own categories, budgets, and the
   password again when an account is deleted. A debug build talks plain HTTP to `localhost`. A release build accepts only HTTPS.
+- When notifications can be registered, iOS gives the app a device token. The app sends it nowhere.
 - Nothing else. There is no analytics service, no crash service, no ads and no tracking.
 - The AI features run on the device. Questions and answers are not saved and not sent. There is no server provider.
 - When the person shares an export, it goes where they send it. The app cannot take it back or protect it there.
 
+A budget notification on a locked screen shows the category and the percentage, and never an amount.
+
 ## Export (Settings > Privacy)
 
-The JSON file has the profile, the accounts, every transaction with the bank's description and the person's note and tags, the settings and the event counts. Amounts are text, so that
-no reader rounds them. The PDF has the profile, the accounts and the transactions with notes and tags but without the description, in the language of the app.
+The JSON file has the profile, the accounts, every transaction with the bank's description and the person's note and tags, the budgets, the settings and the event counts. Amounts are text, so that
+no reader rounds them. The PDF has the profile, the accounts, the budgets and the transactions with notes and tags but without the description, in the language of the app.
 
 - If an account or rows are missing, or the bank could not be reached, both files say so, and the screen does too.
 - Transfers are in it as the transactions they made. Names and IBANs of recipients from the transfer records are not listed
   separately, because the app has no request for a list of transfers.
 - The PDF has category names in the language of the app. The JSON has the server's words.
+- The alert choices (which alerts, quiet hours) are not listed.
 - Health reports and the app lock setting are not listed. A category the person chose is the category of its transaction.
 
 ## Deleting the account
 
 1. The person enters the password again. An unlocked phone is not enough.
-2. The server deletes the profile, accounts, transactions, notes, transfers and every session. It refuses while a transfer is
+2. The server deletes the profile, accounts, transactions, notes, budgets, transfers and every session. It refuses while a transfer is
    still on its way.
 3. When the server confirms, the app removes its own data and returns to the sign-in screen.
 

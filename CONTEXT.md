@@ -55,6 +55,23 @@ The time before which the feed shows nothing, because some account is not loaded
 **Backfill**
 Loading all older pages so that a filter or a sort sees the whole history.
 
+## Budgets
+
+**Budget**
+A limit per calendar month for one category. There is at most one per category.
+
+**Progress**
+What was spent of a budget this month: payments minus refunds, never below zero, converted with the demo rates.
+
+**Near and reached**
+The two levels worth an alert. Near is a percentage the person chooses (80% at first). Reached is the whole limit.
+
+**Alert**
+A notification about one budget, one level and one month. Given once, and taken back when it stops being true.
+
+**Quiet hours**
+The part of the day in which no alert is shown. One that comes up then waits for the end.
+
 ## Sign-in and security
 
 **Session**

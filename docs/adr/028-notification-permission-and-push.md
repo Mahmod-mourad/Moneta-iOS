@@ -16,8 +16,11 @@ before the person knows what for.
 - **Without permission nothing is remembered as given**, so what is true at that moment is told once permission is there.
 - **A tap opens `moneta://budgets/<Category>`.** The same links work from other apps, so they are checked strictly: only known
   categories, nothing else in the address, and a link only opens a screen. Behind the sign-in or the lock it waits.
-- **Push from a server is ready on the client only.** The app registers, a silent push starts a sync, and a push with a `link` opens it.
-  `docs/push/` has two payloads for `xcrun simctl push`. The device token goes nowhere, because the mock sends no pushes.
+- **Push from a server is ready on the client only.** The app registers, and a push with a `link` opens it. That
+  was tried with `docs/push/budget.apns` and `xcrun simctl push`. The device token goes nowhere, because the mock sends no pushes.
+- **A silent push should start a sync. That is written, not proven.** `simctl` refuses a payload that has only `content-available`
+  (UNErrorDomain 1401). With a visible text added, the push arrived but no request reached the mock. The sync that it calls is the same
+  one as in the background refresh.
 
 ## Rejected
 
@@ -29,5 +32,5 @@ before the person knows what for.
 
 ## Consequences
 
-- Real remote push is a known limitation until there is a paid account.
+- Real remote push is a known limitation until there is a paid account, and so is the check of the silent one.
 - The app asks iOS for a device token at each launch. Without the entitlement that fails, which is logged and has no effect.

@@ -35,16 +35,23 @@ final class MockAPIBudgetTests: XCTestCase {
         XCTAssertTrue(alert.waitForExistence(timeout: 20), "No notification")
         shot("07-live-notification")
 
-        // A cold start from the list of notifications.
+        // A cold start from the list of notifications. A tap that a test makes there does nothing in the simulator, but
+        // the Open button behind a swipe does the same as a tap.
         app.terminate()
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
         sleep(6)
         let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.001))
-        top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
-        XCTAssertTrue(alert.waitForExistence(timeout: 10), "It is not in the list of notifications")
+        let middle = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8))
+        top.press(forDuration: 0.1, thenDragTo: middle)
+        let row = springboard.descendants(matching: .any)["NotificationShortLookView"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "It is not in the list of notifications")
+        sleep(2)
         shot("07-live-notification-list")
-        alert.tap()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
+        row.swipeRight()
+        let open = springboard.buttons["Open"].firstMatch
+        if open.waitForExistence(timeout: 3) { open.tap() }
+        _ = app.wait(for: .runningForeground, timeout: 20)
+        XCTAssertEqual(app.state, .runningForeground, "The tap did not start the app")
         XCTAssertTrue(app.buttons["budget.transactions"].waitForExistence(timeout: 20), "The budget did not open")
         XCTAssertTrue(app.navigationBars["Travel"].exists)
         shot("07-live-cold-start")

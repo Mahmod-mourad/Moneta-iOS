@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Budgets: a monthly limit per category, a notification when it gets close or is reached, quiet hours, and links to a budget. They
+  sync, and are part of the export.
 - Notes, tags and your own category on a transaction, also without a connection. They sync when it is back, and the app asks when a
   note was changed in two places. An accepted category is no longer kept on one phone only, and can be changed back.
 - The export has your notes and tags, and search finds them in the rows saved on the phone.

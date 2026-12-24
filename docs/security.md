@@ -16,6 +16,8 @@ nothing was checked on a real iPhone. File protection is not enforced on the sim
 | A stolen refresh token | Tokens are used once. Using one twice ends the whole session (mock API) | |
 | Guessing a password | 5 tries a minute at sign-in and when deleting the account (mock API) | The server is a mock |
 | Text from the server tries to change what the app does | Shop names, account names and notes from another device are data: they cannot change how a question is read, and in an export they stay text | The model may pick a wrong category. The screen shows how the question was read |
+| Another app or a web page opens a `moneta://` link | Only the budget list and known categories are accepted, and a link only opens a screen. It waits behind the sign-in and the lock | Any app can declare the same scheme, so nothing secret may ever go into a link |
+| Someone reads a notification on a locked phone | It has the category and a percentage, no amount | The category can say something about the person. They can hide previews in Settings |
 | Secrets in logs | Log lines are fixed texts. Requests are logged without bodies, query values or headers that hold secrets | |
 
 ## Decisions worth knowing

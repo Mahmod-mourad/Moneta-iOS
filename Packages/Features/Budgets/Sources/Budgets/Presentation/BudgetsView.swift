@@ -59,7 +59,7 @@ struct BudgetsView: View {
 
     private func list(_ overview: BudgetOverview) -> some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: DSSpacing.md) {
+            VStack(alignment: .leading, spacing: DSSpacing.md) {
                 BudgetNotices(overview: overview, failure: viewModel.failure)
                 AlertPermissionCard(viewModel: alerts)
                 ForEach(sorted(overview.items)) { item in

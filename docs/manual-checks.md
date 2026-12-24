@@ -52,6 +52,16 @@ and the date. Nothing here has been done by the author's automated runs.
    `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.moneta.app.sync"]`.
    A waiting note should be sent. Then leave the phone for a day and see if iOS ever does it by itself.
 
+## Budgets and notifications
+
+1. Make a budget, tap "Turn on alerts", tap "Don't Allow". The card explains it and opens Settings. Allow it there and come back: the
+   card is gone.
+2. With the mock running: `POST /debug/transactions` with a payment that passes 80% (see the mock's README), then pull to refresh.
+3. `xcrun simctl push booted docs/push/budget.apns`, once with the app open and once closed. The tap opens the budget, also
+   a tap in the list of notifications (the UI test opens it there with a swipe).
+4. Turn on quiet hours that include now and cross a limit. Nothing comes until they end.
+5. On a phone: leave the app closed after a payment and see if a background refresh ever gives the alert.
+
 ## Looks
 
 1. Dark mode: Home, Transfer review and result are readable and nothing is white on white.

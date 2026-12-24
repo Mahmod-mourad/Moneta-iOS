@@ -108,6 +108,28 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 |---|---|---|---|
 | ![Changed again](screenshots/06-changed-again-en.png) | ![Arabic](screenshots/06-changed-again-ar.png) | ![German](screenshots/06-changed-again-de.png) | ![Largest text](screenshots/06-changed-again-large.png) |
 
+## Budgets (after v1.0.0)
+
+| No budgets yet | Budgets | One budget |
+|---|---|---|
+| ![Empty](screenshots/07-empty.png) | ![Budgets](screenshots/07-list.png) | ![One budget](screenshots/07-detail.png) |
+
+| Editor | Alerts offered | Notifications not allowed |
+|---|---|---|
+| ![Editor](screenshots/07-editor.png) | ![Offer](screenshots/07-live-offer.png) | ![Denied](screenshots/07-denied.png) |
+
+| Notification | Alert choices | Refused by the server |
+|---|---|---|
+| ![Notification](screenshots/07-live-notification.png) | ![Choices](screenshots/07-alert-settings.png) | ![Refused](screenshots/07-refused.png) |
+
+| Without a connection | Arabic | German |
+|---|---|---|
+| ![Waiting](screenshots/07-waiting.png) | ![Arabic](screenshots/07-list-ar.png) | ![German](screenshots/07-list-de.png) |
+
+| Largest text | Editor (Arabic) | Its transactions |
+|---|---|---|
+| ![Largest text](screenshots/07-detail-large.png) | ![Editor in Arabic](screenshots/07-editor-ar.png) | ![Transactions](screenshots/07-transactions.png) |
+
 ## Privacy and German (after v1.0.0)
 
 | Privacy | Privacy (Arabic) | Privacy (German) |
