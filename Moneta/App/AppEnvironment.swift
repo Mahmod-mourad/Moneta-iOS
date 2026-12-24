@@ -38,11 +38,16 @@ final class AppEnvironment {
         // Left behind if the app was stopped while an export was open.
         PrivacyModule.removeExportFiles()
         auth.onLogout { [weak self] in self?.removeSavedData() }
+        // The next person's token is in place before their session is built, so this cannot wait until then.
+        auth.onSessionExpired { [weak self] in self?.session?.sync.close() }
     }
 
     /// The features that hold `user`'s data. Anyone else's saved data is removed first.
     func session(for user: SessionUser) -> UserSession {
-        if let session, session.user == user { return session }
+        if let session, session.user == user {
+            session.sync.reopen()
+            return session
+        }
         // The server ended the last session, so there was no log out. Its unfinished work must not be counted, or
         // sent as if it were the new person's.
         session?.counts.close()

@@ -108,8 +108,11 @@ struct SessionViewModelTests {
     @Test func refreshingWithAnEndedSessionSendsTheUserToSignIn() async {
         let model = make(FakeAuthRepository(.init(profile: .failure(AppError.sessionExpired))))
         model.signedIn(Fixtures.layla)
+        var expiries = 0
+        model.onExpired = { expiries += 1 }
         await model.refreshProfile()
         #expect(model.state == .signedOut(.expired))
+        #expect(expiries == 1, "The app was not told, so it goes on sending")
     }
 
     @Test(arguments: [AppError.offline, .timeout, .serverUnavailable])

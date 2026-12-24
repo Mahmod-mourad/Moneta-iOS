@@ -12,6 +12,9 @@ final class SessionViewModel {
     /// Set when pull to refresh failed. What is on screen is then the older profile.
     private(set) var refreshFailure: AppError?
 
+    /// Called when the server ended the session, before anyone else can sign in.
+    var onExpired: (() -> Void)?
+
     private let restoreSession: RestoreSessionUseCase
     private let observeExpiry: ObserveSessionExpiryUseCase
     private let loadProfile: LoadProfileUseCase
@@ -41,6 +44,7 @@ final class SessionViewModel {
     func expired() {
         state = state.applying(.expired)
         refreshFailure = nil
+        onExpired?()
     }
 
     func restore() async {
@@ -73,7 +77,7 @@ final class SessionViewModel {
         refreshFailure = nil
         switch result {
         case let .success(profile): state = state.applying(.signedIn(profile))
-        case .failure(.sessionExpired): state = state.applying(.expired)
+        case .failure(.sessionExpired): expired()
         case let .failure(error): refreshFailure = error
         }
     }

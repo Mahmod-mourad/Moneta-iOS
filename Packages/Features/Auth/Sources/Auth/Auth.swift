@@ -136,6 +136,11 @@ public final class AuthModule {
         logoutObserver.handler = handler
     }
 
+    /// Called when the server ended the session, so that nothing of this person is sent with the next one's session.
+    public func onSessionExpired(_ handler: @escaping @MainActor () -> Void) {
+        session.onExpired = handler
+    }
+
     /// Wraps the app. Shows a spinner while the saved session is checked, the sign-in screen
     /// when signed out, the lock screen while the app is locked, and otherwise `content`.
     public func makeGate(@ViewBuilder content: @escaping (SessionUser) -> some View) -> some View {
