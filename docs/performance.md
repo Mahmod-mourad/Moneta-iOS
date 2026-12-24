@@ -13,12 +13,15 @@ Frame hitches were not measured.
 
 | Metric | UIKit list | SwiftUI `List` |
 |---|---|---|
-| Peak memory | 97 MB | 124 MB |
-| CPU time | 3.52 s | 3.61 s |
+| Peak memory, 2026-12-21 | 97 MB | 124 MB |
+| CPU time, 2026-12-21 | 3.52 s | 3.61 s |
+| Peak memory, 2026-12-24 | 78 MB (deviation 6.6%) | 85 MB (3.0%) |
+| CPU time, 2026-12-24 | 3.81 s | 3.90 s |
 
 The raw results are not stored in the repository: run `ScrollPerformanceUITests` to produce them again.
-Memory is the difference, about a fifth less. The CPU gap is inside run-to-run noise. This is why the long
-list is UIKit ([ADR 011](adr/011-uikit-transaction-list.md)).
+The first run showed about a fifth less memory, and that is why the long list is UIKit
+([ADR 011](adr/011-uikit-transaction-list.md)). The second run, on the current app and Xcode 27.3, shows about 8% less, which is
+close to the noise. Quote the second.
 
 ### Leaks during a full journey (module 5)
 
@@ -58,6 +61,9 @@ of the debug build to the sign-in screen. Average **3.12 s**, relative standard 
 3.8 s. A debug build with a separate debug dylib on a simulator is much slower than a release build on a phone, so
 this is a baseline to compare against, not a statement about how the app feels. It has not been compared with
 anything. No change was made because of it.
+
+Measured again on 2026-12-24 on the current app and Xcode 27.3: average **2.92 s**, deviation 1.9%. The difference to the first
+run is within its noise.
 
 ### On-device model (module 12)
 

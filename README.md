@@ -26,7 +26,7 @@ Each claim names where it is checked.
 | A transfer cannot be sent without Face ID for exactly that amount and recipient | `ConfirmedTransfer` can only be built after the check, so the compiler stops it. Editing a field cancels the confirmation. [ADR 014](docs/adr/014-transfer-state-machine.md) |
 | A dropped connection never creates a second transfer | The app asks the server by idempotency key before it sends again. 180 state and event pairs tested against a hand-written table of 27 legal moves. Also checked with curl against the real mock, with a lost response. [ADR 015](docs/adr/015-idempotency-and-quotes.md), [ADR 016](docs/adr/016-unknown-outcome.md) |
 | Saved data shows first, then refreshes | SwiftData cache, removed at log out. [ADR 009](docs/adr/009-cache-first-transaction-feed.md) |
-| A 10,000-row list stays light | UIKit list inside SwiftUI: 97 MB against 124 MB for `List` (measured below). [ADR 011](docs/adr/011-uikit-transaction-list.md) |
+| A 10,000-row list was measured, not assumed | UIKit list inside SwiftUI: 78 MB at peak against 85 MB for `List` (below, with an older run that differed more). [ADR 011](docs/adr/011-uikit-transaction-list.md) |
 | English and Arabic (right to left), light and dark, largest text | 28 component snapshots (7 components, 4 variants each) and a full journey UI test in both languages. [ADR 017](docs/adr/017-component-snapshots-with-imagerenderer.md) |
 | Money is never a `Double` | `Decimal` everywhere, with tests. The IBAN checksum is written in Objective-C. [ADR 012](docs/adr/012-objective-c-iban-validator.md) |
 | The on-device model never produces a number | It can only name categories, and `Decimal` code adds up the rows. If it names fewer or more categories than the question has everyday words, no figure is shown. It can still pick a wrong category, so the screen shows how the question was read. `ModelFallbackTests`, [ADR 020](docs/adr/020-model-never-computes-money.md) |
@@ -89,10 +89,10 @@ iPhone 18 Pro simulator (iOS 27.2), Debug build, `ScrollPerformanceUITests`: 10,
 
 | Metric | UIKit list | SwiftUI `List` |
 |---|---|---|
-| Peak memory | 97 MB | 124 MB |
-| CPU time | 3.52 s | 3.61 s |
+| Peak memory | 78 MB | 85 MB |
+| CPU time | 3.81 s | 3.90 s |
 
-Memory is the difference, about a fifth less. The CPU time gap is within run-to-run noise.
+Both gaps are small, and memory varied by up to 7% between iterations. An earlier run (2026-12-21, older app and Xcode 27.2) showed 97 MB against 124 MB, a gap that did not repeat on 2026-12-24.
 
 ### Loading a long history
 
