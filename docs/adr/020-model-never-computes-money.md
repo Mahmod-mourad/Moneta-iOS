@@ -4,12 +4,12 @@ Date: 2026-12-23. Status: accepted.
 
 ## Decision
 
-- Every number on screen comes from Swift code using `Decimal`. A model may only pick a category, turn a
-  question into a query, or word facts that the code already computed.
+- Every number on screen comes from Swift code using `Decimal`. A model may only name
+  categories. Code reads the rest of the question (ADR 018) and writes the monthly text (ADR 023).
 - Nothing a model returns changes data or moves money. A suggestion is applied only when the person accepts
   it. Insights gets no way to create or confirm a transfer.
 - Model output and transaction text are untrusted input and are validated before use.
-- Answering happens on the device by default. Sending anything off it is opt-in.
+- Answering happens on the device. There is no server option. If one is added, it must be opt-in.
 
 ## Rejected
 

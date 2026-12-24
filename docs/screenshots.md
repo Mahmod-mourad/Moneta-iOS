@@ -68,4 +68,4 @@ The failing states of the app lock and Log out are in `docs/screenshots/` too (`
 |---|---|---|
 | ![Last month in Arabic](screenshots/12-summary-ar.png) | ![Suggestion in Arabic](screenshots/12-suggestion-ar.png) | ![Suggestion, largest text](screenshots/12-suggestion-large.png) |
 
-The "device cannot run the model", "not ready" and "took too long" messages have unit tests but no picture.
+These Ask Moneta and suggestion states have no picture: device cannot run the model, Apple Intelligence turned off, model not ready, language not supported, took too long, history incomplete, saved rows only, nothing found, loading failed, and a suggestion that could not be saved.

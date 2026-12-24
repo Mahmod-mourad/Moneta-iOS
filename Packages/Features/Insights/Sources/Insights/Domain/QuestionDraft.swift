@@ -5,7 +5,7 @@ struct QuestionDraft: Equatable, Sendable {
     let topics: Int
 
     /// Adds the categories a model named. Nil when it named none, dropped one that code had read, or
-    /// did not name exactly one more for each everyday word. With fewer, "films and medicine" could be
+    /// did not name as many more as there are everyday words. With fewer, "films and medicine" could be
     /// answered with the total for medicine alone.
     func completed(with categories: [String]) -> QueryProposal? {
         let named = Set(categories)

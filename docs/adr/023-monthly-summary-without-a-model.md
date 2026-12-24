@@ -16,3 +16,5 @@ nothing to compare).
 ## Rejected
 
 - **Model text with a number check.** A check can refuse digits, but not a false claim in words.
+
+The probe was not kept in the repo.

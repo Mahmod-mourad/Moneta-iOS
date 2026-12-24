@@ -69,11 +69,14 @@ anything. No change was made because of it.
 | Name the category in a question | 3.6 to 4.4 s | 0.96 to 1.13 s | 0.98 to 1.23 s |
 | Suggest a category for a shop | 0.70 to 0.90 s | 0.61 to 0.69 s | 0.67 to 0.74 s |
 
-The shop requests ran second, so their "first" already had the model loaded. The fixed rules take under
-0.1 ms per question. The app's own memory grew by about 3.5 MB on the first question. The model itself runs in a
+The shop requests ran second, so their "first" already had the model loaded. Parsing one
+sample question with a parser that is already built takes under 0.1 ms. The app builds the parser again for
+each question, and that was not measured. The app's own memory
+grew by about 3.5 MB over the seven questions. The model itself runs in a
 system process and its memory was **not** measured.
 
-On a busy Mac the same requests took up to 17 s, which is why there is a time limit (ADR 018). In two of those
+On a busy Mac the same requests took up to 17 s, which is longer than the app waits (10 s for a question, 4 s
+for a suggestion, ADR 018). In two of those
 earlier runs the first question also failed, with "Simulator is not supported" from Apple's safety model in the log.
 
 ## What was not done

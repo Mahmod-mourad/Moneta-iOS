@@ -27,8 +27,8 @@ model is unavailable or fails, go to a deterministic on-device rules parser. Bot
 
 - **Send Arabic to the model anyway.** It worked in the smoke test, but Apple does not list the language,
   so it could change with any OS update and we could not say it is supported.
-- **Send Arabic to the server provider.** That would make Arabic depend on data leaving the device, which
-  is opt-in and off by default.
+- **Send Arabic to the server provider.** That would make Arabic depend on data leaving the
+  device. No server provider is built, and one would have to be opt-in.
 
 ## Consequences
 
@@ -39,8 +39,8 @@ reading is visible. The README must say this.
 
 The order changed: the fixed rules read every question first, because their reading is exact and testable.
 The model only gets a question the rules could not read, and only if it has a money word and nothing a query
-cannot express (an exception, a comparison, a number, a known shop or account name). No transaction text is
-ever sent to it.
+cannot express (an exception, a comparison, a number, a known shop or account name). No transaction text is sent to it for a question. Category suggestions do send it one shop name (ADR 022).
+Both stay on the device.
 
 Measured in the iOS 27.2 simulator, one run, 15 held-out English questions the prompt was not tuned on:
 9 of 10 spending questions got the right category, but only 1 of 5 other requests was refused ("delete my
@@ -87,7 +87,9 @@ Not verified: whether an abandoned request keeps using power after the app stops
 
 A security review found that the model could leave out part of a question. "How much did I spend on films and
 medicine" could have been answered with the total for medicine alone, which looks right and is too small. Now
-the model must name exactly one new category for each everyday word, or the answer is refused. The cost is
+the number of new categories must equal the number of everyday words, or the answer is refused. Code checks
+the count, not whether each category fits its word, so a wrong category can still give a wrong figure. The
+screen shows the categories used and says the reading is AI-generated. The cost is
 that two words for one category ("power and water") are refused as well.
 
 Measured again (iOS 27.2 simulator, one run, the same questions, no longer blind):
@@ -98,7 +100,10 @@ Measured again (iOS 27.2 simulator, one run, the same questions, no longer blind
 | Development (11 + 4) | 4 of 11 | 4 of 4 | 0 |
 
 So the model adds little today. Most of the unanswered questions never reach it, because they hold a word
-that code does not know. That is the price of never showing a wrong figure.
+that code does not know. That is the price of making a wrong figure less likely.
+Code refused all 9 other requests before the model was asked, so this says nothing about the model's own
+refusals.
 
-Also since that review: the switch is read again after the model answers, so turning it off drops an answer
-that was on its way, and a suggestion waits 4 seconds for the model instead of 10.
+Also since that review: for a question, the switch is read again after the model answers, so turning it off
+drops an answer that was on its way. A suggestion already being worked out can still appear. A suggestion
+waits 4 seconds for the model instead of 10.

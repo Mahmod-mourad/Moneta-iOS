@@ -14,7 +14,7 @@ A demo iOS app in the style of a digital bank (mock data only), built with Swift
 |---|---|---|---|
 | ![Home](docs/screenshots/03-home-en-light.png) | ![Review](docs/screenshots/04-review-en-light.png) | ![Completed](docs/screenshots/04-completed-en-light.png) | ![Review in Arabic](docs/screenshots/04-review-ar.png) |
 
-More pictures, including every error and empty state: [docs/screenshots.md](docs/screenshots.md).
+More pictures, including most error and empty states: [docs/screenshots.md](docs/screenshots.md).
 
 ## What it shows
 
@@ -29,7 +29,7 @@ Each claim names where it is checked.
 | A 10,000-row list stays light | UIKit list inside SwiftUI: 97 MB against 124 MB for `List` (measured below). [ADR 011](docs/adr/011-uikit-transaction-list.md) |
 | English and Arabic (right to left), light and dark, largest text | 28 component snapshots (7 components, 4 variants each) and a full journey UI test in both languages. [ADR 017](docs/adr/017-component-snapshots-with-imagerenderer.md) |
 | Money is never a `Double` | `Decimal` everywhere, with tests. The IBAN checksum is written in Objective-C. [ADR 012](docs/adr/012-objective-c-iban-validator.md) |
-| The on-device model never produces a number | It can only name categories, and `Decimal` code adds up the rows. If it leaves out part of a question, no figure is shown. `ModelFallbackTests`, [ADR 020](docs/adr/020-model-never-computes-money.md) |
+| The on-device model never produces a number | It can only name categories, and `Decimal` code adds up the rows. If it names fewer or more categories than the question has everyday words, no figure is shown. It can still pick a wrong category, so the screen shows how the question was read. `ModelFallbackTests`, [ADR 020](docs/adr/020-model-never-computes-money.md) |
 | The client library stands alone | `MonetaNetworking` has no dependencies, a DocC catalog and a [runnable example](Examples/MonetaNetworkingExample). |
 
 ## Architecture
@@ -105,7 +105,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 ## Known limitations
 
 - Tested on iOS 27 simulators only. The deployment target is iOS 26, which has not been run, and nothing has been run on a real device.
-- VoiceOver has not been run. Apple's accessibility audit (`performAccessibilityAudit`) runs on six screens (Home, Transactions, the transfer form, review, result and Settings) in English, in Arabic and at the largest text size, and passes. It does not visit sign-in, the lock screen, transaction details, the filter sheet or the error states. It passes with suppressions, and they are broad: contrast is skipped in the largest-text run and in every scrolled pass, contrast and clipping are skipped for anything under a bar or not tappable, unnamed Transactions findings are skipped, and unnamed findings on the result screen are skipped. Each rule is in `MonetaUITests/AccessibilityAuditUITests.swift` with its reason, and suppressed findings are printed in the test log. A real defect of the same kind in the same place would be hidden.
+- VoiceOver has not been run. Apple's accessibility audit (`performAccessibilityAudit`) runs on six screens (Home, Transactions, the transfer form, review, result and Settings) in English, in Arabic and at the largest text size, and passes. It does not visit sign-in, the lock screen, the filter sheet or the error states. A second test, `InsightsAppearanceUITests`, audits Ask Moneta, transaction details with a suggestion, and Settings in dark mode, in Arabic and at the largest text size, with its own suppressions listed in the file. It does not audit an answer or the error messages. It passes with suppressions, and they are broad: contrast is skipped in the largest-text run and in every scrolled pass, contrast and clipping are skipped for anything under a bar or not tappable, unnamed Transactions findings are skipped, and unnamed findings on the result screen are skipped. Each rule is in `MonetaUITests/AccessibilityAuditUITests.swift` with its reason, and suppressed findings are printed in the test log. A real defect of the same kind in the same place would be hidden.
 - The Keychain survives deleting the app, so a reinstall restores the old session and the app lock setting.
 - The app lock protects the screen, not the stored data. The passcode fallback screen has not been exercised.
 - Logging out while the server is unreachable removes the session from the device only.
@@ -120,8 +120,10 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - CI: on GitHub, lint, size limits, architecture rules and a secret scan run on pushes to `main` and `ci/**` and on pull requests. They passed on `main` (last completed run 2026-12-22). The build and tests do **not** run there: the hosted macOS runners only have Xcode up to 26.6 and this project needs 27.2, so that job is manual and has never passed. Tests run locally through Fastlane. The mock API's workflow is written but has never run.
 - No TestFlight or App Store build, because there is no paid Apple Developer membership. [docs/release.md](docs/release.md) says what is missing.
 - The component snapshots match only on the iPhone 18 Pro simulator with iOS 27.2. `DSTextField` and the loading spinners are not in them.
-- Ask Moneta understands few ways of asking, on purpose: a word it does not know means "I did not understand" and no figure. In the last measurement (one run on questions I wrote myself, so not a blind test) the rules and the model together answered 6 of 21 money questions, refused the 9 other requests, and gave no wrong answer. Arabic uses the fixed rules only, because Apple's model does not list Arabic.
-- Category suggestions were scored on 120 names I invented, not on bank data ([ADR 022](docs/adr/022-category-suggestion.md)). An accepted category cannot be undone except by logging out.
+- Ask Moneta understands few ways of asking, on purpose: a word it does not know means "I did not understand" and no figure. In the last measurement (one run in the simulator, on questions I wrote and had already seen before the final design, so not a blind test; `ModelEvaluation`, [ADR 018](docs/adr/018-on-device-model-and-arabic.md)) the rules and the model together answered 6 of 21 money questions, refused the 9 other requests, and gave no wrong answer. Code refused all 9 before the model was asked. Arabic uses the fixed rules only, because Apple's model does not list Arabic.
+- Category suggestions were scored on 120 names I invented, not on bank data ([ADR 022](docs/adr/022-category-suggestion.md)). An accepted category cannot be undone except by logging out. It stays on this device, and searching for the new category name may not find the row.
+- Spending figures leave out transfers unless you ask for them, and a refund does not lower them ([ADR 020](docs/adr/020-model-never-computes-money.md)). If one transaction cannot be read, Ask Moneta shows no figure for any period that reaches back to it, and the last-month card disappears without a message.
+- A suggestion waits 4 seconds for the model. The first model request took about 4 seconds in the simulator, so the first suggestion may use keywords only.
 - The on-device model has only been run in the simulator. Its memory and energy use were not measured.
 - Transfers: Face ID is checked on the phone only. The mock server accepts any signed-in request, so the app is the only gate. A real bank would bind the confirmation to a key in the Secure Enclave and check it on the server. The link between what you confirm and what is sent is enforced by the app's types and tests, not by a cryptographic signature.
 - Transfers: the idempotency key lives in memory. If the app is killed while the outcome is unknown, the key is lost, and sending again makes a new transfer. The saved key would need the Keychain.

@@ -16,6 +16,9 @@ Date: 2026-12-23. Status: accepted.
 The keyword figures are inflated: the same author wrote the names and the keywords, so they say the list
 covers its own examples, not real bank data. The model was not tuned on these names.
 
+The last row was measured before the Transfer rule below and without the app's 4 second limit. It was not
+measured again.
+
 ## Decision
 
 Show a suggestion when the two agree (high) or only one answers (medium), and nothing when they disagree.
@@ -39,6 +42,8 @@ the Mac):
 | Maximum entropy, only when over 50% sure | 25 (28 answered) | 17 (17 answered) | |
 | BERT embedding | 49 | 5 | 1.3 MB |
 | BERT embedding, only when over 50% sure | 43 (62 answered) | 0 (0 answered) | |
+
+Training varies slightly: a second maximum entropy run gave 42 instead of 43 in English.
 
 Both are behind the on-device model in English and behind the keywords in both languages, so neither is
 in the app.
