@@ -31,21 +31,22 @@ The two tools count lines in slightly different ways, so do not compare a small 
 |---|---|---|---|
 | Core | 70.2% | 70.2% | 48 |
 | DesignSystem | 49.1% | 49.1% | 21 |
-| MonetaNetworking | 98.0% | 98.0% | 146 |
+| MonetaNetworking | 98.0% | 98.0% | 147 |
 | NetworkingBridge | 100.0% | 100.0% | 4 |
 | Observability | 92.2% | 92.2% | 15 |
+| Sync | 95.5% | 95.5% | 18 |
 | Auth | 45.2% | 75.2% | 202 |
-| Accounts | 51.4% | 97.0% | 30 (28 when the coverage was measured) |
-| Transactions | 42.8% | 97.6% | 68 |
+| Accounts | 53.6% | 97.1% | 30 |
+| Transactions | 44.4% | 96.8% | 97 |
 | Transfers | 51.6% | 98.2% | 93 |
 | Settings | 16.4% | 100.0% | 9 |
 | Insights | 47.7% | 87.5% | 83 (78 when the coverage was measured) |
-| Privacy | 57.5% | 95.0% | 18 |
+| Privacy | 56.6% | 93.9% | 18 |
 
-Together 737. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+Together 785. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`). The rest passed.
 
-Not measured: the `Moneta` app target (composition root, 37 unit tests) and the UI test run.
+Not measured: the `Moneta` app target (composition root, 39 unit tests) and the UI test run.
 
 ### What the low numbers are
 
@@ -118,7 +119,8 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 730 tests on 2026-12-24. Three were added after it and pass. Insights is at 87.5% because no
+The last full run of every package is the table under "Coverage, measured": 785 tests on 2026-12-24. The coverage of Sync, Transactions, Accounts, Observability,
+MonetaNetworking and Privacy is from the same day; the other rows are from earlier runs. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`. Insights is at 87.5% because no
 unit test calls Apple's real model.
 
 `SyncUITests` (seven tests: waiting, sent, changed in two places, refused, and the conflict screen in Arabic, German and with the largest

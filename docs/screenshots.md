@@ -96,6 +96,10 @@ The states below use a stand-in model in a debug build, because a test cannot ch
 |---|---|---|
 | ![Refused](screenshots/06-refused.png) | ![Editor](screenshots/06-editor.png) | ![Decision](screenshots/06-list-decision.png) |
 
+| Sent | Changes from other devices not loaded |
+|---|---|
+| ![Sent](screenshots/06-note-sent.png) | ![Not loaded](screenshots/06-list-not-updated.png) |
+
 | Arabic | German | Editor, largest text |
 |---|---|---|
 | ![Arabic](screenshots/06-conflict-ar.png) | ![German](screenshots/06-conflict-de.png) | ![Largest text](screenshots/06-editor-large.png) |

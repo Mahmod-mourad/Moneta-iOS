@@ -50,4 +50,11 @@ then both change the same transaction before they meet. Until now an accepted ca
   because the session is not restored before the app is opened. The simulator cannot schedule it, so it has not been seen running.
 - The queue file can be read after the first unlock, like the database, because a sync may run with a locked phone. The old category
   file had complete protection.
-- Logging out deletes edits that were not sent.
+- Logging out deletes edits that were not sent. So does someone else signing in on the same phone. The old person's sync is closed at
+  that moment, and a request that gets a 401 is not repeated with another person's session.
+- Going on writing while a conflict waits is allowed. The question then covers all the edits of that transaction, and the choice
+  replaces them with one edit in a single save.
+- An edit is compared with what the person saw when the editor opened, not with what is there when they save. Otherwise a note that
+  arrived in between would count as removed by them.
+- There is no permanent "synced" badge on the list. The list says when something waits, is being sent, needs a decision or could not be
+  read. A transaction with a note says "Saved with your bank" on its own screen.

@@ -5,6 +5,11 @@ import XCTest
 final class SyncUITests: XCTestCase {
     func testANoteWrittenWithoutAConnectionIsKeptAndSaysItWaits() {
         let app = launchSignedIn(extra: ["-standInNotesDown"])
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "Not signed in")
+        app.tabBars.buttons.element(boundBy: 1).tap()
+        let old = element(app, "from other devices could not be loaded")
+        XCTAssertTrue(old.waitForExistence(timeout: 10), "Nothing says that notes may be old")
+        shot("06-list-not-updated")
         openTransaction(app)
         shot("06-note-none")
         writeNote(app, note: "Coffee with Sam", tag: "work")
@@ -24,6 +29,7 @@ final class SyncUITests: XCTestCase {
         writeNote(app, note: "Coffee with Sam", tag: "work")
         XCTAssertTrue(element(app, "Coffee with Sam").waitForExistence(timeout: 5))
         XCTAssertTrue(element(app, "Waiting to be sent").waitForNonExistence(timeout: 10), "It was never sent")
+        XCTAssertTrue(element(app, "Saved with your bank").exists)
         shot("06-note-sent")
     }
 
