@@ -6,6 +6,7 @@ struct TransferFormView: View {
     @Bindable var viewModel: TransferFlowViewModel
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.hidesAmounts) private var hidesAmounts
 
     var body: some View {
         ScrollView {
@@ -74,7 +75,7 @@ struct TransferFormView: View {
     }
 
     private func title(of account: TransferAccount) -> String {
-        "\(account.name) · \(account.balance.formatted(locale: locale))"
+        hidesAmounts ? account.name : "\(account.name) · \(account.balance.formatted(locale: locale))"
     }
 
     /// Side by side there is no room for the currency at accessibility text sizes.

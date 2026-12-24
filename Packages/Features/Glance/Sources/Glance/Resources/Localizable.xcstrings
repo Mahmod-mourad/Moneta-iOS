@@ -490,19 +490,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يغطي الأرصدة في الرئيسية ويزيل كل المبالغ من الأدوات وSiri. قفل التطبيق يفعل الشيء نفسه للأدوات وSiri."
+            "value": "يخفي المبالغ في التطبيق ويزيلها من الأدوات وSiri. يظل التحويل يعرض ما تؤكده. قفل التطبيق يزيلها أيضًا من الأدوات وSiri."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Verdeckt Kontostände auf der Startseite und entfernt alle Beträge aus Widgets und Siri. Die App-Sperre tut dasselbe für Widgets und Siri."
+            "value": "Verdeckt Beträge in der App und entfernt sie aus Widgets und Siri. Eine Überweisung zeigt weiterhin, was du bestätigst. Die App-Sperre entfernt sie auch aus Widgets und Siri."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Covers balances on Home and removes every amount from widgets and Siri. The app lock does the same for widgets and Siri."
+            "value": "Covers amounts in the app and removes them from widgets and Siri. A transfer still shows what you confirm. The app lock also removes them from widgets and Siri."
           }
         }
       }

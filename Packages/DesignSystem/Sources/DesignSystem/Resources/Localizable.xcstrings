@@ -392,6 +392,52 @@
           }
         }
       }
+    },
+    "amounts.hidden.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأرصدة مخفية"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kontostände sind ausgeblendet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balances are hidden"
+          }
+        }
+      }
+    },
+    "amounts.hidden.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف «إخفاء الأرصدة» في الإعدادات لترى هذا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Schalte „Kontostände ausblenden“ in den Einstellungen aus, um das zu sehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off “Hide balances” in Settings to see this."
+          }
+        }
+      }
     }
   }
 }

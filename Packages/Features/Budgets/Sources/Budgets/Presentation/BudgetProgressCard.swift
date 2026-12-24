@@ -10,6 +10,7 @@ struct BudgetProgressCard: View {
     var opens = false
     @Environment(\.locale) private var locale
     @Environment(\.budgetWords) private var words
+    @Environment(\.hidesAmounts) private var hidesAmounts
 
     var body: some View {
         DSCard {
@@ -37,12 +38,8 @@ struct BudgetProgressCard: View {
             ProgressView(value: Double(min(progress.percent, 100)), total: 100)
                 .tint(progress.level == .fine ? DSColor.accent : DSColor.danger)
                 .accessibilityHidden(true)
-            Text("budgets.spent \(spent) \(limit)", bundle: .module)
-                .font(DSFont.body)
-                .foregroundStyle(DSColor.textPrimary)
-            Text(isOver ? "budgets.over \(rest)" : "budgets.left \(rest)", bundle: .module)
-                .font(DSFont.caption)
-                .foregroundStyle(DSColor.textPrimary)
+            // The percentage stays: it says nothing about how much money there is.
+            if !hidesAmounts { amounts }
             if progress.level != .fine {
                 marker(
                     progress.level == .reached ? "budgets.level.reached" : "budgets.level.near",
@@ -56,6 +53,15 @@ struct BudgetProgressCard: View {
             }
         }
         .multilineTextAlignment(.leading)
+    }
+
+    @ViewBuilder private var amounts: some View {
+        Text("budgets.spent \(spent) \(limit)", bundle: .module)
+            .font(DSFont.body)
+            .foregroundStyle(DSColor.textPrimary)
+        Text(isOver ? "budgets.over \(rest)" : "budgets.left \(rest)", bundle: .module)
+            .font(DSFont.caption)
+            .foregroundStyle(DSColor.textPrimary)
     }
 
     private var isOver: Bool { progress.isOver }

@@ -49,6 +49,7 @@ struct RootTabView: View {
         }
         .task { await session.triggers.watchConnectivity() }
         .task(id: router.pending) { await router.applyPending(isBusy: Self.isSheetOpen) }
+        .environment(\.hidesAmounts, glance.hidesBalances)
         .environment(\.locale, settings.locale)
         .environment(\.layoutDirection, settings.layoutDirection)
     }
@@ -86,7 +87,6 @@ struct RootTabView: View {
                 },
                 onRefresh: { await auth.refreshProfile() }
             )
-            .environment(\.hidesAmounts, glance.hidesBalances)
         case .transactions:
             session.transactions.makeList { router.push(.transaction($0), on: .transactions) }
         case .transfer: session.transfers.makeFlow()
@@ -135,6 +135,11 @@ struct RootTabView: View {
     }
 
     @ViewBuilder
+    private func figures(_ route: Route) -> some View {
+        if route == .reports { session.reports.makeScreen() } else { session.insights.makeAskScreen() }
+    }
+
+    @ViewBuilder
     private func destination(for route: Route) -> some View {
         switch route {
         case .loadingSample: LoadingSampleScreen()
@@ -147,9 +152,9 @@ struct RootTabView: View {
             #endif
         case let .transaction(id): transactionDetail(id)
         case .budgets, .budget, .budgetAlerts: budgetScreen(route)
-        case .reports: session.reports.makeScreen()
+        // Charts and answers are about amounts and nothing else.
+        case .reports, .ask: if glance.hidesBalances { HiddenAmountsView() } else { figures(route) }
         case let .noteOnNewest(note, id): session.transactions.makeNewestDetail(noteToAdd: note).id(id)
-        case .ask: session.insights.makeAskScreen()
         case .privacy: session.privacy.makeScreen { auth.makeDeleteAccount() }
         }
     }

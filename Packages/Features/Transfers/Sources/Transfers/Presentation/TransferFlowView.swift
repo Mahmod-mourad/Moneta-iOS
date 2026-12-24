@@ -26,7 +26,8 @@ struct TransferFlowView: View {
         case .draft:
             TransferFormView(viewModel: viewModel)
         case let .awaitingAuth(review):
-            TransferReviewView(viewModel: viewModel, review: review)
+            // Nobody may approve an amount that they cannot see, so this shows it even while balances are hidden.
+            TransferReviewView(viewModel: viewModel, review: review).environment(\.hidesAmounts, false)
         case .submitting:
             LoadingView(message: Text("transfers.sending", bundle: .module))
         case .outcomeUnknown, .pending, .completed, .failed, .cancelled:
