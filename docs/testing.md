@@ -41,10 +41,10 @@ changes with it.
 | Transfers | 51.1% | 98.4% | 93 |
 | Settings | 16.4% | 100.0% | 9 |
 | Insights | 47.7% | 87.4% | 83 |
-| Budgets | 43.1% | 91.0% | 89 |
+| Budgets | 44.1% | 90.4% | 97 |
 | Privacy | 58.8% | 94.7% | 19 |
 
-Budgets, Accounts and Transactions were measured again after the last fixes of module 7. Together 887. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+Budgets, Accounts and Transactions were measured again after the last fixes of module 7. Together 895. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`). The rest passed.
 
 Not measured: the `Moneta` app target (composition root, 43 unit tests) and the UI test run.
@@ -120,7 +120,7 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 887 tests on 2026-12-24, three of the packages in a second run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
+The last full run of every package is the table under "Coverage, measured": 895 tests on 2026-12-24, three of the packages in a second run. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
 Insights is at 87.4% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
