@@ -86,9 +86,13 @@ and the date. Nothing here has been done by the author's automated runs.
 1. On a phone: scan a real receipt with the camera, then one that is crumpled, one in Arabic, and something that is not a receipt. Write down
    what was read wrong. Nothing about real receipts has been measured yet.
 2. Refuse the camera. The sheet says so and photos still work. Allow it in Settings and come back.
-3. Add a receipt to a transaction, open the picture and zoom, delete it.
+3. Add a receipt to a transaction, open the picture and zoom, delete it. Scan a long receipt in two pages: both are in one picture.
+   Leave the app while the scanner is open: the app switcher shows a lock and not the receipt.
 4. On a phone with a passcode: lock it and check in Xcode's device window that the JPEG files cannot be copied.
 5. With the mock running: add a receipt, then `GET /receipts`. There is no picture in the answer.
+6. VoiceOver: add a photo and listen for "Reading the receipt" and for what follows. Choose "Also found", save with a wrong total, open the picture and
+   leave it with the two-finger scrub, delete the receipt. Each one is said.
+7. Take a photo at an angle, and a refund. The total is right, or it is not called clear.
 
 ## Looks
 

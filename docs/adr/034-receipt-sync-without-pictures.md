@@ -9,14 +9,17 @@ or an address.
 
 ## Decision
 
-- **The shop, the total, the day and the transaction are synced. The picture never is.** The server has no field for it and refuses unknown ones.
+- **The shop, the total, the day, the transaction and the time it was added are synced. The picture never is.** The server has no field for it and refuses unknown ones.
   The screen says so before the first picture is taken.
 - **The last change wins**, as with budgets. Only the transaction can change after saving, and the person can see it and change it back.
 - **The server never removes a receipt whose picture is on this phone**, also when it was deleted on another one. The picture is the only copy.
   A receipt that came from another phone goes when the server says so.
 - **A deleted receipt stays as a hidden row until the server knows**, so that a list read in between cannot bring it back. The server
   remembers deleted ids, so a late change cannot either.
-- **If the server refuses a receipt, it stays on the phone and nobody is asked.** There is nothing the person could do about it.
+- **The queue only says which receipt changed.** What it says is read when it is sent, so an older change can never replace a newer one. A change that
+  missed the queue, because the app was stopped in between, is found by its mark at the next start.
+- **If the server refuses a receipt, it stays on the phone as the person left it, and nobody is asked.** There is nothing they could do about it.
+  The next change of that receipt sends it again.
 
 ## Rejected
 

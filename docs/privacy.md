@@ -14,7 +14,7 @@ duties this project does not have.
 | Transactions | Same folder | Same | Same |
 | Notes, tags and own categories, and edits not sent yet | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Same. Edits that were not sent are lost then |
 | Budgets, alert choices and which alerts were given | SwiftData and a JSON file in the same folder | Encrypted until the first unlock. Not in backups | Same. Every notification, shown or waiting, is taken back at a log out, also from the lock screen, and when the session ends |
-| Receipts: shop, total, day, and which transaction | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Deleted by the person, log out, account deleted, another person signs in |
+| Receipts: shop, total, day, which transaction, and when it was added | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Deleted by the person, log out, account deleted, another person signs in |
 | Pictures of receipts, without place and time of the photo | JPEG files in the same folder | Encrypted while the phone is locked. Not in backups | Same. There is no other copy ([ADR 034](adr/034-receipt-sync-without-pictures.md)) |
 | Totals for widgets and Siri: all accounts together, this month's spending, each budget's limit and what is spent, and which warnings were seen (ADR 031) | JSON in the folder shared with the widgets | Encrypted until the first unlock. Not in backups. Without any number when balances are hidden or the app lock is on | Log out, session ended, account deleted, another person signs in |
 | Event counts, 14 days, no text and no amounts (ADR 024) | JSON in the same folder | Encrypted until the first unlock. Not in backups | Same, or after 14 days |
@@ -27,12 +27,12 @@ An expired session keeps the saved data, so the same person finds it again. It g
 
 ## What leaves the phone
 
-- Requests to the bank's server, which is the mock API in this project: sign-in, accounts, transactions, transfers, notes, tags and own categories, budgets, what receipts say (shop, total, day, transaction), and the
+- Requests to the bank's server, which is the mock API in this project: sign-in, accounts, transactions, transfers, notes, tags and own categories, budgets, what receipts say (shop, total, day, transaction, when it was added), and the
   password again when an account is deleted. A debug build talks plain HTTP to `localhost`. A release build accepts only HTTPS.
 - Pictures of receipts never leave the phone. Their text is read on it.
 - When notifications can be registered, iOS gives the app a device token. The app sends it nowhere.
 - The privacy manifest lists no collected data, because the only server is the mock on the same computer. A real bank would have to
-  declare the email address, the payments and the notes.
+  declare the email address, the payments, the notes and the receipts, which say what was bought where.
 - Nothing else. There is no analytics service, no crash service, no ads and no tracking.
 - The AI features run on the device. Questions and answers are not saved and not sent. There is no server provider.
 - When the person shares an export or a report, it goes where they send it. The app cannot take it back or protect it there.
@@ -55,7 +55,7 @@ no reader rounds them. The PDF has the profile, the accounts, the budgets and th
 ## Deleting the account
 
 1. The person enters the password again. An unlocked phone is not enough.
-2. The server deletes the profile, accounts, transactions, notes, budgets, transfers and every session. It refuses while a transfer is
+2. The server deletes the profile, accounts, transactions, notes, budgets, receipts, transfers and every session. It refuses while a transfer is
    still on its way.
 3. When the server confirms, the app removes its own data and returns to the sign-in screen.
 

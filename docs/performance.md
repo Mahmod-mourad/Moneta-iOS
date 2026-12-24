@@ -128,16 +128,20 @@ not. Nothing else stood out as worth changing. This was recorded after the chang
 
 Reading the rows from the store or the bank is not in these numbers.
 
-`ScrollPerformanceUITests` with `TEST_RUNNER_MEASURE_SCROLL=1` scrolls the report of a year twice down and twice up, five times (iPhone 17e
-simulator, Debug build, 2026-12-24, while another simulator was running tests):
+### Pictures of receipts (module 10)
 
-| Transactions in the app | CPU time | Instructions | Peak memory | Tap on "Year" until it is shown |
-|---|---|---|---|---|
-| 120 | 1.91 s (deviation 5.4%) | 6.53 billion | 68 MB (0.1%) | 3.2 s |
-| 10,000 | 1.95 s (3.7%) | 6.52 billion | 63 MB (6.2%) | 3.3 s |
+`MemoryTests` with `TEST_RUNNER_RECEIPT_MEMORY=1`, iPhone 18 Pro simulator, Debug build, 2026-12-24. What the system counts against the process
+(`phys_footprint`), read every 2 ms while a picture is prepared:
 
-So the number of transactions does not change what scrolling costs: the charts draw one bar per category, day or month. The last column has the
-waiting time of the UI test in it. Whether frames are dropped on a phone was not measured.
+| Picture | Extra memory at the highest point |
+|---|---|
+| JPEG, 8064 x 6048 (48 megapixels) | 87 MB |
+| PNG, 8064 x 6048 | 94 MB |
+| PNG, 14000 x 14000, a file of 2.5 MB | 87 MB |
+
+Unpacked in full, the last one would be 748 MB. Ten photos of 48 megapixels, read by Vision and kept one after the other, left the process at 43.3 MB,
+and it was at 43.0 MB before the first. The pictures are plain white and were made by the test. The recognition may run in another process of the
+system, and its memory was not measured.
 
 ## What was not done
 

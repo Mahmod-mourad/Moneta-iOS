@@ -8,7 +8,7 @@ nothing was checked on a real iPhone. File protection is not enforced on the sim
 | Threat | What the app does | What is left |
 |---|---|---|
 | Someone picks up an unlocked phone | Optional app lock after 30 seconds, Face ID for each transfer, password for deleting the account | The lock is off until the person turns it on |
-| Someone looks at the app switcher | A cover hides the app and its sheets as soon as it is not active | The system's own share sheet and prompts are not ours to cover |
+| Someone looks at the app switcher | A cover hides the app and its sheets as soon as it is not active | The system's own share sheet, photo picker and prompts are not ours to cover. The cover over the document scanner was written and never seen on a phone |
 | A stolen, locked phone | Keychain items stay on the device. Exports are encrypted while locked | Accounts, transactions, notes, unsent edits and event counts can be read by the system after the first unlock since a restart |
 | A backup is read | A person's folder is left out of backups. Keychain items are for this device only | |
 | Another person signs in on the same phone | Folders are per person, and other folders are removed at sign-in | |
@@ -17,6 +17,8 @@ nothing was checked on a real iPhone. File protection is not enforced on the sim
 | Guessing a password | 5 tries a minute at sign-in and when deleting the account (mock API) | The server is a mock |
 | Text from the server tries to change what the app does | Shop names, account names and notes from another device are data: they cannot change how a question is read, and in an export they stay text | The model may pick a wrong category. The screen shows how the question was read |
 | Another app or a web page opens a `moneta://` link | Only the budget list and known categories are accepted, and a link only opens a screen. It waits behind the sign-in and the lock | Any app can declare the same scheme, so nothing secret may ever go into a link |
+| A picture of a receipt shows a card number, a name or an address | It is read on the phone and never sent: the server has no field for it. It is encrypted while the phone is locked, is in no backup or export, and goes at the log out, which is finished at the next start if the app was stopped | There is no second copy |
+| A picture is made to do harm | Its size is checked before it is unpacked, and it is made smaller on the way. Only text of up to 600 pieces is looked at. Names lose control characters and marks that turn text around | The system's own image and text code reads the file first |
 | Someone reads a notification on a locked phone | It has the category and a percentage, no amount | The category can say something about the person. They can hide previews in Settings |
 | Secrets in logs | Log lines are fixed texts. Requests are logged without bodies, query values or headers that hold secrets | |
 
