@@ -56,7 +56,10 @@ extension TransferFlowViewModel {
             return false
         case .notFound:
             guard apply(.resent), case let .submitting(again) = state else { return false }
-            return await finish(submit.execute(again), again)
+            let balancesChanged = await finish(submit.resend(again), again)
+            // The same screen as before the tap, so say that there was no answer.
+            if case .outcomeUnknown = state { notice = .statusUnavailable }
+            return balancesChanged
         }
     }
 

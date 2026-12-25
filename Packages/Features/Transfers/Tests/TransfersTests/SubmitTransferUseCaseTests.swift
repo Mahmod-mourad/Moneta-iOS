@@ -92,6 +92,14 @@ struct SubmitTransferUseCaseTests {
         #expect(await useCase.execute(confirmed()) == .unknown)
     }
 
+    @Test func aPriceThatExpiredBeforeTheResendIsAFinalAnswer() async {
+        repository.set {
+            $0.submits = [.failure(.unknownOutcome), .failure(.conflict(quoteExpired: true))]
+            $0.lookups = [.success(nil)]
+        }
+        #expect(await useCase.execute(confirmed()) == .conflict(quoteExpired: true))
+    }
+
     @Test func aTransferFoundByKeyThatIsNotTheConfirmedOneIsNotAdopted() async {
         let other = TransferReceipt(
             id: "trf_00002", status: .completed, amount: amount("999.00"), debit: amount("999.00"),

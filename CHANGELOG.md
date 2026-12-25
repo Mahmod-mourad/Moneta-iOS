@@ -37,6 +37,8 @@
   not be reached. It now opens with them and asks the server afterwards.
 - Fixed: whoever installed the app again on the same phone was signed in as the last person. The first start of an install now removes
   what an earlier one left in the Keychain.
+- Fixed: when a transfer had no answer, "Check status" could say that nothing was sent although the bank might still have the first
+  request, and the next confirmation was a new transfer. It now stays open until the bank gives an answer that settles it.
 - Fixed: "New transfer" did nothing while the last transfer was still pending.
 - Fixed: a name, amount or IBAN copied from an Arabic message was refused because of marks that nobody can see.
 - Fixed: the amounts in the transaction filter were read with the separator of the app's language and not with the one that the

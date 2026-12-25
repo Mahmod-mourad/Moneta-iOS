@@ -80,6 +80,40 @@ struct TransferFlowOutcomeTests {
         guard case .outcomeUnknown = model.state else { Issue.record("state moved"); return }
     }
 
+    /// The bank may still be working on the first request, so these answers to the second one say nothing about it.
+    @Test(arguments: [TransferError.notSent(.rateLimited), .notSent(.sessionExpired), .conflict(quoteExpired: false)])
+    func anAnswerToTheSecondSendThatProvesNothingKeepsTheQuestionOpen(error: TransferError) async {
+        await harness.reachReview()
+        harness.repository.set {
+            $0.submits = [.failure(.unknownOutcome), .failure(error)]
+            $0.lookups = [.failure(.unknownOutcome), .success(nil), .success(receipt())]
+        }
+        await model.confirm(locale: harness.english)
+        await model.checkStatus()
+        guard case .outcomeUnknown = model.state else { Issue.record("it said the transfer was not sent"); return }
+        #expect(model.notice == .statusUnavailable)
+        #expect(harness.refreshed.times == 0)
+        // The first request got through after all, and it is found by the key it was sent with.
+        await model.checkStatus()
+        #expect(model.state == .pending(receipt()))
+        #expect(harness.keys.count == 1)
+    }
+
+    /// An expired price is refused for good, so the first request can no longer arrive and the person may go on.
+    @Test func anExpiredPriceOnTheSecondSendEndsTheWait() async {
+        await harness.reachReview()
+        harness.repository.set {
+            $0.submits = [.failure(.unknownOutcome), .failure(.conflict(quoteExpired: true))]
+            $0.lookups = [.failure(.unknownOutcome), .success(nil)]
+            $0.quotes = [.success(quote("qt_2"))]
+        }
+        await model.confirm(locale: harness.english)
+        await model.checkStatus()
+        guard case let .awaitingAuth(fresh) = model.state else { Issue.record("no way out"); return }
+        #expect(fresh.quote.id == "qt_2")
+        #expect(model.notice == .quoteExpired)
+    }
+
     // MARK: After the server has it
 
     @Test func followingAPendingTransferUpdatesBalancesWhenItSettles() async {

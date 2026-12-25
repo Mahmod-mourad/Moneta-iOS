@@ -49,13 +49,8 @@ struct SubmitTransferUseCase: Sendable {
         }
     }
 
-    /// After an unknown outcome: ask by key, and send again only if the server never saw it.
-    private func resolve(_ confirmed: ConfirmedTransfer) async -> SubmitOutcome {
-        switch await checkStatus(confirmed) {
-        case let .found(receipt): return .accepted(receipt)
-        case .unavailable: return .unknown
-        case .notFound: break
-        }
+    /// Sends the same request once more, for a key that the server has not seen. Only after ``checkStatus(_:)``.
+    func resend(_ confirmed: ConfirmedTransfer) async -> SubmitOutcome {
         do {
             return try await .accepted(repository.submit(confirmed))
         } catch {
@@ -63,13 +58,24 @@ struct SubmitTransferUseCase: Sendable {
         }
     }
 
-    /// The first request may still be in flight on the server, so "not sent" and "conflict" on the
-    /// resend prove nothing: the first one could have moved the balance or used the quote. Only a
-    /// refusal that names this request is final. Everything else keeps the key and stays unknown.
+    /// After an unknown outcome: ask by key, and send again only if the server never saw it.
+    private func resolve(_ confirmed: ConfirmedTransfer) async -> SubmitOutcome {
+        switch await checkStatus(confirmed) {
+        case let .found(receipt): .accepted(receipt)
+        case .unavailable: .unknown
+        case .notFound: await resend(confirmed)
+        }
+    }
+
+    /// The first request may still be waiting at the server, so "not sent" and a changed balance
+    /// prove nothing: the first one could be what changed it. A refusal is only final when it is
+    /// true for both of them: it names this transfer, or the price has expired and is never taken
+    /// again. Everything else keeps the key and stays unknown.
     private static func outcomeAfterResend(for error: TransferError) -> SubmitOutcome {
         switch error {
-        case .notSent, .conflict, .unknownOutcome: .unknown
         case let .rejected(reason): .rejected(reason)
+        case .conflict(quoteExpired: true): .conflict(quoteExpired: true)
+        case .conflict, .notSent, .unknownOutcome: .unknown
         }
     }
 
