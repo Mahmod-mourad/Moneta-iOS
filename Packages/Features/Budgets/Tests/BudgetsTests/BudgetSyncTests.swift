@@ -56,6 +56,22 @@ struct BudgetSyncTests {
         #expect(try await relaunched.execute().items.isEmpty, "It was told once, and that is still known")
     }
 
+    /// The export asks the bank outside of a sync run, so its answer can be older than what was just sent.
+    @Test func anOldListDoesNotReplaceANewerLimit() async throws {
+        server.change("Dining", limit: "200.00")
+        let phone = try launch()
+        await phone.sync.sync()
+        let answer = server.holdNextList()
+        async let reading: Void = phone.budgets.participant.pull()
+        await answer.untilItIsOnItsWay()
+        try await phone.budgets.set(budget("Dining", "300.00"), for: "Dining")
+        await phone.sync.sync()
+        #expect(server.entry("Dining")?.limit == "300.00")
+        answer.release()
+        try await reading
+        #expect(try await phone.budgets.all().map(\.budget.limit) == [money("300.00")])
+    }
+
     @Test func aLargeLimitIsSentWithoutSeparators() async throws {
         let phone = try launch()
         try await phone.budgets.set(budget("Rent", "12345.6", .egp), for: "Rent")

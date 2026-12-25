@@ -27,6 +27,11 @@ struct SyncedBudgetsRepository: BudgetsRepository {
         return budgets.values.sorted { $0.budget.category < $1.budget.category }
     }
 
+    func missesUnreadable() async throws -> Bool {
+        guard let store = await store.value else { throw AppError.unknown }
+        return try await store.all().contains { !$0.isReadable }
+    }
+
     func readForTheFirstTime() async throws {
         guard let store = await store.value else { throw AppError.unknown }
         if try await !store.wasRead() { try await participant.pull() }

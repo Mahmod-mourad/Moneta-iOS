@@ -87,6 +87,11 @@ struct BudgetNotices: View {
         if failure != nil {
             StatusBanner(systemImage: "arrow.clockwise", message: Text("budgets.notice.failed", bundle: .module))
         }
+        if overview?.missesABudget == true {
+            StatusBanner(
+                systemImage: "exclamationmark.triangle", message: Text("budgets.notice.unreadable", bundle: .module)
+            )
+        }
         if overview?.isStale == true {
             StatusBanner(systemImage: "wifi.slash", message: Text("budgets.notice.stale", bundle: .module))
         }

@@ -65,6 +65,28 @@ struct BudgetsModuleTests {
         #expect(!unreadable.isComplete && !unreadable.isStale)
     }
 
+    /// Pulling down asks the bank for the budgets too, and not only for the transactions.
+    @Test func pullingDownBringsInALimitFromAnotherPhone() async throws {
+        server.change("Dining", limit: "100.00")
+        let sync = SyncEngine(url: nil)
+        let module = try module(sync: sync)
+        await sync.sync()
+        server.change("Dining", limit: "300.00")
+        await module.pullDown()
+        #expect(module.budgets.overview?.items.map(\.budget.limit) == [money("300.00")])
+    }
+
+    @Test func aBudgetThatCannotBeReadIsNotNoBudget() async throws {
+        server.change("Dining", limit: "10.00", currency: "GBP")
+        let sync = SyncEngine(url: nil)
+        let module = try module(sync: sync)
+        await module.pullDown()
+        #expect(module.budgets.overview?.missesABudget == true)
+        server.change("Dining", limit: "10.00")
+        await module.pullDown()
+        #expect(module.budgets.overview?.missesABudget == false)
+    }
+
     @Test func withoutPermissionThereIsNothingToCheckInTheBackground() async throws {
         server.change("Dining", limit: "100.00")
         center.set(.denied)

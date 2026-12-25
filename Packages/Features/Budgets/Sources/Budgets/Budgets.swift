@@ -97,7 +97,8 @@ public final class BudgetsModule {
     private let check: CheckAlertsUseCase
     private let load: LoadBudgetsUseCase
     private let participant: BudgetParticipant
-    private let budgets: BudgetsViewModel
+    private let sync: SyncEngine
+    let budgets: BudgetsViewModel
     private let alerts: AlertsViewModel
     private let words: BudgetWords
     private let locale: @MainActor @Sendable () -> Locale
@@ -129,6 +130,7 @@ public final class BudgetsModule {
             words.alert(alert, progress, locale: sources.locale())
         }
         self.repository = repository
+        self.sync = sync
         self.memory = memory
         self.center = center
         self.check = check
@@ -156,7 +158,7 @@ public final class BudgetsModule {
     ) -> some View {
         BudgetsView(
             viewModel: budgets, alerts: alerts, makeEditor: makeEditor, onSelect: onSelect,
-            onAlertSettings: onAlertSettings, onChange: refresh
+            onAlertSettings: onAlertSettings, onChange: refresh, onPull: pullDown
         )
         .environment(\.budgetWords, words)
     }
@@ -165,7 +167,7 @@ public final class BudgetsModule {
     public func makeDetail(category: String, onTransactions: @escaping (Date) -> Void) -> some View {
         BudgetDetailView(
             category: category, viewModel: budgets, alerts: alerts, makeEditor: makeEditor,
-            onTransactions: onTransactions, onChange: refresh
+            onTransactions: onTransactions, onChange: refresh, onPull: pullDown
         )
         .environment(\.budgetWords, words)
     }
@@ -235,6 +237,12 @@ public final class BudgetsModule {
             budget: budget, categories: budgets.freeCategories, locale: locale(),
             save: SaveBudgetUseCase(repository: repository), remove: RemoveBudgetUseCase(repository: repository)
         )
+    }
+
+    /// What the person pulled down for: everything that the bank has now, and what waits here is sent.
+    func pullDown() async {
+        await sync.sync()
+        await refresh()
     }
 
     private func refresh() async {

@@ -10,6 +10,7 @@ struct BudgetDetailView: View {
     let makeEditor: (Budget?) -> BudgetEditorViewModel
     let onTransactions: (Date) -> Void
     let onChange: () async -> Void
+    let onPull: () async -> Void
     @State private var editor: BudgetEditorViewModel?
     @Environment(\.locale) private var locale
     @Environment(\.budgetWords) private var words
@@ -62,7 +63,7 @@ struct BudgetDetailView: View {
             }
             .padding(DSSpacing.md)
         }
-        .refreshable { await onChange() }
+        .refreshable { await onPull() }
     }
 
     private var refused: some View {

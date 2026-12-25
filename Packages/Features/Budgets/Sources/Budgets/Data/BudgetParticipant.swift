@@ -36,13 +36,19 @@ struct BudgetParticipant: SyncParticipant {
 
     var collection: String { Self.name }
 
+    /// Also called outside of a sync run, by the export and at the first start.
     func pull() async throws {
         let store = try await openStore()
         do {
-            try await store.replace(with: try await client.send(BudgetEndpoints.list).items.map(\.copy))
+            for _ in 0..<Self.mostTries {
+                let saves = await store.saves
+                let copies = try await client.send(BudgetEndpoints.list).items.map(\.copy)
+                if try await store.replace(with: copies, askedAt: saves) { return }
+            }
         } catch let error as APIError {
             throw APIErrorMapping.translate(error)
         }
+        throw AppError.unknown
     }
 
     func push(_ operation: SyncOperation) async throws -> SyncPushResult {

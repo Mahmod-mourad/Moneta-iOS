@@ -56,6 +56,8 @@ struct BudgetOverview: Equatable, Sendable {
     let isComplete: Bool
     /// True when the bank could not be reached and the transactions are the saved ones.
     let isStale: Bool
+    /// True when the bank has a budget that this version of the app cannot show.
+    var missesABudget = false
     /// By category.
     var states: [String: BudgetSyncState] = [:]
 

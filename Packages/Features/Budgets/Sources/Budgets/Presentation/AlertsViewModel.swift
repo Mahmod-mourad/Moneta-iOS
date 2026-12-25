@@ -11,6 +11,8 @@ final class AlertsViewModel {
     private(set) var saveFailed = false
     private(set) var failedSaves = 0
 
+    private var changes = 0
+    private var saving: Task<Void, Never>?
     private let manage: ManageAlertsUseCase
     /// Something changed that may make an alert due.
     private let onChange: () async -> Void
@@ -34,14 +36,30 @@ final class AlertsViewModel {
     func set<Value>(_ choice: WritableKeyPath<AlertSettings, Value>, to value: Value) async {
         // The switch moves at once, and back if it could not be saved.
         settings[keyPath: choice] = value
+        changes += 1
+        let (current, earlier) = (changes, saving)
+        // One after the other, or an older choice could be written last. A wheel makes many, and only the last counts.
+        let task = Task {
+            await earlier?.value
+            guard current == changes else { return }
+            await save()
+            await onChange()
+        }
+        saving = task
+        await task.value
+    }
+
+    private func save() async {
+        let current = changes
         do {
             try await manage.save(settings)
             saveFailed = false
         } catch {
-            settings = await manage.settings()
+            let kept = await manage.settings()
             saveFailed = true
             failedSaves += 1
+            // Not over a choice that was made meanwhile, which is saved next.
+            if current == changes { settings = kept }
         }
-        await onChange()
     }
 }

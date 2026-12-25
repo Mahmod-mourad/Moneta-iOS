@@ -18,10 +18,13 @@ struct LoadBudgetsUseCase: Sendable {
             try await repository.readForTheFirstTime()
             saved = try await repository.all()
         }
+        let misses = try await repository.missesUnreadable()
         let budgets = saved.map(\.budget)
         // Nobody waits for transactions that nothing is compared with.
         guard !budgets.isEmpty else {
-            return BudgetOverview(month: month, items: [], isComplete: true, isStale: false)
+            return BudgetOverview(
+                month: month, items: [], isComplete: true, isStale: false, missesABudget: misses
+            )
         }
         let history = try await spending(month.start)
         let (items, isConverted) = BudgetCalculator.progress(
@@ -29,6 +32,7 @@ struct LoadBudgetsUseCase: Sendable {
         )
         return BudgetOverview(
             month: month, items: items, isComplete: history.isComplete && isConverted, isStale: history.isStale,
+            missesABudget: misses,
             states: Dictionary(uniqueKeysWithValues: saved.map { ($0.budget.category, $0.state) })
         )
     }

@@ -10,6 +10,7 @@ struct BudgetsView: View {
     let onSelect: (String) -> Void
     let onAlertSettings: () -> Void
     let onChange: () async -> Void
+    let onPull: () async -> Void
     @State private var editor: BudgetEditorViewModel?
     @Environment(\.locale) private var locale
     @Environment(\.budgetWords) private var words
@@ -37,7 +38,14 @@ struct BudgetsView: View {
 
     @ViewBuilder private var content: some View {
         if let overview = viewModel.overview {
-            if overview.items.isEmpty {
+            if overview.items.isEmpty, overview.missesABudget {
+                // "No budgets yet" would be wrong.
+                VStack(spacing: DSSpacing.md) {
+                    BudgetNotices(overview: overview, failure: viewModel.failure)
+                    Button(action: create) { Text("budgets.create", bundle: .module) }.buttonStyle(.ds(.secondary))
+                }
+                .padding(DSSpacing.md)
+            } else if overview.items.isEmpty {
                 EmptyStateView(
                     systemImage: "chart.pie", title: Text("budgets.empty.title", bundle: .module),
                     message: Text("budgets.empty.message", bundle: .module),
@@ -75,7 +83,7 @@ struct BudgetsView: View {
             }
             .padding(DSSpacing.md)
         }
-        .refreshable { await onChange() }
+        .refreshable { await onPull() }
     }
 
     /// By the name that is on screen, not by the server's.

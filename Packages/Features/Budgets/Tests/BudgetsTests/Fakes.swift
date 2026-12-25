@@ -22,6 +22,8 @@ final class FakeBudgets: BudgetsRepository {
     /// The bank was never reached.
     func setUnread(_ isUnread: Bool) { state.withLock { $0.isUnread = isUnread } }
 
+    func missesUnreadable() async throws -> Bool { false }
+
     func readForTheFirstTime() async throws {
         if state.withLock({ $0.isUnread }) { throw AppError.offline }
     }

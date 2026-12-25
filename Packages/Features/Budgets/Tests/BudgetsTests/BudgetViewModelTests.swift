@@ -27,6 +27,21 @@ struct BudgetViewModelTests {
         )
     }
 
+    /// The first save is still being written when the wheel stops at the last time.
+    @Test func theLastChoiceIsTheOneThatIsKept() async {
+        let memory = SlowMemory()
+        let model = AlertsViewModel(manage: ManageAlertsUseCase(memory: memory, center: center)) {}
+        async let first: Void = model.set(\.quietHours.start, to: 1320)
+        while await memory.started < 1 { await Task.yield() }
+        async let second: Void = model.set(\.quietHours.start, to: 1335)
+        async let third: Void = model.set(\.quietHours.start, to: 1350)
+        for _ in 0..<200 { await Task.yield() }
+        await memory.finishFirst()
+        _ = await (first, second, third)
+        #expect(await memory.settings().quietHours.start == 1350)
+        #expect(model.settings.quietHours.start == 1350)
+    }
+
     @Test func onlyCategoriesWithoutABudgetAreOffered() async {
         let list = list()
         await list.load()
@@ -156,4 +171,22 @@ struct BudgetWordsTests {
         let message = words.alert(alert, progress("87.99"), locale: Locale(identifier: "en"))
         #expect(message.body == "You have spent 87% of your limit for December.")
     }
+}
+
+/// The first save takes until it is let go, and everything after it is quick.
+private actor SlowMemory: AlertMemory {
+    private var saved = AlertSettings()
+    private(set) var started = 0
+    private var isFirstDone = false
+
+    func finishFirst() { isFirstDone = true }
+    func settings() async -> AlertSettings { saved }
+    func save(_ settings: AlertSettings) async throws {
+        started += 1
+        if started == 1 { while !isFirstDone { await Task.yield() } }
+        saved = settings
+    }
+
+    func known() async -> Set<BudgetAlert> { [] }
+    func remember(_ alerts: Set<BudgetAlert>) async throws {}
 }

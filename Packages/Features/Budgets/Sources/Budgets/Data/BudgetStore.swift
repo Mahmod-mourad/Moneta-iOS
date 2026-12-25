@@ -64,6 +64,9 @@ enum BudgetsMigrationPlan: SchemaMigrationPlan {
 
 @ModelActor
 actor BudgetStore {
+    /// How often a sent change was saved. A list that was asked for before the last one is too old to keep.
+    private(set) var saves = 0
+
     /// A cache of what the server has: one that cannot be opened is deleted and read again.
     static func open(url: URL?) throws -> BudgetStore {
         guard let url else { return try open(ModelConfiguration(isStoredInMemoryOnly: true)) }
@@ -97,12 +100,17 @@ actor BudgetStore {
     func save(_ copy: ServerBudget) throws {
         modelContext.insert(BudgetRecord(copy))
         try modelContext.save()
+        saves += 1
     }
 
     func wasRead() throws -> Bool { try modelContext.fetchCount(FetchDescriptor<BudgetsRead>()) > 0 }
 
     /// The server's whole list. What it does not know any more is dropped.
-    func replace(with copies: [ServerBudget]) throws {
+    ///
+    /// - Parameter seen: `saves` when the list was asked for. False when something was sent since then: the list may
+    ///   not have it yet, and nothing is changed.
+    func replace(with copies: [ServerBudget], askedAt seen: Int) throws -> Bool {
+        guard seen == saves else { return false }
         let known = Set(copies.map(\.category))
         for record in try modelContext.fetch(FetchDescriptor<BudgetRecord>()) where !known.contains(record.category) {
             modelContext.delete(record)
@@ -110,6 +118,7 @@ actor BudgetStore {
         for copy in copies { modelContext.insert(BudgetRecord(copy)) }
         if try !wasRead() { modelContext.insert(BudgetsRead()) }
         try modelContext.save()
+        return true
     }
 
     func erase() throws {

@@ -691,6 +691,29 @@
         }
       }
     },
+    "budgets.notice.unreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لدى البنك ميزانية لا يستطيع هذا الإصدار من التطبيق عرضها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Bank hat ein Budget, das diese Version der App nicht anzeigen kann."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your bank has a budget that this version of the app cannot show."
+          }
+        }
+      }
+    },
     "budgets.over %@": {
       "extractionState": "manual",
       "localizations": {
