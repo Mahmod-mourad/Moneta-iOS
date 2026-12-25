@@ -28,9 +28,12 @@ struct SavedDataRemoval {
     /// what the new person saved.
     static func isDone(defaults: UserDefaults) { defaults.removeObject(forKey: key) }
 
+    /// True when a log out promised that everything would go, and it did not come to that.
+    static func isPending(defaults: UserDefaults) -> Bool { defaults.bool(forKey: key) }
+
     /// At the start of the app, before anyone is signed in. The log out promised that everything would go.
     static func finishInterrupted(storage: UserStorage, defaults: UserDefaults) {
-        guard defaults.bool(forKey: key) else { return }
+        guard isPending(defaults: defaults) else { return }
         do {
             try storage.removeAll()
             defaults.removeObject(forKey: key)

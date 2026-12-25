@@ -72,7 +72,9 @@ final class AppEnvironment {
         if let lastUser, lastUser != user { forgetPerson() }
         do {
             // Also when that person's session was never built, because the app was started after it ended.
-            if try storage.removeAll(except: user.id) { forgetPerson() }
+            // After a log out that was not finished, their own data goes too.
+            let kept = SavedDataRemoval.isPending(defaults: defaults) ? nil : user.id
+            if try storage.removeAll(except: kept) { forgetPerson() }
             SavedDataRemoval.isDone(defaults: defaults)
         } catch {
             forgetPerson()

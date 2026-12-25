@@ -83,6 +83,19 @@ struct AppEnvironmentTests {
         #expect(FileManager.default.fileExists(atPath: second.path))
     }
 
+    /// The removal failed at the start of the app, and now the same person signs in. It was promised to them.
+    @Test func aLogOutThatWasNotFinishedIsFinishedForTheSamePersonToo() throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        let storage = UserStorage(root: root)
+        let old = try storage.directory(for: "first").appending(path: "old")
+        try Data().write(to: old)
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let environment = environment(root: root, defaults: defaults) {}
+        SavedDataRemoval(storage: storage, defaults: defaults) { nil }.start()
+        _ = environment.session(for: SessionUser(id: "first"))
+        #expect(!FileManager.default.fileExists(atPath: old.path))
+    }
+
     @Test func thePersonWhoComesBackKeepsTheirAlerts() throws {
         let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
         _ = try UserStorage(root: root).directory(for: "first")
