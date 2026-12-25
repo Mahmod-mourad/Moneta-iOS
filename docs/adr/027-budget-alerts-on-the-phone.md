@@ -46,7 +46,7 @@ phone. There is no paid Apple Developer account, so no server can send a push to
 ## Consequences
 
 - A payment made elsewhere is noticed when the app is opened, or when iOS allows a background refresh. That may be hours later. This is
-  the price of the decision, and the README says so.
+  the price of the decision, and [limitations.md](../limitations.md) says so.
 - A notification that waits for the quiet hours keeps its words: the language and the percentage of the moment in which it was written.
 - Everything is converted with fixed demo rates, so a budget in another currency is approximate.
 - The months are Gregorian, in the time zone of the phone. Someone who flies across time zones on the first of a month can see a payment

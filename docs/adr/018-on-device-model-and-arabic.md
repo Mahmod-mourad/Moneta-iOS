@@ -33,7 +33,7 @@ model is unavailable or fails, go to a deterministic on-device rules parser. Bot
 ## Consequences
 
 Arabic understands fewer ways of asking than English. The screen shows the interpreted filters, so a wrong
-reading is visible. The README must say this.
+reading is visible. [limitations.md](../limitations.md) says this.
 
 ## Update, same day: rules first, and what was measured
 

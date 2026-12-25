@@ -78,5 +78,5 @@ App Store listing, because the project has no paid Apple Developer membership. S
 - App icon, launch color, privacy manifest, version bound to one build setting.
 
 ### Known gaps
-See "Known limitations" in the README. The main ones: nothing run on a real device, VoiceOver not run, CI does not
+See "Known limitations" in the README of that version. The main ones: nothing run on a real device, VoiceOver not run, CI does not
 build or test, no TestFlight.
