@@ -6,7 +6,7 @@ A demo iOS app in the style of a digital bank (mock data only), built with Swift
 
 **Status:** a portfolio project. All data is mock data. There are no real bank connections or payments, and there is no installable release: v1.0.0 is a source release on GitHub (see [docs/release.md](docs/release.md)).
 
-**Demo (36 seconds):** sign in, search transactions, send a transfer, see the new balance. It was recorded from the English UI journey test running on the simulator, against the built-in stand-in bank. [MP4](docs/demo/moneta-demo.mp4)
+**Demo (36 seconds):** sign in, search transactions, send a transfer, see the new balance. It was recorded with v1.0.0, so it has none of the later features, from the English UI journey test running on the simulator, against the built-in stand-in bank. [MP4](docs/demo/moneta-demo.mp4)
 
 ![Moneta demo: sign in, search, transfer, new balance](docs/demo/moneta-demo.gif)
 
@@ -121,7 +121,7 @@ A question over 5,000 rows took 3.69 s of the app's own time and now takes 0.66 
 
 ## Run it
 
-You need Xcode 27.2 or later, XcodeGen and Node 26. v1.0.0 was built on 27.2, and the current numbers are from 27.3. On 2026-12-22 the packages (564 tests), the app tests, the 21 UI tests and the accessibility audit were run again on Xcode 27.3 and passed.
+You need Xcode 27.2 or later, XcodeGen and, for the mock bank only, Node 26. v1.0.0 was built on 27.2, and the current numbers are from 27.3. On 2026-12-22 the packages (564 tests), the app tests, the 21 UI tests and the accessibility audit were run again on Xcode 27.3 and passed.
 
 1. A normal run needs the mock bank API, a small Node project of mine (`Moneta-Mock-API`) that is not published yet. To try the app without it, add `-uiTesting` to the scheme's launch arguments in a debug build: it uses the built-in stand-in bank.
 2. `xcodegen generate`, open `Moneta.xcodeproj`, run on an iOS 27 simulator.
@@ -135,6 +135,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 
 ## Known limitations
 
+- The checks that need a person or a real iPhone ([docs/manual-checks.md](docs/manual-checks.md)) **have not been done**, and no German speaker has read the German texts.
 - Tested on iOS 27 simulators only. The deployment target is iOS 26, which has not been run, and nothing has been run on a real device.
 - VoiceOver has not been run. Apple's accessibility audit (`performAccessibilityAudit`) runs on seven screens (Home, Transactions, the transfer form, review, result, Settings and Privacy) in English, Arabic and German, and at the largest text size in English and German, and passes. It does not visit sign-in, the lock screen, the filter sheet, the sheet that deletes the account or the error states. Arabic at the largest size was not audited. A second test, `InsightsAppearanceUITests`, audits Ask Moneta, transaction details with a suggestion, and Settings in dark mode, in Arabic, in German and at the largest text size, with its own suppressions listed in the file. It does not audit an answer or the error messages. The conflict screen, Budgets, Reports and Receipts are audited in their own UI tests, each with its own list of ignored findings in the test file. It passes with suppressions, and they are broad: contrast is skipped in the largest-text runs, contrast and clipping in every scrolled pass, ten German captions that the audit calls clipped and the pictures show whole are skipped by name, contrast and clipping are skipped for anything under a bar or not tappable, unnamed Transactions findings are skipped, and unnamed findings on the result screen are skipped. Each rule is in `MonetaUITests/AccessibilityAuditUITests.swift` with its reason, and suppressed findings are printed in the test log. A real defect of the same kind in the same place would be hidden.
 - The Keychain survives deleting the app, so a reinstall restores the old session and the app lock setting.

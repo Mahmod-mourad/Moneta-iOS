@@ -4,7 +4,7 @@ Date: 2026-12-21
 Status: Accepted
 
 ## Context
-The app must keep a login between launches, so it stores an access token and a refresh token. `security.md` forbids tokens in `UserDefaults`. The Keychain has several choices that each change who can read the item and when:
+The app must keep a login between launches, so it stores an access token and a refresh token. A token must never be in `UserDefaults`. The Keychain has several choices that each change who can read the item and when:
 
 - When the item is readable. Read from the SDK header (`SecItem.h`, iPhoneOS 27.2): `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` means "only once the device has been unlocked after a restart", is "recommended for items that need to be accessible by background applications", and the item "will never migrate to a new device". `WhenUnlockedThisDeviceOnly` is readable only while the device is unlocked.
 - On iOS, `kSecAttrAccessible` applies by itself. On macOS the header says it applies only when `kSecUseDataProtectionKeychain` is set. This matters because `Core` also builds for macOS, so `swift test` on the Mac would otherwise use the login keychain.
@@ -22,7 +22,7 @@ The app must keep a login between launches, so it stores an access token and a r
 - **Protect the tokens with `SecAccessControl` and biometrics (`.biometryCurrentSet`).** Rejected: every read would show a Face ID prompt, including the silent refresh every 2 minutes. That is unusable, and it would not work from a background task.
 - **`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`.** Rejected: it is stricter, but sync in module 6 cannot refresh the token while the device is locked. The extra protection only matters for an attacker who has the device after first unlock but while it is locked, which the device passcode already guards.
 - **Two items (access, refresh).** Rejected: a crash or error between the two writes leaves a new access token with an old refresh token, and with rotation that ends the session. One item makes the pair atomic.
-- **`UserDefaults`, a file, or SwiftData.** Rejected: not encrypted at the level of the Keychain and included in backups. Forbidden by `security.md`.
+- **`UserDefaults`, a file, or SwiftData.** Rejected: not encrypted at the level of the Keychain and included in backups. Not acceptable for a token.
 - **A third-party wrapper (KeychainAccess and similar).** Rejected: a dependency, and a supply-chain review, for about 100 lines we can test directly.
 
 ## Consequences

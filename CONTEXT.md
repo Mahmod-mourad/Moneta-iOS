@@ -28,9 +28,6 @@ A random id made once when the person confirms a quote. Every retry of that conf
 **Outcome unknown**
 The state after a transfer request whose answer was lost. The transfer may or may not exist. The app asks the server by key before it sends anything again, and the form stays locked until it knows.
 
-**Budget**
-A spending limit for one `Category` over a period (for example 200 EUR for Groceries in December). Compared with the sum of that category's `Transaction`s.
-
 **Category**
 A label that groups transactions (Groceries, Rent, Salary). One transaction has one category.
 
@@ -126,7 +123,7 @@ One user-facing capability (Settings, later Accounts, Transfers, Budgets), built
 One thing a person can do, written as one small type with one `execute` method ("load language", "change language", later "create transfer"). Holds the rules; views and view models only call it.
 
 **Facade**
-The only public type of a feature. Everything else in the package is internal.
+The one public entry point of a feature: a module type that builds its screens. The plain values that go in and out of it are public too, and everything else in the package is internal.
 
 **Composition root**
 The one place (`AppEnvironment`) that creates the objects and connects them. See ADR 002.

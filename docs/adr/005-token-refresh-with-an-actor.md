@@ -6,7 +6,7 @@ Status: Accepted
 ## Context
 The access token lives 2 minutes (set in the mock API on purpose, so refresh happens often). A screen can fire many requests at once, for example accounts and profile on launch. When the token has expired, all of them get a 401 at the same moment.
 
-The mock API (and the standards in `security.md`) use rotating refresh tokens with reuse detection: each refresh token works once, and presenting a used one ends the whole session. This was built and tested in the mock (`test/auth.test.ts`, "reusing a rotated refresh token fails and revokes the whole family"). So if ten failing requests each called refresh, the first would succeed and the other nine would present a used token and log the user out. A naive refresh-on-401 is not just wasteful here, it is a bug that looks like random logouts.
+The mock API uses rotating refresh tokens with reuse detection: each refresh token works once, and presenting a used one ends the whole session. This was built and tested in the mock (`test/auth.test.ts`, "reusing a rotated refresh token fails and revokes the whole family"). So if ten failing requests each called refresh, the first would succeed and the other nine would present a used token and log the user out. A naive refresh-on-401 is not just wasteful here, it is a bug that looks like random logouts.
 
 ## Decision
 One `actor TokenStore` owns the token pair and the only refresh in flight.

@@ -27,6 +27,10 @@
 - A switch in Settings that turns the on-device model off, and a time limit on every request to it.
 - Event counts without any text or amount, MetricKit summaries and two feature flags. Nothing leaves the phone.
 - Faster: questions and filters over a long history (5,000 rows: 3.7 s to 0.7 s for a question, on the simulator).
+- Fixed after a full review: a deletion or log out that was interrupted is finished later, a request of one person is never sent again
+  in the session of the next, a new account counts in budgets and reports at once, and a budget changed during a sync keeps the change.
+- Fixed: receipt totals with a hidden minus, tax added on top or an unknown currency are no longer called clear.
+- Fixed: "How much was I paid" is about income, and Ask Moneta knows shops from earlier months.
 - Fixed: the values on the transaction details screen were too light to read comfortably (under 4.5:1).
 
 ## 1.0.0 (2026-12-23)
@@ -47,8 +51,8 @@ App Store listing, because the project has no paid Apple Developer membership. S
 - 564 package tests, 28 app unit tests, UI tests for the full journey in English and Arabic, and 28 component
   snapshots. 101 tests in the mock API (not published).
 - Fastlane lanes (`test`, `ui`, `packages`, `documentation`, `build`). GitHub Actions workflows for the app (this
-  repository) and for the mock API (its own local repository, not published), both written. The app workflow runs lint, size, architecture and secret checks on GitHub; its build and test
-  job and the mock API workflow have never run there.
+  repository) and for the mock API (its own local repository, not published), both written. The app workflow runs lint, size, architecture and secret checks on GitHub. Its build and test
+  job was started there and stopped before it built anything, and the mock API workflow has never run.
 - `MonetaNetworking` has a DocC catalog and a runnable example.
 - App icon, launch color, privacy manifest, version bound to one build setting.
 

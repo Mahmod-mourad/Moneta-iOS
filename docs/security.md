@@ -1,6 +1,6 @@
 # Security
 
-What was reviewed on 2026-12-24, by reading the code and running tests on the simulator. No outside penetration test was done, and
+What was reviewed on 2026-12-24 and 25, by reading the code and running tests on the simulator. No outside penetration test was done, and
 nothing was checked on a real iPhone. File protection is not enforced on the simulator, so that part is by reading only.
 
 ## Threats considered
@@ -11,7 +11,7 @@ nothing was checked on a real iPhone. File protection is not enforced on the sim
 | Someone looks at the app switcher | A cover hides the app and its sheets as soon as it is not active | The system's own share sheet, photo picker and prompts are not ours to cover. The cover over the document scanner was written and never seen on a phone |
 | A stolen, locked phone | Keychain items stay on the device. Exports are encrypted while locked | Accounts, transactions, notes, budgets, alert choices, what receipts say, unsent edits, the totals for widgets and event counts can be read by the system after the first unlock since a restart |
 | A backup is read | A person's folder is left out of backups. Keychain items are for this device only | |
-| Another person signs in on the same phone | Folders are per person, and other folders are removed at sign-in | |
+| Another person signs in on the same phone | Folders are per person, and other folders are removed at sign-in. A request that waits for another try, a sync and a transfer of the last person are not continued in the new session | |
 | The network is watched | A release build accepts only HTTPS | No certificate pinning |
 | A stolen refresh token | Tokens are used once. Using one twice ends the whole session (mock API) | |
 | Guessing a password | 5 tries a minute at sign-in and when deleting the account (mock API) | The server is a mock |

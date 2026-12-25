@@ -9,6 +9,7 @@ duties this project does not have.
 | What | Where | Protected how | Removed when |
 |---|---|---|---|
 | Session tokens | Keychain, this device only | Readable after the first unlock since a restart (ADR 006) | Log out, account deleted, session refused by the server |
+| That a log out or a deletion was asked for | Keychain, this device only | Same | As soon as it is finished, refused, or the person is signed in again |
 | App lock on or off | Keychain, this device only | Same | Account deleted or not known to the server any more, or turned off. A log out keeps it |
 | Accounts and balances | SwiftData, one folder per person, named with a hash | iOS default: encrypted until the first unlock. Not in backups | Log out, account deleted, another person signs in |
 | Transactions | Same folder | Same | Same |
@@ -63,7 +64,9 @@ There is one other case in which the phone is cleared: the server does not know 
 already, because the answer to an earlier try was lost, or only the session has ended. The app then does not say that the account
 was deleted (ADR 025).
 
-If the server does not answer, the app says that the account may still exist and removes nothing. A real bank must keep some
+If the server does not answer, the app says that the account may still exist and removes nothing yet. It remembers that the
+person asked. If the server then no longer knows the session, now or at the next start, the app removes the data and turns the
+app lock off. If the person is still signed in, the note is dropped. A real bank must keep some
 records for years, for example against money laundering, so it could not delete everything as this mock does. The mock keeps
 its data in memory: a restart brings the demo person back.
 

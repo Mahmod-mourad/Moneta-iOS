@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 
 /// The report on paper. The words are real text, which can be searched, copied and read aloud. Only the chart is a drawing
-/// of the view from the screen, and its numbers are in the table under it (ADR 029).
+/// of the view from the screen, and its numbers are in the table under it (ADR 030).
 @MainActor
 enum ReportPDF {
     private static let body = UIFont.systemFont(ofSize: 10)

@@ -6,6 +6,8 @@ This page says what exists, what is missing, and what to do once the missing pie
 
 ## What is ready
 
+- **Newer than the release.** `main` has more than the tag: everything under "Unreleased" in the
+  [changelog](../CHANGELOG.md). It still reports 1.0.0 (build 1) until the next release raises the number.
 - **Version.** `MARKETING_VERSION` (1.0.0) and `CURRENT_PROJECT_VERSION` (1) in `project.yml` are the only
   place the version is set. `Info.plist` reads both, so the app reports 1.0.0 (build 1).
 - **Icon.** `Moneta/Resources/Assets.xcassets/AppIcon.appiconset`, a 1024 px PNG with no alpha channel.

@@ -45,7 +45,7 @@ refused, but must not change the figure of one the rules can read:
   only of numbers and words the rules know. So a shop really called "Next Door" cannot be asked about by name.
 - The parser tries every reading of the question: with each name that fits and without it. Two different readings mean the
   question is refused. That is what makes the rule hold for names nobody thought of. `HostileNameTests` turns every run of
-  words in nine questions into a name and checks it.
+  words in eleven questions into a name and checks it.
 - **Rejected:** a list of reserved words alone. No list is complete.
 - **Rejected:** taking the longest or the shortest name that fits. With the longest, a crafted name takes over. With the
   shortest, "Blue Bottle Coffee" becomes the shop "Blue Bottle" with the category Dining.

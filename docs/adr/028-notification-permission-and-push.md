@@ -9,7 +9,7 @@ before the person knows what for.
 
 ## Decision
 
-- **The app asks only after a tap on "Turn on alerts"**, on a card that appears next to the person's first budget. The card says what
+- **The app asks only after a tap on "Turn on alerts"**, on a card that appears next to the budgets, also before there is one. The card says what
   they get.
 - **After a no, the card says that alerts are off and opens the app's page in Settings.** Budgets work the same without alerts. When the
   person comes back, the state is read again.

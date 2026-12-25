@@ -8,7 +8,7 @@ A transfer moves money, so the screen must never reach a state the rules forbid:
 
 ## Decision
 - One enum, `TransferState`, whose cases carry only the data that state may hold. One function, `applying(_ event:)`, returns the next state or throws `IllegalTransition`. Each state has its own small function, so the legal moves read as a table and anything not listed is refused.
-- An eighth state, `outcomeUnknown`, exists for the moment after a request was sent and nobody knows if the server got it (ADR 016). The prompt lists seven.
+- An eighth state, `outcomeUnknown`, exists for the moment after a request was sent and nobody knows if the server got it (ADR 016). The first plan had seven.
 - One rule is enforced by the compiler: `ConfirmedTransfer` has a `fileprivate` initializer, and only the `ownerConfirmed` transition (same file) can make one. The code that sends a transfer accepts nothing else, so it cannot be given a transfer that did not go through a confirmation event for the quote on screen. The compiler does not know whether the device check passed: the view model emits that event only after it did, and a view model test covers it.
 - A confirmation names the quote id. If the person edited a field while the Face ID prompt was open, the state is already `draft`, and the late confirmation is refused.
 - The tests run every state against every event (180 pairs) against a hand-written table of the 27 legal moves.
