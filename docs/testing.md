@@ -23,35 +23,35 @@ The feature packages are iOS only, so `swift test` does not work for them. Use `
 
 The logic number is the one that says something. The views in `Presentation` are covered by UI tests, not unit tests, and a unit test run cannot see them, which is why the "all" number is lower.
 
-Measured on 2026-12-25 with `scripts/coverage.sh`, iPhone 17e simulator on iOS 27.2, Xcode 27.3, Debug
-build, line coverage. An older table was read with `llvm-cov`, which counts lines in a slightly different way, so do not compare small
+Measured on 2026-12-25 with `scripts/coverage.sh`, iPhone 18 Pro (the first eight) and iPhone 17e simulators on iOS 27.2,
+Xcode 27.3, Debug build, line coverage. An older table was read with `llvm-cov`, which counts lines in a slightly different way, so do not compare small
 changes with it.
 
 | Package | all | logic | unit tests |
 |---|---|---|---|
 | Core | 64.6% | 64.6% | 50 |
 | DesignSystem | 49.6% | 49.6% | 22 |
-| MonetaNetworking | 98.0% | 98.0% | 147 |
+| MonetaNetworking | 98.1% | 98.1% | 148 |
 | NetworkingBridge | 100.0% | 100.0% | 4 |
 | Observability | 92.2% | 92.2% | 15 |
-| Sync | 94.6% | 94.6% | 22 |
-| Auth | 45.1% | 74.6% | 205 |
-| Accounts | 53.7% | 97.2% | 31 |
-| Transactions | 43.9% | 96.9% | 105 |
-| Transfers | 51.1% | 98.4% | 93 |
+| Sync | 94.8% | 94.8% | 23 |
+| Auth | 47.4% | 75.7% | 211 |
+| Accounts | 52.8% | 97.2% | 31 |
+| Transactions | 43.8% | 97.0% | 106 |
+| Transfers | 51.3% | 98.4% | 94 |
 | Settings | 16.4% | 100.0% | 9 |
-| Insights | 47.8% | 87.4% | 84 |
-| Budgets | 44.3% | 90.8% | 101 |
-| Privacy | 55.9% | 97.4% | 20 |
-| Reports | 40.5% | 95.9% | 64 |
+| Insights | 48.7% | 87.9% | 87 |
+| Budgets | 45.4% | 90.9% | 105 |
+| Privacy | 56.4% | 98.7% | 21 |
+| Reports | 40.6% | 95.7% | 65 |
 | Glance | 61.9% | 94.9% | 35 |
-| Receipts | 47.2% | 97.7% | 85 |
+| Receipts | 48.8% | 97.8% | 97 |
 
-All packages were measured in one run on 2026-12-25, and Insights and Receipts again after their last fixes (one new test). Together 1092. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+All packages were measured on the same commit. Together 1123 tests. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
 Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`), how long a report takes (`TEST_RUNNER_REPORT_PERF=1`), the widget pictures (`TEST_RUNNER_WIDGET_PICTURES`), three memory measurements in Receipts (`TEST_RUNNER_RECEIPT_MEMORY=1`). The rest passed.
 
-Not measured: the `Moneta` app target (composition root, 66 unit tests) and the UI test run.
+Not measured: the `Moneta` app target (composition root, 78 unit tests) and the UI test run.
 
 ### What the low numbers are
 
@@ -59,7 +59,7 @@ Not measured: the `Moneta` app target (composition root, 66 unit tests) and the 
 - **DesignSystem 49.6%**: tokens and components are mostly views. 7 snapshot tests (7 components x 4 variants = 28 pictures,
   ADR 017) check what the components look like. `DSTextField`, `ProgressView` and loading states are not in the snapshots because
   `ImageRenderer` cannot draw them. The row that stacks at large text sizes and the sheet cover are only seen in UI tests.
-- **Auth logic 74.6%**: the gap is `LocalAuthenticationAuthenticator` (17 lines, the real `LAContext` call), and `UITestingTransport` and `UITestingDevice` (112 lines of debug-only stand-ins). The real Face ID prompt cannot run in a unit test. Its result mapping is tested.
+- **Auth logic 75.7%**: the gap is `LocalAuthenticationAuthenticator` (17 lines, the real `LAContext` call), and `UITestingTransport` and `UITestingDevice` (112 lines of debug-only stand-ins). The real Face ID prompt cannot run in a unit test. Its result mapping is tested.
 - **Auth, Transactions, Transfers "all"**: the views.
 
 ## The tests that guard money
@@ -124,8 +124,8 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 1092 tests on 2026-12-25, 1091 of them in one run and a new one in Insights after it. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
-Insights is at 87.4% because no unit test calls Apple's real model.
+The last full run of every package is the table under "Coverage, measured": 1123 tests on 2026-12-25. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
+Insights is at 87.9% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
 Arabic, German and with the largest text; the audit runs on the first conflict screen only) and `MockAPISyncTests` (one test, needs a mock that was just started) are run by name, not by a lane.
@@ -139,7 +139,7 @@ transactions, and checks after each step that nothing is told twice and nothing 
 `ReportsUITests` (9 tests: periods, currencies, choosing in a chart, sharing, a missing transaction, sideways, three languages, dark mode and
 largest text, with Apple's accessibility audit) use the stand-in bank. `MockAPIReportTests` needs the real mock and adds up one month by itself.
 `SampleReportTests` writes the PDFs in `docs/samples` when `TEST_RUNNER_REPORT_SAMPLES` names a folder.
-`HiddenAmountsUITests` (four tests) turns "Hide balances" on, walks through Home, budgets, reports, Ask Moneta, transactions and the transfer form
+`HiddenAmountsUITests` (five tests) turns "Hide balances" on, walks through Home, budgets, reports, Ask Moneta, transactions and the transfer form
 in English and partly in Arabic, opens a receipt, and fails if any label has a currency sign or code (EUR, USD, AED, SAR, EGP) beside a digit. It also checks that the review of a transfer still shows the amount.
 `WidgetUITests` puts both widgets on the real Home Screen of the simulator, hides the balances, and checks that both say so. `ShortcutsUITests` runs the
 three shortcuts in Apple's Shortcuts app. Both leave the app and change the simulator, so they are skipped unless `TEST_RUNNER_WIDGETS=1` is
@@ -154,23 +154,31 @@ the server has no picture. `MemoryTests` measures the memory while large picture
 For v1.0.0, `fastlane ios packages` (2026-12-22): Core 45, DesignSystem 19, MonetaNetworking 146,
 NetworkingBridge 4, Auth 185, Accounts 24, Transactions 44, Transfers 89, Settings 8. That is 564, all passing.
 The `ui` lane runs the journey and the transfer tests (21), all passing. The accessibility audit
-(`AccessibilityAuditUITests`, three tests) and the lock-screen tests are run by name, not by a lane.
+(`AccessibilityAuditUITests`, three tests then) and the lock-screen tests are run by name, not by a lane.
 
 ## What the accessibility audit does not check
 
-`AccessibilityAuditUITests` runs Apple's audit on seven screens (Home, Transactions, the transfer form, review, result, Settings
-and Privacy) in five runs: English, Arabic and German, and English and German at the largest text size. Some findings are suppressed
-because they came from the system (the translucent bars, the search bar, one unnamed item on the result screen, unnamed text on Home and Privacy when they are scrolled in Arabic),
-the largest-text runs skip contrast, and the scrolled passes skip contrast and clipping. The rules work on screen name and audit type,
-not on one named element, so a real defect of the same kind on the same screen would be hidden. The
-suppressed findings are printed as `AUDIT-SUPPRESSED|...` in the test log. VoiceOver itself was not run.
-The last run of the audit (Xcode 27.3, 2026-12-24) printed 166 suppressed findings across the five tests, and zero reported ones.
-The normal sizes ran on the iPhone 18 Pro and the largest text on the iPhone 17e. In an earlier run on an iPhone 17e the Arabic test reported the "Clear text" button of the system search
-field as too small. That button is Apple's and was left as it is.
+Every UI test that runs Apple's audit does it through `MonetaUITests/ScreenAudit.swift`, so there is one set of rules.
+`AccessibilityAuditUITests` (five tests: English, Arabic, German, and English and German at the largest text size) looks at Home,
+Transactions, the transfer form, review, result, Settings and Privacy as they open, and once more after one swipe.
+`InsightsAppearanceUITests` (dark, Arabic, German, largest text) looks at Ask Moneta, transaction details with a suggestion, and
+Settings. The conflict screen, Budgets, Reports and Receipts are looked at in their own tests.
 
-A few German captions that the audit calls clipped, and that the pictures show whole, are listed by name in
-`isGermanCaptionSeenWhole`. Other clipped German text fails, unless one of the general rules above skips it.
+What is not reported, and why:
 
-`InsightsAppearanceUITests` (four tests: dark, Arabic, German, largest text) audits Ask Moneta, transaction details with a
-suggestion, and Settings in the same way. Its exceptions are listed in the file. It does not audit an answer, an
-error message or the filter sheet.
+- Contrast is checked first and alone. Together with the other checks it reads colours beside the words, because those checks change the text size and move the page.
+- Contrast and clipping of something partly under a bar or outside the window. The bars are translucent, so the audit reads the blur.
+- Contrast of a disabled control.
+- "Text does not grow" on lists and forms at the normal size, where the audit says it of rows that do grow. The largest-text tests check it,
+  and excuse only the buttons in the bar of a sheet, whose size iOS limits.
+- Captions that the audit calls clipped and that the pictures show whole. They are listed by their text, so another clipped text fails.
+- On Transactions, findings without a name about text size and clipping, and the size of the "Clear text" button: they belong to the system's search field. In the form of a receipt at the normal size,
+  clipping without a name: the largest size has none. A real finding without a name in those two places would be hidden.
+- Text that the audit sees in the picture but not in the app is looked up in the picture (`TextsInPicture`). In Arabic it is only printed, as
+  `AUDIT-UNNAMED|...`, because the recognition of text reads Arabic wrong. The numbers on the axes of the charts are silent on purpose.
+
+Suppressed findings are printed as `AUDIT-SUPPRESSED|...` in the test log.
+
+Never audited: sign-in, the launch error, the lock screen, the filter sheet, the sheet that deletes the account, the note editor, an answer of
+Ask Moneta, the other results of a transfer, the PDF preview, the sheets of a receipt, empty and offline states, the diagnostics screen and
+the widgets. Arabic at the largest size is not audited on the main screens. VoiceOver itself was not run.
