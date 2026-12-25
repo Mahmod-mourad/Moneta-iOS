@@ -10,6 +10,9 @@ import SwiftUI
 ///
 /// A `.password` field hides its text and has a button to show it. It hides the text again
 /// whenever the app leaves the foreground, so it is not left visible in the app switcher.
+///
+/// A `.plain` field grows to more lines at the accessibility text sizes. One line has room for about eight letters
+/// there, and the rest of a name would be cut off.
 public struct DSTextField: View {
     private let title: Text
     private let error: Text?
@@ -19,6 +22,7 @@ public struct DSTextField: View {
     @FocusState private var isFocused: Bool
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(title: Text, text: Binding<String>, kind: DSTextFieldKind = .plain, error: Text? = nil) {
         self.title = title
@@ -48,6 +52,7 @@ public struct DSTextField: View {
             }
             .frame(minHeight: DSTarget.minimum)
             .padding(.horizontal, DSSpacing.md)
+            .padding(.vertical, growsToMoreLines ? DSSpacing.sm : 0)
             .background(DSColor.surface, in: shape)
             .overlay(shape.stroke(error == nil ? DSColor.border : DSColor.danger, lineWidth: error == nil ? 1 : 2))
             if let error {
@@ -59,11 +64,24 @@ public struct DSTextField: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { isRevealed = false }
         }
+        .onChange(of: text) { old, new in
+            guard growsToMoreLines, new.contains(where: \.isNewline) else { return }
+            if OneLine.isReturn(from: old, to: new) {
+                isFocused = false
+                text = old
+            } else {
+                text = OneLine.joined(new)
+            }
+        }
     }
+
+    private var growsToMoreLines: Bool { kind == .plain && typeSize.isAccessibilitySize }
 
     @ViewBuilder private var input: some View {
         if kind.canRevealText, !isRevealed {
             SecureField("", text: $text)
+        } else if growsToMoreLines {
+            TextField("", text: $text, axis: .vertical)
         } else {
             TextField("", text: $text)
         }

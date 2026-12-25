@@ -35,6 +35,13 @@ extension XCTestCase {
         app.buttons["Sign in"].tap()
     }
 
+    /// The fields of a form, from top to bottom. At the accessibility text sizes some of them grow to more lines, and
+    /// XCUITest calls those text views.
+    func inputs(_ app: XCUIApplication) -> XCUIElementQuery {
+        let types = [XCUIElement.ElementType.textField, .textView].map(\.rawValue)
+        return app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", types))
+    }
+
     func launchSignedIn(
         scenario: String? = nil, extra: [String] = [], environment: [String: String] = [:]
     ) -> XCUIApplication {

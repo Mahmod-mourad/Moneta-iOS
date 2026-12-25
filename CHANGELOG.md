@@ -20,6 +20,7 @@
 - Fixed: when a balance had changed, a transfer showed the new price only after Home, the list and the budgets had loaded again.
 - Fixed: an open sheet could be read in the app switcher, and sheets were laid out left to right in Arabic.
 - Fixed: at the largest text sizes amounts broke in the middle and the chosen account was cut off in a transfer.
+- Fixed: at those sizes a long shop name or recipient was cut off while typing. The field grows now.
 - Fixed: a saved list that could not be read was reported as a complete total of zero.
 - Stronger borders and secondary text with Increase Contrast, and no transfer animation with Reduce Motion.
 - Ask Moneta: spending questions in English, Arabic and German, answered on the device by fixed rules. Apple's on-device

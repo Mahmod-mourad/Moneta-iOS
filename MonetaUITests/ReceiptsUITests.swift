@@ -221,6 +221,12 @@ extension ReceiptsUITests {
         let app = open(sample, extra, language: language)
         openList(app)
         addSample(app)
+        if name == "large" {
+            // The audit notices a cut text only sometimes. One line is about 65 points high at this size.
+            let shop = inputs(app).matching(identifier: "receipts.shop").firstMatch
+            XCTAssertTrue(shop.waitForExistence(timeout: 5))
+            XCTAssertGreaterThan(shop.frame.height, 100, "NORTHWIND COFFEE is cut off")
+        }
         for page in 1...(name == "large" ? 8 : 4) {
             shot("10-\(name)-\(page)")
             audit(app, "\(name) \(page)")

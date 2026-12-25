@@ -63,10 +63,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         sleep(2)
         audit(app, "Transactions one row (\(label))")
         open(.transfer, in: app)
-        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 10), "No transfer form")
+        XCTAssertTrue(inputs(app).firstMatch.waitForExistence(timeout: 10), "No transfer form")
         audit(app, "Transfer form (\(label))")
         for (index, value) in ["100.00", "Alex Example", "DE89370400440532013000", "Rent"].enumerated() {
-            let field = app.textFields.element(boundBy: index)
+            let field = inputs(app).element(boundBy: index)
             field.tap()
             field.typeText(value)
         }
