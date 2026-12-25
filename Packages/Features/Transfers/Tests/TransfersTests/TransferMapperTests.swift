@@ -28,7 +28,7 @@ struct TransferMapperTests {
         ))
     }
 
-    @Test(arguments: ["0", "-1", "abc", "1,5", "١.٥", ""])
+    @Test(arguments: ["0", "-1", "abc", "1,5", "١.٥", "1.2.3", "1.", ""])
     func refusesABadRate(raw: String) throws {
         let json = quoteJSON.replacingOccurrences(of: "\"0.920000\"", with: "\"\(raw)\"")
         let dto = try JSONDecoder.iso.decode(QuoteDTO.self, from: Data(json.utf8))

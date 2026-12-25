@@ -45,13 +45,30 @@ struct TransferRulesTests {
         #expect(issues(draft(name: "   "))[.recipientName] == .nameMissing)
         #expect(issues(draft(name: String(repeating: "a", count: 71)))[.recipientName] == .nameTooLong)
         #expect(issues(draft(name: "Line\nBreak"))[.recipientName] == .nameTooLong)
-        #expect(issues(draft(name: "Alex \u{202E}Example"))[.recipientName] == .nameTooLong)
-        #expect(issues(draft(name: "\u{2067}Alex\u{2069}"))[.recipientName] == .nameTooLong)
+        #expect(issues(draft(name: "\u{200F}"))[.recipientName] == .nameMissing)
         #expect(issues(draft(name: String(repeating: "a", count: 70)))[.recipientName] == nil)
     }
 
+    /// Copied from a message in Arabic. Nobody can see these marks, so nobody could correct a refused field.
+    /// They must not reach the Face ID text either, where they would change the order of the words.
     @Test(arguments: [
-        ("", FieldIssue.ibanMissing), ("DE89370400440532013001", .ibanInvalid(.invalidChecksum)),
+        "\u{200F}", "\u{200E}", "\u{061C}", "\u{202E}", "\u{2067}", "\u{2069}", "\u{200B}", "\u{FEFF}"
+    ])
+    func marksThatNobodyCanSeeAreTakenOutOfAPaste(mark: String) {
+        let result = TransferRules.validate(draft(
+            amount: "\(mark)12.50\(mark)", name: "\(mark)Alex \(mark)Example\(mark)",
+            iban: "\(mark)\(validIBAN)\(mark)", reference: "\(mark)Rent\(mark)"
+        ))
+        guard case let .valid(transfer) = result else { Issue.record("refused: \(result)"); return }
+        #expect(transfer.amount == amount("12.50"))
+        #expect(transfer.recipientName == "Alex Example")
+        #expect(transfer.iban.value == validIBAN)
+        #expect(transfer.reference == "Rent")
+    }
+
+    @Test(arguments: [
+        ("", FieldIssue.ibanMissing), ("\u{200F} ", .ibanMissing),
+        ("DE89370400440532013001", .ibanInvalid(.invalidChecksum)),
         ("DE89", .ibanInvalid(.invalidLength)), ("DE89-3704-0044-0532-0130-00", .ibanInvalid(.invalidCharacters))
     ])
     func checksTheIBAN(text: String, issue: FieldIssue) {
@@ -66,6 +83,7 @@ struct TransferRulesTests {
     @Test func checksTheReference() {
         #expect(issues(draft(reference: String(repeating: "a", count: 141)))[.reference] == .referenceTooLong)
         #expect(issues(draft(reference: ""))[.reference] == nil)
+        #expect(issues(draft(reference: "Line\nBreak"))[.reference] == .referenceTooLong)
     }
 
     @Test func reportsEveryBadFieldAtOnce() {

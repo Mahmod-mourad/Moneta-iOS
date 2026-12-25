@@ -39,9 +39,11 @@ enum TransferRules {
         var issues: [TransferField: FieldIssue] = [:]
         if draft.fromAccountID.isEmpty { issues[.account] = .accountMissing }
         let amount = amount(from: draft, issues: &issues)
-        let name = name(from: draft.recipientName, issues: &issues)
-        let iban = iban(from: draft.ibanText, issues: &issues)
-        let reference = draft.reference.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A paste brings marks along that nobody can see, so refusing them would leave nothing to correct.
+        let name = name(from: TypedText.withoutInvisibleMarks(draft.recipientName), issues: &issues)
+        let iban = iban(from: TypedText.withoutInvisibleMarks(draft.ibanText), issues: &issues)
+        let reference = TypedText.withoutInvisibleMarks(draft.reference)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         if reference.count > maxReferenceLength || hasControlCharacters(reference) {
             issues[.reference] = .referenceTooLong
         }
@@ -98,14 +100,6 @@ enum TransferRules {
     }
 
     private static func hasControlCharacters(_ text: String) -> Bool {
-        text.unicodeScalars.contains { $0.properties.generalCategory == .control || isDirectionControl($0) }
-    }
-
-    /// Characters that change the reading direction. In a name they could reorder the Face ID text.
-    private static func isDirectionControl(_ scalar: Unicode.Scalar) -> Bool {
-        switch scalar.value {
-        case 0x061C, 0x200E, 0x200F, 0x202A ... 0x202E, 0x2066 ... 0x2069: true
-        default: false
-        }
+        text.unicodeScalars.contains { $0.properties.generalCategory == .control }
     }
 }
