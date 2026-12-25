@@ -7,6 +7,7 @@ import SwiftUI
 @MainActor
 public final class TransfersModule {
     private let flow: TransferFlowViewModel
+    private let door: SessionDoor
 
     /// - Parameters:
     ///   - client: Sends requests with the person's session.
@@ -23,8 +24,9 @@ public final class TransfersModule {
         onBalancesChanged: @escaping @Sendable () async -> Void,
         onResult: @escaping @MainActor (TransferResult) -> Void = { _ in }
     ) {
+        let door = SessionDoor()
         self.init(
-            repository: RemoteTransfersRepository(client: client), accounts: accounts,
+            repository: RemoteTransfersRepository(client: client, door: door), door: door, accounts: accounts,
             confirmOwner: confirmOwner, onBalancesChanged: onBalancesChanged,
             schedule: .standard, sleep: { try await Task.sleep(for: $0) }, makeKey: { .generate() },
             onResult: onResult
@@ -33,6 +35,7 @@ public final class TransfersModule {
 
     init(
         repository: any TransfersRepository,
+        door: SessionDoor = SessionDoor(),
         accounts: @escaping @Sendable () async throws -> [TransferAccount],
         confirmOwner: @escaping @Sendable (String) async -> OwnerCheckResult,
         onBalancesChanged: @escaping @Sendable () async -> Void,
@@ -41,6 +44,7 @@ public final class TransfersModule {
         makeKey: @escaping @Sendable () -> IdempotencyKey,
         onResult: @escaping @MainActor (TransferResult) -> Void
     ) {
+        self.door = door
         flow = TransferFlowViewModel(
             quote: QuoteTransferUseCase(validate: ValidateTransferUseCase(), repository: repository),
             submit: SubmitTransferUseCase(repository: repository),
@@ -49,6 +53,13 @@ public final class TransfersModule {
             makeKey: makeKey, onResult: onResult
         )
     }
+
+    /// The session is over. Nothing is asked or sent any more, so that no transfer goes on in the session of whoever
+    /// signs in next.
+    public func close() { door.close() }
+
+    /// The same person signed in again.
+    public func reopen() { door.open() }
 
     /// The whole transfer flow: form, review, confirmation and result.
     public func makeFlow() -> some View {

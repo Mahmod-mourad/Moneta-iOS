@@ -5,10 +5,22 @@ import Testing
 
 struct RemoteTransfersRepositoryTests {
     let server = ScriptedServer()
-    var repository: RemoteTransfersRepository { RemoteTransfersRepository(client: server.client) }
+    var repository: RemoteTransfersRepository { RemoteTransfersRepository(client: server.client, door: SessionDoor()) }
 
     private func body(of request: URLRequest) -> [String: Any] {
         (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any] ?? [:]
+    }
+
+    /// The answer is lost, the session ends, and someone else signs in before the lookup.
+    @Test func afterTheSessionNothingIsAskedOrSentAgain() async {
+        let door = SessionDoor()
+        let repository = RemoteTransfersRepository(client: server.client, door: door)
+        server.queue(.answer(500, "{}"), .answer(200, #"{"items":[]}"#), .answer(201, transferJSON))
+        server.onRequest { door.close() }
+        #expect(await SubmitTransferUseCase(repository: repository).execute(confirmed()) == .unknown)
+        #expect(server.requests.count == 1)
+        door.open()
+        #expect(await SubmitTransferUseCase(repository: repository).checkStatus(confirmed()) == .notFound)
     }
 
     // MARK: Quote

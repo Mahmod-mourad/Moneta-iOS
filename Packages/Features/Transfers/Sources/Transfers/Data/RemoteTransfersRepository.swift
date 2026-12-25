@@ -5,6 +5,7 @@ import MonetaNetworking
 /// Talks to the bank's server. It sends nothing the Domain did not validate and confirm.
 struct RemoteTransfersRepository: TransfersRepository {
     let client: APIClient
+    let door: SessionDoor
 
     func quote(for transfer: ValidatedTransfer) async throws(TransferError) -> Quote {
         let body = QuoteRequestDTO(
@@ -14,7 +15,7 @@ struct RemoteTransfersRepository: TransfersRepository {
         )
         let dto: QuoteDTO
         do {
-            dto = try await client.send(TransferEndpoints.quote(body))
+            dto = try await send(TransferEndpoints.quote(body))
         } catch {
             throw TransferErrorClassifier.classifyRead(error)
         }
@@ -38,7 +39,7 @@ struct RemoteTransfersRepository: TransfersRepository {
         )
         let dto: TransferDTO
         do {
-            dto = try await client.send(TransferEndpoints.submit(body, key: confirmed.key))
+            dto = try await send(TransferEndpoints.submit(body, key: confirmed.key))
         } catch {
             throw TransferErrorClassifier.classifySubmit(error)
         }
@@ -51,7 +52,7 @@ struct RemoteTransfersRepository: TransfersRepository {
     func receipt(id: String) async throws(TransferError) -> TransferReceipt {
         let dto: TransferDTO
         do {
-            dto = try await client.send(TransferEndpoints.status(id: id))
+            dto = try await send(TransferEndpoints.status(id: id))
         } catch {
             throw TransferErrorClassifier.classifyRead(error)
         }
@@ -62,12 +63,17 @@ struct RemoteTransfersRepository: TransfersRepository {
     func receipt(forKey key: IdempotencyKey) async throws(TransferError) -> TransferReceipt? {
         let list: TransferListDTO
         do {
-            list = try await client.send(TransferEndpoints.lookup(key: key))
+            list = try await send(TransferEndpoints.lookup(key: key))
         } catch {
             throw TransferErrorClassifier.classifyRead(error)
         }
         guard let first = list.items.first else { return nil }
         guard let receipt = TransferMapper.receipt(from: first) else { throw .unknownOutcome }
         return receipt
+    }
+
+    private func send<Response>(_ endpoint: Endpoint<Response>) async throws -> Response {
+        guard !door.isClosed else { throw APIError.sessionExpired }
+        return try await client.send(endpoint)
     }
 }

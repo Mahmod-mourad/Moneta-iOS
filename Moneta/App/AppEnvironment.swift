@@ -62,6 +62,7 @@ final class AppEnvironment {
         if let session, session.user == user {
             session.sync.reopen()
             session.budgets.reopen()
+            session.transfers.reopen()
             return session
         }
         // The server ended the last session, so there was no log out. Its unfinished work must not be counted, or
@@ -100,6 +101,7 @@ final class AppEnvironment {
         isSessionClosed = true
         session?.sync.close()
         session?.budgets.close()
+        session?.transfers.close()
         removeAlerts()
         glance.remove()
     }
@@ -130,6 +132,7 @@ final class AppEnvironment {
         forgetPerson()
         leaving?.sync.close()
         leaving?.budgets.close()
+        leaving?.transfers.close()
         leaving?.counts.close()
         PrivacyModule.removeExportFiles()
         ReportsModule.removeExportFiles()
