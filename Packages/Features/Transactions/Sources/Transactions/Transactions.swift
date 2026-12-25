@@ -72,12 +72,14 @@ public final class TransactionsModule {
     /// - Parameter noteToAdd: Opens the editor with this text under the note. Nothing is saved before the person says so.
     @ViewBuilder
     public func makeDetail(
-        id: String, noteToAdd: String? = nil, @ViewBuilder accessory: (TransactionsHistoryRow) -> some View
+        id: String, noteToAdd: String? = nil, onNoteOffered: @escaping () -> Void = {},
+        @ViewBuilder accessory: (TransactionsHistoryRow) -> some View
     ) -> some View {
         if let row = list.transaction(id) {
             TransactionDetailView(
                 transaction: row, accountName: list.accountName(row.accountID),
-                syncStatus: list.syncStatus, endedSyncs: list.endedSyncs, noteToAdd: noteToAdd,
+                syncStatus: list.syncStatus, endedSyncs: list.endedSyncs,
+                noteToAdd: noteToAdd, onNoteOffered: onNoteOffered,
                 viewModel: AnnotationViewModel(
                     transactionID: id,
                     edit: EditAnnotationUseCase(repository: repository.annotations),
@@ -97,9 +99,13 @@ public final class TransactionsModule {
     }
 
     /// The newest transaction, with the editor open and `note` in it, for a shortcut.
-    public func makeNewestDetail(noteToAdd note: String) -> some View {
+    ///
+    /// - Parameters:
+    ///   - note: Nil when it was offered before.
+    ///   - onNoteOffered: Called when the person saved the note or closed the editor.
+    public func makeNewestDetail(noteToAdd note: String?, onNoteOffered: @escaping () -> Void) -> some View {
         NewestTransactionView(viewModel: list) { [self] id in
-            makeDetail(id: id, noteToAdd: note) { _ in EmptyView() }
+            makeDetail(id: id, noteToAdd: note, onNoteOffered: onNoteOffered) { _ in EmptyView() }
         }
     }
 

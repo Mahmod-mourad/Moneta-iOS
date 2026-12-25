@@ -178,7 +178,11 @@ struct RootTabView: View {
         case .reports, .ask: figures(route)
         case .receipts:
             session.receipts.makeList { suggestion(for: $0, id: $1.id, category: $1.category) }
-        case let .noteOnNewest(note, id): session.transactions.makeNewestDetail(noteToAdd: note).id(id)
+        case let .noteOnNewest(note, id):
+            session.transactions.makeNewestDetail(noteToAdd: router.wasOffered(id) ? nil : note) {
+                router.markOffered(id)
+            }
+            .id(id)
         case .privacy: session.privacy.makeScreen { auth.makeDeleteAccount() }
         }
     }

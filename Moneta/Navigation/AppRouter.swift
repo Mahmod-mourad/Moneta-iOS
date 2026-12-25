@@ -11,6 +11,8 @@ final class AppRouter {
     /// have something in it that is not saved.
     private(set) var pending: Request?
     private var paths: [AppTab: [Route]] = [:]
+    /// The last note from a shortcut that the person saved or did not want. Its screen can still be open.
+    private var offeredNote: UUID?
 
     func path(for tab: AppTab) -> Binding<[Route]> {
         Binding(
@@ -69,6 +71,11 @@ final class AppRouter {
         paths[.transactions] = [.noteOnNewest(note, id: id)]
         selectedTab = .transactions
     }
+
+    /// After the app lock the screen is built again, and must not ask a second time.
+    func wasOffered(_ id: UUID) -> Bool { offeredNote == id }
+
+    func markOffered(_ id: UUID) { offeredNote = id }
 
     /// The first screen of a tab.
     func showRoot(of tab: AppTab) {

@@ -6,6 +6,8 @@ struct AnnotationSection: View {
     let transaction: Transaction
     let viewModel: AnnotationViewModel
     let noteToAdd: String?
+    /// Remembered outside, because this view is built again after the app lock.
+    let onOffered: () -> Void
     @State private var isEditing = false
     @State private var hasOffered = false
 
@@ -29,7 +31,11 @@ struct AnnotationSection: View {
             }
             .onAppear { if noteToAdd != nil, !hasOffered { isEditing = true } }
             // Once. After that the button opens the note as it is.
-            .onChange(of: isEditing) { _, isOpen in if !isOpen { hasOffered = true } }
+            .onChange(of: isEditing) { _, isOpen in
+                guard !isOpen else { return }
+                hasOffered = true
+                if noteToAdd != nil { onOffered() }
+            }
         } header: {
             // The system's own grey is under 4.5:1.
             Text("transactions.note.title", bundle: .module).foregroundStyle(DSColor.textSecondary)
