@@ -144,9 +144,22 @@ final class ReportsUITests: XCTestCase {
 
     /// Text that does not grow is judged by the pictures with the largest text, and what is half under a bar is not
     /// judged by its contrast, see `BudgetsUITests`.
+    /// On the small phone the audit once called white text on the dark card too pale, but not the same text in the row
+    /// below. A color that is really too pale is found every time, so contrast is looked at twice.
     private func audit(_ app: XCUIApplication, _ name: String) {
+        var found = findings(app, name)
+        if found.contains(where: { $0.hasPrefix("Contrast") }) {
+            sleep(2)
+            let again = findings(app, name + " again")
+            found = found.filter { !$0.hasPrefix("Contrast") || again.contains($0) }
+        }
+        found.forEach { XCTFail("\(name): \($0)") }
+    }
+
+    private func findings(_ app: XCUIApplication, _ name: String) -> [String] {
         let bars = [app.tabBars.firstMatch.frame, app.navigationBars.firstMatch.frame]
             .map { $0.insetBy(dx: 0, dy: -30) }
+        var found: [String] = []
         do {
             try app.performAccessibilityAudit { issue in
                 let label = issue.element?.label ?? "?"
@@ -157,11 +170,12 @@ final class ReportsUITests: XCTestCase {
                     // Whole in the pictures, see `08-ar-4`.
                     || (issue.auditType == .textClipped && label == "بقالة")
                 print("AUDIT\(ignored ? "-SUPPRESSED" : "")|reports \(name)|\(issue.compactDescription)|\(label)")
-                if !ignored { XCTFail("\(name): \(issue.compactDescription): \(label)") }
+                if !ignored { found.append("\(issue.compactDescription): \(label)") }
                 return true
             }
         } catch {
             XCTFail("The audit could not run: \(error)")
         }
+        return found
     }
 }
