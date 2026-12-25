@@ -162,7 +162,8 @@ final class MockAPIFlowTests: XCTestCase {
     func testOfflineAtLaunchShowsTheSavedData() {
         let app = launch()
         XCTAssertTrue(app.staticTexts["Main Account"].waitForExistence(timeout: 10), "The saved accounts are not shown")
-        XCTAssertTrue(app.staticTexts["You're offline. Showing saved data."].waitForExistence(timeout: 30))
+        // The phone itself is online, only the bank is gone.
+        XCTAssertTrue(app.staticTexts["Can't reach Moneta. Showing saved data."].waitForExistence(timeout: 30))
         shot("08-offline")
         app.tabBars.buttons["Transactions"].tap()
         XCTAssertTrue(app.collectionViews.cells.firstMatch.waitForExistence(timeout: 10), "No saved transactions")

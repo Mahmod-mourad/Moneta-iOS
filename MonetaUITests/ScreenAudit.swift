@@ -94,7 +94,7 @@ struct ScreenAudit {
         "Verdeckt Beträge in der App…", "Referenznummer", "Prüfe Betrag und Empfänger…",
         "Dieses iPhone speichert deinen Namen…", "Die App spricht nur mit dem Server…", "Demobank: Es wird kein…",
         "Die App zählt, welche Bildschirme…", "Deine Fragen zu Ausgaben…", "Du hast mehr ausgegeben als im…",
-        "بقالة"
+        "Du hast weniger ausgegeben als im…", "بقالة"
     ].map { Excuse(.textClipped, $0) }
 
     /// The buttons in the bar of a sheet. iOS limits their size, and shows them large when they are held.

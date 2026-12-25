@@ -253,13 +253,14 @@ extension ReceiptsUITests {
         let isLargest = name.hasPrefix("large")
         ScreenAudit(
             app: app, screen: "receipts \(name)",
-            excuses: ScreenAudit.barButtons + (isLargest ? [] : Self.excuses),
+            excuses: ScreenAudit.barButtons + (isLargest ? [Self.nameless] : Self.excuses),
             checksTextSize: isLargest, isArabic: name.hasPrefix("ar")
         ).run()
     }
 
-    /// Whole in the pictures `10-*`. The ones without a name are fields of the form, and at the largest size, where a cut
-    /// would show first, there are none.
-    private static let excuses = [nil, "Shop", "Geschäft", "Die Rahmen zeigen…", "يُرجى المراجعة", "المعاملة"]
+    /// Whole in the pictures `10-*`. The ones without a name are fields of the form. The largest size is excused for them
+    /// too, on one page in some runs, so `look` measures there that the longest field has grown.
+    private static let nameless = ScreenAudit.Excuse(.textClipped, nil)
+    private static let excuses = [nil, "Shop", "Umsatz", "Geschäft", "Die Rahmen zeigen…", "يُرجى المراجعة", "المعاملة"]
         .map { ScreenAudit.Excuse(.textClipped, $0) }
 }

@@ -137,14 +137,15 @@ final class ReportsUITests: XCTestCase {
         shot("08-preview-\(name)")
     }
 
-    /// Scrolls on until `mark` is clearly above where it was. True when the page has come to its end instead.
+    /// Scrolls on by most of a screen, measured at `mark`. True when the page has come to its end instead.
     private func scroll(_ app: XCUIApplication, past position: CGFloat, of mark: XCUIElement) -> Bool {
         var before = mark.frame.minY
-        for _ in 0..<8 {
+        // Enough for the whole page, because the audit can leave it far above where it was.
+        for _ in 0..<25 {
             app.swipeUp(velocity: .slow)
             sleep(1)
             let now = mark.frame.minY
-            if now < position - 100 { return false }
+            if now < position - 450 { return false }
             if abs(now - before) < 2 { return true }
             before = now
         }

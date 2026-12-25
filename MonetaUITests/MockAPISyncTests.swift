@@ -53,7 +53,8 @@ final class MockAPISyncTests: XCTestCase {
         app.buttons["Keep this phone's version"].tap()
         XCTAssertTrue(element(app, "Changed in two places").waitForNonExistence(timeout: 20))
         XCTAssertTrue(element(app, "Waiting to be sent").waitForNonExistence(timeout: 30))
-        let kept = try await device.annotation(newest.id)
+        // Signed in again: a token lasts two minutes, and this test can take longer.
+        let kept = try await OtherDevice(server: server).annotation(newest.id)
         XCTAssertEqual(kept?.version, 3)
         XCTAssertTrue(kept?.note.contains("Phone. ") == true, "The bank has \(kept?.note ?? "nothing")")
     }
