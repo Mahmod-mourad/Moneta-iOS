@@ -31,6 +31,7 @@ tokens are stored, and how to renew them.
 - ``TokenPair``
 - ``TokenPersistence``
 - ``SessionEvent``
+- ``SessionMark``
 
 ### Failures
 

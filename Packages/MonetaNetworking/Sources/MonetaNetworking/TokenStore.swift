@@ -181,3 +181,28 @@ public actor TokenStore {
         }
     }
 }
+
+/// One session, from a sign-in until it ends. Renewed tokens still belong to the same session.
+public struct SessionMark: Sendable, Equatable {
+    fileprivate let generation: Int
+}
+
+/// For data that is saved next to the tokens and has to go with them, such as the signed-in person's name.
+extension TokenStore {
+    /// The session that is current now. Nil when there is none.
+    public func currentSession() throws -> SessionMark? {
+        try loadIfNeeded()
+        return tokens == nil ? nil : SessionMark(generation: generation)
+    }
+
+    /// Runs `work` if `session` is still the current one. The session cannot end or be replaced meanwhile, so an answer
+    /// that arrives late never saves anything after a sign-out, or for the person before.
+    ///
+    /// - Returns: False when the session is over. `work` did not run then.
+    @discardableResult
+    public func whileCurrent(_ session: SessionMark, _ work: @Sendable () throws -> Void) rethrows -> Bool {
+        guard tokens != nil, session.generation == generation else { return false }
+        try work()
+        return true
+    }
+}
