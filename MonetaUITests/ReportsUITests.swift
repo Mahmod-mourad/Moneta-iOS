@@ -144,14 +144,17 @@ final class ReportsUITests: XCTestCase {
 
     /// Text that does not grow is judged by the pictures with the largest text, and what is half under a bar is not
     /// judged by its contrast, see `BudgetsUITests`.
-    /// On the small phone the audit once called white text on the dark card too pale, but not the same text in the row
-    /// below. A color that is really too pale is found every time, so contrast is looked at twice.
+    /// On the small phone the first look calls a few texts at the end of the page too pale, each time the same ones, but
+    /// not the row below in the same colors. A second look finds none. `ContrastTests` measures both colors on the
+    /// card, so only what both looks find fails here. The rest is printed as `AUDIT-NOT-REPEATED`.
     private func audit(_ app: XCUIApplication, _ name: String) {
         var found = findings(app, name)
         if found.contains(where: { $0.hasPrefix("Contrast") }) {
             sleep(2)
             let again = findings(app, name + " again")
-            found = found.filter { !$0.hasPrefix("Contrast") || again.contains($0) }
+            let excused = found.filter { $0.hasPrefix("Contrast") && !again.contains($0) }
+            excused.forEach { print("AUDIT-NOT-REPEATED|reports \(name)|\($0)") }
+            found.removeAll(where: excused.contains)
         }
         found.forEach { XCTFail("\(name): \($0)") }
     }
