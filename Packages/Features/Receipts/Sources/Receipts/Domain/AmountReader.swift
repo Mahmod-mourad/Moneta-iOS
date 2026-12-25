@@ -26,9 +26,11 @@ enum AmountReader {
         }
     }
 
-    /// Without the sign, so that "-10.00" and "10.00" are found alike.
+    /// Without the sign, so that "-10.00", "$-10.00" and "10.00" are found alike. "90.00/100.00" is two amounts.
     static func magnitudes(in text: String) -> [Amount] {
-        amounts(in: text.replacing(/(?:^|\s)[-+](?=\d)/, with: " "))
+        let unsigned = text.replacing(/(^|[^\d\-+])[-+]+(?=\d)/) { "\($0.output.1) " }
+        let parted = unsigned.replacing(/(\d[.,]\d{2})[-+\/:](?=\d+[.,]\d{2}(?!\d))/) { "\($0.output.1) " }
+        return amounts(in: parted)
     }
 
     /// Digits that stand one space before an amount that starts with three digits.
@@ -53,17 +55,34 @@ enum AmountReader {
 enum CurrencyReader {
     private static let marks: [(Currency, [String])] = [
         (.egp, ["egp", "e£", "l.e", "ج.م", "جنيه"]), (.aed, ["aed", "dhs", "dh", "د.إ", "درهم"]),
-        (.sar, ["sar", "s.r", "sr", "ر.س", "ريال", "﷼"]), (.eur, ["eur", "€"]), (.usd, ["usd", "us$", "$"])
+        (.sar, ["sar", "s.r", "sr", "ر.س", "ريال", "﷼"]), (.eur, ["eur", "€"]), (.usd, ["usd", "$"])
     ]
 
     /// The currencies that a line names.
     static func currencies(in text: String) -> [Currency] {
-        let text = text.lowercased()
+        // "A$" and "HK$" are other dollars.
+        let text = withoutOtherDollars(text).lowercased()
         return marks.compactMap { currency, words in
             let isNamed = words.contains { has($0, in: text) }
             // "LE" is also a French word, so it counts only next to a number.
             let isPounds = currency == .egp && text.contains(/\d\s*le\b|\ble\s*\d/)
             return isNamed || isPounds ? currency : nil
+        }
+    }
+
+    /// A currency that the app does not have stands next to an amount: `CHF 45.00`, `£45.00` or `A$45.00`.
+    static func namesAnother(in text: String) -> Bool {
+        let codes = text.matches(of: /(?:^|[^\p{L}])([A-Z]{3})\s?\d|\d\s?([A-Z]{3})(?!\p{L})/)
+            .compactMap { ($0.output.1 ?? $0.output.2).map(String.init) }
+        let known = Set(Currency.allCases.map(\.rawValue))
+        return codes.contains { !known.contains($0) && Locale.commonISOCurrencyCodes.contains($0) }
+            || text.contains(/[\p{Sc}--[$€﷼]]/)
+            || withoutOtherDollars(text) != text
+    }
+
+    private static func withoutOtherDollars(_ text: String) -> String {
+        text.replacing(/(^|[^\p{L}])(\p{L}{1,2})\$/) { match in
+            match.output.2.uppercased() == "US" ? String(match.output.0) : "\(match.output.1) "
         }
     }
 

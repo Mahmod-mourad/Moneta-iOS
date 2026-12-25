@@ -129,9 +129,12 @@ enum DigitText {
         let withCents = text.matches(of: /\d[.,]\d{1,2}(?!\d)/).count
         guard withCents == 1 || (withCents == 0 && tokens(in: text).count == 1) else { return false }
         let isLed = text.contains(/(?:^|[\s:])[-\u{2013}\u{2014}](?:(?:\p{Sc}|\p{L}{1,3}(?:\.\p{L}{1,2})*\.?)\s?)?\d/)
+        // "$-5.00" and "EUR-5,00". Other letters before the mark are a name, as in "No-5".
+        let isInside = text.firstMatch(of: /(?:^|[\s:])(?<name>\p{L}{1,3}|\P{N}{0,12}\p{Sc})\s?[-\u{2013}\u{2014}]\d/)
+            .map { !CurrencyReader.currencies(in: String($0.name)).isEmpty } ?? false
         let mark = /\d(?<currency>[^\d\-\u{2013}\u{2014}()]{0,6})[-\u{2013}\u{2014}](?<rest>\D{0,6})$/
         let isTrailed = text.firstMatch(of: mark).map { isCurrency($0.currency) && isCurrency($0.rest) } ?? false
-        return isLed || isTrailed || text.contains(/\(\s*\P{N}{0,4}\d[\d.,']*\s*\P{N}{0,4}\)/)
+        return isLed || isInside || isTrailed || text.contains(/\(\s*\P{N}{0,4}\d[\d.,']*\s*\P{N}{0,4}\)/)
     }
 
     /// "Total - 5.00" can be a dash or a minus.

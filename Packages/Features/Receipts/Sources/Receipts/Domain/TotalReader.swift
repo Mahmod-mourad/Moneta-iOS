@@ -11,6 +11,8 @@ enum TotalReader {
         var kind: Kind
         /// Its place on the paper, from the top.
         let row: Int
+        /// The row of the amount, which can be the one below.
+        let amountRow: Int
         let amount: AmountReader.Amount
         let value: Decimal
         /// 0 to 1, for what else was found in the row.
@@ -42,7 +44,7 @@ enum TotalReader {
         // The lines name different amounts, or something after the total can still change it.
         let isInDoubt = Set(first.map(\.value)).count > 1 || (first.map(\.value).max() ?? 0) < (highest ?? 0)
             || LaterLines(rows).canChange(first.map {
-                LaterLines.Total(row: $0.row, amount: $0.amount)
+                LaterLines.Total(row: $0.row, amountRow: $0.amountRow, amount: $0.amount)
             })
         return Candidate.best(lines.map { line in
             let isTotal = line.kind == .due || line.kind == .total
@@ -85,10 +87,11 @@ enum TotalReader {
     private static func lines(at index: Int, in rows: [ReceiptRow]) -> [Line] {
         let kind = kind(rows[index].text)
         let isTotal = kind != .other && kind != .unknown
-        var source = rows[index]
+        var place = index
         // The word stands over its amount.
-        if isTotal, !source.text.contains(where: \.isNumber), index + 1 < rows.count,
-           isOnlyAmount(rows[index + 1].text) { source = rows[index + 1] }
+        if isTotal, !rows[index].text.contains(where: \.isNumber), index + 1 < rows.count,
+           isOnlyAmount(rows[index + 1].text) { place = index + 1 }
+        let source = rows[place]
         // "TOTAL ------45.00": a line to fill the space, not a minus.
         let text = source.text.replacing(/-{2,}/, with: " ")
         // Money back is no payment, and is left out.
@@ -97,12 +100,13 @@ enum TotalReader {
         let withCents = found.filter(\.hasDecimals)
         // The last one: before it there may be a count of things. In Arabic the count is behind it, without cents.
         guard let last = withCents.last ?? found.last, isTotal || last.hasDecimals else { return [] }
-        let isDoubtful = !last.isCertain || (isTotal && (DigitText.mayBeNegative(text) || !isPlain(rows[index].text)))
+        let isOdd = isTotal && (DigitText.mayBeNegative(text) || !isPlain(rows[index].text))
+        let isDoubtful = !last.isCertain || isOdd
         let confidence = min(rows[index].confidence, source.confidence)
         func line(_ value: Decimal, _ share: Double) -> Line {
             Line(
-                kind: kind, row: index, amount: last, value: value, share: isDoubtful ? share * 0.6 : share,
-                confidence: confidence, box: source.box
+                kind: kind, row: index, amountRow: place, amount: last, value: value,
+                share: isDoubtful ? share * 0.6 : share, confidence: confidence, box: source.box
             )
         }
         guard isTotal else { return [line(last.value, 1)] }
@@ -113,6 +117,12 @@ enum TotalReader {
 
     /// Nothing but words for a total, a currency and numbers.
     private static func isPlain(_ text: String) -> Bool {
+        // "Total 100.00 +14%". Tax that is in it says so.
+        if text.contains("%"), !text.has(TotalWords.withWords) { return false }
+        // "Balance due" is a total. A balance alone is what is left on a card.
+        if text.has(["balance"]), !text.has(["balance due"]) { return false }
+        // "3 x $15.00" is a price.
+        if text.has(TotalWords.taxTotalWords) || text.has(["x"]) { return false }
         let hasCurrency = !CurrencyReader.currencies(in: text).isEmpty
         return text.lowercased().split { !$0.isLetter }.map(String.init).allSatisfy { word in
             TotalWords.plain.contains(word) || !CurrencyReader.currencies(in: word).isEmpty

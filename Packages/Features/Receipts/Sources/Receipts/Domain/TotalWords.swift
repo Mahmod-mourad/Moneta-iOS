@@ -3,8 +3,9 @@ enum TotalWords {
     /// What has to be paid. It wins over a "total" before service or tax.
     static let dueWords = [
         "grand total", "amount due", "total due", "balance due", "net total", "total net", "net payable", "to pay",
-        "you pay", "payable", "zu zahlen", "gesamtbetrag", "endbetrag", "endsumme", "gesamtsumme", "rechnungsbetrag",
-        "zahlbetrag", "المبلغ المستحق", "المبلغ المطلوب", "المطلوب", "الإجمالي النهائي", "صافي الإجمالي"
+        "you pay", "payable", "zu zahlen", "zu bezahlen", "gesamtbetrag", "endbetrag", "endsumme",
+        "gesamtsumme", "rechnungsbetrag", "zahlbetrag",
+        "المبلغ المستحق", "المبلغ المطلوب", "المطلوب", "الإجمالي النهائي", "صافي الإجمالي"
     ]
     /// What the whole amount is called. "Net" is after a discount in some shops, and before tax in others.
     static let totalWords = [
@@ -26,10 +27,24 @@ enum TotalWords {
         "وزن", "الوزن", "كجم", "قسيمة", "غير شامل", "غير شاملة"
     ]
     static let refundWords = [
-        "refund", "refunded", "returned", "gutschrift", "erstattung", "rückerstattung", "storno", "مرتجع", "استرداد"
+        "refund", "refunded", "refunds", "return", "returned", "returns", "credit note", "void", "voided", "gutschrift",
+        "erstattung", "rückerstattung", "retoure", "storno", "مرتجع", "المرتجع", "استرداد", "الاسترداد"
     ]
+    /// A rule of the shop about money back, and not money back.
+    static let policyWords = [
+        "no", "not", "non", "without", "within", "can", "may", "only", "policy", "days", "kein", "keine", "nicht",
+        "ohne", "nur", "innerhalb", "لا", "بدون", "خلال"
+    ]
+    /// The sum of the taxes, unless the words are read as "total, tax included".
+    static let taxTotalWords = ["total vat", "total tax", "gesamt mwst", "mwst gesamt", "إجمالي الضريبة"]
     static let changeWords = ["change", "rückgeld", "الباقي"]
     static let taxWords = ["tax", "taxes", "vat", "mwst", "ust", "netto", "ضريبة", "الضريبة"]
+    static let valueAddedWords = ["vat", "mwst", "ust", "netto", "القيمة"]
+    /// The amount before tax. It can be the same as the total when tax comes on top.
+    static let netWords = ["net", "nettobetrag", "nettosumme", "taxable", "الصافي"]
+    static let onTopWords = withoutWords + [
+        "plus", "not included", "not incl", "excluded", "zzgl", "zuzüglich", "nicht enthalten", "يضاف", "تضاف"
+    ]
     /// With tax: then the tax in the line does not make it another amount.
     static let withWords = ["incl", "including", "inkl", "inklusive", "شامل", "شاملة", "شاملا"]
     static let withoutWords = ["excl", "excluding", "exkl", "غير شامل", "غير شاملة"]

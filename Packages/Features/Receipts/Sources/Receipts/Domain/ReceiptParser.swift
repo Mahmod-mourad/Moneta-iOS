@@ -30,16 +30,20 @@ struct ReceiptParser: Sendable {
         let sure = total?.certainty == .high ? total : nil
         let own = named.first { $0.row.box == sure?.box }?.currencies ?? []
         let isMixed = Set(named.flatMap(\.currencies)).count > 1
+            || rows.contains { CurrencyReader.namesAnother(in: $0.text) }
         return Candidate.best(named.flatMap { row, currencies in
             currencies.map { currency in
                 // Next to an amount it is about money. In an address or an advert it may not be.
-                var points = AmountReader.amounts(in: row.text).isEmpty ? 0.5 : 0.9
+                var points = AmountReader.amounts(in: row.text).isEmpty || isRate(row.text) ? 0.5 : 0.9
                 // Another currency may be an exchange rate. Only the one of the total is sure then.
                 if isMixed { points = own == [currency] ? 0.9 : min(points, 0.6) }
                 return Candidate(value: currency, score: points * row.confidence, box: row.box)
             }
         })
     }
+
+    /// "1 USD = 48.50" is about two currencies, and need not name the other one.
+    private func isRate(_ text: String) -> Bool { text.contains("=") || text.has(["rate", "kurs", "سعر الصرف"]) }
 
     private func dates(_ rows: [ReceiptRow], _ now: Date) -> [Candidate<Date>] {
         Candidate.best(rows.flatMap { row in

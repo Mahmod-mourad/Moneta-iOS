@@ -89,7 +89,8 @@ extension Calendar {
     /// Receipts print Gregorian dates, whatever calendar the phone shows.
     static var receipts: Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
+        // It lives as long as the session, and the phone may travel meanwhile.
+        calendar.timeZone = .autoupdatingCurrent
         return calendar
     }
 }
