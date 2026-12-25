@@ -27,6 +27,15 @@ struct AnnotationEditTests {
         #expect(edit.merged(into: server) == .send(Annotation(note: "Lunch", tags: ["theirs", "mine"])))
     }
 
+    /// "work" and "Work" are one tag, and the person chose how it is written.
+    @Test func anotherSpellingOfATagIsAChange() {
+        let edit = edit { $0.tags = ["Work"] }
+        let server = Annotation(note: "Lunch", tags: ["work", "theirs"])
+        #expect(edit.merged(into: server) == .send(Annotation(note: "Lunch", tags: ["Work", "theirs"])))
+        let again = AnnotationEdit(from: Annotation(tags: ["Work"]), to: Annotation(tags: ["WORK"]))
+        #expect(AnnotationEdit(joining: [edit, again]).applied(to: server).tags == ["WORK", "theirs"])
+    }
+
     @Test func theLastCategoryWins() {
         let edit = edit { $0.category = "Dining" }
         let server = Annotation(note: "Changed", tags: ["work"], category: "Rent")

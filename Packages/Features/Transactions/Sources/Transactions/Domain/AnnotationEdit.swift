@@ -20,7 +20,8 @@ struct AnnotationEdit: Codable, Equatable, Sendable {
 
     init(from old: Annotation, to new: Annotation) {
         if old.note != new.note { note = NoteChange(from: old.note, to: new.note) }
-        addedTags = new.tags.filter { !AnnotationRules.contains(old.tags, $0) }
+        // Also a tag that is only written in another way, such as "Work" for "work".
+        addedTags = new.tags.filter { !old.tags.contains($0) }
         removedTags = old.tags.filter { !AnnotationRules.contains(new.tags, $0) }
         if old.category != new.category { category = CategoryChange(to: new.category) }
     }
@@ -31,7 +32,8 @@ struct AnnotationEdit: Codable, Equatable, Sendable {
             if let next = edit.note { note = NoteChange(from: note?.from ?? next.from, to: next.to) }
             if let next = edit.category { category = next }
             let (added, removed) = (addedTags, removedTags)
-            addedTags = added.filter { !AnnotationRules.contains(edit.removedTags, $0) } + edit.addedTags
+            addedTags = added
+                .filter { !AnnotationRules.contains(edit.removedTags + edit.addedTags, $0) } + edit.addedTags
             removedTags = removed.filter { !AnnotationRules.contains(edit.addedTags, $0) } + edit.removedTags
         }
         if let note, note.from == note.to { self.note = nil }
@@ -50,6 +52,7 @@ struct AnnotationEdit: Codable, Equatable, Sendable {
 
     private func mergedTags(with tags: [String]) -> [String] {
         tags.filter { !AnnotationRules.contains(removedTags, $0) }
+            .map { tag in addedTags.first { AnnotationRules.contains([tag], $0) } ?? tag }
             + addedTags.filter { !AnnotationRules.contains(tags, $0) }
     }
 }
