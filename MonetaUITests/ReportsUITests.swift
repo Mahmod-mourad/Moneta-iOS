@@ -122,17 +122,12 @@ final class ReportsUITests: XCTestCase {
         XCTAssertTrue(app.segmentedControls["reports.currency"].waitForExistence(timeout: 10))
         let export = app.buttons["reports.export"]
         var isAtEnd = false
-        var last = CGRect.null
-        for page in 1...20 {
-            // Measured before the audit, which changes the text size for a moment.
-            let frame = export.exists ? export.frame : .null
-            isAtEnd = !frame.isNull && !last.isNull && abs(frame.minY - last.minY) < 2
-            if isAtEnd { break }
-            last = frame
+        for page in 1...20 where !isAtEnd {
+            // Measured before the audit, which changes the text size for a moment. The page is shorter then and jumps back.
+            let position = export.frame.minY
             shot("08-\(name)-\(page)")
             audit(app, "\(name) \(page)")
-            app.swipeUp(velocity: .slow)
-            sleep(1)
+            isAtEnd = scroll(app, past: position, of: export)
         }
         // A chart under the finger must not hold the page.
         XCTAssertTrue(isAtEnd, "The page does not scroll to its end")
@@ -140,6 +135,20 @@ final class ReportsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["reports.share.pdf"].waitForExistence(timeout: 10))
         sleep(1)
         shot("08-preview-\(name)")
+    }
+
+    /// Scrolls on until `mark` is clearly above where it was. True when the page has come to its end instead.
+    private func scroll(_ app: XCUIApplication, past position: CGFloat, of mark: XCUIElement) -> Bool {
+        var before = mark.frame.minY
+        for _ in 0..<8 {
+            app.swipeUp(velocity: .slow)
+            sleep(1)
+            let now = mark.frame.minY
+            if now < position - 100 { return false }
+            if abs(now - before) < 2 { return true }
+            before = now
+        }
+        return false
     }
 
     private func audit(_ app: XCUIApplication, _ name: String) {

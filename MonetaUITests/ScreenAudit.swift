@@ -51,7 +51,8 @@ struct ScreenAudit {
             do {
                 try app.performAccessibilityAudit(for: types) { issue in
                     let label = issue.element?.label
-                    let line = "\(screen)|\(issue.compactDescription)|\(label ?? "?")|\(issue.element?.frame ?? .zero)"
+                    let name = label ?? "? " + issue.detailedDescription
+                    let line = "\(screen)|\(issue.compactDescription)|\(name)|\(issue.element?.frame ?? .zero)"
                     if issue.auditType == .elementDetection, label == nil {
                         hasUnnamedText = true
                         print("AUDIT-UNNAMED|\(line)")
