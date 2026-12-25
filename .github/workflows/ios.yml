@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The Xcode the project is written for (see CONTEXT.md). If the runner image does not have it,
+  # The Xcode the project is written for (see docs/TOOLCHAIN.md). If the runner image does not have it,
   # the "Select Xcode" step fails with a clear message. Change this and DESTINATION in the Fastfile together.
   XCODE_VERSION: "27.2"
   FASTLANE_SKIP_UPDATE_CHECK: "1"

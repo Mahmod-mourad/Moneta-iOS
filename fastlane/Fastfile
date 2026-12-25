@@ -47,7 +47,8 @@ platform :ios do
   desc "Build the DocC documentation of MonetaNetworking. Warnings fail the lane"
   lane :documentation do
     Dir.chdir("#{ROOT}/Packages/MonetaNetworking") do
-      sh("xcodebuild docbuild -scheme MonetaNetworking -destination 'generic/platform=macOS' " \
+      # Without pipefail a failed build would count as a good one, because `tee` always works.
+      sh("set -o pipefail && xcodebuild docbuild -scheme MonetaNetworking -destination 'generic/platform=macOS' " \
          "-derivedDataPath #{ROOT}/build/dd-docs 2>&1 | tee #{ROOT}/build/docbuild.log")
     end
     # A line from our own files looks like "<path>.swift:12:3: warning: ..." (or .md).
