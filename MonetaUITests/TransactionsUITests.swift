@@ -41,8 +41,10 @@ final class TransactionsUITests: XCTestCase {
         app.buttons["Apply"].tap()
         XCTAssertTrue(element(app, containing: "Nothing matches").waitForExistence(timeout: 20))
         shot("03-filter-none-en-light")
+        XCTAssertTrue(app.buttons["Filter and sort, on"].exists, "VoiceOver does not say that a filter is on")
         app.buttons["Clear"].tap()
         XCTAssertTrue(element(app, containing: "Blue Bottle").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Filter and sort"].exists)
     }
 
     func testSearchFindsARowAndSaysWhenNothingMatches() {

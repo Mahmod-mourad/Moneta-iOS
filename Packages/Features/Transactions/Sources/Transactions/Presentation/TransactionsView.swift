@@ -16,17 +16,17 @@ struct TransactionsView: View {
             .toolbar {
                 Button { isFiltering = true } label: {
                     Label {
-                        Text("transactions.filter.title", bundle: .module)
+                        // Not an accessibility value: a button in a toolbar loses it, and VoiceOver never says it.
+                        Text(
+                            viewModel.filter.isActive ? "transactions.filter.title.on" : "transactions.filter.title",
+                            bundle: .module
+                        )
                     } icon: {
                         Image(systemName: viewModel.filter.isActive
                             ? "line.3.horizontal.decrease.circle.fill"
                             : "line.3.horizontal.decrease.circle")
                     }
                 }
-                .accessibilityValue(Text(
-                    viewModel.filter.isActive ? "transactions.filter.on" : "transactions.filter.off",
-                    bundle: .module
-                ))
             }
             .dsSheet(isPresented: $isFiltering) {
                 FilterSheet(accounts: viewModel.accounts, filter: viewModel.filter) { viewModel.filter = $0 }

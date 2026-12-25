@@ -760,48 +760,25 @@
         }
       }
     },
-    "transactions.filter.on": {
+    "transactions.filter.title.on": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On"
+            "value": "Filter and sort, on"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مفعّلة"
+            "value": "تصفية وترتيب، مفعّلة"
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ein"
-          }
-        }
-      }
-    },
-    "transactions.filter.off": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Off"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "متوقفة"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Aus"
+            "value": "Filtern und sortieren, ein"
           }
         }
       }
