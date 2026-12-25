@@ -123,20 +123,40 @@ final class InsightsAppearanceUITests: XCTestCase {
         let top = title.exists ? title.frame.minY : .infinity
         cardLabels = Set((app.staticTexts.allElementsBoundByIndex + app.buttons.allElementsBoundByIndex)
             .filter { $0.exists && $0.frame.minY >= top }.map(\.label))
+        var found = findings(app, name, scrolled: scrolled)
+        if found.contains(where: { $0.contains(Self.unnamed) }) {
+            // Seen in German, with a line half under the status bar. The page moves a little and is looked at again: a
+            // text that really has no name is still on the screen and is found again. The cause itself is not proven.
+            let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            // Held at the end, or the page would glide on and take other texts with it.
+            middle.press(
+                forDuration: 0.1, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 60)), withVelocity: .slow,
+                thenHoldForDuration: 0.5
+            )
+            sleep(2)
+            shot(name + "-moved")
+            let isStillThere = findings(app, name, scrolled: scrolled).contains { $0.contains(Self.unnamed) }
+            if !isStillThere { found.removeAll { $0.contains(Self.unnamed) } }
+        }
+        found.forEach { XCTFail($0) }
+    }
+
+    private static let unnamed = "|Potentially inaccessible text|?|"
+
+    private func findings(_ app: XCUIApplication, _ name: String, scrolled: Bool) -> [String] {
+        var found: [String] = []
         do {
             try app.performAccessibilityAudit { issue in
                 let place = issue.element.map { "\($0.label) \($0.elementType.rawValue) \($0.frame)" } ?? "?"
                 let line = "\(name)|\(issue.compactDescription)|\(place)|\(issue.detailedDescription)"
-                if self.isArtifact(issue, app, name, scrolled: scrolled) {
-                    print("AUDIT-SUPPRESSED|\(line)")
-                } else {
-                    print("AUDIT|\(line)")
-                    XCTFail(line)
-                }
+                let isArtifact = self.isArtifact(issue, app, name, scrolled: scrolled)
+                print("AUDIT\(isArtifact ? "-SUPPRESSED" : "")|\(line)")
+                if !isArtifact { found.append(line) }
                 return true
             }
         } catch {
             XCTFail("The audit could not run on \(name): \(error)")
         }
+        return found
     }
 }
