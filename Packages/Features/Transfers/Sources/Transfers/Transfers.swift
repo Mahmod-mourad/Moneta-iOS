@@ -14,8 +14,9 @@ public final class TransfersModule {
     ///   - accounts: The accounts to send from, with balances as the server has them now.
     ///   - confirmOwner: Shows the device check (Face ID, Touch ID or passcode) with the given text under
     ///     it. A transfer is only sent after `.passed`.
-    ///   - onBalancesChanged: Called when a transfer is accepted and again when it settles, so Home
-    ///     and the transaction list can load again.
+    ///   - onBalancesChanged: Called when a transfer is accepted, when it settles, and when the server says that a
+    ///     balance has moved, so Home and the transaction list can load again. The transfer screen does not wait for
+    /// it.
     ///   - onResult: Told what came of a transfer (`TransferResult`). It gets no amount, name or account.
     public convenience init(
         client: APIClient,

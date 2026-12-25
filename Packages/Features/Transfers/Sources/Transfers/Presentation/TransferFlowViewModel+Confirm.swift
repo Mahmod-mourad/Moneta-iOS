@@ -9,49 +9,65 @@ extension TransferFlowViewModel {
     /// open the state is already `draft`, the confirmation is refused, and nothing is sent.
     func confirm(locale: Locale) async {
         guard !isBusy, case let .awaitingAuth(shown) = state else { return }
+        if await askAndSend(shown, locale) { await onBalancesChanged() }
+    }
+
+    /// For an unknown outcome: ask the server by key, and send again only if it never saw the key.
+    func checkStatus() async {
+        guard !isBusy, case let .outcomeUnknown(confirmed) = state else { return }
+        if await askServer(about: confirmed) { await onBalancesChanged() }
+    }
+
+    // Each function below says whether the balances are different now. The rest of the app loads again only after
+    // `isBusy` is false: that can take long on a slow phone, and nobody should look at a spinner for it.
+
+    private func askAndSend(_ shown: TransferReview, _ locale: Locale) async -> Bool {
         isBusy = true
         defer { isBusy = false }
         notice = nil
         let reason = TransferStrings.confirmationReason(for: shown, locale: locale)
         switch await askOwner(reason) {
         case .passed: break
-        case .cancelled: return
+        case .cancelled: return false
         case .failed:
             notice = .ownerFailed
-            return
+            return false
         case .unavailable:
             notice = .ownerUnavailable
-            return
+            return false
         }
         guard apply(.ownerConfirmed(quoteID: shown.quote.id, key: nextKey())),
               case let .submitting(confirmed) = state
         else {
             notice = .changedWhileConfirming
-            return
+            return false
         }
-        await finish(submit.execute(confirmed), confirmed)
+        return await finish(submit.execute(confirmed), confirmed)
     }
 
-    /// For an unknown outcome: ask the server by key, and send again only if it never saw the key.
-    func checkStatus() async {
-        guard !isBusy, case let .outcomeUnknown(confirmed) = state else { return }
+    private func askServer(about confirmed: ConfirmedTransfer) async -> Bool {
         isBusy = true
         defer { isBusy = false }
         notice = nil
         switch await submit.checkStatus(confirmed) {
-        case let .found(receipt): await accepted(receipt)
-        case .unavailable: notice = .statusUnavailable
+        case let .found(receipt): return await accepted(receipt)
+        case .unavailable:
+            notice = .statusUnavailable
+            return false
         case .notFound:
-            guard apply(.resent), case let .submitting(again) = state else { return }
-            await finish(submit.execute(again), again)
+            guard apply(.resent), case let .submitting(again) = state else { return false }
+            return await finish(submit.execute(again), again)
         }
     }
 
-    func finish(_ outcome: SubmitOutcome, _ confirmed: ConfirmedTransfer) async {
+    private func finish(_ outcome: SubmitOutcome, _ confirmed: ConfirmedTransfer) async -> Bool {
+        var balancesChanged = false
         switch outcome {
-        case let .accepted(receipt): await accepted(receipt)
+        case let .accepted(receipt): balancesChanged = await accepted(receipt)
         case let .rejected(reason): apply(.rejected(reason))
-        case let .conflict(expired): await priceChanged(confirmed, expired: expired)
+        case let .conflict(expired):
+            await priceChanged(confirmed, expired: expired)
+            balancesChanged = true
         case .unknown: apply(.outcomeUnknown)
         case let .notSent(error):
             apply(.notSent)
@@ -59,19 +75,19 @@ extension TransferFlowViewModel {
         }
         // A screen stuck on the spinner during a money move is worse than an honest "not sure".
         if case .submitting = state { apply(.outcomeUnknown) }
+        return balancesChanged
     }
 
-    /// The server has the transfer, so a balance has changed: tell the rest of the app.
-    private func accepted(_ receipt: TransferReceipt) async {
-        guard apply(.accepted(receipt)) else { return }
+    /// The server has the transfer, so a balance has changed.
+    private func accepted(_ receipt: TransferReceipt) async -> Bool {
+        guard apply(.accepted(receipt)) else { return false }
         if receipt.status == .pending { trackingRound += 1 }
-        await onBalancesChanged()
         await loadAccounts(reportFailure: false)
+        return true
     }
 
     /// 409: the balance moved or the quote ran out. Fresh balances, a fresh price, a fresh confirmation.
     private func priceChanged(_ confirmed: ConfirmedTransfer, expired: Bool) async {
-        await onBalancesChanged()
         await loadAccounts(reportFailure: false)
         let fresh = await quote.requote(confirmed.review)
         apply(.conflicted(fresh))

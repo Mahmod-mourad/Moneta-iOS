@@ -42,6 +42,42 @@ final class Counter: Sendable {
     var times: Int { value.withLock { $0 } }
 }
 
+/// Stands in for the rest of the app loading again. It counts the calls and can keep them all waiting.
+final class SlowApp: Sendable {
+    private struct State {
+        var isHeld = false
+        var waiting: [CheckedContinuation<Void, Never>] = []
+    }
+
+    private let state = Mutex(State())
+    private let calls = Counter()
+
+    var times: Int { calls.times }
+
+    func hold() {
+        state.withLock { $0.isHeld = true }
+    }
+
+    func release() {
+        let waiting = state.withLock { state in
+            defer { state = State() }
+            return state.waiting
+        }
+        waiting.forEach { $0.resume() }
+    }
+
+    func reload() async {
+        calls.bump()
+        await withCheckedContinuation { continuation in
+            let waits = state.withLock { state in
+                if state.isHeld { state.waiting.append(continuation) }
+                return state.isHeld
+            }
+            if !waits { continuation.resume() }
+        }
+    }
+}
+
 final class KeyMaker: Sendable {
     private let made = Mutex(0)
     func next() -> IdempotencyKey {
@@ -69,7 +105,7 @@ struct Harness {
     let model: TransferFlowViewModel
     let repository = FakeTransfersRepository()
     let owner = FakeOwner()
-    let refreshed = Counter()
+    let refreshed = SlowApp()
     let keys = KeyMaker()
 
     init(accounts: [TransferAccount] = [mainAccount, travelAccount], schedule: PollSchedule = .standard) {
@@ -84,7 +120,7 @@ struct Harness {
             poll: PollTransferStatusUseCase(repository: repository, schedule: schedule) { _ in await Task.yield() },
             accounts: { accounts },
             confirmOwner: { await owner.check($0) },
-            onBalancesChanged: { refreshed.bump() },
+            onBalancesChanged: { await refreshed.reload() },
             makeKey: { keys.next() },
             onResult: { log.results.append($0) }
         )
