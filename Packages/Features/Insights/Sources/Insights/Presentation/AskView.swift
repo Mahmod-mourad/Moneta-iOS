@@ -59,7 +59,6 @@ struct AskView: View {
                     Text(verbatim: text).font(DSFont.caption).frame(minHeight: DSTarget.minimum)
                 }
                 .buttonStyle(.bordered)
-                .tint(DSColor.accent)
             }
         }
     }

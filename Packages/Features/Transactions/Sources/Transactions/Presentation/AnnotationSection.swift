@@ -21,7 +21,6 @@ struct AnnotationSection: View {
             } label: {
                 Text("transactions.note.edit", bundle: .module).font(DSFont.body)
             }
-            .tint(DSColor.accent)
             .accessibilityIdentifier("transaction.note.edit")
             // On the button: on the section, the list would attach one sheet to every row in it.
             .dsSheet(isPresented: $isEditing) {
@@ -121,7 +120,6 @@ struct AnnotationProblemSection: View {
         Button { Task { await viewModel.decide(choice) } } label: {
             Text(title, bundle: .module).font(DSFont.body)
         }
-        .tint(DSColor.accent)
         .disabled(viewModel.isBusy)
     }
 }

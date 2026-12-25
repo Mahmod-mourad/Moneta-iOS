@@ -26,7 +26,6 @@ struct AnnotationEditor: View {
                 tagSection
                 categorySection
             }
-            .tint(DSColor.accent)
             .navigationTitle(Text("transactions.note.editTitle", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

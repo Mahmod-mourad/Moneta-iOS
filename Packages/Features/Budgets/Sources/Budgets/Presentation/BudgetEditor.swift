@@ -21,7 +21,6 @@ struct BudgetEditor: View {
                 warningSection
                 if !viewModel.isNew { removeSection }
             }
-            .tint(DSColor.accent)
             .announces(problem, after: viewModel.failedAttempts)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

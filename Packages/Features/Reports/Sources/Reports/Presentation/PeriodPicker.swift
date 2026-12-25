@@ -43,6 +43,5 @@ struct PeriodPicker: View {
                 .frame(minWidth: DSTarget.minimum, minHeight: DSTarget.minimum)
                 .contentShape(Rectangle())
         }
-        .tint(DSColor.accent)
     }
 }

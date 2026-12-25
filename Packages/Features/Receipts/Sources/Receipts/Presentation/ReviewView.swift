@@ -40,7 +40,6 @@ struct ReviewView: View {
                     .listRowBackground(Color.clear)
             }
         }
-        .tint(DSColor.accent)
         // Not in the row of the picture: the list makes its rows again, and that closed it by itself.
         .dsCover(isPresented: Binding { zoomed != nil } set: { if !$0 { zoomed = nil } }) {
             if let zoomed { ZoomView(image: zoomed, boxes: viewModel.marks.map(\.box)) }

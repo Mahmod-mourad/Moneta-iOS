@@ -49,7 +49,6 @@ struct AlertSettingsView: View {
         Toggle(isOn: binding(choice)) {
             Text(key, bundle: .module).font(DSFont.body).foregroundStyle(DSColor.textPrimary)
         }
-        .tint(DSColor.accent)
         .frame(minHeight: DSTarget.minimum)
         .accessibilityIdentifier(identifier)
     }
