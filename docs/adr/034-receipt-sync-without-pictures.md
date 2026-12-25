@@ -14,12 +14,12 @@ or an address.
 - **The last change that arrives wins.** Unlike a budget, a receipt change carries no id, so one that is sent again after a lost answer can replace a later change from another phone. Only the transaction can change after saving, and the person can see it and change it back.
 - **The server never removes a receipt whose picture is on this phone**, also when it was deleted on another one. The picture is the only copy.
   A receipt that came from another phone goes when the server says so.
-- **A deleted receipt stays as a hidden row until the server knows**, so that a list read in between cannot bring it back. The server
+- **A deleted receipt stays as a hidden row, without its texts, until the server knows**, so that a list read in between cannot bring it back. The server
   remembers deleted ids, so a late change cannot either.
 - **The queue only says which receipt changed.** What it says is read when it is sent, so an older change can never replace a newer one. A change that
   missed the queue, because the app was stopped in between, is found by its mark at the next start.
 - **If the server refuses a receipt, it stays on the phone as the person left it, and nobody is asked.** There is nothing they could do about it.
-  The next change of that receipt sends it again.
+  The next change of that receipt, or the next start of the app, sends it again.
 
 ## Rejected
 

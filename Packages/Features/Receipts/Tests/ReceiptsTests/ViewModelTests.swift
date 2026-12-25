@@ -121,6 +121,23 @@ struct ViewModelTests {
         #expect(await model.save())
     }
 
+    /// A search that fails says nothing about the transaction that the person chose.
+    @Test func aChoiceStaysWhenLookingAgainFails() async throws {
+        let model = try review(fails: true)
+        model.chosen = cafe
+        model.merchant = "Blue Bottle"
+        await model.findMatches()
+        #expect(model.chosen == cafe)
+    }
+
+    @Test func nothingIsCalledMissingBeforeItWasLookedFor() async throws {
+        let model = try review()
+        #expect(!model.hasNoMatch)
+        model.totalText = "99"
+        await model.findMatches()
+        #expect(model.hasNoMatch)
+    }
+
     @Test func aFullPhoneIsSaidAndNothingIsLost() async throws {
         let model = try review(repository: FailingRepository())
         #expect(await model.save() == false)

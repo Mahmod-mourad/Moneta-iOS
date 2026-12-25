@@ -3,6 +3,20 @@ import Foundation
 import MonetaNetworking
 import Synchronization
 
+/// An answer that was computed and is still on its way.
+final class HeldAnswer: Sendable {
+    private let reached = AsyncStream.makeStream(of: Void.self)
+    private let released = AsyncStream.makeStream(of: Void.self)
+
+    func wait() async {
+        reached.continuation.finish()
+        for await _ in released.stream {}
+    }
+
+    func untilItIsOnItsWay() async { for await _ in reached.stream {} }
+    func release() { released.continuation.finish() }
+}
+
 /// The server's side of receipts, like the mock API: the last change wins and a deleted one stays deleted.
 final class FakeReceiptServer: HTTPTransport {
     private struct State {
@@ -16,6 +30,14 @@ final class FakeReceiptServer: HTTPTransport {
     }
 
     private let state = Mutex(State())
+    private let held = Mutex<HeldAnswer?>(nil)
+
+    /// The next list is read now and arrives only when it is released, as on a slow network.
+    func holdNextList() -> HeldAnswer {
+        let answer = HeldAnswer()
+        held.withLock { $0 = answer }
+        return answer
+    }
 
     var ids: [String] { state.withLock { $0.entries.keys.sorted() } }
     var bodies: [Data] { state.withLock { $0.bodies } }
@@ -49,6 +71,15 @@ final class FakeReceiptServer: HTTPTransport {
     }
 
     func send(_ request: URLRequest) async throws -> HTTPResponse {
+        let response = try answer(request)
+        if request.httpMethod == "GET", let answer = held.withLock({ held in
+            defer { held = nil }
+            return held
+        }) { await answer.wait() }
+        return response
+    }
+
+    private func answer(_ request: URLRequest) throws -> HTTPResponse {
         try state.withLock { state in
             if let failure = state.failure { throw URLError(failure) }
             let id = request.url?.lastPathComponent ?? ""

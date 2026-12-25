@@ -105,7 +105,12 @@ actor LocalReceiptsRepository: ReceiptsRepository {
 
     /// The row first: a picture without a row is cleaned up later, a row without a picture would stay broken.
     func delete(_ id: UUID) throws {
-        try change(id) { $0.isRemoved = true }
+        try change(id) { record in
+            record.isRemoved = true
+            // The server only has to know that it is gone.
+            (record.merchant, record.totalMinor, record.currency) = ("", nil, nil)
+            (record.day, record.transactionID) = (nil, nil)
+        }
         do {
             try files?.delete(id)
         } catch {

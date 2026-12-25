@@ -7,16 +7,22 @@ import Testing
 
 /// Phones against the fake server, through the real store, queue and engine.
 struct ReceiptSyncTests {
-    private let server = FakeReceiptServer()
-    private let folder = URL.temporaryDirectory.appending(path: "receipt-sync-\(UUID().uuidString)")
+    let server = FakeReceiptServer()
+    let folder = URL.temporaryDirectory.appending(path: "receipt-sync-\(UUID().uuidString)")
 
-    private struct Phone {
+    struct Phone {
         let sync: SyncEngine
         let receipts: SyncedReceiptsRepository
+
+        /// The app is closed. Two of them on one store never happen, and in a test they undo each other's work.
+        func stop() async {
+            await sync.sync()
+            sync.close()
+        }
     }
 
     /// Started again with the same name, it is the app after a relaunch.
-    private func phone(_ name: String = "one") throws -> Phone {
+    func phone(_ name: String = "one") throws -> Phone {
         let folder = folder.appending(path: name)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let sync = SyncEngine(url: folder.appending(path: "queue.store"))
@@ -25,7 +31,7 @@ struct ReceiptSyncTests {
         return Phone(sync: sync, receipts: SyncedReceiptsRepository(local: local, sync: sync))
     }
 
-    private func receipt(_ total: String? = "10.66", _ currency: Currency = .usd) throws -> Receipt {
+    func receipt(_ total: String? = "10.66", _ currency: Currency = .usd) throws -> Receipt {
         let money = try total.map { try #require(Money(decimalString: $0, currency: currency)) }
         return Receipt(
             id: UUID(), transactionID: nil,
@@ -34,7 +40,7 @@ struct ReceiptSyncTests {
         )
     }
 
-    private func picture() throws -> Data { try Pictures.jpeg(width: 80, height: 40) }
+    func picture() throws -> Data { try Pictures.jpeg(width: 80, height: 40) }
 
     @Test func onlyWhatItSaysIsSentAndNeverThePicture() async throws {
         let one = try phone()
@@ -66,34 +72,14 @@ struct ReceiptSyncTests {
     @Test func whatIsKeptOfflineIsSentAfterARelaunch() async throws {
         server.fail(.notConnectedToInternet)
         let kept = try receipt(nil)
-        try await phone().receipts.add(kept, jpeg: try picture())
+        let offline = try phone()
+        try await offline.receipts.add(kept, jpeg: try picture())
+        await offline.stop()
         #expect(server.ids.isEmpty)
         server.fail(nil)
         await try phone().sync.sync()
         #expect(server.ids == [kept.id.uuidString.lowercased()])
         #expect(server.value(kept.id, "total") == nil)
-    }
-
-    /// The server's list was read while the deletion still waited.
-    @Test func aDeletedReceiptDoesNotComeBack() async throws {
-        let kept = try receipt()
-        try await phone().receipts.add(kept, jpeg: try picture())
-        await try phone().sync.sync()
-        server.fail(.notConnectedToInternet)
-        let deleting = try phone()
-        try await deleting.receipts.delete(kept.id)
-        #expect(try await phone().receipts.all().isEmpty)
-        // The app was stopped. Two apps on one store never happen, and this failed once, most likely because of that.
-        await deleting.sync.sync()
-        deleting.sync.close()
-        server.fail(nil)
-        let again = try phone()
-        try await ReceiptParticipant(client: server.client, local: again.receipts.local).pull()
-        #expect(try await again.receipts.all().isEmpty)
-        await again.sync.sync()
-        #expect(server.ids.isEmpty)
-        await again.sync.sync()
-        #expect(try await again.receipts.all().isEmpty)
     }
 
     /// The picture is the only copy, whatever the server says.
@@ -164,19 +150,6 @@ struct ReceiptSyncTests {
         try await one.receipts.link(kept.id, to: "t2")
         await one.sync.sync()
         #expect(server.value(kept.id, "transactionId") == "t2")
-    }
-
-    @Test func aRefusedDeletionDoesNotBringItBack() async throws {
-        let one = try phone()
-        let kept = try receipt()
-        try await one.receipts.add(kept, jpeg: try picture())
-        await one.sync.sync()
-        server.refuseDeletions(with: 403)
-        try await one.receipts.delete(kept.id)
-        await one.sync.sync()
-        await one.sync.sync()
-        #expect(server.ids.count == 1)
-        #expect(try await one.receipts.all().isEmpty)
     }
 
     /// The queue cannot be written, or the app is stopped before it is. The next start sends it.

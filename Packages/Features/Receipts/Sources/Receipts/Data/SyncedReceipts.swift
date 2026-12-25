@@ -35,7 +35,11 @@ struct SyncedReceiptsRepository: ReceiptsRepository {
     /// Changes that never got into the queue, because the app was stopped or the queue could not be written.
     func sendWhatWasMissed() async {
         do {
-            let queued = Set(try await sync.operations(in: ReceiptParticipant.name).map(\.documentID))
+            // A refused one is tried once more: nobody can change a deleted receipt, so nothing else would send it.
+            let queued = Set(
+                try await sync.operations(in: ReceiptParticipant.name)
+                    .filter { $0.state != .refused }.map(\.documentID)
+            )
             for id in try await local.unsentIDs() where !queued.contains(Self.name(id)) { await send(id) }
         } catch {
             AppLogger.make(category: "receipts").error("Unsent receipts could not be looked for")
@@ -96,7 +100,7 @@ struct ReceiptParticipant: SyncParticipant {
             } catch APIError.notFound where change == .removal {
                 // It is gone, which is what was wanted.
             } catch APIError.validation, APIError.notFound, APIError.forbidden, APIError.invalidRequest {
-                // It stays marked as unsent, or the next pull would undo it. The next change sends it again.
+                // It stays marked as unsent, or the next pull would undo it. The next change or the next start sends it again.
                 AppLogger.make(category: "receipts").error("The server does not take a receipt")
                 return .refused
             }

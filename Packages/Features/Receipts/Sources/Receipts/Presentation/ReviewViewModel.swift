@@ -27,7 +27,8 @@ final class ReviewViewModel {
     private(set) var matches: [ReceiptMatch] = []
     private(set) var matchesAreUnknown = false
     /// They were looked for, and there is none.
-    var hasNoMatch: Bool { matches.isEmpty && !matchesAreUnknown }
+    var hasNoMatch: Bool { hasLooked && matches.isEmpty && !matchesAreUnknown }
+    private var hasLooked = false
     private(set) var totalIsWrong = false
     private(set) var hasFailed = false
     /// Goes up each time saving did not work, so that it can be said aloud again.
@@ -100,12 +101,13 @@ final class ReviewViewModel {
         do {
             let found = try await find.execute(details)
             try Task.checkCancellation()
-            (matches, matchesAreUnknown) = (found, false)
+            (matches, matchesAreUnknown, hasLooked) = (found, false, true)
         } catch is CancellationError {
             return
         } catch {
             guard !Task.isCancelled else { return }
-            (matches, matchesAreUnknown) = ([], true)
+            // It says nothing about a transaction that was chosen before.
+            return (matches, matchesAreUnknown) = ([], true)
         }
         // By id: its category may have changed since it was chosen.
         if let chosen { self.chosen = matches.first { $0.id == chosen.id }?.transaction }
