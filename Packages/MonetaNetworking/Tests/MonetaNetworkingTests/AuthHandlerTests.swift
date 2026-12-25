@@ -13,10 +13,12 @@ struct AuthHandlerTests {
         server: FakeAuthServer = FakeAuthServer(),
         saved: TokenPair? = Tokens.old,
         script: RefreshScript = RefreshScript(),
-        withStore: Bool = true
+        withStore: Bool = true,
+        retries: Bool = false
     ) throws -> Setup {
         var configuration = try APIClientConfiguration(baseURL: #require(URL(string: "http://localhost:3000")))
-        configuration.retryPolicy = .none
+        if !retries { configuration.retryPolicy = .none }
+        configuration.sleep = { _ in }
         let fixture = StoreFixture(saved: saved, script: script)
         let client = APIClient(
             configuration: configuration,
@@ -69,6 +71,18 @@ struct AuthHandlerTests {
     /// A request made by one person must never be sent again as another one.
     @Test func aRequestIsNotReplayedInTheSessionOfSomeoneElse() async throws {
         let setup = try makeSetup(server: FakeAuthServer(validToken: "access-9"))
+        let store = setup.fixture.store
+        setup.server.beforeNextAnswer {
+            try await store.startSession(with: TokenPair(accessToken: "access-9", refreshToken: "refresh-9"))
+        }
+        await #expect(throws: APIError.sessionExpired) { try await setup.client.send(profile) }
+        #expect(setup.server.authorizations == ["Bearer access-1"])
+        #expect(try await store.accessToken() == "access-9")
+    }
+
+    /// The same after a failure of the server, where the first try got no 401.
+    @Test func aRetryIsNotSentInTheSessionOfSomeoneElse() async throws {
+        let setup = try makeSetup(server: FakeAuthServer(override: 503), retries: true)
         let store = setup.fixture.store
         setup.server.beforeNextAnswer {
             try await store.startSession(with: TokenPair(accessToken: "access-9", refreshToken: "refresh-9"))

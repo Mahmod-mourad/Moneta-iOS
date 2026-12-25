@@ -8,7 +8,9 @@ struct AuthHandler: RequestHandler {
 
     func handle(_ request: URLRequest, context: RequestContext) async throws -> HTTPResponse {
         guard context.requiresAuth else { return try await next.handle(request, context: context) }
-        guard let (token, session) = try await store.currentAccess() else { throw APIError.sessionExpired }
+        guard let (token, session) = try await store.currentAccess(), session == context.session else {
+            throw APIError.sessionExpired
+        }
         let answer = try await next.handle(signed(request, with: token), context: context)
         guard answer.status == 401 else { return answer }
 
