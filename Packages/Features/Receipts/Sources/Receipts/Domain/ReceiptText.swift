@@ -118,11 +118,23 @@ enum DigitText {
         }
     }
 
-    /// An amount below zero with the currency behind the minus, the minus at the end, or in brackets, as in `-$5.00`,
-    /// `5.00-` and `(5.00)`. Text must be normalized first.
+    /// Money back: `-5.00`, `-$ 5.00`, `5.00-`, `5.00 EUR -` or `(5.00)`. Only in a line with one amount: in
+    /// `45.00 ($48.90)` and `45.00 - VISA` the marks mean something else. Text must be normalized first.
     static func isNegative(_ text: String) -> Bool {
-        text.contains(/(?:^|\s)-(?:\p{Sc}|\p{L}{1,3}\.?\s?)\d/) || text.contains(/\d[.,]\d{1,2}\s?-(?:\s|$)/)
-            || text.contains(/\(\s*\P{N}{0,4}\d[\d.,']*[.,]\d{1,2}\s*\P{N}{0,4}\)/)
+        guard text.matches(of: /\d[.,]\d{1,2}(?!\d)/).count == 1 else { return false }
+        let isLed = text.contains(/(?:^|[\s:])[-\u{2013}\u{2014}](?:(?:\p{Sc}|\p{L}{1,3}(?:\.\p{L}{1,2})*\.?)\s?)?\d/)
+        let mark = /\d[.,]\d{1,2}(?<currency>[^\d\-\u{2013}\u{2014}()]{0,6})[-\u{2013}\u{2014}](?<rest>\D{0,6})$/
+        let isTrailed = text.firstMatch(of: mark).map { isCurrency($0.currency) && isCurrency($0.rest) } ?? false
+        return isLed || isTrailed || text.contains(/\(\s*\P{N}{0,4}\d[\d.,']*[.,]\d{1,2}\s*\P{N}{0,4}\)/)
+    }
+
+    /// "Total - 5.00" can be a dash or a minus.
+    static func mayBeNegative(_ text: String) -> Bool {
+        text.contains(/[-\u{2013}\u{2014}]\s+(?:\p{Sc}|\p{L}{1,3}(?:\.\p{L}{1,2})*\.?)?\s?\d/)
+    }
+
+    private static func isCurrency(_ text: Substring) -> Bool {
+        !text.contains(where: \.isLetter) || !CurrencyReader.currencies(in: String(text)).isEmpty
     }
 
     /// Runs of digits with the marks between them, such as an amount, a date or a time.

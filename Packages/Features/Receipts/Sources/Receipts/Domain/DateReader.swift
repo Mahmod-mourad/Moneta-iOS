@@ -54,10 +54,10 @@ enum DateReader {
 
     private static func named(_ text: String, _ calendar: Calendar) -> [Found] {
         let lower = text.lowercased()
-        let dayFirst = lower.matches(of: /\b(\d{1,2})[.\s-]*(\p{L}{3,})[.,\s-]*(20\d\d|\d\d(?![\d:.,]))/).compactMap {
+        let dayFirst = lower.matches(of: /\b(\d{1,2})[.\s-]*(\p{L}{3,})[.,\s-]*(20\d\d|\d\d(?![\d:.,h]))/).compactMap {
             named($0.output.3, $0.output.2, $0.output.1, calendar)
         }
-        let monthFirst = lower.matches(of: /(\p{L}{3,})[.\s]*(\d{1,2})[,\s]+(20\d\d|\d\d(?![\d:.,]))/).compactMap {
+        let monthFirst = lower.matches(of: /(\p{L}{3,})[.\s]*(\d{1,2})[,\s]+(20\d\d|\d\d(?![\d:.,h]))/).compactMap {
             named($0.output.3, $0.output.1, $0.output.2, calendar)
         }
         return (dayFirst + monthFirst).map { Found(date: $0, score: 0.95) }

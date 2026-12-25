@@ -26,6 +26,11 @@ enum AmountReader {
         }
     }
 
+    /// Without the sign, so that "-10.00" and "10.00" are found alike.
+    static func magnitudes(in text: String) -> [Amount] {
+        amounts(in: text.replacing(/(?:^|\s)[-+](?=\d)/, with: " "))
+    }
+
     /// Digits that stand one space before an amount that starts with three digits.
     private static func front(of token: String, in text: String) -> String? {
         guard token.contains(/^\d{3}(?:\D|$)/), let range = text.range(of: token) else { return nil }
