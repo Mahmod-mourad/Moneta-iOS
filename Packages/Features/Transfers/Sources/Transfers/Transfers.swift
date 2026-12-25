@@ -7,7 +7,7 @@ import SwiftUI
 @MainActor
 public final class TransfersModule {
     private let flow: TransferFlowViewModel
-    private let door: SessionDoor
+    let door: SessionDoor
 
     /// - Parameters:
     ///   - client: Sends requests with the person's session.

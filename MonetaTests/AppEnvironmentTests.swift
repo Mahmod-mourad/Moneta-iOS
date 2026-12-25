@@ -4,6 +4,7 @@ import Foundation
 @testable import Moneta
 import Settings
 import Testing
+@testable import Transfers
 
 @MainActor
 struct AppEnvironmentTests {
@@ -114,6 +115,19 @@ struct AppEnvironmentTests {
         #expect(old !== new)
         await #expect(throws: CancellationError.self) { try await old.add([]) }
         try await new.add([])
+    }
+
+    /// A transfer whose answer was lost must not go on in the next session.
+    @Test func transfersStopWithTheSessionAndGoOnForTheSamePerson() {
+        let environment = AppEnvironment.make(arguments: ["-uiTesting"])
+        let person = SessionUser(id: "a-\(UUID().uuidString)")
+        let transfers = environment.session(for: person).transfers
+        environment.auth.session.onExpired?()
+        #expect(transfers.door.isClosed)
+        _ = environment.session(for: person)
+        #expect(!transfers.door.isClosed)
+        environment.removeSavedData()
+        #expect(transfers.door.isClosed)
     }
 
     @Test func readsTheServerAddressFromTheInfoPlist() {
