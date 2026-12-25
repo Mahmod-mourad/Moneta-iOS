@@ -33,6 +33,12 @@
 - Fixed: receipt totals with a hidden minus, tax added on top or an unknown currency are no longer called clear.
 - Fixed: "How much was I paid" is about income, and Ask Moneta knows shops from earlier months.
 - Fixed: the values on the transaction details screen were too light to read comfortably (under 4.5:1).
+- Fixed: "New transfer" did nothing while the last transfer was still pending.
+- Fixed: a name, amount or IBAN copied from an Arabic message was refused because of marks that nobody can see.
+- Fixed: the amounts in the transaction filter were read with the separator of the app's language and not with the one that the
+  keyboard types, so "12,50" could become 1250.
+- Fixed: an amount changed while the price was loading was dropped, and a message about the accounts stayed after they had loaded.
+- Fixed: a slow answer could save an older balance over a newer one, for the next start, the widgets and Siri.
 
 ## 1.0.0 (2026-12-23)
 

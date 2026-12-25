@@ -6,7 +6,10 @@ struct FilterSheet: View {
     let accounts: [FeedAccount]
     let onApply: (TransactionFilter) -> Void
     @State private var draft: TransactionFilter
+    @State private var minimum = ""
+    @State private var maximum = ""
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
 
     init(accounts: [FeedAccount], filter: TransactionFilter, onApply: @escaping (TransactionFilter) -> Void) {
         self.accounts = accounts
@@ -28,20 +31,40 @@ struct FilterSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { draft = TransactionFilter() } label: {
+                    Button {
+                        draft = TransactionFilter()
+                        (minimum, maximum) = ("", "")
+                    } label: {
                         Text("transactions.filter.clear", bundle: .module)
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        onApply(draft.normalized)
+                        onApply(chosen)
                         dismiss()
                     } label: {
                         Text("transactions.filter.apply", bundle: .module)
                     }
+                    .disabled(hasUnreadableLimit)
                 }
             }
         }
+        .onAppear { (minimum, maximum) = (text(of: draft.minimum), text(of: draft.maximum)) }
+    }
+
+    private var chosen: TransactionFilter {
+        var filter = draft
+        (filter.minimum, filter.maximum) = (TypedLimit(minimum).value, TypedLimit(maximum).value)
+        return filter.normalized
+    }
+
+    /// Without an account the two fields are not on the screen, and their text does not count.
+    private var hasUnreadableLimit: Bool {
+        draft.accountID != nil && [minimum, maximum].contains { TypedLimit($0) == .unreadable }
+    }
+
+    private func text(of limit: Decimal?) -> String {
+        limit?.formatted(.number.locale(locale).grouping(.never)) ?? ""
     }
 
     private var accountAndSort: some View {
@@ -68,8 +91,8 @@ struct FilterSheet: View {
 
     private var amounts: some View {
         Section {
-            AmountField(label: "transactions.filter.minimum", value: $draft.minimum)
-            AmountField(label: "transactions.filter.maximum", value: $draft.maximum)
+            AmountField(label: "transactions.filter.minimum", text: $minimum)
+            AmountField(label: "transactions.filter.maximum", text: $maximum)
         } header: {
             Text("transactions.filter.amount", bundle: .module).foregroundStyle(DSColor.textSecondary)
         }

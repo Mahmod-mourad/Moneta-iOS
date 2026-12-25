@@ -921,6 +921,29 @@
         }
       }
     },
+    "transactions.filter.amountInvalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use digits and at most two decimals"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم أرقامًا وبحد أقصى خانتين عشريتين"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nimm Ziffern und höchstens zwei Nachkommastellen"
+          }
+        }
+      }
+    },
     "transactions.filter.minimum": {
       "extractionState": "manual",
       "localizations": {
