@@ -58,14 +58,19 @@ platform :ios do
 
   desc "Run the tests of every local package (Swift Testing, on the simulator)"
   lane :packages do
-    PACKAGES.each do |path|
+    # Every package runs, so one failure does not hide the next. The lane fails at the end.
+    failed = PACKAGES.reject do |path|
       scheme = File.basename(path)
       UI.header("Testing #{scheme}")
+      passed = true
       Dir.chdir("#{ROOT}/Packages/#{path}") do
+        # One folder for all of them, so that `Core` and `DesignSystem` are built once.
         sh("xcodebuild", "test", "-scheme", scheme, "-destination", DESTINATION,
-           "-derivedDataPath", "#{ROOT}/build/dd-#{scheme}")
+           "-derivedDataPath", "#{ROOT}/build/dd-packages", error_callback: ->(_) { passed = false })
       end
+      passed
     end
+    UI.user_error!("Failed: #{failed.join(', ')}") unless failed.empty?
   end
 
   desc "Build the Release configuration without signing. It proves the build works. It makes nothing installable"

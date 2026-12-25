@@ -89,13 +89,18 @@ jobs:
           bundle install
       - name: App unit tests
         run: bundle exec fastlane ios test
+      # From here on a failed step does not stop the next ones: each says something of its own.
       - name: Package tests
+        if: ${{ !cancelled() }}
         run: bundle exec fastlane ios packages
       - name: UI tests (journey and transfers, English and Arabic)
+        if: ${{ !cancelled() }}
         run: bundle exec fastlane ios ui
       - name: Documentation build
+        if: ${{ !cancelled() }}
         run: bundle exec fastlane ios documentation
       - name: Release build (unsigned)
+        if: ${{ !cancelled() }}
         run: bundle exec fastlane ios build
       - name: Keep the test results
         if: always()
@@ -105,4 +110,5 @@ jobs:
           path: |
             build/fastlane
             build/fastlane-ui
+            ~/Library/Developer/CoreSimulator/Devices/*/data/tmp/snapshot-*.png
           if-no-files-found: ignore
