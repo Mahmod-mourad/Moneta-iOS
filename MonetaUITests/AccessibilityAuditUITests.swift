@@ -38,8 +38,9 @@ final class AccessibilityAuditUITests: XCTestCase {
     ///   purpose because the title next to it says the same thing. Not proven; every visible string
     ///   there is in the accessibility tree.
     /// - Unnamed "potentially inaccessible text" on scrolled Arabic screens. The same texts pass at rest, and the scrolled
-    ///   English ones pass. What VoiceOver gets there is printed as `AUDIT-TREE|...`: every text of the picture was in it,
-    ///   at its place, when this rule was added.
+    ///   English ones pass. What VoiceOver gets is printed as `AUDIT-TREE|...`, and on Home and Privacy every text of the
+    ///   picture was in it. The page had moved by up to 73 points during the audit, which changes the text size, so it
+    ///   probably compares a picture and elements of two moments. That is not proven.
     /// - Clipping of a few German captions at the normal size, listed in `isGermanCaptionSeenWhole`.
     private func isSystemArtifact(
         _ issue: XCUIAccessibilityAuditIssue, _ app: XCUIApplication, _ screen: String
