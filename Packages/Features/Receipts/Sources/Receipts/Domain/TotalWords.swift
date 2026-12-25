@@ -28,12 +28,13 @@ enum TotalWords {
     ]
     static let refundWords = [
         "refund", "refunded", "refunds", "return", "returned", "returns", "credit note", "void", "voided", "gutschrift",
-        "erstattung", "rückerstattung", "retoure", "storno", "مرتجع", "المرتجع", "استرداد", "الاسترداد"
+        "erstattung", "rückerstattung", "retoure", "storno", "مرتجع", "المرتجع", "استرداد", "الاسترداد",
+        "إرجاع", "ارجاع", "الإرجاع", "الارجاع", "استرجاع", "الاسترجاع", "مسترد", "المسترد", "إشعار دائن", "اشعار دائن"
     ]
     /// A rule of the shop about money back, and not money back.
     static let policyWords = [
         "no", "not", "non", "without", "within", "can", "may", "only", "policy", "days", "kein", "keine", "nicht",
-        "ohne", "nur", "innerhalb", "لا", "بدون", "خلال"
+        "ohne", "nur", "innerhalb", "لا", "بدون", "خلال", "سياسة"
     ]
     /// The sum of the taxes, unless the words are read as "total, tax included".
     static let taxTotalWords = ["total vat", "total tax", "gesamt mwst", "mwst gesamt", "إجمالي الضريبة"]

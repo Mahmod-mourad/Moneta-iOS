@@ -47,6 +47,7 @@
 - Fixed: a slow answer could save an older balance over a newer one, for the next start, the widgets and Siri.
 - Fixed: Ask Moneta understood Egyptian Arabic only. It now reads Standard Arabic and the most common Gulf words, and in English
   "What's ..." and "How much did I get paid". "دفعت كام عملية" is answered with a number of payments and not with their sum.
+- Fixed: a receipt total above "+ VAT" and the total of an Arabic credit note were called clear.
 - Fixed: in Arabic a dollar amount was drawn with the sign in front of its letters, as "$US".
 
 ## 1.0.0 (2026-12-23)

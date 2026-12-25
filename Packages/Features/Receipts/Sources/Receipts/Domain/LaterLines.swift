@@ -61,7 +61,9 @@ struct LaterLines {
 
     /// "Plus 19% VAT" says that more has to be paid, also when it does not say how much.
     private func comesOnTop(_ text: String) -> Bool {
-        text.has(TotalWords.onTopWords) && (text.contains("%") || isAboutTax(text))
+        // "+ VAT" and "+19% MwSt". A phone number has a plus as well.
+        let hasPlus = text.contains(/\+\s*(\d{1,2}([.,]\d+)?\s*%|\p{L})/)
+        return (hasPlus || text.has(TotalWords.onTopWords)) && (text.contains("%") || isAboutTax(text))
             && !AmountReader.magnitudes(in: text).contains(where: \.hasDecimals)
     }
 

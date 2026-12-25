@@ -38,7 +38,8 @@ struct TotalDoubtTests {
     @Test(arguments: [
         "Total 45.00 | Refund to your VISA 45.00", "REFUND ISSUED TO VISA CARD | TOTAL 45.00 | VISA 45.00",
         "RETURN | TOTAL 45.00", "CREDIT NOTE | TOTAL 45.00", "RETOURE | SUMME 45,00", "VOID | TOTAL 45.00",
-        "المرتجع | الإجمالي 45.00"
+        "المرتجع | الإجمالي 45.00", "إرجاع | الإجمالي 45.00", "إشعار دائن | الإجمالي 45.00",
+        "الإجمالي 45.00 | المبلغ المسترد 45.00"
     ]) func aReturnIsNoClearPayment(lines: String) {
         #expect(read(lines).totals.allSatisfy { $0.certainty != .high }, "\(read(lines).totals)")
     }
@@ -47,7 +48,9 @@ struct TotalDoubtTests {
         "Summe 100,00 | Nettobetrag 100,00 | MwSt 19% 19,00", "Total 100.00 | Taxable amount 100.00 | VAT 14% 14.00",
         "Total 100.00 | Net 100.00 | VAT 14% 14.00", "Gesamtbetrag 100,00 | zzgl. 19% MwSt",
         "Total 100.00 | plus 12% service and 14% VAT", "Total 100.00 | VAT not included", "Total 100.00 +14%",
-        "Total incl. VAT 100.00 | City tax 3.00", "الإجمالي 100.00 | غير شامل الضريبة 14%"
+        "Total incl. VAT 100.00 | City tax 3.00", "الإجمالي 100.00 | غير شامل الضريبة 14%",
+        "Total 100.00 | + VAT", "Total 100.00 | +14% VAT", "GESAMT | 100,00 | + 19 % MwSt", "Total 100.00 + tax",
+        "الإجمالي 100.00 | + ضريبة القيمة المضافة"
     ]) func taxOnTopIsADoubt(lines: String) {
         #expect(read(lines).totals.allSatisfy { $0.certainty != .high }, "\(read(lines).totals)")
     }
@@ -66,7 +69,8 @@ struct TotalDoubtTests {
         "Summe 45,00 | Rückgabe und Erstattung nur mit Beleg innerhalb von 14 Tagen",
         "Balance due 45.00", "Total 45.00 | Total excl. VAT 42.86 | VAT 5% 2.14 | VISA 45.00",
         "Total incl. tax 45.00 | Tax 5% 2.14", "Total 45.00 | 24.12.2026 14:05 | Terminal 12-3456/7",
-        "Total 45.00 | 10% off your next visit"
+        "Total 45.00 | 10% off your next visit", "Summe 45,00 | Tel. +49 30 1234567 USt-IdNr. DE123456789",
+        "الإجمالي 45.00 | الاستبدال والاسترجاع خلال 14 يوم", "الإجمالي 45.00 | سياسة الإرجاع والاستبدال"
     ]) func anOrdinaryPaperStaysClear(lines: String) {
         let first = read(lines).totals.first
         #expect(first?.value == 45)
