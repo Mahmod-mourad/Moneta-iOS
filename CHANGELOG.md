@@ -17,6 +17,7 @@
 - The export has your notes and tags, and search finds them in the rows saved on the phone.
 - German, next to English and Arabic, also for the questions Ask Moneta reads. Not checked by a native speaker yet.
 - Privacy screen: what is stored and sent, export of the profile, accounts, transactions, budgets and receipt details as PDF and JSON, and deleting the account.
+- Fixed: when a balance had changed, a transfer showed the new price only after Home, the list and the budgets had loaded again.
 - Fixed: an open sheet could be read in the app switcher, and sheets were laid out left to right in Arabic.
 - Fixed: at the largest text sizes amounts broke in the middle and the chosen account was cut off in a transfer.
 - Fixed: a saved list that could not be read was reported as a complete total of zero.

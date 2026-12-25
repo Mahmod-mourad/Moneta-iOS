@@ -7,6 +7,7 @@ How the tests are organised, what they cover, and what they do not.
 | What | Command |
 |---|---|
 | One package | `cd Packages/Features/Transfers && xcodebuild test -scheme Transfers -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2'` |
+| Design system | the same with `-testLanguage en -testRegion US`, because the snapshots are for a device in English (ADR 017) |
 | App unit tests | `xcodegen generate && xcodebuild test -project Moneta.xcodeproj -scheme Moneta -destination '<same>' -only-testing:MonetaTests` |
 | UI tests | the same with `-only-testing:MonetaUITests` (runs against a stand-in bank built into debug builds, so no server is needed) |
 | Mock API | `cd ../Moneta-Mock-API && npm test` |
@@ -38,7 +39,7 @@ changes with it.
 | Auth | 47.4% | 75.7% | 211 |
 | Accounts | 52.8% | 97.2% | 31 |
 | Transactions | 43.8% | 97.0% | 106 |
-| Transfers | 51.3% | 98.4% | 94 |
+| Transfers | 51.7% | 98.4% | 96 |
 | Settings | 16.4% | 100.0% | 9 |
 | Insights | 48.7% | 87.9% | 87 |
 | Budgets | 45.4% | 90.9% | 105 |
@@ -47,7 +48,7 @@ changes with it.
 | Glance | 61.9% | 94.9% | 35 |
 | Receipts | 48.8% | 97.8% | 97 |
 
-All packages were measured on the same commit. Together 1123 tests. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+All packages were measured on the same commit, except Transfers, which was measured again after two tests were added. Together 1125 tests. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
 Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`), how long a report takes (`TEST_RUNNER_REPORT_PERF=1`), the widget pictures (`TEST_RUNNER_WIDGET_PICTURES`), three memory measurements in Receipts (`TEST_RUNNER_RECEIPT_MEMORY=1`). The rest passed.
 
@@ -101,9 +102,9 @@ and `TokenStoreConcurrencyTests`.
 
 ```sh
 cd Packages/DesignSystem
-xcodebuild test -scheme DesignSystem -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2'
+xcodebuild test -scheme DesignSystem -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2' -testLanguage en -testRegion US
 # record or update (reports an issue on purpose, then run again without it):
-TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test -scheme DesignSystem -destination '...same...'
+TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test -scheme DesignSystem -destination '...same...' -testLanguage en -testRegion US
 ```
 
 References are in `Packages/DesignSystem/Tests/DesignSystemTests/__Snapshots__`. They only match on the
@@ -124,7 +125,7 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 1123 tests on 2026-12-25. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
+The last full run of every package is the table under "Coverage, measured": 1125 tests on 2026-12-25. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
 Insights is at 87.9% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
