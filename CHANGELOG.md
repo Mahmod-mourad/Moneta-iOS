@@ -45,6 +45,7 @@
   keyboard types, so "12,50" could become 1250.
 - Fixed: an amount changed while the price was loading was dropped, and a message about the accounts stayed after they had loaded.
 - Fixed: a slow answer could save an older balance over a newer one, for the next start, the widgets and Siri.
+- Fixed: in Arabic a dollar amount was drawn with the sign in front of its letters, as "$US".
 
 ## 1.0.0 (2026-12-23)
 
