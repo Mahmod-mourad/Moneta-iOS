@@ -147,4 +147,14 @@ struct WidgetSpendingTests {
         #expect(spending([Row("2026-12-02", "-10", "Dining", .eur)], isComplete: false) == nil)
         #expect(spending([Row("2026-12-02", "-10", "Dining", .usd)], rate: nil) == nil)
     }
+
+    /// A year has all its months in the chart, also those that have not begun.
+    @Test func theChartStartsOnAMonthThatHasBegun() throws {
+        let entries = [Fixtures.entry("2026-03-05", "-10")]
+        let running = try #require(Fixtures.reports(entries, .year, on: "2026-03-10", now: "2026-03-10 12:00").first)
+        #expect(running.months.count == 12)
+        #expect(running.latestMonth?.month == Fixtures.date("2026-03-01"))
+        let past = try #require(Fixtures.reports(entries, .year, on: "2026-03-10", now: "2027-02-10").first)
+        #expect(past.latestMonth?.month == Fixtures.date("2026-12-01"))
+    }
 }

@@ -45,6 +45,12 @@ struct Report: Equatable, Sendable {
     /// The largest payments, five at most.
     let largest: [ReportEntry]
 
+    /// Where the chart over time starts: the last month that has begun.
+    var latestMonth: MonthFlow? {
+        guard let today = days.last?.day else { return months.last }
+        return months.last { $0.month <= today } ?? months.last
+    }
+
     var isEmpty: Bool { income.isZero && spending.isZero && refunds.isZero }
 
     /// What came in and what came back, less what was spent.

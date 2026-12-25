@@ -51,7 +51,7 @@ struct MonthsCard: View {
     }
 
     private var shown: Report.MonthFlow? {
-        guard let selected else { return report.months.last }
+        guard let selected else { return report.latestMonth }
         return report.months.last { $0.month <= selected } ?? report.months.first
     }
 
