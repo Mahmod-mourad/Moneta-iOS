@@ -9,7 +9,8 @@ struct DeleteAccountUseCaseTests {
         _ script: FakeAuthRepository.Script, lock: FakeAppLockRepository = FakeAppLockRepository(enabled: true)
     ) async throws -> (DeleteAccountResult, [String]) {
         let repository = FakeAuthRepository(script)
-        let result = try await DeleteAccountUseCase(repository: repository, lock: lock).execute(password: "secret")
+        let result = try await DeleteAccountUseCase(repository: repository, lock: lock, leave: .fake())
+            .execute(password: "secret")
         return (result, repository.calls)
     }
 
@@ -98,7 +99,9 @@ struct DeleteAccountViewModelTests {
     private func make(
         _ script: FakeAuthRepository.Script = .init(), onGone: @escaping @MainActor (Bool) -> Void = { _ in }
     ) -> DeleteAccountViewModel {
-        let useCase = DeleteAccountUseCase(repository: FakeAuthRepository(script), lock: FakeAppLockRepository())
+        let useCase = DeleteAccountUseCase(
+            repository: FakeAuthRepository(script), lock: FakeAppLockRepository(), leave: .fake()
+        )
         return DeleteAccountViewModel(delete: useCase, onGone: onGone)
     }
 

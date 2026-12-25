@@ -16,6 +16,10 @@ final class SessionViewModel {
     var onExpired: (() -> Void)?
     /// Called when the launch check finds nobody signed in.
     var onNoSession: (() -> Void)?
+    /// Called after either of them: there is no session, and the person did not end it just now.
+    var onGone: (() -> Void)?
+    /// Called when the server knows the person, at sign-in and at launch.
+    var onPresent: (() -> Void)?
 
     private let restoreSession: RestoreSessionUseCase
     private let observeExpiry: ObserveSessionExpiryUseCase
@@ -47,6 +51,7 @@ final class SessionViewModel {
         state = state.applying(.expired)
         refreshFailure = nil
         onExpired?()
+        onGone?()
     }
 
     func restore() async {
@@ -55,7 +60,11 @@ final class SessionViewModel {
             switch try await restoreSession.execute() {
             case let .resolved(change):
                 state = state.applying(change)
-                if case .signedOut = state { onNoSession?() }
+                if case .signedOut = state {
+                    onNoSession?()
+                    onGone?()
+                }
+                if state.isSignedIn { onPresent?() }
             case let .failed(error): restoreFailure = error
             }
         } catch {
@@ -66,6 +75,7 @@ final class SessionViewModel {
 
     func signedIn(_ profile: UserProfile) {
         state = state.applying(.signedIn(profile))
+        onPresent?()
     }
 
     /// The person chose to log out. The session is already gone from this device.

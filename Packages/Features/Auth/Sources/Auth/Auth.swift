@@ -69,9 +69,9 @@ public enum DeviceOwnerCheck: Equatable, Sendable {
 public final class AuthModule {
     let session: SessionViewModel
     let login: LoginViewModel
-    private let account: AccountSectionViewModel
+    let account: AccountSectionViewModel
     private let lock: AppLockViewModel
-    private let deletion: DeleteAccountViewModel
+    let deletion: DeleteAccountViewModel
     private let logoutObserver = LogoutObserver()
     private let deviceOwner: any DeviceOwnerAuthenticating
     private let readLock: LoadAppLockSettingUseCase
@@ -87,11 +87,7 @@ public final class AuthModule {
             transport: configuration.transport,
             keychain: configuration.keychain
         )
-        let session = SessionViewModel(
-            restore: RestoreSessionUseCase(repository: repository),
-            observeExpiry: ObserveSessionExpiryUseCase(repository: repository),
-            loadProfile: LoadProfileUseCase(repository: repository)
-        )
+        let session = Self.makeSession(repository)
         let login = LoginViewModel(login: LoginUseCase(repository: repository)) { profile in
             session.signedIn(profile)
         }
@@ -107,18 +103,30 @@ public final class AuthModule {
             ),
             unlock: UnlockAppUseCase(authenticator: owner)
         )
-        let delete = DeleteAccountUseCase(repository: repository, lock: setting)
+        let leave = LeaveUseCase(
+            notes: KeychainLeaveNoteRepository(keychain: configuration.keychain), lock: setting
+        )
+        let delete = DeleteAccountUseCase(repository: repository, lock: setting, leave: leave)
         deletion = Self.makeDeletion(delete, session: session, login: login, observer: logoutObserver)
+        logoutObserver.watch(session, leave: leave)
         readLock = LoadAppLockSettingUseCase(repository: setting, authenticator: owner)
         account = AccountSectionViewModel(
             loadSetting: readLock,
             setLock: SetAppLockUseCase(repository: setting, authenticator: owner),
-            logout: LogoutUseCase(repository: repository)
+            logout: LogoutUseCase(repository: repository, leave: leave)
         ) { [logoutObserver] in
             session.loggedOut()
             login.reset()
-            logoutObserver.handler?()
+            logoutObserver.left()
         }
+    }
+
+    private static func makeSession(_ repository: any AuthRepository) -> SessionViewModel {
+        SessionViewModel(
+            restore: RestoreSessionUseCase(repository: repository),
+            observeExpiry: ObserveSessionExpiryUseCase(repository: repository),
+            loadProfile: LoadProfileUseCase(repository: repository)
+        )
     }
 
     private static func makeDeletion(
@@ -128,12 +136,12 @@ public final class AuthModule {
             // Not confirmed means the session had ended, and the sign-in screen says that.
             if confirmed { session.loggedOut() } else { session.expired() }
             login.reset()
-            observer.handler?()
+            observer.left()
         }
     }
 
-    /// Called after the person chose to log out or deleted their account, so their saved data can be removed. A session the
-    /// server ended does not call it.
+    /// Called after the person chose to log out or deleted their account, so their saved data can be removed. Also
+    /// when that only turns out later. An ordinary session the server ended does not call it.
     public func onLogout(_ handler: @escaping @MainActor () -> Void) {
         logoutObserver.handler = handler
     }
@@ -215,4 +223,17 @@ public final class AuthModule {
 @MainActor
 private final class LogoutObserver {
     var handler: (@MainActor () -> Void)?
+    private var leave: LeaveUseCase?
+
+    func watch(_ session: SessionViewModel, leave: LeaveUseCase) {
+        self.leave = leave
+        session.onPresent = leave.forget
+        session.onGone = { [weak self] in if leave.isDue() { self?.left() } }
+    }
+
+    /// The note goes after the app was told, so that an app that is stopped in between is told again.
+    func left() {
+        handler?()
+        leave?.forget()
+    }
 }

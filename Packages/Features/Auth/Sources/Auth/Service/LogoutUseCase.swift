@@ -12,12 +12,14 @@ enum LogoutResult: Equatable, Sendable {
 /// slow server answers would still be signed in at the next start, with everything that the person wanted to be gone.
 struct LogoutUseCase {
     let repository: any AuthRepository
+    let leave: LeaveUseCase
 
     /// Returns without waiting for the server. An unreachable one never keeps a person signed in, and the session then
     /// ends there when it runs out.
     ///
     /// - Throws: only `CancellationError`.
     func execute() async throws -> LogoutResult {
+        leave.begin(.logOut)
         do {
             let ended = try await repository.clearSession()
             // Not part of the caller's task, because the screen that asked goes away.
@@ -28,6 +30,7 @@ struct LogoutUseCase {
             }
             return .loggedOut
         } catch {
+            leave.forget()
             return try .failed(appError(from: error))
         }
     }

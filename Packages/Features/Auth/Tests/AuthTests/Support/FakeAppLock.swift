@@ -1,4 +1,5 @@
 @testable import Auth
+import Core
 import Synchronization
 
 struct FakeStorageFailure: Error {}
@@ -93,5 +94,11 @@ final class GatedDeviceOwner: DeviceOwnerAuthenticating {
         count.withLock { $0 += 1 }
         await gate.wait()
         return .success
+    }
+}
+
+extension LeaveUseCase {
+    static func fake() -> LeaveUseCase {
+        LeaveUseCase(notes: KeychainLeaveNoteRepository(keychain: InMemoryKeychain()), lock: FakeAppLockRepository())
     }
 }

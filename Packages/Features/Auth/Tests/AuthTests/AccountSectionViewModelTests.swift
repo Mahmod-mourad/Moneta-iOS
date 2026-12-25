@@ -14,7 +14,7 @@ struct AccountSectionViewModelTests {
         AccountSectionViewModel(
             loadSetting: LoadAppLockSettingUseCase(repository: lock, authenticator: owner),
             setLock: SetAppLockUseCase(repository: lock, authenticator: owner),
-            logout: LogoutUseCase(repository: auth),
+            logout: LogoutUseCase(repository: auth, leave: .fake()),
             onLoggedOut: onLoggedOut
         )
     }

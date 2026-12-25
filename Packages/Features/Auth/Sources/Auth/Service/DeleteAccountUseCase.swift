@@ -7,7 +7,8 @@ enum DeleteAccountResult: Equatable, Sendable {
     /// earlier try was lost. This device is cleared, but nothing is claimed about the server.
     case sessionEnded
     case refused(DeletionRefusal)
-    /// The server did not confirm it, so the account may still exist. Nothing was removed from this device.
+    /// The server did not confirm it, so the account may still exist. Nothing was removed from this device yet: when the
+    /// session turns out to be gone, ``LeaveUseCase`` does the rest.
     case failed(AppError)
 }
 
@@ -15,12 +16,15 @@ enum DeleteAccountResult: Equatable, Sendable {
 struct DeleteAccountUseCase {
     let repository: any AuthRepository
     let lock: any AppLockRepository
+    let leave: LeaveUseCase
 
     /// - Throws: only `CancellationError`.
     func execute(password: String) async throws -> DeleteAccountResult {
+        leave.begin(.deleteAccount)
         do {
             try await repository.deleteAccount(password: password)
         } catch let refusal as DeletionRefusal {
+            leave.forget()
             return .refused(refusal)
         } catch {
             let failure = try appError(from: error)
