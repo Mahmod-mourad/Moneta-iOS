@@ -192,3 +192,14 @@ schemes:
         Moneta: all
     test:
       targets: [MonetaTests, MonetaUITests]
+  # The app with the bank that is built in: there is no server to install or start.
+  Moneta Demo:
+    build:
+      targets:
+        Moneta: all
+    run:
+      config: Debug
+      commandLineArguments:
+        "-uiTesting": true
+        "-standInDemo": true
+        "-uiTestingScenario ownerAlwaysPasses": true

@@ -13,15 +13,17 @@
         private let entries: Mutex<[String: [String: any Sendable]]>
 
         /// `-standInBudgets` starts with three: one fine, one near its limit and one over it, for the rows that
-        /// `-standInMixed` gives.
+        /// `-standInMixed` gives. `-standInDemo` has limits that fit its shops.
         init(arguments: [String]) {
             refuses = arguments.contains("-standInRefusesBudgets")
             goesDown = arguments.contains("-standInBudgetsDown")
-            guard arguments.contains("-standInBudgets") else {
-                entries = Mutex([:])
-                return
+            let limits = if arguments.contains("-standInDemo") {
+                [("Groceries", "400.00"), ("Dining", "160.00"), ("Transport", "60.00")]
+            } else if arguments.contains("-standInBudgets") {
+                [("Groceries", "2250.00"), ("Transport", "900.00"), ("Rent", "2500.00")]
+            } else {
+                [(String, String)]()
             }
-            let limits = [("Groceries", "2250.00"), ("Transport", "900.00"), ("Rent", "2500.00")]
             entries = Mutex(Dictionary(uniqueKeysWithValues: limits.map { ($0, Self.entry($0, $1)) }))
         }
 

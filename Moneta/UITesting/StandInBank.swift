@@ -21,6 +21,8 @@
         /// `-standInDown` is a bank that cannot be reached from the first request.
         private let alwaysDown: Bool
         private let transfers: StandInTransfers
+        /// `-standInDemo` has a history that looks like a real one.
+        private let demo: StandInDemo?
         /// Notes, budgets and receipts answer for themselves.
         private let parts: [any StandInPart]
         private let answered = Mutex<Set<String>>([])
@@ -31,6 +33,7 @@
             isEmpty = arguments.contains("-standInEmpty")
             alwaysDown = arguments.contains("-standInDown")
             transfers = StandInTransfers(arguments: arguments)
+            demo = StandInDemo(arguments: arguments)
             parts = [
                 StandInNotes(arguments: arguments), StandInBudgets(arguments: arguments),
                 StandInReceipts(arguments: arguments)
@@ -72,7 +75,7 @@
             if path == "/accounts", isEmpty { return HTTPResponse(status: 200, data: Data(#"{"items":[]}"#.utf8)) }
             if path == "/accounts" { return HTTPResponse(status: 200, data: Data(accounts.utf8)) }
             guard path.hasSuffix("/transactions"), let url = request.url else { return HTTPResponse(status: 404) }
-            return StandInFeed.page(for: url)
+            return demo?.page(for: url, sent: transfers.sent) ?? StandInFeed.page(for: url)
         }
     }
 #endif

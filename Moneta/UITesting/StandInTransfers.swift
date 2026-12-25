@@ -13,6 +13,7 @@
         private struct Saved: Sendable {
             let id: String
             let bodyData: Data
+            let sentAt: Date
             let reads: Int
 
             var body: [String: Any] { StandInTransfers.json(bodyData) }
@@ -38,6 +39,17 @@
         var mainBalance: String {
             let cents = ledger.withLock { $0.mainBalanceCents }
             return "\(cents / 100).\(String(format: "%02d", cents % 100))"
+        }
+
+        /// What was sent so far, newest first, as rows of the demo's history.
+        var sent: [StandInDemo.Row] {
+            ledger.withLock { Array($0.saved.values) }.sorted { $0.id > $1.id }.map { saved in
+                let recipient = saved.body["recipient"] as? [String: Any]
+                return StandInDemo.Row(
+                    id: saved.id, bookedAt: saved.sentAt, merchant: recipient?["name"] as? String ?? "",
+                    category: "Transfer", cents: -Self.cents(saved.body["amount"] as? String)
+                )
+            }
         }
 
         func handles(_ path: String) -> Bool {
@@ -88,6 +100,7 @@
                 let saved = Saved(
                     id: "trf_\(String(format: "%05d", ledger.submits))",
                     bodyData: request.httpBody ?? Data(),
+                    sentAt: Date(),
                     reads: 0
                 )
                 ledger.saved[key] = saved
@@ -141,7 +154,9 @@
             let result: (Saved, String)? = ledger.withLock { ledger in
                 guard let key = ledger.saved.first(where: { $0.value.id == id })?.key, let saved = ledger.saved[key]
                 else { return nil }
-                ledger.saved[key] = Saved(id: saved.id, bodyData: saved.bodyData, reads: saved.reads + 1)
+                ledger.saved[key] = Saved(
+                    id: saved.id, bodyData: saved.bodyData, sentAt: saved.sentAt, reads: saved.reads + 1
+                )
                 // The first read says pending. A later one gives the final answer.
                 let settled = saved.reads >= 1 && mode != "stayPending"
                 let final = mode == "declined" ? "failed" : "completed"
@@ -160,12 +175,13 @@
             let body = saved.body
             let recipient = body["recipient"] as? [String: Any] ?? [:]
             let amount = body["amount"] as? String ?? "0.00"
+            let sentAt = saved.sentAt.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
             return """
             {"id":"\(saved.id)","status":"\(status)","fromAccountId":"acc_main","amount":"\(amount)",
             "currency":"\(body["currency"] as? String ?? "EUR")","debitAmount":"\(amount)","debitCurrency":"EUR",
             "fee":"0.00","rate":null,"recipient":{"name":"\(recipient["name"] as? String ?? "")",
             "iban":"\(recipient["iban"] as? String ?? "")"},"reference":"\(body["reference"] as? String ?? "")",
-            "createdAt":"2026-12-22T10:00:00.000Z","updatedAt":"2026-12-22T10:00:01.000Z"}
+            "createdAt":"\(sentAt)","updatedAt":"\(sentAt)"}
             """
         }
 
