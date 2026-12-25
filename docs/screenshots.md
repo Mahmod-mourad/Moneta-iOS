@@ -1,8 +1,10 @@
 # Screenshots
 
-The four pictures in the README are named `readme-*` and show the scheme "Moneta Demo". Most others come from UI tests against a built-in stand-in server, so rows such as "Shop 1" are generated. Those named `07-live-*` come from the real mock API, and `09-draw-*` are drawn by a unit test. The sample-state buttons at the bottom of Home are only in debug builds. `02-home` shows sample accounts from before there was a server for them. The offline shots use a stand-in connectivity signal, so they show how the screens react to it, not the system network monitor.
+The four pictures in the README are named `readme-*` and show the scheme "Moneta Demo". Most others come from UI tests against a built-in stand-in server, so rows such as "Shop 1" are generated. Those named `07-live-*` come from the real mock API, and `09-draw-*` are drawn by a unit test. The sample-state buttons at the bottom of Settings (in older pictures: of Home) are only in debug builds. `02-home` shows sample accounts from before there was a server for them. The offline shots use a stand-in connectivity signal, so they show how the screens react to it, not the system network monitor.
 
-Some pictures are older than the current screens and may miss newer buttons: all `02-*`, `11-*-de`, `11-app-switcher-sheet`, `12-details-large`, `12-settings-*`, `12-summary-*` and `12-suggestion-{ar,dark,large}`.
+The page became slightly darker and the cards lost their outline when Home was redesigned ([ADR 037](adr/037-home-leads-with-the-money.md)). Only the pictures of Home, of the unknown transfer and those in the README were taken again.
+
+Some pictures are older still and may miss newer buttons: all `02-*`, `11-*-de`, `11-app-switcher-sheet`, `12-details-large`, `12-settings-*`, `12-summary-*` and `12-suggestion-{ar,dark,large}`.
 
 File names in `docs/screenshots/` start with the module and the screen. Some also have the language or the scheme.
 
