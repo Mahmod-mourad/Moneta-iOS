@@ -4,7 +4,7 @@ Date: 2026-12-23. Status: replaced by [ADR 026](026-offline-edits-and-sync.md).
 
 ## Context
 
-Module 12 lets the person accept a suggested category. A transaction is a record from the server and is
+The app lets the person accept a suggested category. A transaction is a record from the server and is
 never edited, and the cached copy is rewritten on refresh and deleted if the store cannot be opened.
 
 ## Decision

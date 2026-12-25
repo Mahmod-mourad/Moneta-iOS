@@ -4,7 +4,7 @@ Date: 2026-12-23. Status: accepted.
 
 ## Context
 
-Module 12 turns a spending question into a structured query and suggests a category. Checked on
+Ask Moneta turns a spending question into a structured query and suggests a category. Checked on
 2026-12-23 with Xcode 27.3 (iOS 27.3 SDK), on macOS 27.2.1 and the iOS 27.2 simulator:
 
 - `SystemLanguageModel.default.availability` is `available` on both.
@@ -121,7 +121,7 @@ Rejected: choosing the vocabulary from the language of the app. People ask in an
 Two things German does differently: "in Essen" is refused, because Essen is a city and also means food, and "habe ich" needs a
 word for paying or earning, because "Wie viele Abos habe ich?" asks what there is and not what was paid.
 
-The module check then found budget questions that were answered with past spending: "How much may I spend on food?" was read as the
+A later review found budget questions that were answered with past spending: "How much may I spend on food?" was read as the
 month of May, and "Wie viel Geld habe ich für Ausgaben" as spending. "may I", "have I to", "to spend" and "to pay" are refused
 now, and with "habe ich" only a word for something already paid or earned counts.
 

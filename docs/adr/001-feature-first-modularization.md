@@ -23,7 +23,4 @@ Moneta will grow to about ten features (accounts, transfers, budgets, reports an
 - Easier: each feature builds and tests alone; the dependency direction is checked by the compiler and by the script.
 - Harder: more `Package.swift` files, and `public` has to be written deliberately. A new feature costs about ten minutes of wiring.
 - UI-only packages cannot run with `swift test` on the Mac; they are tested with `xcodebuild` on the simulator. `Core` runs on both.
-- Not resolved: where cross-cutting Sync lives. Decided in an ADR in module 6.
-
-## Interview answer (60 seconds)
-I split the app into local Swift Packages by feature, with Core and a Design System underneath. The point is that boundaries are enforced by the compiler and a check script instead of by discipline. The cost is more manifests and some friction around `public`, and I accepted that because a bad dependency becomes a build error on the day it is written.
+- Not resolved: where cross-cutting Sync lives. ADR 026 decided it later: a package of its own that knows no feature.

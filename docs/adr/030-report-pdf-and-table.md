@@ -12,7 +12,7 @@ export (ADR 025) already had a small page writer.
 - **UIKit draws the text, `ImageRenderer` draws only the chart.** The page writer from the export moved to `DesignSystem`, and now serves
   both. Text stays text: `PDFPageTests` finds Arabic, English and German words with Apple's PDFKit.
   This needed another Arabic font. The system's one looks right, but the PDF then keeps letters that cannot be searched, so Arabic is drawn in
-  Geeza Pro. The first version claimed searchable text without a test for an Arabic word, and the verifier found that it was not. The chart goes in as shapes, so it is sharp in print. Its labels are text in the system's font, so copying them from an Arabic page does not work. The same
+  Geeza Pro. The first version claimed searchable text without a test for an Arabic word, and a later check found that it was not. The chart goes in as shapes, so it is sharp in print. Its labels are text in the system's font, so copying them from an Arabic page does not work. The same
   names and the numbers are in the table under it.
 - **The person sees the PDF before sharing it.** Files are written with complete protection to a temporary folder, and removed when the
   preview closes, when the person leaves the screen or logs out, and at every start of the app.

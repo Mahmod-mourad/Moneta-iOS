@@ -6,7 +6,7 @@ saying how the app feels on a phone.
 
 ## What was measured
 
-### Scrolling 10,000 rows (module 3)
+### Scrolling 10,000 rows
 
 `ScrollPerformanceUITests`: 10,000 generated rows already loaded, four fast swipes, five iterations each.
 Frame hitches were not measured.
@@ -23,7 +23,7 @@ The first run showed about a fifth less memory, and that is why the long list is
 ([ADR 011](adr/011-uikit-transaction-list.md)). The second run, on the current app and Xcode 27.3, shows about 8% less, which is
 close to the noise. Quote the second.
 
-### Leaks during a full journey (module 5)
+### Leaks during a full journey
 
 `bash scripts/leaks-sample.sh` runs the English journey UI test (sign in, accounts, search, transfer,
 updated balance) and runs the `leaks` tool on the app process while it goes. Run on 2026-12-22:
@@ -54,7 +54,7 @@ Three tests (`AccountsLifetimeTests`, `TransactionsLifetimeTests`, `SessionLifet
 check that the feed is released and the view model is freed. Each fails if a retain cycle is added (checked by
 adding one to each).
 
-### Launch time (module 5b)
+### Launch time
 
 `LaunchPerformanceUITests.testLaunchTime` (`TEST_RUNNER_MEASURE_PERF=1`): `XCTApplicationLaunchMetric`, 10 launches
 of the debug build to the sign-in screen. Average **3.12 s**, relative standard deviation 9.6%, range about 3.0 to
@@ -65,7 +65,7 @@ anything. No change was made because of it.
 Measured again on 2026-12-24 on the current app and Xcode 27.3: average **2.92 s**, deviation 1.9%. The difference to the first
 run is within its noise.
 
-### On-device model (module 12)
+### On-device model
 
 `ModelPerformance` (`TEST_RUNNER_MODEL_PERF=1`), iOS 27.2 simulator on an M1 Mac with 16 GB, Debug build,
 2026-12-24. Seven requests of each kind, three runs with the Mac otherwise quiet:
@@ -85,7 +85,7 @@ On a busy Mac the same requests took up to 17 s, which is longer than the app wa
 for a suggestion, ADR 018). In two of those
 earlier runs the first question also failed, with "Simulator is not supported" from Apple's safety model in the log.
 
-### Loading a long history (module 14, before and after)
+### Loading a long history (before and after)
 
 Asking about a year of spending, or sorting by oldest, pages in the whole history. The code read the **whole** saved
 list again after every page (questions) or every fifth page (the list), so the time grew faster than the history.
@@ -103,7 +103,7 @@ bank that answers at once, 100 rows a page, median of 3 runs, 2026-12-24:
 The network is not in these numbers. With a real one, 50 pages of waiting would matter more than either column.
 `HistoryReadsTests` counts the reads, so the old behaviour cannot come back unnoticed.
 
-### Time Profiler on the running app (module 14)
+### Time Profiler on the running app
 
 `bash scripts/time-profile.sh` records Time Profiler while a UI test signs in, loads 10,000 rows and starts to scroll.
 40 seconds, Debug build, simulator, 2026-12-24:
@@ -116,7 +116,7 @@ The network is not in these numbers. With a real one, 50 pages of waiting would 
 The rest is the system: UIKit, SwiftUI and the accessibility calls that a UI test causes, which a person's use would
 not. Nothing else stood out as worth changing. This was recorded after the change above, not before it.
 
-### Working out a report (module 8)
+### Working out a report
 
 `LoadReportTests` with `TEST_RUNNER_REPORT_PERF=1`: all totals, months, days and shops of one period from made-up rows over two years, median of
 20 runs, iPhone 18 Pro simulator, Debug build, 2026-12-24. It runs in an actor, away from the main thread, and is kept until new rows are read.
@@ -139,7 +139,7 @@ simulator, Debug build, 2026-12-24, while another simulator was running tests):
 So the number of transactions does not change what scrolling costs: the charts draw one bar per category, day or month. The last column has the
 waiting time of the UI test in it. Whether frames are dropped on a phone was not measured.
 
-### Pictures of receipts (module 10)
+### Pictures of receipts
 
 `MemoryTests` with `TEST_RUNNER_RECEIPT_MEMORY=1`, iPhone 18 Pro simulator, Debug build, 2026-12-25. What the system counts against the process
 (`phys_footprint`), read every 2 ms while a picture is prepared:
