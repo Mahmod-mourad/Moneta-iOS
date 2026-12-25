@@ -17,6 +17,8 @@ public actor SyncEngine {
     private var run: Task<Void, Never>?
     private var retry: Task<Void, Never>?
     private var runAgain = false
+    /// How many callers of `sync()` are waiting.
+    private var callers = 0
     /// Asked for while a cancelled run was ending, which will not do it any more.
     private var startAfterRun = false
     /// Readable without waiting for the actor, so that closing works at once.
@@ -85,12 +87,25 @@ public actor SyncEngine {
     }
 
     /// Runs now, or waits for the run that is going on and one more, and returns when it ended.
-    /// Cancelling the caller stops the run.
+    /// Cancelling the caller stops the run, unless somebody else waits for it too.
     public func sync() async {
+        callers += 1
+        defer { callers -= 1 }
         start()
-        while let run, !Task.isCancelled {
-            await withTaskCancellationHandler { await run.value } onCancel: { run.cancel() }
+        while let run, !Task.isCancelled { await Self.end(of: run) }
+        guard Task.isCancelled, callers == 1 else { return }
+        run?.cancel()
+        await run?.value
+    }
+
+    /// Returns early when the caller is cancelled. Waiting for the task itself would not.
+    private static func end(of run: Task<Void, Never>) async {
+        let (ended, end) = AsyncStream.makeStream(of: Void.self)
+        Task {
+            await run.value
+            end.finish()
         }
+        for await _ in ended {}
     }
 
     /// The current status first, then every change. The counts are about `collection`, the phase about the whole run.

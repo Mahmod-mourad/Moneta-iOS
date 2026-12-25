@@ -49,6 +49,22 @@ struct SyncStopTests {
         #expect(try await left(engine).isEmpty)
     }
 
+    /// The background task of the system runs out while the person pulls to refresh.
+    @Test func cancellingOneCallerLeavesTheRunToTheOther() async throws {
+        server.hold(true)
+        let engine = engine()
+        let first = Task { await engine.sync() }
+        #expect(await eventually { server.log == ["pull"] })
+        let second = Task { await engine.sync() }
+        try await Task.sleep(for: .milliseconds(20))
+        try await engine.add([edit("1")])
+        first.cancel()
+        await first.value
+        server.hold(false)
+        await second.value
+        #expect(try await left(engine).isEmpty)
+    }
+
     /// Someone else signed in while a retry was waiting.
     @Test func aClosedEngineSendsNothingAndKeepsTheEdits() async throws {
         server.failPull(.serverUnavailable)
