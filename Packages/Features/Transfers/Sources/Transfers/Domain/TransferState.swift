@@ -69,7 +69,7 @@ enum TransferEvent: Equatable, Sendable {
     case cancelled
     /// After a refusal, back to the form with the same fields.
     case backToDraft
-    /// A finished transfer, and a new empty draft.
+    /// A new empty draft, after a finished transfer or while the server still settles the last one.
     case startedOver(TransferDraft)
 
     var name: String {

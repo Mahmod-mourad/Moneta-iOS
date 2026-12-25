@@ -11,7 +11,8 @@ A transfer moves money, so the screen must never reach a state the rules forbid:
 - An eighth state, `outcomeUnknown`, exists for the moment after a request was sent and nobody knows if the server got it (ADR 016). The first plan had seven.
 - One rule is enforced by the compiler: `ConfirmedTransfer` has a `fileprivate` initializer, and only the `ownerConfirmed` transition (same file) can make one. The code that sends a transfer accepts nothing else, so it cannot be given a transfer that did not go through a confirmation event for the quote on screen. The compiler does not know whether the device check passed: the view model emits that event only after it did, and a view model test covers it.
 - A confirmation names the quote id. If the person edited a field while the Face ID prompt was open, the state is already `draft`, and the late confirmation is refused.
-- The tests run every state against every event (180 pairs) against a hand-written table of the 27 legal moves.
+- The tests run every state against every event (180 pairs) against a hand-written table of the 28 legal moves.
+- A pending transfer can be left for a new one (added on 2026-12-25). The server has it and settles it by itself, which a real bank can take a day for, and it is already in the transactions. Before that, the button for a new transfer was on the screen and did nothing. The app stops asking for its status then, so a transfer that is declined later shows up at the next refresh of Home or the list.
 
 ## Alternatives considered
 - **Full typestate** (one struct per state, `consuming` methods, `~Copyable`). Rejected: illegal moves become compile errors, but the view model still needs one value to observe, `~Copyable` values fit badly in `@Observable`, and "every illegal transition" can no longer be tested at run time.

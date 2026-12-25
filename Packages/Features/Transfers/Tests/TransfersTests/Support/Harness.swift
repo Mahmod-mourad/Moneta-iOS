@@ -99,6 +99,12 @@ final class ResultLog {
     var results: [TransferResult] = []
 }
 
+/// Lets a scripted wait or answer act on the screen that is waiting for it.
+@MainActor
+final class Screen {
+    var model: TransferFlowViewModel?
+}
+
 @MainActor
 struct Harness {
     let log = ResultLog()
@@ -108,7 +114,10 @@ struct Harness {
     let refreshed = SlowApp()
     let keys = KeyMaker()
 
-    init(accounts: [TransferAccount] = [mainAccount, travelAccount], schedule: PollSchedule = .standard) {
+    init(
+        accounts: [TransferAccount] = [mainAccount, travelAccount], schedule: PollSchedule = .standard,
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { _ in await Task.yield() }
+    ) {
         let repository = repository
         let owner = owner
         let refreshed = refreshed
@@ -117,7 +126,7 @@ struct Harness {
         model = TransferFlowViewModel(
             quote: QuoteTransferUseCase(validate: ValidateTransferUseCase(), repository: repository),
             submit: SubmitTransferUseCase(repository: repository),
-            poll: PollTransferStatusUseCase(repository: repository, schedule: schedule) { _ in await Task.yield() },
+            poll: PollTransferStatusUseCase(repository: repository, schedule: schedule, sleep: sleep),
             accounts: { accounts },
             confirmOwner: { await owner.check($0) },
             onBalancesChanged: { await refreshed.reload() },

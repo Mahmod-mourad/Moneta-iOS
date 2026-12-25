@@ -182,7 +182,7 @@ final class TransferFlowViewModel {
         apply(.backToDraft)
     }
 
-    /// A new transfer from a finished one, from the same account.
+    /// A new transfer from the same account. A pending one goes on at the bank and shows up in the transactions.
     func startOver() {
         notice = nil
         issues = [:]

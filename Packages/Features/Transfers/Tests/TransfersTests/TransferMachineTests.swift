@@ -68,7 +68,7 @@ struct TransferMachineTests {
         "submitting+outcomeUnknown": "outcomeUnknown", "submitting+notSent": "awaitingAuth",
         "outcomeUnknown+acceptedPending": "pending", "outcomeUnknown+acceptedCompleted": "completed",
         "outcomeUnknown+acceptedFailed": "failed", "outcomeUnknown+resent": "submitting",
-        "pending+settledSameTransfer": "completed",
+        "pending+settledSameTransfer": "completed", "pending+startedOver": "draft",
         "completed+startedOver": "draft", "cancelled+startedOver": "draft",
         "failedRejected+backToDraft": "draft", "failedRejected+startedOver": "draft",
         "failedDeclined+startedOver": "draft"
@@ -94,7 +94,7 @@ struct TransferMachineTests {
             }
         }
         #expect(checked == 180)
-        #expect(Self.legal.count == 27)
+        #expect(Self.legal.count == 28)
     }
 
     @Test func theTableOnlyNamesRealPairs() {

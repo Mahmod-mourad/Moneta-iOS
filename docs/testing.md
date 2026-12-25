@@ -69,7 +69,7 @@ These are the ones to read first.
 
 | Risk | Test |
 |---|---|
-| A transfer without a confirmation | `TransferMachineTests`: 180 state and event pairs against a hand-written table of 27 legal moves; `ConfirmedTransfer` can only be made inside the state machine |
+| A transfer without a confirmation | `TransferMachineTests`: 180 state and event pairs against a hand-written table of 28 legal moves; `ConfirmedTransfer` can only be made inside the state machine |
 | Face ID result becoming "go ahead" | `DeviceOwnerCheckTests` (Auth) and `OwnerCheckMappingTests` (app): every answer is checked by itself, and only a real success may pass. Checked by breaking the mapping on purpose: both fail |
 | Sending twice after a lost answer | `SubmitTransferUseCaseTests`, `TransferFlowOutcomeTests`; the mock's `lost_response` switch |
 | Ten requests with one expired token | `MonetaNetworking` token store tests: exactly one refresh, repeated for 25 rounds |

@@ -72,8 +72,12 @@ extension TransferState {
     }
 
     private func fromPending(_ receipt: TransferReceipt, _ event: TransferEvent) -> TransferState? {
-        guard case let .settled(update) = event, update.id == receipt.id else { return nil }
-        return Self.after(update)
+        switch event {
+        case let .settled(update) where update.id == receipt.id: Self.after(update)
+        // The server has it and will settle it, which can take long. Nobody has to wait for that on this screen.
+        case let .startedOver(draft): .draft(draft, notice: nil)
+        default: nil
+        }
     }
 
     private func fromFinished(_ event: TransferEvent) -> TransferState? {
