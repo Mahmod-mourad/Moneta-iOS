@@ -28,9 +28,16 @@ The app must keep a login between launches, so it stores an access token and a r
 ## Consequences
 - Easier: one place knows how secrets are stored; tests use a fake; the macOS and iOS behaviour match.
 - Harder: `SecItem` calls are synchronous and block, so they must not run on the main actor. They run inside `TokenStore` (an actor), off the main thread.
-- Honest limit: the Keychain item survives deleting the app. A reinstall restores the old session until it expires. A first-launch wipe (a `UserDefaults` "has launched" flag) would fix it. It is **not** in module 2's scope and is listed under Known Limitations.
+- iOS keeps Keychain items when the app is deleted, so a reinstall used to sign in the last person. Since 2026-12-25 the first start of an install removes them (see below).
 - Honest limit: the app lock (ADR 007) is a UI privacy gate, not encryption of the tokens. Someone who can read the unlocked device's app data is not stopped by it.
 - Verified on 2026-12-21 (iOS 27.2 simulator): hostless package tests fail on every Keychain call with `errSecMissingEntitlement` (-34018), so the real Keychain tests run in the hosted `MonetaTests` target, where they pass. Package tests on the Mac exercise only the in-memory fake. Both run one shared contract (`KeychainContract`), so the fake cannot drift from the real thing.
 
+## Changed after review (2026-12-25): deleting the app ends the session
+Someone who deletes a bank app expects to be signed out, and the next owner of the phone must not find the last one's money. It matters more since the name and the email address are saved here too (ADR 035).
+
+- `FreshInstall` runs before anything reads the Keychain. If the app's own folder is missing, this install was never used: it removes every item of this service, and then makes the folder. If the Keychain cannot be read yet, the folder is not made and the next start tries again.
+- **A "has launched" flag in `UserDefaults`.** Rejected, although it is the usual way: before the first unlock after a restart the defaults cannot be read and the flag looks as if it was never set. A background start at that moment would sign the person out. A folder can be seen while the phone is still locked.
+- The versions before this one made the same folder at the first sign-in, so an update signs nobody out.
+
 ## Interview answer (60 seconds)
-Tokens go in the Keychain, never in `UserDefaults`. I store the pair as one item so a write is atomic, because with rotating refresh tokens a half-written pair ends the session. I chose "after first unlock, this device only": the item is not synced or backed up to another device, and sync can still refresh the token while the phone is locked. I did not put Face ID on the token itself because it would prompt on every silent refresh, so the biometric lock is a separate app-level gate and I say clearly that it is not encryption. A known gap is that the item survives an uninstall, which a first-launch wipe would fix.
+Tokens go in the Keychain, never in `UserDefaults`. I store the pair as one item so a write is atomic, because with rotating refresh tokens a half-written pair ends the session. I chose "after first unlock, this device only": the item is not synced or backed up to another device, and sync can still refresh the token while the phone is locked. I did not put Face ID on the token itself because it would prompt on every silent refresh, so the biometric lock is a separate app-level gate and I say clearly that it is not encryption. iOS keeps the item when the app is deleted, so the first start of a new install removes it before anything reads it.

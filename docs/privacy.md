@@ -27,6 +27,9 @@ duties this project does not have.
 
 An expired session keeps the saved data, so the same person finds it again. It goes when someone else signs in.
 
+Deleting the app deletes its files. iOS keeps the Keychain items, so the first start of a new install removes them before anyone is
+signed in ([ADR 006](adr/006-keychain-storage-choices.md)).
+
 ## What leaves the phone
 
 - Requests to the bank's server, which is the mock API in this project: sign-in, accounts, transactions, transfers, notes, tags and own categories, budgets, what receipts say (shop, total, day, transaction, when it was added), and the

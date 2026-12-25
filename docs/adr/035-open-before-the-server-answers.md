@@ -42,7 +42,7 @@ or to delete the account was told that nothing of theirs stays on the phone.
 - A session that the server has ended still opens the saved data until the phone is online again. Nothing can be sent with it, and the app
   lock still applies.
 - The name, the email address and the day the person joined are now in the Keychain, for this device only and readable after the first unlock
-  since a restart.
+  since a restart. Like the tokens they are removed at the first start after the app was deleted and installed again (ADR 006).
 - An app that was updated from an older version has no saved profile. Its first start waits for the server once more.
 - What was tested: a session that is over, a slow answer, an answer after a log out, an answer for the person before, a Keychain that cannot save or
   remove, and both kinds of unfinished leaving (`SavedStartTests`, `SavedProfileTests`, `LeaveTests`).

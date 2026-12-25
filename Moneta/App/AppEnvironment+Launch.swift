@@ -12,6 +12,7 @@ extension AppEnvironment {
     /// The real environment. UI tests pass `-uiTesting` and get an isolated store, so
     /// they never read or change the language the person saved on the device.
     static func make(arguments: [String] = ProcessInfo.processInfo.arguments) -> AppEnvironment {
+        if !isUITesting(arguments) { FreshInstall.prepare(forget: keychain.removeAll) }
         let defaults = defaults(for: arguments)
         return AppEnvironment(
             router: AppRouter(),

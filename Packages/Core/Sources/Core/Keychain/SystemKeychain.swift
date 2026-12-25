@@ -49,22 +49,35 @@ public struct SystemKeychain: KeychainStoring {
     }
 
     public func remove(_ key: String) throws {
-        let status = SecItemDelete(identity(of: key) as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw KeychainError(status: status)
-        }
+        try delete(identity(of: key))
+    }
+
+    /// Removes everything that was ever saved under this service.
+    public func removeAll() throws {
+        try delete(everyItem)
     }
 
     /// The attributes that pick out one item.
     private func identity(of key: String) -> [CFString: Any] {
+        everyItem.merging([kSecAttrAccount: key]) { _, new in new }
+    }
+
+    /// The attributes that all items of this service have, and no others.
+    private var everyItem: [CFString: Any] {
         [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
-            kSecAttrAccount: key,
             kSecAttrSynchronizable: false,
             // Needed on macOS so `kSecAttrAccessible` applies and tests behave like iOS. iOS ignores it.
             kSecUseDataProtectionKeychain: true
         ]
+    }
+
+    private func delete(_ query: [CFString: Any]) throws {
+        let status = SecItemDelete(query as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw KeychainError(status: status)
+        }
     }
 }
 
