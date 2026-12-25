@@ -31,7 +31,8 @@ struct RulesQuestionParserTests {
         #expect(parser.parse("صرفت كام اخر ٧ ايام")?.period == .lastDays(7))
     }
 
-    @Test(arguments: ["how much did I get this month", "how much did I earn", "قبضت كام الشهر ده"])
+    @Test(arguments: ["how much did I get this month", "how much did I earn", "قبضت كام الشهر ده",
+                      "How much was I paid this month?", "what I was paid this month"])
     func moneyInIsIncomeNotSpending(question: String) {
         #expect(parser.parse(question) == QueryProposal(categories: ["Income"], period: .thisMonth))
     }

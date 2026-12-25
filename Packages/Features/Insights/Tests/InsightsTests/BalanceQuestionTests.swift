@@ -21,6 +21,8 @@ struct BalanceQuestionTests {
         "في كام في الحساب للمصاريف", "كام فلوس في حساب مصاريف", "كام في الحساب من فلوس المصاريف",
         "How much was paid to my account", "What was paid to my savings", "How much is paid to me",
         "في كام للمصاريف", "Wie viel ist für die Ausgaben", "Wie viel ist für meine Ausgaben",
+        "How much did I pay to my savings", "How much have I paid to Savings", "How much did I spend for Savings",
+        "Wie viel habe ich auf Savings gezahlt", "دفعت كام على Savings",
         "How much have I للمصاريف", "كام have I مصاريف", "كام money للمصاريف"
     ])
     func isRefused(question: String) {

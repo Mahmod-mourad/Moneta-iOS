@@ -24,6 +24,9 @@ struct RulesVocabulary {
     /// A shop's name is read only after one of these, with or without an article between them.
     let placeWords: String
     let articles: String
+    /// The place words after which an account is where the money went. That is a transfer between the person's own
+    /// accounts, and no spending answers it.
+    let targetWords: String
 
     static let all = [englishAndArabic, german]
 
@@ -40,7 +43,7 @@ struct RulesVocabulary {
             "Entertainment": "entertainment|cinema|movies|ترفيه|سينما",
             "Subscriptions": "subscriptions|subscription|اشتراكات|اشتراك",
             "Travel": "travel|flights|سفر|طيران",
-            "Income": "income|salary|wages|earn|earned|received|came in|did i get|دخل|مرتب|قبضت",
+            "Income": "income|salary|wages|earn|earned|received|came in|did i get|was i paid|i was paid|دخل|مرتب|قبضت",
             "Transfer": "transfers|transfer|تحويلات|تحويل"
         ],
         food: "food|اكل",
@@ -86,6 +89,7 @@ struct RulesVocabulary {
         كام|في|علي|ع|من|انا|هو|ايه|و|مره|عمليه|بتاع|بتاعي
         """,
         placeWords: "at|from|in|on|to|with|for|في|من|علي|ع|عند",
-        articles: "the|my"
+        articles: "the|my",
+        targetWords: "to|for|on|علي|ع"
     )
 }

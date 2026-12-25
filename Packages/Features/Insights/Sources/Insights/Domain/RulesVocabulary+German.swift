@@ -49,6 +49,7 @@ extension RulesVocabulary {
         ist|sind|und|für|in|bei|beim|im|am|von|vom|aus|mit|auf|transaktionen|bisher
         """,
         placeWords: "für|in|bei|beim|im|am|von|vom|aus|mit|auf",
-        articles: "der|die|das|dem|den|meinem|meinen|meiner"
+        articles: "der|die|das|dem|den|meinem|meinen|meiner",
+        targetWords: "auf|für"
     )
 }

@@ -12,6 +12,8 @@ struct RulesGrammar {
             default: false
             }
         }
+
+        var isAccount: Bool { if case .account = self { true } else { false } }
     }
 
     private var phrases: [[String]: Meaning] = [:]
@@ -19,6 +21,7 @@ struct RulesGrammar {
     private var names: [[String]: [Meaning]] = [:]
     private let placeWords: Set<String>
     private let articles: Set<String>
+    private let targetWords: Set<String>
     private var longest = 1
     private static let reserved = Set(words(in: RulesVocabulary.reserved).joined())
     /// Of every language: a shop called "Januar" is a month in an English question too.
@@ -26,6 +29,7 @@ struct RulesGrammar {
 
     init(vocabulary: RulesVocabulary, context: QuestionContext) {
         placeWords = Set(Self.words(in: vocabulary.placeWords).joined())
+        targetWords = Set(Self.words(in: vocabulary.targetWords).joined())
         articles = Set(Self.words(in: vocabulary.articles).joined())
         add(vocabulary.filler, .filler)
         add(vocabulary.spending, .spending(isPaid: false))
@@ -53,10 +57,12 @@ struct RulesGrammar {
         // be a word of the question that a shop or an account happens to be called.
         let previous = words[..<index].last { !articles.contains($0) }
         let isPlace = previous.map(placeWords.contains) == true
+        let isTarget = previous.map(targetWords.contains) == true
         for size in 1...min(longest, words.count - index) {
             let phrase = Array(words[index..<index + size])
             if let meaning = phrases[phrase] { rule = (size, meaning) }
-            if isPlace { found += names[phrase, default: []].map { (size, $0) } }
+            guard isPlace else { continue }
+            found += names[phrase, default: []].filter { !isTarget || !$0.isAccount }.map { (size, $0) }
         }
         return found + (rule.map { [$0] } ?? [])
     }

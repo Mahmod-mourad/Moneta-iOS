@@ -10,6 +10,18 @@ private struct StubLedger: LedgerRepository {
     func accounts() async throws -> [LedgerAccount] { [] }
 }
 
+/// A shop that was last visited two months ago. The feed reaches only as far back as it was asked to.
+private struct OldShopLedger: LedgerRepository {
+    var failsFurtherBack = false
+
+    func ledger(since date: Date) async throws -> Ledger {
+        if failsFurtherBack, date < day("2026-12-01") { throw URLError(.notConnectedToInternet) }
+        let all = [entry("1", "2026-12-02", "-4.00"), entry("2", "2026-10-05", "-9.00", merchant: "Rewe")]
+        return Ledger(entries: all.filter { $0.bookedAt >= date }, isComplete: true, isStale: false)
+    }
+    func accounts() async throws -> [LedgerAccount] { [] }
+}
+
 private struct StubInterpreter: QuestionInterpreter {
     let proposal: QueryProposal?
     func interpret(_ question: String, context: QuestionContext) async throws -> QueryProposal? { proposal }
@@ -23,6 +35,27 @@ struct AnswerSpendingQuestionUseCaseTests {
         useCase.now = { day("2026-12-23") }
         useCase.calendar = utc
         return try await useCase.execute("question")
+    }
+
+    private func ask(_ question: String, _ ledger: OldShopLedger = OldShopLedger()) async throws -> AskOutcome {
+        var useCase = AnswerSpendingQuestionUseCase(repository: ledger, rules: RulesInterpreter())
+        useCase.now = { day("2026-12-23") }
+        useCase.calendar = utc
+        return try await useCase.execute(question)
+    }
+
+    /// The shop is in the history, only not in the part that was loaded.
+    @Test func aShopFromEarlierMonthsIsKnown() async throws {
+        guard case let .answer(answer) = try await ask("How much did I spend at Rewe in October") else {
+            Issue.record("Not understood")
+            return
+        }
+        #expect(answer.figures.map(\.amount.amount) == [9])
+    }
+
+    @Test func withoutTheEarlierMonthsTheQuestionIsStillOnlyUnclear() async throws {
+        #expect(try await ask("How much did I spend at Rewe in October", OldShopLedger(failsFurtherBack: true))
+            == .unclear(.available))
     }
 
     @Test func showsNoNumberWhenTheHistoryIsIncomplete() async throws {

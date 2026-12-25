@@ -27,10 +27,7 @@ struct AnswerSpendingQuestionUseCase: Sendable {
 
     func execute(_ question: String) async throws -> AskOutcome {
         let today = now()
-        let context = QuestionContext(
-            merchants: Array(Set(try await repository.ledger(since: today).entries.map(\.merchant))),
-            accounts: try await repository.accounts()
-        )
+        let context = try await context(for: question, today: today)
         let validator = QueryValidator(context: context, resolver: PeriodResolver(now: today, calendar: calendar))
         let read = try await interpret(question, context: context)
         guard let proposal = read.proposal, let query = validator.query(from: proposal) else {
@@ -43,6 +40,26 @@ struct AnswerSpendingQuestionUseCase: Sendable {
         return .answer(SpendingAnswer(
             query: query, figures: figures, isStale: ledger.isStale, usedModel: read.usedModel
         ))
+    }
+
+    /// The shops of the newest rows, and those of the last year when the rules cannot read the question with them: the
+    /// shop may be one from earlier months.
+    private func context(for question: String, today: Date) async throws -> QuestionContext {
+        let accounts = try await repository.accounts()
+        func context(since date: Date) async throws -> QuestionContext {
+            let shops = Set(try await repository.ledger(since: date).entries.map(\.merchant))
+            return QuestionContext(merchants: Array(shops), accounts: accounts)
+        }
+        let recent = try await context(since: today)
+        guard try await rules.interpret(question, context: recent) == nil,
+              let year = calendar.date(byAdding: .year, value: -1, to: today) else { return recent }
+        do {
+            return try await context(since: year)
+        } catch {
+            // Offline, the question is read with what is here.
+            try Task.checkCancellation()
+            return recent
+        }
     }
 
     private struct Reading {
