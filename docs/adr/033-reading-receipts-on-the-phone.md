@@ -33,7 +33,7 @@ Arabic or German, so some of what is read will be wrong. A wrong amount that loo
 
 ## Consequences
 
-- How well real receipts are read is **not known**. The rules were written against 12 text fixtures, about 90 short cases with difficult totals and 5 drawn pictures that I made myself.
+- How well real receipts are read is **not known**. The rules were written against 12 text fixtures, 86 short cases with difficult totals and 5 drawn pictures that I made myself.
   The tests for all of them pass. One text in six and one picture are not receipts, and for the blurry picture passing only means that no wrong value is called more than a guess. This says that the rules do what they were written for, and nothing more. In the drawn pictures Vision itself is only half sure of most lines, so not one value of the five is called clear.
 - Pages that were scanned in one go become one picture, one under the other. With many pages each one gets fewer pixels.
 - A refund is not recognised as one. A total that is alone in its line and clearly negative (`-5.00`, `-€ 5.00`, `5.00-`, `5.00 EUR -`, `(5.00)`) is left out and the person has to write it. After a
