@@ -35,6 +35,8 @@ struct TransferMachineTests {
     ]
 
     private static let moves: [Move] = [
+        Move(label: "restored", event: .restored(SentTransfer(confirmedTransfer, sentAt: moment))),
+        Move(label: "forgotten", event: .forgotten),
         Move(label: "reviewed", event: .reviewed(review())),
         Move(label: "edited", event: .edited(editedDraft)),
         Move(label: "ownerConfirmed", event: .ownerConfirmed(quoteID: "qt_1", key: key)),
@@ -57,6 +59,8 @@ struct TransferMachineTests {
 
     /// The only legal moves, as "state + move" to the name of the state they lead to.
     private static let legal: [String: String] = [
+        "draft+restored": "outcomeUnknown", "draftWithNotice+restored": "outcomeUnknown",
+        "outcomeUnknown+forgotten": "draft",
         "draft+reviewed": "awaitingAuth", "draft+edited": "draft", "draft+cancelled": "cancelled",
         "draftWithNotice+reviewed": "awaitingAuth", "draftWithNotice+edited": "draft",
         "draftWithNotice+cancelled": "cancelled",
@@ -93,8 +97,8 @@ struct TransferMachineTests {
                 }
             }
         }
-        #expect(checked == 180)
-        #expect(Self.legal.count == 28)
+        #expect(checked == 200)
+        #expect(Self.legal.count == 31)
     }
 
     @Test func theTableOnlyNamesRealPairs() {

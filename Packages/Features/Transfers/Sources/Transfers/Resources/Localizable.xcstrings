@@ -732,19 +732,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connection dropped while sending. It may or may not have gone through. Check the status before you try again. The app will not send it twice."
+            "value": "The bank has not answered. The transfer may or may not have gone through. Check the status before you try again. The app will not send it twice."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انقطع الاتصال أثناء الإرسال. قد يكون التحويل تم وقد لا يكون. تحقق من الحالة قبل المحاولة مرة أخرى. التطبيق لن يرسله مرتين."
+            "value": "لم يرد البنك بعد. قد يكون التحويل تم وقد لا يكون. تحقق من الحالة قبل المحاولة مرة أخرى. التطبيق لن يرسله مرتين."
           }
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Die Verbindung ist beim Senden abgebrochen. Vielleicht wurde die Überweisung ausgeführt, vielleicht nicht. Prüfe den Status, bevor du es noch einmal versuchst. Die App sendet sie nicht doppelt."
+            "state": "translated",
+            "value": "Die Bank hat nicht geantwortet. Vielleicht wurde die Überweisung ausgeführt, vielleicht nicht. Prüfe den Status, bevor du es noch einmal versuchst. Die App sendet sie nicht doppelt."
           }
         }
       }
@@ -1229,6 +1229,28 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Die Überweisung hat sich während der Bestätigung geändert. Prüfe sie und bestätige noch einmal."
+          }
+        }
+      }
+    },
+    "transfers.notice.checkTransactions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We could not find out what happened to your last transfer. Look for it in your transactions before you send it again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر علينا معرفة ما حدث لتحويلك الأخير. ابحث عنه في معاملاتك قبل أن ترسله مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir konnten nicht klären, was mit deiner letzten Überweisung passiert ist. Suche sie in deinen Umsätzen, bevor du sie noch einmal sendest."
           }
         }
       }

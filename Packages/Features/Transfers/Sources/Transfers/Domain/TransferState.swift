@@ -4,6 +4,8 @@ import Foundation
 enum TransferNotice: Equatable, Sendable {
     case balanceChanged
     case quoteExpired
+    /// Nobody can say any more what became of the last transfer.
+    case checkTransactions
 }
 
 enum TransferFailure: Equatable, Sendable {
@@ -49,6 +51,8 @@ enum TransferState: Equatable, Sendable {
 }
 
 enum TransferEvent: Equatable, Sendable {
+    /// Found on the device at the start of the app: sent earlier, and never answered.
+    case restored(SentTransfer)
     /// The draft passed the rules and has a price.
     case reviewed(TransferReview)
     /// The person changed a field, or went back from the review. Drops any confirmation.
@@ -64,6 +68,8 @@ enum TransferEvent: Equatable, Sendable {
     case notSent
     /// Nothing was found for the key, so the same request goes out again.
     case resent
+    /// Nothing was found for the key, but after so long that proves nothing. It is not sent again.
+    case forgotten
     /// A status check came back for a transfer that is already pending.
     case settled(TransferReceipt)
     case cancelled
@@ -74,6 +80,7 @@ enum TransferEvent: Equatable, Sendable {
 
     var name: String {
         switch self {
+        case .restored: "restored"
         case .reviewed: "reviewed"
         case .edited: "edited"
         case .ownerConfirmed: "ownerConfirmed"
@@ -83,6 +90,7 @@ enum TransferEvent: Equatable, Sendable {
         case .outcomeUnknown: "outcomeUnknown"
         case .notSent: "notSent"
         case .resent: "resent"
+        case .forgotten: "forgotten"
         case .settled: "settled"
         case .cancelled: "cancelled"
         case .backToDraft: "backToDraft"

@@ -15,6 +15,7 @@ duties this project does not have.
 | Accounts and balances | SwiftData, one folder per person, named with a hash | iOS default: encrypted until the first unlock. Not in backups | Log out, account deleted, another person signs in |
 | Transactions | Same folder | Same | Same |
 | Notes, tags and own categories, and edits not sent yet | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Same. Edits that were not sent are lost then |
+| A transfer that has no answer yet: recipient, IBAN, amount, reference and its key (ADR 036) | JSON in the same folder | Encrypted until the first unlock. Not in backups | As soon as the bank answers, log out, account deleted, another person signs in |
 | Budgets, alert choices and which alerts were given | SwiftData and a JSON file in the same folder | Encrypted until the first unlock. Not in backups | Same. Every notification, shown or waiting, is taken back at a log out, also from the lock screen, and when the session ends |
 | Receipts: shop, total, day, which transaction, and when it was added | SwiftData in the same folder | Encrypted until the first unlock. Not in backups | Deleted by the person (a row with only an id stays until the server knows), log out, account deleted, another person signs in |
 | Pictures of receipts, without place and time of the photo | JPEG files in the same folder | Encrypted while the phone is locked. Not in backups | Same. There is no other copy ([ADR 034](adr/034-receipt-sync-without-pictures.md)) |
@@ -50,6 +51,7 @@ The JSON file has the profile, the accounts, every transaction with the bank's d
 no reader rounds them. The PDF has the profile, the accounts, the budgets, the receipts and the transactions with notes and tags but without the description, in the language of the app.
 
 - If an account or rows are missing, or the bank could not be reached, both files say so, and the screen does too.
+- A transfer that has no answer yet is not in it.
 - Transfers are in it as the transactions they made. Names and IBANs of recipients from the transfer records are not listed
   separately, because the app has no request for a list of transfers.
 - The PDF has category names in the language of the app. The JSON has the server's words.

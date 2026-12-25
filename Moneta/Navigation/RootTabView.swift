@@ -32,6 +32,7 @@ struct RootTabView: View {
                 } label: {
                     Label { tab.title } icon: { Image(systemName: tab.systemImage) }
                 }
+                .badge(tab == .transfer && session.transfers.needsAttention ? Text(verbatim: "!") : nil)
             }
         }
         .onChange(of: router.selectedTab, initial: true) { _, tab in session.counts.count(AnalyticsEvent(tab)) }
@@ -50,6 +51,7 @@ struct RootTabView: View {
             Task { await publish() }
         }
         .task { await session.triggers.watchConnectivity() }
+        .task { await session.transfers.settleUnanswered() }
         .task(id: router.pending) { await router.applyPending(isBusy: Self.isSheetOpen) }
         .environment(\.hidesAmounts, glance.hidesBalances)
         .environment(\.locale, settings.locale)

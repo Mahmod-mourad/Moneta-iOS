@@ -1,4 +1,5 @@
 import Core
+import Foundation
 
 enum SubmitOutcome: Equatable, Sendable {
     case accepted(TransferReceipt)
@@ -14,8 +15,18 @@ enum StatusCheck: Equatable, Sendable {
     case found(TransferReceipt)
     /// The server answered and has no transfer for this key.
     case notFound
+    /// The same answer, too long after it was sent to prove anything: the server may have forgotten the key.
+    case forgotten
     /// The server could not be asked.
     case unavailable
+}
+
+/// What an earlier run of the app left behind.
+enum Unanswered: Equatable, Sendable {
+    case none
+    case transfer(SentTransfer)
+    /// There is one, and it cannot be read.
+    case unreadable
 }
 
 /// Sends a confirmed transfer, and settles the question "did it arrive?" when the answer is lost.
@@ -23,10 +34,39 @@ enum StatusCheck: Equatable, Sendable {
 /// After a timeout or a dropped connection the transfer may exist. So this asks the server by key
 /// first, and only if the server never saw the key does it send the same request again, with the
 /// same key. A second transfer is impossible either way. See ADR 016.
+///
+/// The transfer is saved on the device before the first request and removed with the answer, so the question can still be
+/// asked after the app was closed in between. See ADR 036.
 struct SubmitTransferUseCase: Sendable {
     let repository: any TransfersRepository
+    let sent: any SentTransferStore
+    var now: @Sendable () -> Date = { Date() }
 
     func execute(_ confirmed: ConfirmedTransfer) async -> SubmitOutcome {
+        do {
+            try sent.save(SentTransfer(confirmed, sentAt: now()))
+        } catch {
+            AppLogger.make(category: "transfers").error("A transfer could not be saved, so it was not sent")
+            return .notSent(.unknown)
+        }
+        return await clearingWhenAnswered(send(confirmed))
+    }
+
+    func unanswered() async -> Unanswered {
+        do {
+            return try sent.load().map { .transfer($0) } ?? .none
+        } catch {
+            AppLogger.make(category: "transfers").error("A transfer without an answer could not be read")
+            return .unreadable
+        }
+    }
+
+    private func clearingWhenAnswered(_ outcome: SubmitOutcome) -> SubmitOutcome {
+        if outcome != .unknown { sent.clear() }
+        return outcome
+    }
+
+    private func send(_ confirmed: ConfirmedTransfer) async -> SubmitOutcome {
         do {
             return try await .accepted(repository.submit(confirmed))
         } catch .unknownOutcome {
@@ -38,6 +78,19 @@ struct SubmitTransferUseCase: Sendable {
 
     /// For the "check status" button: one lookup by key, nothing is sent.
     func checkStatus(_ confirmed: ConfirmedTransfer) async -> StatusCheck {
+        var answer = await lookUp(confirmed)
+        if answer == .notFound {
+            let saved = try? sent.load()
+            if saved?.key != confirmed.key || saved?.provesAbsence(at: now()) != true { answer = .forgotten }
+        }
+        switch answer {
+        case .found, .forgotten: sent.clear()
+        case .notFound, .unavailable: break
+        }
+        return answer
+    }
+
+    private func lookUp(_ confirmed: ConfirmedTransfer) async -> StatusCheck {
         do {
             guard let found = try await repository.receipt(forKey: confirmed.key) else { return .notFound }
             // Adopt it only if it is the transfer the person confirmed. Anything else is not an answer.
@@ -51,6 +104,10 @@ struct SubmitTransferUseCase: Sendable {
 
     /// Sends the same request once more, for a key that the server has not seen. Only after ``checkStatus(_:)``.
     func resend(_ confirmed: ConfirmedTransfer) async -> SubmitOutcome {
+        await clearingWhenAnswered(sendAgain(confirmed))
+    }
+
+    private func sendAgain(_ confirmed: ConfirmedTransfer) async -> SubmitOutcome {
         do {
             return try await .accepted(repository.submit(confirmed))
         } catch {
@@ -60,10 +117,10 @@ struct SubmitTransferUseCase: Sendable {
 
     /// After an unknown outcome: ask by key, and send again only if the server never saw it.
     private func resolve(_ confirmed: ConfirmedTransfer) async -> SubmitOutcome {
-        switch await checkStatus(confirmed) {
+        switch await lookUp(confirmed) {
         case let .found(receipt): .accepted(receipt)
-        case .unavailable: .unknown
-        case .notFound: await resend(confirmed)
+        case .unavailable, .forgotten: .unknown
+        case .notFound: await sendAgain(confirmed)
         }
     }
 

@@ -15,7 +15,7 @@ extension TransferFlowViewModel {
     /// For an unknown outcome: ask the server by key, and send again only if it never saw the key.
     func checkStatus() async {
         guard !isBusy, case let .outcomeUnknown(confirmed) = state else { return }
-        if await askServer(about: confirmed) { await onBalancesChanged() }
+        if await askServer(about: confirmed, mayResend: true) { await onBalancesChanged() }
     }
 
     // Each function below says whether the balances are different now. The rest of the app loads again only after
@@ -45,17 +45,21 @@ extension TransferFlowViewModel {
         return await finish(submit.execute(confirmed), confirmed)
     }
 
-    private func askServer(about confirmed: ConfirmedTransfer) async -> Bool {
+    func askServer(about confirmed: ConfirmedTransfer, mayResend: Bool) async -> Bool {
         isBusy = true
         defer { isBusy = false }
         notice = nil
         switch await submit.checkStatus(confirmed) {
         case let .found(receipt): return await accepted(receipt)
         case .unavailable:
-            notice = .statusUnavailable
+            // Nobody asked for the check at the start of the app, so its failure is no news. The button is still there.
+            if mayResend { notice = .statusUnavailable }
+            return false
+        case .forgotten:
+            apply(.forgotten)
             return false
         case .notFound:
-            guard apply(.resent), case let .submitting(again) = state else { return false }
+            guard mayResend, apply(.resent), case let .submitting(again) = state else { return false }
             let balancesChanged = await finish(submit.resend(again), again)
             // The same screen as before the tap, so say that there was no answer.
             if case .outcomeUnknown = state { notice = .statusUnavailable }

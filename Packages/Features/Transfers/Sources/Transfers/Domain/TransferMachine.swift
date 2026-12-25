@@ -2,9 +2,9 @@ import Foundation
 
 /// A transfer the person confirmed with Face ID, bound to the exact review they saw.
 ///
-/// The initializer is `fileprivate`, so the only code that can make one is the `ownerConfirmed`
-/// transition below. The sending code accepts nothing else, so a transfer cannot be sent without a
-/// confirmation, and the compiler enforces it.
+/// The initializers are `fileprivate`, so only two transitions below can make one: `ownerConfirmed`, and `restored` for
+/// one that was confirmed before the app was closed. The sending code accepts nothing else, so a transfer cannot be sent
+/// without a confirmation, and the compiler enforces it.
 struct ConfirmedTransfer: Equatable, Sendable {
     let review: TransferReview
     let key: IdempotencyKey
@@ -12,6 +12,14 @@ struct ConfirmedTransfer: Equatable, Sendable {
     fileprivate init(review: TransferReview, key: IdempotencyKey) {
         self.review = review
         self.key = key
+    }
+
+    /// Nil when what was saved does not pass the rules any more, or the price is not for this transfer.
+    fileprivate init?(restoring sent: SentTransfer) {
+        guard case let .valid(transfer) = TransferRules.validate(sent.draft),
+              sent.quote.amount == transfer.amount, sent.quote.fromAccountID == transfer.fromAccountID
+        else { return nil }
+        self.init(review: TransferReview(draft: sent.draft, transfer: transfer, quote: sent.quote), key: sent.key)
     }
 }
 
@@ -35,6 +43,8 @@ extension TransferState {
     private func fromDraft(_: TransferDraft, _ event: TransferEvent) -> TransferState? {
         switch event {
         case let .reviewed(review): .awaitingAuth(review)
+        // Never straight to `submitting`: only the person may have it sent again.
+        case let .restored(sent): ConfirmedTransfer(restoring: sent).map { .outcomeUnknown($0) }
         case let .edited(edited): .draft(edited, notice: nil)
         case .cancelled: .cancelled
         default: nil
@@ -67,6 +77,7 @@ extension TransferState {
         switch event {
         case let .accepted(receipt): Self.after(receipt)
         case .resent: .submitting(confirmed)
+        case .forgotten: .draft(confirmed.review.draft, notice: .checkTransactions)
         default: nil
         }
     }

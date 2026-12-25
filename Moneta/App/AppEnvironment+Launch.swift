@@ -58,10 +58,12 @@ extension AppEnvironment {
         #endif
     }
 
-    /// `-uiTesting` gets a fresh temporary folder.
+    /// `-uiTesting` gets a fresh temporary folder, or with `-uiTestingFolder <name>` the one of an earlier launch.
     static func storage(for arguments: [String]) -> UserStorage {
         guard isUITesting(arguments) else { return UserStorage() }
-        return UserStorage(root: URL.temporaryDirectory.appending(path: "uitesting-\(UUID().uuidString)"))
+        let name = arguments.firstIndex(of: "-uiTestingFolder")
+            .flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil } ?? UUID().uuidString
+        return UserStorage(root: URL.temporaryDirectory.appending(path: "uitesting-\(name)"))
     }
 
     /// `-uiTesting` in a debug build gets a stand-in server and an in-memory Keychain, so UI tests

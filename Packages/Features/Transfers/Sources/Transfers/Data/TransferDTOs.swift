@@ -6,7 +6,8 @@ struct QuoteRequestDTO: Encodable, Sendable {
     let currency: String
 }
 
-struct QuoteDTO: Decodable, Sendable {
+/// Also written to disk, as part of a transfer that has no answer yet.
+struct QuoteDTO: Codable, Sendable {
     let id: String
     let fromAccountId: String
     let amount: String

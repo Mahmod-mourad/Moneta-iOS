@@ -70,6 +70,8 @@ final class TransferFlowViewModel {
     /// Bumped each time a transfer becomes `pending` while the result screen is already showing, so
     /// the screen starts following it. Settling does not bump it, or the poll would cancel itself.
     var trackingRound = 0
+    /// One look at the device for a transfer without an answer, however many screens ask for it.
+    @ObservationIgnored var restoring: Task<Void, Never>?
 
     let quote: QuoteTransferUseCase
     let submit: SubmitTransferUseCase
@@ -119,7 +121,7 @@ final class TransferFlowViewModel {
         if let result { onResult(result) }
         if case let .draft(restored, reason) = next {
             draft = restored
-            if let reason { notice = reason == .balanceChanged ? .balanceChanged : .quoteExpired }
+            if let reason { notice = FlowNotice(reason) }
         }
         return true
     }
@@ -148,6 +150,8 @@ final class TransferFlowViewModel {
 
     /// Checks the fields, asks the server for a price, and moves to the review.
     func review() async {
+        // A new transfer would take the place of one that has no answer yet.
+        await restore()
         guard !isBusy, case .draft = state else { return }
         isBusy = true
         defer { isBusy = false }

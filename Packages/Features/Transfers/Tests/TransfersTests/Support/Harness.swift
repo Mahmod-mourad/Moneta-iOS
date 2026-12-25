@@ -113,9 +113,11 @@ struct Harness {
     let owner = FakeOwner()
     let refreshed = SlowApp()
     let keys = KeyMaker()
+    let sent: FakeSentTransferStore
 
     init(
         accounts: [TransferAccount] = [mainAccount, travelAccount], schedule: PollSchedule = .standard,
+        leftBehind: SentTransfer? = nil,
         sleep: @escaping @Sendable (Duration) async throws -> Void = { _ in await Task.yield() }
     ) {
         let repository = repository
@@ -123,9 +125,11 @@ struct Harness {
         let refreshed = refreshed
         let keys = keys
         let log = log
+        let sent = FakeSentTransferStore(leftBehind)
+        self.sent = sent
         model = TransferFlowViewModel(
             quote: QuoteTransferUseCase(validate: ValidateTransferUseCase(), repository: repository),
-            submit: SubmitTransferUseCase(repository: repository),
+            submit: SubmitTransferUseCase(repository: repository, sent: sent, now: { moment }),
             poll: PollTransferStatusUseCase(repository: repository, schedule: schedule, sleep: sleep),
             accounts: { accounts },
             confirmOwner: { await owner.check($0) },

@@ -10,9 +10,19 @@ enum FlowNotice: Equatable {
     case changedWhileConfirming
     case balanceChanged
     case quoteExpired
+    /// The last transfer cannot be checked any more, so only the list of transactions can tell.
+    case checkTransactions
     case notSent(AppError)
     case statusUnavailable
     case stillPending
+
+    init(_ reason: TransferNotice) {
+        self = switch reason {
+        case .balanceChanged: .balanceChanged
+        case .quoteExpired: .quoteExpired
+        case .checkTransactions: .checkTransactions
+        }
+    }
 }
 
 /// The words for each notice and each refusal. Keys, not text: the catalog has English and Arabic.
@@ -24,13 +34,22 @@ struct TransferMessage: Equatable {
         case let .accountsFailed(error): key = Self.networkKey(error, base: "transfers.notice.accounts")
         case let .quoteFailed(error): key = Self.networkKey(error, base: "transfers.notice.quote")
         case let .notSent(error): key = Self.networkKey(error, base: "transfers.notice.notSent")
-        case .ownerFailed: key = "transfers.notice.ownerFailed"
-        case .ownerUnavailable: key = "transfers.notice.ownerUnavailable"
-        case .changedWhileConfirming: key = "transfers.notice.changed"
-        case .balanceChanged: key = "transfers.notice.balanceChanged"
-        case .quoteExpired: key = "transfers.notice.quoteExpired"
-        case .statusUnavailable: key = "transfers.notice.statusUnavailable"
-        case .stillPending: key = "transfers.notice.stillPending"
+        default: key = Self.plainKey(notice)
+        }
+    }
+
+    private static func plainKey(_ notice: FlowNotice) -> String {
+        switch notice {
+        // These have a word for each error, above.
+        case .accountsFailed, .quoteFailed, .notSent: "transfers.notice.notSent.unknown"
+        case .ownerFailed: "transfers.notice.ownerFailed"
+        case .ownerUnavailable: "transfers.notice.ownerUnavailable"
+        case .changedWhileConfirming: "transfers.notice.changed"
+        case .balanceChanged: "transfers.notice.balanceChanged"
+        case .quoteExpired: "transfers.notice.quoteExpired"
+        case .checkTransactions: "transfers.notice.checkTransactions"
+        case .statusUnavailable: "transfers.notice.statusUnavailable"
+        case .stillPending: "transfers.notice.stillPending"
         }
     }
 
@@ -79,7 +98,7 @@ struct TransferMessage: Equatable {
         let errors: [AppError] = [.offline, .timeout, .sessionExpired, .rateLimited, .unknown]
         let notices: [FlowNotice] = errors.flatMap { [.accountsFailed($0), .quoteFailed($0), .notSent($0)] }
             + [.ownerFailed, .ownerUnavailable, .changedWhileConfirming, .balanceChanged, .quoteExpired,
-               .statusUnavailable, .stillPending]
+               .checkTransactions, .statusUnavailable, .stillPending]
         let rejections: [TransferRejection] = [
             .insufficientFunds, .invalidIBAN, .limitExceeded, .sameAccount, .quoteUnusable, .other
         ]

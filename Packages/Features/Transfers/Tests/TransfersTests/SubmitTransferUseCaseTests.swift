@@ -4,7 +4,8 @@ import Testing
 
 struct SubmitTransferUseCaseTests {
     let repository = FakeTransfersRepository()
-    var useCase: SubmitTransferUseCase { SubmitTransferUseCase(repository: repository) }
+    let sent = FakeSentTransferStore(SentTransfer(confirmed(), sentAt: moment))
+    var useCase: SubmitTransferUseCase { SubmitTransferUseCase(repository: repository, sent: sent, now: { moment }) }
 
     @Test func anAcceptedTransferIsReturned() async {
         repository.set { $0.submits = [.success(receipt())] }

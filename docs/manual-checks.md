@@ -18,7 +18,9 @@ because a person has not done them, or because they need a phone.
 1. Run the mock API (`PORT=3111 npm start`) and point the app at it.
 2. Send `{"outcome":"lost_response","holdMs":20000}` to `/debug/transfers/next`.
 3. Send a transfer. The app should say it cannot tell what happened, then find the transfer by its key.
-4. The balance must drop once, not twice. Airplane mode does not cut a connection to localhost.
+4. Do it again, and close the app from the app switcher while it says "Sending". Open it: the Transfer tab shows the result, and the balance
+   dropped once.
+5. The balance must drop once, not twice. Airplane mode does not cut a connection to localhost.
 
 ## VoiceOver (a phone is best; the simulator's Accessibility Inspector is a weak substitute)
 

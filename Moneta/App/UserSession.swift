@@ -67,7 +67,7 @@ struct UserSession {
         ).collect)
         // Transfers asks the app, not Accounts or Auth, so it depends on neither (ADR 013).
         transfers = TransfersModule(
-            client: client,
+            client: client, folder: folder,
             accounts: { try await balances().map { TransferAccount(id: $0.id, name: $0.name, balance: $0.balance) } },
             confirmOwner: { reason in await OwnerCheckResult(deviceOwner(reason)) },
             // Money moved, so Home and the list load again and a budget may be used up. This is the only place they meet.

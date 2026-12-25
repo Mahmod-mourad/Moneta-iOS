@@ -15,12 +15,13 @@ struct RemoteTransfersRepositoryTests {
     @Test func afterTheSessionNothingIsAskedOrSentAgain() async {
         let door = SessionDoor()
         let repository = RemoteTransfersRepository(client: server.client, door: door)
+        let sent = FakeSentTransferStore()
         server.queue(.answer(500, "{}"), .answer(200, #"{"items":[]}"#), .answer(201, transferJSON))
         server.onRequest { door.close() }
-        #expect(await SubmitTransferUseCase(repository: repository).execute(confirmed()) == .unknown)
+        #expect(await SubmitTransferUseCase(repository: repository, sent: sent).execute(confirmed()) == .unknown)
         #expect(server.requests.count == 1)
         door.open()
-        #expect(await SubmitTransferUseCase(repository: repository).checkStatus(confirmed()) == .notFound)
+        #expect(await SubmitTransferUseCase(repository: repository, sent: sent).checkStatus(confirmed()) == .notFound)
     }
 
     // MARK: Quote

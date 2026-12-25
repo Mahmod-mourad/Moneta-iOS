@@ -170,7 +170,7 @@ The UI tests use a stand-in server built into debug builds, so they do not need 
 - MetricKit delivers only on a real phone, so no real report has been seen, only the conversion tested. The feature flags ship inside the app, so they cannot switch a feature off after release.
 - The on-device model has only been run in the simulator. Its memory and energy use were not measured.
 - Transfers: Face ID is checked on the phone only. The mock server accepts any signed-in request, so the app is the only gate. A real bank would bind the confirmation to a key in the Secure Enclave and check it on the server. The link between what you confirm and what is sent is enforced by the app's types and tests, not by a cryptographic signature.
-- Transfers: the idempotency key lives in memory. If the app is killed while the outcome is unknown, the key is lost, and sending again makes a new transfer. The saved key would need the Keychain.
+- Transfers: a transfer without an answer is saved and comes back after a restart ([ADR 036](docs/adr/036-a-sent-transfer-outlives-the-app.md)), but logging out deletes it, and the app does not warn about that.
 - Transfers: the transfer routes exist only in the mock API. The mock keeps its data in memory, never prunes old transfers, and has no rate limit on transfers.
 - Transfers: the limit (5,000 EUR equivalent), the fee (0.5%, minimum 1.00, only across currencies) and the rates are made up.
 - Transfers: no device passcode set means no transfers. This is covered by a UI test with a stand-in, not by a unit test of the real device check.

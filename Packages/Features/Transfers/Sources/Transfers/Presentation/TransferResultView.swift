@@ -13,6 +13,7 @@ struct TransferResultView: View {
                 NoticeBanner(notice: viewModel.notice)
                 headline
                 if let receipt { TransferReceiptCard(receipt: receipt) }
+                if case let .outcomeUnknown(confirmed) = viewModel.state { UnansweredCard(review: confirmed.review) }
                 actions
             }
             .padding(DSSpacing.md)
@@ -96,6 +97,22 @@ struct TransferResultView: View {
     }
 }
 
+/// Which transfer the question is about. After a restart nobody remembers what they typed.
+struct UnansweredCard: View {
+    let review: TransferReview
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        DSCard {
+            VStack(alignment: .leading, spacing: DSSpacing.sm) {
+                ReceiptLine("transfers.review.theyGet", Text(review.transfer.amount.formatted(locale: locale)))
+                ReceiptLine("transfers.review.youSend", Text(review.quote.debit.formatted(locale: locale)))
+                ReceiptLine("transfers.review.to", Text(verbatim: review.transfer.recipientName))
+            }
+        }
+    }
+}
+
 struct TransferReceiptCard: View {
     let receipt: TransferReceipt
     @Environment(\.locale) private var locale
@@ -103,19 +120,29 @@ struct TransferReceiptCard: View {
     var body: some View {
         DSCard {
             VStack(alignment: .leading, spacing: DSSpacing.sm) {
-                line("transfers.review.theyGet", Text(receipt.amount.formatted(locale: locale)))
-                line("transfers.review.fee", Text(receipt.fee.formatted(locale: locale)))
-                line("transfers.review.youSend", Text(receipt.debit.formatted(locale: locale)))
-                line("transfers.review.to", Text(verbatim: receipt.recipientName))
-                line("transfers.receipt.id", Text(verbatim: receipt.id).monospaced().speechSpellsOutCharacters())
-                line("transfers.receipt.date", Text(receipt.createdAt.formatted(
+                ReceiptLine("transfers.review.theyGet", Text(receipt.amount.formatted(locale: locale)))
+                ReceiptLine("transfers.review.fee", Text(receipt.fee.formatted(locale: locale)))
+                ReceiptLine("transfers.review.youSend", Text(receipt.debit.formatted(locale: locale)))
+                ReceiptLine("transfers.review.to", Text(verbatim: receipt.recipientName))
+                ReceiptLine("transfers.receipt.id", Text(verbatim: receipt.id).monospaced().speechSpellsOutCharacters())
+                ReceiptLine("transfers.receipt.date", Text(receipt.createdAt.formatted(
                     Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale)
                 )))
             }
         }
     }
+}
 
-    private func line(_ key: LocalizedStringKey, _ value: Text) -> some View {
-        AdaptiveRow { Text(key, bundle: .module) } value: { value.foregroundStyle(DSColor.textPrimary) }
+private struct ReceiptLine: View {
+    let label: LocalizedStringKey
+    let value: Text
+
+    init(_ label: LocalizedStringKey, _ value: Text) {
+        self.label = label
+        self.value = value
+    }
+
+    var body: some View {
+        AdaptiveRow { Text(label, bundle: .module) } value: { value.foregroundStyle(DSColor.textPrimary) }
     }
 }

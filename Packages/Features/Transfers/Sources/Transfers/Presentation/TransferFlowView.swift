@@ -18,7 +18,10 @@ struct TransferFlowView: View {
                 let text = TransferStrings.string(TransferMessage(notice).key, locale: locale)
                 AccessibilityNotification.Announcement(text).post()
             }
-            .task { await viewModel.loadAccounts() }
+            .task {
+                await viewModel.restore()
+                await viewModel.loadAccounts()
+            }
     }
 
     @ViewBuilder private var content: some View {
