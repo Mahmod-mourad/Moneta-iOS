@@ -32,6 +32,13 @@ struct CollectionContent: Equatable {
         footer: TransactionFooter?,
         calendar: Calendar
     ) {
+        // UIKit stops the app when an id is in the list twice, and the bank decides what a search finds.
+        var rows: [String: Transaction] = [:]
+        let transactions = transactions.filter { row in
+            guard rows[row.id] == nil else { return false }
+            rows[row.id] = row
+            return true
+        }
         var sections: [Section] = []
         let noticeIDs = notices.map { "notice:\($0)" }
         if !notices.isEmpty { sections.append(Section(id: .notices, ids: noticeIDs)) }
@@ -45,7 +52,7 @@ struct CollectionContent: Equatable {
         if footer != nil { sections.append(Section(id: .footer, ids: [Self.footerID])) }
         self.sections = sections
         self.footer = footer
-        rows = Dictionary(transactions.map { ($0.id, $0) }) { first, _ in first }
+        self.rows = rows
         self.notices = Dictionary(zip(noticeIDs, notices)) { first, _ in first }
     }
 
