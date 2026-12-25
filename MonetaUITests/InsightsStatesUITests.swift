@@ -7,7 +7,7 @@ final class InsightsStatesUITests: XCTestCase {
 
     func testAnAnswerReadByTheModelSaysSo() {
         let app = open(["-standInModel", "available", "-standInMonths"])
-        ask(app, "what did my flat cost me this year")
+        ask(app, "what did my flat cost me last month")
         expect(app, "AI-generated", "12-state-ai-answer")
         XCTAssertTrue(app.staticTexts["insights.figure"].exists, "No figure")
     }

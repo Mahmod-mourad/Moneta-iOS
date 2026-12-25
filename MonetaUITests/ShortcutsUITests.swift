@@ -21,7 +21,10 @@ final class ShortcutsUITests: XCTestCase {
         openOwnShortcuts()
         shot("09-shortcuts")
         run("wallet.bifold", answer: "Your total balance is €11,386.57", picture: "09-shortcuts-balance")
-        run("chart.bar", answer: "You have spent €1,978.88 this month", picture: "09-shortcuts-spending")
+        // How much depends on the day of the month. The newest payment is from today, so it is never nothing.
+        let spending = run("chart.bar", answer: "You have spent €", picture: "09-shortcuts-spending")
+        XCTAssertTrue(spending.contains("this month"), spending)
+        XCTAssertFalse(spending.contains("€0.00"), spending)
         writeNote(in: app)
     }
 
@@ -37,15 +40,18 @@ final class ShortcutsUITests: XCTestCase {
         XCTAssertTrue(shortcuts.buttons["wallet.bifold"].firstMatch.waitForExistence(timeout: 10))
     }
 
-    private func run(_ icon: String, answer: String, picture: String) {
+    @discardableResult
+    private func run(_ icon: String, answer: String, picture: String) -> String {
         shortcuts.buttons[icon].firstMatch.tap()
         let text = system.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", answer)).firstMatch
         XCTAssertTrue(text.waitForExistence(timeout: 20), "No answer: \(answer)")
         // The text is there before the answer has faded in.
         sleep(1)
         shot(picture)
+        let sentence = text.label
         system.buttons["Done"].firstMatch.tap()
         XCTAssertTrue(text.waitForNonExistence(timeout: 10))
+        return sentence
     }
 
     /// The text comes into the editor of the newest transaction, and is not saved by itself.

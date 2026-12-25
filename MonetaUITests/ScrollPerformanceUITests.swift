@@ -29,9 +29,10 @@ final class ScrollPerformanceUITests: XCTestCase {
         for _ in 0..<8 where !(entry.exists && entry.isHittable) { app.swipeUp(velocity: .slow) }
         entry.tap()
         XCTAssertTrue(app.segmentedControls["reports.currency"].waitForExistence(timeout: 120), "No report")
+        let year = String(Calendar(identifier: .gregorian).component(.year, from: .now))
         let start = Date()
         app.buttons["Year"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["2026"].firstMatch.waitForExistence(timeout: 60), "No year")
+        XCTAssertTrue(app.staticTexts[year].firstMatch.waitForExistence(timeout: 60), "No year")
         print("REPORT_SCROLL|\(rows)|year shown after \(Date().timeIntervalSince(start)) s")
         // Many more salaries than with 120 rows, or the rows are not in the report.
         let income = app.descendants(matching: .any)["reports.income"].firstMatch

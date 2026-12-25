@@ -27,8 +27,11 @@ final class HiddenAmountsUITests: XCTestCase {
         return query.allElementsBoundByIndex.map(\.label)
     }
 
-    private static let sign = "([€$£]|EUR|USD|AED|SAR|EGP)"
-    private static let money = "(?s).*(\(sign)\\s?[0-9]|[0-9]\\s?\(sign)).*"
+    /// Also as Arabic writes them, with marks for the direction in between.
+    private static let sign = "([€$£\u{20C1}]|EUR|USD|AED|SAR|EGP|د\\.إ|ج\\.م|ر\\.س)"
+    private static let digit = "[0-9٠-٩]"
+    private static let gap = "[\\s\u{A0}\u{200E}\u{200F}-]*"
+    private static let money = "(?s).*(\(sign)\(gap)\(digit)|\(digit)\(gap)\(sign)).*"
 
     private func hasNoAmounts(_ app: XCUIApplication, _ name: String) {
         sleep(1)
@@ -65,6 +68,7 @@ final class HiddenAmountsUITests: XCTestCase {
         XCTAssertTrue(element(app, "Amount hidden").waitForExistence(timeout: 10))
         hasNoAmounts(app, "transactions")
         app.cells.element(boundBy: 1).tap()
+        XCTAssertTrue(element(app, "Reference").waitForExistence(timeout: 10), "No transaction opened")
         hasNoAmounts(app, "transaction")
         tab(2, app)
         XCTAssertTrue(app.buttons["transfer.account"].waitForExistence(timeout: 10))
@@ -101,9 +105,20 @@ final class HiddenAmountsUITests: XCTestCase {
         hasNoAmounts(app, "receipt")
     }
 
+    /// The pattern above finds nothing if it does not know how Arabic writes money.
+    func testAnArabicAmountIsRecognized() {
+        for code in ["EUR", "USD", "AED", "EGP", "SAR"] {
+            let style = Decimal.FormatStyle.Currency(code: code, locale: Locale(identifier: "ar_EG"))
+            for text in [Decimal(-1_234.5).formatted(style), Decimal(20).formatted(style)] {
+                XCTAssertTrue(NSPredicate(format: "SELF MATCHES %@", Self.money).evaluate(with: text), text)
+            }
+        }
+    }
+
     func testInArabic() {
         let app = launch(language: "العربية")
         openFromHome("reports.entry", app)
+        XCTAssertTrue(element(app, "الأرصدة مخفية").waitForExistence(timeout: 10))
         hasNoAmounts(app, "reports-ar")
         tab(1, app)
         XCTAssertTrue(element(app, "المبلغ مخفي").waitForExistence(timeout: 10))

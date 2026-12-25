@@ -28,6 +28,9 @@ final class WidgetUITests: XCTestCase {
         add(page: 0)
         add(page: 1)
         shot("09-home")
+        let hasNumber = NSPredicate(format: "label MATCHES '(?s).*€[0-9].*'")
+        let amount = springboard.descendants(matching: .any).matching(hasNumber)
+        XCTAssertTrue(amount.firstMatch.waitForExistence(timeout: 10), "No widget shows a number")
         app.activate()
         openSettings(app)
         let hide = app.switches["glance.hide.toggle"].firstMatch

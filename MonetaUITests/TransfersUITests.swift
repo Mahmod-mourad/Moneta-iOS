@@ -75,7 +75,7 @@ final class TransfersUITests: XCTestCase {
         settledShot("04-completed-en-light")
         XCTAssertTrue(homeBalance(app, contains: "4,720.35"), "Home still shows the old balance")
         app.tabBars.buttons["Transactions"].tap()
-        XCTAssertTrue(app.staticTexts.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(text(app, "Blue Bottle").waitForExistence(timeout: 10), "The list is gone after the transfer")
     }
 
     func testTappingConfirmManyTimesSendsOneTransfer() {

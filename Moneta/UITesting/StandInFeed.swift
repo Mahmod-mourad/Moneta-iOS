@@ -48,8 +48,20 @@
             if isMixed { return launch.addingTimeInterval(-Double(index)) }
             return coversMonths
                 ? launch.addingTimeInterval(-Double(index) * 19 * 3600 * min(1, 1_000 / Double(count)))
-                : Date(timeIntervalSince1970: 1_797_700_000 - Double(index) * 3600)
+                : december.newest.addingTimeInterval(-Double(index) * december.gap)
         }
+
+        /// The first 120 rows are in the newest December, whatever the year is, because tests ask about "December". They
+        /// are an hour apart, or less in the first days of the month.
+        private static let december: (newest: Date, gap: TimeInterval) = {
+            let calendar = Calendar(identifier: .gregorian)
+            let start = calendar.nextDate(
+                after: launch, matching: DateComponents(month: 12, day: 1), matchingPolicy: .nextTime,
+                direction: .backward
+            ) ?? launch
+            let newest = min(launch, start.addingTimeInterval(18.5 * 86400))
+            return (newest, min(3600, newest.timeIntervalSince(start) / 121))
+        }()
 
         private static func spending(_ index: Int) -> (category: String, amount: String) {
             guard coversMonths || isMixed else { return ("Dining", "-4.50") }

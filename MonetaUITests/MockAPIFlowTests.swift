@@ -52,6 +52,19 @@ final class MockAPIFlowTests: XCTestCase {
         )
     }
 
+    /// A payment made now can only arrive with a token that works, so the session was really renewed.
+    @MainActor
+    private func expectANewPaymentAfterPulling(_ app: XCUIApplication) async throws {
+        let payment = #"{"accountId":"acc_main","category":"Dining","amount":"-7.77"}"#
+        try await debug("POST", "/debug/transactions", json: payment)
+        pullToRefresh(app)
+        app.tabBars.buttons["Transactions"].tap()
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '7.77'")).firstMatch
+        if !row.waitForExistence(timeout: 5) { pullToRefresh(app) }
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Nothing new arrived after the token had expired")
+        app.tabBars.buttons["Home"].tap()
+    }
+
     // MARK: Scenarios
 
     /// Wrong password, then the right one, then a relaunch that must restore the session from the Keychain.
@@ -81,8 +94,7 @@ final class MockAPIFlowTests: XCTestCase {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["SLOW_TESTS"] == "1", "Set SLOW_TESTS=1")
         let app = signInToHome()
         try await Task.sleep(for: .seconds(125))
-        pullToRefresh(app)
-        try await Task.sleep(for: .seconds(3))
+        try await expectANewPaymentAfterPulling(app)
         XCTAssertTrue(app.staticTexts["Layla Hassan"].exists, "The profile is gone after the refresh")
         XCTAssertFalse(app.textFields["Email"].exists, "The app sent the user to sign-in")
         shot("04-after-two-minutes")
@@ -92,8 +104,7 @@ final class MockAPIFlowTests: XCTestCase {
     func testForcedExpiredAccessTokenRefreshesSilently() async throws {
         let app = signInToHome()
         try await debug("POST", "/debug/expire-access")
-        pullToRefresh(app)
-        try await Task.sleep(for: .seconds(3))
+        try await expectANewPaymentAfterPulling(app)
         XCTAssertTrue(app.staticTexts["Layla Hassan"].exists)
         XCTAssertFalse(app.textFields["Email"].exists)
     }
