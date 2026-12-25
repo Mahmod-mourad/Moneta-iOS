@@ -74,16 +74,6 @@ public final class AccountsModule {
         }
     }
 
-    /// Whether `makeDirectory` gives every account. False when one could not be read or saved, so that a total
-    /// over their transactions would be too small.
-    public func makeCompleteness() -> @Sendable () async throws -> Bool {
-        let repository = repository
-        return {
-            if let saved = await repository.cached() { return saved.isComplete }
-            return try await repository.refresh().isComplete
-        }
-    }
-
     /// The accounts and balances as the server has them now. For a screen that must not show a
     /// saved balance, such as the transfer form. Throws the app's error when the server fails.
     public func makeBalances() -> @Sendable () async throws -> [AccountSummary] {

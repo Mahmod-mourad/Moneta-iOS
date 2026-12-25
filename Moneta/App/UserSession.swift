@@ -91,22 +91,20 @@ struct UserSession {
         )
     }
 
-    /// The rows for questions about spending. Without one of the accounts, a total would be too small and look right.
+    /// The rows for questions about spending.
     static func insightsHistory(
         accounts: AccountsModule, transactions: TransactionsModule
     ) -> @Sendable (Date) async throws -> InsightsHistory {
-        let hasEveryAccount = accounts.makeCompleteness()
-        return { date in
-            let history = try await transactions.history(since: date)
-            let isEveryAccountHere = try await hasEveryAccount()
-            let rows = history.rows.map {
-                InsightsTransaction(
-                    id: $0.id, accountID: $0.accountID, bookedAt: $0.bookedAt,
-                    merchant: $0.merchant, category: $0.category, amount: $0.amount
-                )
-            }
+        { date in
+            let history = try await AccountsHistory(accounts: accounts, transactions: transactions, since: date)
             return InsightsHistory(
-                transactions: rows, isComplete: history.isComplete && isEveryAccountHere, isStale: history.isStale
+                transactions: history.rows.map {
+                    InsightsTransaction(
+                        id: $0.id, accountID: $0.accountID, bookedAt: $0.bookedAt,
+                        merchant: $0.merchant, category: $0.category, amount: $0.amount
+                    )
+                },
+                isComplete: history.isComplete, isStale: history.isStale
             )
         }
     }
@@ -122,17 +120,15 @@ struct UserSession {
         )
     }
 
-    /// The rows that budgets are compared with. Also here a missing account makes the total too small.
+    /// The rows that budgets are compared with.
     static func budgetSpending(
         accounts: AccountsModule, transactions: TransactionsModule
     ) -> @Sendable (Date) async throws -> BudgetSpending {
-        let hasEveryAccount = accounts.makeCompleteness()
-        return { date in
-            let history = try await transactions.history(since: date)
-            let isEveryAccountHere = try await hasEveryAccount()
+        { date in
+            let history = try await AccountsHistory(accounts: accounts, transactions: transactions, since: date)
             return BudgetSpending(
                 items: history.rows.map { .init(category: $0.category, bookedAt: $0.bookedAt, amount: $0.amount) },
-                isComplete: history.isComplete && isEveryAccountHere, isStale: history.isStale
+                isComplete: history.isComplete, isStale: history.isStale
             )
         }
     }

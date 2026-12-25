@@ -21,14 +21,11 @@ extension UserSession {
         ))
     }
 
-    /// Without one of the accounts, a total would be too small and look right.
     static func reportHistory(
         accounts: AccountsModule, transactions: TransactionsModule
     ) -> @Sendable (Date) async throws -> ReportHistory {
         { date in
-            // The bank's list first, because the history covers the saved accounts, and there may be a new one.
-            let list = try await accounts.list()
-            let history = try await transactions.history(since: date)
+            let history = try await AccountsHistory(accounts: accounts, transactions: transactions, since: date)
             return ReportHistory(
                 transactions: history.rows.map {
                     ReportTransaction(
@@ -36,7 +33,7 @@ extension UserSession {
                         category: $0.category, amount: $0.amount
                     )
                 },
-                isComplete: history.isComplete && list.isComplete, isStale: history.isStale || list.isStale
+                isComplete: history.isComplete, isStale: history.isStale
             )
         }
     }
