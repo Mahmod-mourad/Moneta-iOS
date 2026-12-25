@@ -80,8 +80,12 @@ struct ReceiptSyncTests {
         try await phone().receipts.add(kept, jpeg: try picture())
         await try phone().sync.sync()
         server.fail(.notConnectedToInternet)
-        try await phone().receipts.delete(kept.id)
+        let deleting = try phone()
+        try await deleting.receipts.delete(kept.id)
         #expect(try await phone().receipts.all().isEmpty)
+        // The app was stopped. Two apps on one store never happen, and this failed once, most likely because of that.
+        await deleting.sync.sync()
+        deleting.sync.close()
         server.fail(nil)
         let again = try phone()
         try await ReceiptParticipant(client: server.client, local: again.receipts.local).pull()

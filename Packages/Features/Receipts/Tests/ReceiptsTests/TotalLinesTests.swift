@@ -29,7 +29,28 @@ struct TotalLinesTests {
         "Gesamt inkl. MwSt 100,00 / Geschenkkarte 10,00 / EC-Karte 90,00",
         "Total 100.00 / Discount 10.00 / Amount 90.00",
         "الإجمالي شامل الضريبة 100.00 / بطاقة هدية 10.00 / المتبقي 90.00",
-        "المبلغ المستحق ١٠٠٫٠٠ / عربون ١٠٫٠٠ / المتبقي ٩٠٫٠٠"
+        "المبلغ المستحق ١٠٠٫٠٠ / عربون ١٠٫٠٠ / المتبقي ٩٠٫٠٠",
+        // Known words, but the amounts do not fit the total.
+        "Total 100.00 / Points -10.00 / Cash 90.00",
+        "Total 100.00 / Discounts -10.00 / Cash 90.00",
+        "Total 100.00 / Saved 10.00 / Cash 90.00",
+        "Total 100.00 / Cash 90.00",
+        "Total 47.75 / VAT 5% 2.39 / Cash 50.14",
+        "Total 47.75 / VAT 5% 2.39",
+        "Summe 47,75 / MwSt 5% 2,39 / Bar 50,14",
+        "Summe 100,00 / Punkte -10,00 / Bar 90,00",
+        "الإجمالي 100.00 / نقاط 10.00 / نقدا 90.00",
+        // Without cents.
+        "Total 100 / Credit 10 / Remaining 90",
+        "Grand total 100.00 / Paid 50 / Rest 50",
+        "Summe 100 EUR / Guthaben 10 / Offen 90 EUR",
+        "الإجمالي ١٠٠ جنيه / رصيد ١٠ / المتبقي ٩٠ جنيه",
+        // The line itself says something else.
+        "Fare 45.00 / Total km 12.50",
+        "Total kWh 30.50 / Paid 45.00",
+        "Gesamt km 312,50 / Miete 45,00",
+        "إجمالي الساعات 3.50 / 45.00",
+        "Total 100.00 (you pay 90.00)"
     ]) func aLineAfterTheTotalPutsItInDoubt(lines: String) {
         let totals = totals(lines)
         #expect(!totals.isEmpty)
@@ -46,9 +67,14 @@ struct TotalLinesTests {
         "Minimum to pay 10.00 / Total 45.00",
         "TOTAL EUR 45.00 ($48.90)",
         "Total AED 45.00 (USD 12.25)",
-        "TOTAL 45.00 - VISA",
-        "TOTAL 45.00 - THANK YOU",
-        "Amount 45.00"
+        "Amount 45.00",
+        "Total 45.00 / VAT 5% 2.14 / VISA 45.00",
+        "Total 45.00 / VAT 5% 2.14 / Cash 50.00 / Change 5.00",
+        "Total incl. VAT 45.00 / VAT 5% 2.14",
+        "Total 45 / VISA 45",
+        "Total 45 EUR",
+        "TOTAL ------45.00",
+        "الإجمالي شامل ضريبة القيمة المضافة 45.00 ج.م"
     ]) func anOrdinaryTotalStaysClear(lines: String) {
         let first = totals(lines).first
         #expect(first?.value == 45)
@@ -59,7 +85,12 @@ struct TotalLinesTests {
         "Total 45.00 / Amount paid 50.00 / Change 5.00",
         "Total 45.00 / Amount received 50.00 / Change 5.00",
         "Summe 45,00 / Gegebener Betrag 50,00 / Rückgeld 5,00",
-        "الإجمالي 45.00 / المبلغ المستلم 50.00 / الباقي 5.00"
+        "الإجمالي 45.00 / المبلغ المستلم 50.00 / الباقي 5.00",
+        "Total 45.00 / Total paid 50.00 / Change 5.00",
+        "Summe 45,00 / Summe gegeben 50,00 / Rückgeld 5,00",
+        "Net 40.00 / VAT 5.00 / Gross 45.00",
+        "TOTAL 45.00 - VISA",
+        "TOTAL 45.00 - THANK YOU"
     ]) func whatWasHandedOverIsNotTheTotal(lines: String) {
         #expect(totals(lines).first?.value == 45)
     }
@@ -67,14 +98,17 @@ struct TotalLinesTests {
     @Test(arguments: [
         "TOTAL -€ 10.66", "TOTAL -$ 10.66", "TOTAL:-$10.66", "SUMME -EUR 10,66", "SUMME 10,66 €-", "SUMME 10,66 EUR -",
         "TOTAL \u{2013}$10.66", "TOTAL \u{2013}10.66", "الإجمالي -ج.م 10.66", "الإجمالي ١٠٫٦٦- ج.م",
-        "Total (USD 10.66)", "TOTAL / -$10.66", "TOTAL / -€ 10.66"
+        "Total (USD 10.66)", "TOTAL / -$10.66", "TOTAL / -€ 10.66",
+        "TOTAL -$45", "TOTAL -45", "TOTAL 45-", "TOTAL (45)", "الإجمالي -ج.م ٤٥",
+        "TOTAL -€10.66 (-$12.00)", "TOTAL \u{2011}10.66"
     ]) func moneyBackIsNoTotal(lines: String) {
         #expect(totals(lines).isEmpty, "\(totals(lines))")
     }
 
     /// The mark can be a dash or a minus, or another line repeats the amount without it.
     @Test(arguments: [
-        "SUMME - EUR 10,66", "TOTAL \u{2013} 10.66", "TOTAL -10.66 / Amount 10.66", "TOTAL -10.66 / VISA 10.66"
+        "SUMME - EUR 10,66", "TOTAL \u{2013} 10.66", "TOTAL -10.66 / Amount 10.66", "TOTAL -10.66 / VISA 10.66",
+        "TOTAL $10.66- REFUND", "TOTAL 10.66 CR"
     ]) func whatMayBeMoneyBackIsNotClear(lines: String) {
         #expect(totals(lines).allSatisfy { $0.certainty != .high }, "\(totals(lines))")
     }

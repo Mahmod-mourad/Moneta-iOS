@@ -102,7 +102,7 @@ enum DigitText {
             case 0x066C: result.append(",")
             case 0x00A0, 0x202F: result.append(" ")
             case 0x2019: result.append("'")
-            case 0x2212: result.append("-")
+            case 0x2011, 0x2212: result.append("-")
             default: if !turnsText(scalar) { result.append(scalar) }
             }
         }
@@ -121,11 +121,15 @@ enum DigitText {
     /// Money back: `-5.00`, `-$ 5.00`, `5.00-`, `5.00 EUR -` or `(5.00)`. Only in a line with one amount: in
     /// `45.00 ($48.90)` and `45.00 - VISA` the marks mean something else. Text must be normalized first.
     static func isNegative(_ text: String) -> Bool {
-        guard text.matches(of: /\d[.,]\d{1,2}(?!\d)/).count == 1 else { return false }
+        // "-€10.66 (-$12.00)" is one amount in two currencies.
+        let outside = text.replacing(/\([^()]*\)/, with: " ")
+        let text = outside.contains(where: \.isNumber) ? outside : text
+        let withCents = text.matches(of: /\d[.,]\d{1,2}(?!\d)/).count
+        guard withCents == 1 || (withCents == 0 && tokens(in: text).count == 1) else { return false }
         let isLed = text.contains(/(?:^|[\s:])[-\u{2013}\u{2014}](?:(?:\p{Sc}|\p{L}{1,3}(?:\.\p{L}{1,2})*\.?)\s?)?\d/)
-        let mark = /\d[.,]\d{1,2}(?<currency>[^\d\-\u{2013}\u{2014}()]{0,6})[-\u{2013}\u{2014}](?<rest>\D{0,6})$/
+        let mark = /\d(?<currency>[^\d\-\u{2013}\u{2014}()]{0,6})[-\u{2013}\u{2014}](?<rest>\D{0,6})$/
         let isTrailed = text.firstMatch(of: mark).map { isCurrency($0.currency) && isCurrency($0.rest) } ?? false
-        return isLed || isTrailed || text.contains(/\(\s*\P{N}{0,4}\d[\d.,']*[.,]\d{1,2}\s*\P{N}{0,4}\)/)
+        return isLed || isTrailed || text.contains(/\(\s*\P{N}{0,4}\d[\d.,']*\s*\P{N}{0,4}\)/)
     }
 
     /// "Total - 5.00" can be a dash or a minus.
