@@ -47,6 +47,13 @@ struct TotalLinesTests {
         "Amount due 47.75 / Tax 5% 2.39 / With tax 50.14",
         "Gesamtsumme 100,00 / zzgl. 19% MwSt 19,00",
         "المبلغ المستحق 100.00 / ضريبة 14% 14.00 / شامل الضريبة 114.00",
+        "Total 100.00 / VAT 14% on 100.00 14.00",
+        "Summe 100,00 / Netto 100,00 / MwSt 19% 19,00",
+        // A percentage is not always tax.
+        "Total incl. VAT 100.00 / Service 12% 12.00",
+        "Total incl. VAT 100.00 / Discount 10% 10.00",
+        "Summe inkl. MwSt 100,00 / 10% Rabatt 10,00",
+        "Total incl. tax 45.00 / Tip 15% 6.75",
         // The total and another amount in one line, and money back below it.
         "Total 100.00 / Card 90.00 of 100.00",
         "Total 100.00 / Now only 90.00 instead of 100.00",
@@ -97,6 +104,9 @@ struct TotalLinesTests {
         "Summe 45,00 / MwSt 19% 7,18 / Netto 37,82 / Kartenzahlung 45,00",
         "Summe 45,00 / 7% MwSt 2,94 Netto 42,06 Brutto 45,00",
         "Total 45.00 / Tel 0223456789 / Order 1234",
+        "Total 45.00 / Card 45.00 / No refund without receipt",
+        "Total 45.00 / Items can be returned within 14 days",
+        "الإجمالي 45.00 / لا يوجد استرداد بدون إيصال",
         "Total 45 EUR",
         "TOTAL ------45.00",
         "الإجمالي شامل ضريبة القيمة المضافة 45.00 ج.م"
