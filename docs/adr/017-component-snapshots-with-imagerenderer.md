@@ -19,7 +19,8 @@ right-to-left layout. We want a failing test when a component's picture changes 
 - Recording is a switch (`TEST_RUNNER_RECORD_SNAPSHOTS=1`). A run that records always reports an issue,
   so it cannot be left on.
 - A picture that is one flat color fails. This is a guard, not a nicety: see below.
-- The references are valid only on the pinned simulator (iPhone 18 Pro, iOS 27.2).
+- The references are valid only on the pinned simulator (iPhone 18 Pro, iOS 27.2) with English as the only
+  language of the device (`-testLanguage en -testRegion US`). A run with other languages fails and says so.
 
 ## Alternatives considered
 - **A snapshot library (swift-snapshot-testing).** Rejected: a third-party package for one helper of about
@@ -38,5 +39,10 @@ right-to-left layout. We want a failing test when a component's picture changes 
   they fit. Without that the picture came out blank, and a blank reference would have passed forever.
 - Harder: the references move when the OS changes how it draws text. Re-record on the new runtime and
   read every picture before committing.
+- Changed on 2026-12-25: the first run on GitHub failed 25 of the 28 pictures. iOS makes a line of text taller
+  when Arabic is among the languages of the device, which it was on the Mac where they were recorded. With
+  English only, the same simulator drew GitHub's pictures without one different pixel. The references were
+  recorded again that way, and the tolerance stayed as it was. `typesettingLanguage` was tried first and did
+  not work: it changes nothing for texts that come from the string catalog.
 - The first run found two real defects, which are fixed: a wrapped button label hugged the left edge, and
   had no room above and below.

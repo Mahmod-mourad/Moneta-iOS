@@ -30,7 +30,9 @@ for name in "${packages[@]}"; do
   bundle="$OUT/$name.xcresult"
   rm -rf "$bundle"
   log="$OUT/$name.log"
-  (cd "$ROOT/$dir" && xcodebuild test -scheme "$name" -destination "$DEST" \
+  # The pictures of the design system are for a device in English (ADR 017).
+  language=(); [ "$name" = DesignSystem ] && language=(-testLanguage en -testRegion US)
+  (cd "$ROOT/$dir" && xcodebuild test -scheme "$name" -destination "$DEST" ${language[@]+"${language[@]}"} \
     -enableCodeCoverage YES -resultBundlePath "$bundle" >"$log" 2>&1)
   status=$?
   if [ ! -d "$bundle" ]; then

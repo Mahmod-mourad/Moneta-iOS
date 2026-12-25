@@ -67,9 +67,11 @@ platform :ios do
       scheme = File.basename(path)
       UI.header("Testing #{scheme}")
       passed = true
+      # Line heights depend on the languages of the device, and the pictures are for English (ADR 017).
+      language = scheme == "DesignSystem" ? %w[-testLanguage en -testRegion US] : []
       Dir.chdir("#{ROOT}/Packages/#{path}") do
         # One folder for all of them, so that `Core` and `DesignSystem` are built once.
-        sh("xcodebuild", "test", "-scheme", scheme, "-destination", DESTINATION,
+        sh("xcodebuild", "test", "-scheme", scheme, "-destination", DESTINATION, *language,
            "-derivedDataPath", "#{ROOT}/build/dd-packages", error_callback: ->(_) { passed = false })
       end
       passed
