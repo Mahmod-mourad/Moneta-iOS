@@ -59,6 +59,16 @@ enum AccountsMigrationPlan: SchemaMigrationPlan {
 /// The only code that touches the saved accounts. Records never leave this actor.
 @ModelActor
 actor AccountStore {
+    /// Counted, because answers can arrive in another order than they were asked for.
+    private var requests = 0
+    private var newestSaved = 0
+
+    /// The number of a request that starts now, for ``replace(with:request:)``.
+    func startRequest() -> Int {
+        requests += 1
+        return requests
+    }
+
     func snapshot() throws -> AccountsSnapshot? {
         guard let sync = try modelContext.fetch(FetchDescriptor<AccountsSyncRecord>()).first else { return nil }
         let records = try modelContext.fetch(FetchDescriptor<AccountRecord>(sortBy: [SortDescriptor(\.position)]))
@@ -68,8 +78,10 @@ actor AccountStore {
     }
 
     /// The server's list replaces the saved one, so a closed account disappears. An account whose balance does not
-    /// fit is left out, and the saved list says that it is not complete.
-    func replace(with snapshot: AccountsSnapshot) throws {
+    /// fit is left out, and the saved list says that it is not complete. Nothing changes when the answer to a later
+    /// request is saved already: this one is from before that, and may be from before a transfer.
+    func replace(with snapshot: AccountsSnapshot, request: Int) throws {
+        guard request > newestSaved else { return }
         try removeEverything()
         var isComplete = snapshot.isComplete
         for (position, account) in snapshot.accounts.enumerated() {
@@ -81,11 +93,14 @@ actor AccountStore {
         }
         modelContext.insert(AccountsSyncRecord(updatedAt: snapshot.updatedAt, isComplete: isComplete))
         try modelContext.save()
+        newestSaved = request
     }
 
+    /// Also refuses the answers that are still on their way.
     func erase() throws {
         try removeEverything()
         try modelContext.save()
+        newestSaved = requests
     }
 
     private func removeEverything() throws {

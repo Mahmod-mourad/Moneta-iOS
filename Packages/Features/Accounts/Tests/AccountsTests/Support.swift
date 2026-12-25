@@ -32,10 +32,40 @@ final class FakeServer: HTTPTransport {
         try answer.withLock { $0 }.get()
     }
 
-    var client: APIClient {
+    var client: APIClient { APIClient(self) }
+}
+
+private extension APIClient {
+    /// Asks once.
+    convenience init(_ transport: any HTTPTransport) {
         var configuration = APIClientConfiguration(baseURL: URL(filePath: "/"))
         configuration.retryPolicy.maxAttempts = 1
-        return APIClient(configuration: configuration, transport: self)
+        self.init(configuration: configuration, transport: transport)
+    }
+}
+
+/// A server that answers when the test says so, in any order.
+final class HeldServer: HTTPTransport {
+    private let waiting = Mutex<[CheckedContinuation<String, Never>]>([])
+
+    func send(_ request: URLRequest) async throws -> HTTPResponse {
+        let json = await withCheckedContinuation { continuation in waiting.withLock { $0.append(continuation) } }
+        return HTTPResponse(status: 200, data: Data(json.utf8))
+    }
+
+    var client: APIClient { APIClient(self) }
+
+    /// Returns once this many requests have reached the server.
+    func requests(_ count: Int) async {
+        while waiting.withLock({ $0.count }) < count { await Task.yield() }
+    }
+
+    /// - Parameter request: Counted from 0, in the order in which they arrived.
+    func answer(_ request: Int, balance: String) {
+        let json = """
+        {"items":[{"id":"a","name":"Main","type":"current","currency":"EUR","balance":"\(balance)"}]}
+        """
+        waiting.withLock { $0[request] }.resume(returning: json)
     }
 }
 

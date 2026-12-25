@@ -74,6 +74,32 @@ struct CachedAccountsRepositoryTests {
         #expect(await reopened.cached() == nil)
     }
 
+    /// Home still loads when a transfer is made. The balance from before the transfer arrives last.
+    @Test func anOlderBalanceThatArrivesLateIsNotSaved() async throws {
+        let server = HeldServer()
+        let repository = CachedAccountsRepository(client: server.client, storeURL: nil)
+        async let before = repository.refresh()
+        await server.requests(1)
+        async let after = repository.refresh()
+        await server.requests(2)
+        server.answer(1, balance: "50.00")
+        _ = try await after
+        server.answer(0, balance: "100.00")
+        _ = try await before
+        #expect(await repository.cached()?.accounts.first?.balance == amount("50.00"))
+    }
+
+    @Test func anAnswerThatWasOnItsWayWhenTheAccountsWereErasedIsNotSaved() async throws {
+        let server = HeldServer()
+        let repository = CachedAccountsRepository(client: server.client, storeURL: nil)
+        async let late = repository.refresh()
+        await server.requests(1)
+        await repository.erase()
+        server.answer(0, balance: "100.00")
+        _ = try await late
+        #expect(await repository.cached() == nil)
+    }
+
     @Test func aBrokenStoreFileIsReplaced() async throws {
         let url = URL.temporaryDirectory.appending(path: "broken-\(UUID().uuidString).store")
         try Data("not a database".utf8).write(to: url)
