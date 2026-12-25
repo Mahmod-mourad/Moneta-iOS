@@ -141,17 +141,22 @@ waiting time of the UI test in it. Whether frames are dropped on a phone was not
 
 ### Pictures of receipts (module 10)
 
-`MemoryTests` with `TEST_RUNNER_RECEIPT_MEMORY=1`, iPhone 18 Pro simulator, Debug build, 2026-12-24. What the system counts against the process
+`MemoryTests` with `TEST_RUNNER_RECEIPT_MEMORY=1`, iPhone 18 Pro simulator, Debug build, 2026-12-25. What the system counts against the process
 (`phys_footprint`), read every 2 ms while a picture is prepared:
 
 | Picture | Extra memory at the highest point |
 |---|---|
-| JPEG, 8064 x 6048 (48 megapixels) | 87 MB |
-| PNG, 8064 x 6048 | 94 MB |
+| JPEG, 8064 x 6048 (48 megapixels) | 86 MB |
+| PNG, 8064 x 6048 | 77 MB (94 MB in an earlier run) |
 | PNG, 14000 x 14000, a file of 2.5 MB | 87 MB |
+| 1 scanned page of 3000 x 4000 | 40 MB |
+| 10 scanned pages | 11 MB |
+| 24 scanned pages | 19 MB |
 
-Unpacked in full, the last one would be 748 MB. Ten photos of 48 megapixels, read by Vision and kept one after the other, left the process at 43.3 MB,
-and it was at 43.0 MB before the first. The pictures are plain white and were made by the test. The recognition may run in another process of the
+Unpacked in full, the large PNG would be 748 MB, and 24 pages more than 1,000 MB, which is what the first version of the scanner code needed. Now a page is made small before the
+next one is asked for. The first line of the pages includes what drawing needs once. The pages came from the test, not from the scanner, so what the
+scanner itself keeps is not known. Ten photos of 48 megapixels, read by Vision and kept one after the other, left the process at 47.4 MB,
+and it was at 47.0 MB before the first (43.0 and 43.3 MB in an earlier run). The pictures are plain white and were made by the test. The recognition may run in another process of the
 system, and its memory was not measured.
 
 ## What was not done

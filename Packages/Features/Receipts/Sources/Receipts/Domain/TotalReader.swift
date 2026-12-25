@@ -9,6 +9,8 @@ enum TotalReader {
     /// An amount and the line it stands in.
     private struct Line {
         let kind: Kind
+        /// Its place on the paper, from the top.
+        let row: Int
         let amount: AmountReader.Amount
         let value: Decimal
         /// 0 to 1, for what else was found in the row.
@@ -19,20 +21,27 @@ enum TotalReader {
 
     /// What has to be paid. It wins over a "total" before service or tax.
     private static let dueWords = [
-        "grand total", "amount due", "total due", "balance due", "net total", "total net", "net payable", "zu zahlen",
-        "gesamtbetrag", "المبلغ المستحق", "الإجمالي النهائي", "صافي الإجمالي"
+        "grand total", "amount due", "total due", "balance due", "net total", "total net", "net payable", "to pay",
+        "payable", "zu zahlen", "gesamtbetrag", "endbetrag", "endsumme", "gesamtsumme", "rechnungsbetrag", "zahlbetrag",
+        "المبلغ المستحق", "المبلغ المطلوب", "المطلوب", "الإجمالي النهائي", "صافي الإجمالي"
     ]
     /// What the whole amount is called. "Net" is after a discount in some shops, and before tax in others.
     private static let totalWords = [
-        "total", "summe", "gesamt", "net", "الإجمالي", "الاجمالي", "إجمالي", "اجمالي", "المجموع", "الصافي"
+        "total", "amount", "summe", "gesamt", "betrag", "net",
+        "المبلغ", "الإجمالي", "الاجمالي", "إجمالي", "اجمالي", "المجموع", "الصافي"
     ]
     /// Lines that also have a number and are not the total, even when they contain its word.
     private static let otherWords = [
         "subtotal", "sub total", "sub-total", "zwischensumme", "tax", "taxes", "vat", "mwst", "ust", "change",
         "tendered", "discount", "discounts", "saving", "savings", "saved", "rückgeld", "rabatt", "items", "item", "qty",
-        "quantity", "pcs", "points", "punkte", "artikel", "menge", "netto", "cash", "bar", "excl", "excluding", "exkl",
-        "الفرعي", "ضريبة", "الضريبة", "الباقي", "نقدا", "نقدي", "خصم", "الخصم", "المدفوع", "الكمية", "نقاط", "غير شامل",
-        "غير شاملة"
+        "quantity", "pcs", "points", "punkte", "artikel", "menge", "netto", "cash", "bar", "weight",
+        "kg", "gewicht", "litres", "liters", "liter", "voucher", "coupon", "gutschein", "excl", "excluding", "exkl",
+        "الفرعي", "ضريبة", "الضريبة", "الباقي", "نقدا", "نقدي", "خصم", "الخصم", "المدفوع", "الكمية", "نقاط",
+        "وزن", "الوزن", "كجم", "قسيمة", "غير شامل", "غير شاملة"
+    ]
+    /// What is taken off after a total. Then that total is not what was paid.
+    private static let reductionWords = [
+        "discount", "voucher", "coupon", "rabatt", "gutschein", "خصم", "الخصم", "قسيمة"
     ]
     /// With tax: then the tax in the line does not make it another amount.
     private static let withWords = ["incl", "including", "inkl", "inklusive", "شامل", "شاملة", "شاملا"]
@@ -58,6 +67,7 @@ enum TotalReader {
         let first = (due.isEmpty ? totals : due).map(\.value)
         // The lines name different amounts, or something was taken off after the total.
         let isInDoubt = Set(first).count > 1 || (first.max() ?? 0) < (highest ?? 0)
+            || isFollowedByAnother(due.isEmpty ? totals : due, isDue: !due.isEmpty, lines, rows)
         return Candidate.best(lines.map { line in
             let isTotal = line.kind == .due || line.kind == .total
             let isCount = isTotal && hasCents && !line.amount.hasDecimals
@@ -75,6 +85,20 @@ enum TotalReader {
         })
     }
 
+    /// Something after the last total can still change it: a voucher, or an amount under a word that is not known here.
+    private static func isFollowedByAnother(
+        _ totals: [Line], isDue: Bool, _ lines: [Line], _ rows: [ReceiptRow]
+    ) -> Bool {
+        guard let last = totals.map(\.row).max() else { return false }
+        let values = totals.map(\.value)
+        let isReduced = rows[(last + 1)...].contains {
+            $0.text.has(reductionWords) && $0.text.contains(where: \.isNumber)
+        }
+        return isReduced || (!isDue && lines.contains {
+            $0.kind == .unknown && $0.row > last && !values.contains($0.value)
+        })
+    }
+
     private static func kind(_ text: String) -> Kind {
         let isTotal = text.has(dueWords + totalWords)
         if isTotal, text.has(withWords), !text.has(withoutWords) { return .due }
@@ -89,14 +113,18 @@ enum TotalReader {
         // The word stands over its amount.
         if isTotal, !source.text.contains(where: \.isNumber), index + 1 < rows.count,
            isOnlyAmount(rows[index + 1].text) { source = rows[index + 1] }
+        // Money back is no payment, and is left out.
+        guard !isTotal || !DigitText.isNegative(source.text) else { return [] }
         let found = AmountReader.amounts(in: source.text).filter { $0.value > 0 }
         let withCents = found.filter(\.hasDecimals)
         // The last one: before it there may be a count of things. In Arabic the count is behind it, without cents.
         guard let last = withCents.last ?? found.last, isTotal || last.hasDecimals else { return [] }
+        // "Total - 5.00" can be a dash or a minus.
+        let isDoubtful = !last.isCertain || (isTotal && source.text.contains(/-\s+\P{L}{0,2}\d/))
         let confidence = min(rows[index].confidence, source.confidence)
         func line(_ value: Decimal, _ share: Double) -> Line {
             Line(
-                kind: kind, amount: last, value: value, share: last.isCertain ? share : share * 0.6,
+                kind: kind, row: index, amount: last, value: value, share: isDoubtful ? share * 0.6 : share,
                 confidence: confidence, box: source.box
             )
         }

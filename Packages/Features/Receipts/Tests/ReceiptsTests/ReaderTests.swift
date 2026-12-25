@@ -45,7 +45,7 @@ struct ReaderTests {
 
     @Test(arguments: [
         "2026-12-05", "05/12/26 14:02", "5 Dec 2026", "December 5, 2026", "5. Dezember 2026",
-        "٥ ديسمبر ٢٠٢٦", "2026/12/5"
+        "٥ ديسمبر ٢٠٢٦", "2026/12/5", "05-Dec-26", "Dec 5 26 18:40", "5. Dez. 26"
     ])
     func readsDates(text: String) {
         let now = day(2026, 12, 24)
@@ -57,6 +57,24 @@ struct ReaderTests {
         let found = DateReader.dates(in: "03/04/2026", now: day(2026, 12, 24), calendar: calendar)
         #expect(found.map(\.date) == [day(2026, 4, 3), day(2026, 3, 4)])
         #expect(DateReader.dates(in: "12/24/2026", now: day(2026, 12, 24), calendar: calendar).map(\.score) == [0.9])
+    }
+
+    /// 2026 or 2021: the year can be first or last. The newer one is more likely on a receipt, and neither is certain.
+    @Test(arguments: ["26-12-21", "26/12/21"]) func aShortYearInDoubtGivesBoth(text: String) {
+        let found = DateReader.dates(in: text, now: day(2026, 12, 24), calendar: calendar)
+        #expect(found.max { $0.score < $1.score }?.date == day(2026, 12, 21))
+        #expect(found.map(\.date).contains(day(2021, 12, 26)))
+        #expect(found.allSatisfy { $0.score < 0.75 })
+    }
+
+    @Test func aShortYearAtTheEndIsCertainWhenItIsTheNewest() {
+        let found = DateReader.dates(in: "21/12/26", now: day(2026, 12, 24), calendar: calendar)
+        #expect(found == [DateReader.Found(date: day(2026, 12, 21), score: 0.9)])
+    }
+
+    @Test(arguments: ["Market 12 2026", "12 Marketing 2026", "12 Decaf 2026", "21 Dec 18:40", "3 Mar 18.50"])
+    func aWordThatOnlyBeginsLikeAMonthIsNotOne(text: String) {
+        #expect(DateReader.dates(in: text, now: day(2026, 12, 24), calendar: calendar).isEmpty)
     }
 
     @Test(arguments: ["31/02/2026", "24/12/2031", "24/12/2009", "99/99/2026"])

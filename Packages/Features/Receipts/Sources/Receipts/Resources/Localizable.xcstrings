@@ -858,19 +858,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا توجد معاملة مطابقة بعد."
+            "value": "لم يتم العثور على معاملة مطابقة."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Es gibt noch keinen passenden Umsatz."
+            "value": "Es wurde kein passender Umsatz gefunden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There is no matching transaction yet."
+            "value": "No matching transaction was found."
           }
         }
       }

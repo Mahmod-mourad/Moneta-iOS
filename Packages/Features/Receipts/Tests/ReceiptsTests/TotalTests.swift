@@ -48,7 +48,12 @@ struct TotalTests {
         Case(name: "savings", lines: ["Total savings 3.00", "Total discounts 1.00", "Total 9.00"], first: "9.00"),
         Case(name: "a count after the amount", lines: ["45.00  الإجمالي (3)"], first: "45.00"),
         Case(name: "Arabic comma", lines: ["الإجمالي ١٢٣٤،٥٠"], first: "1234.50"),
-        Case(name: "Swiss mark", lines: ["Total 1\u{2019}234.50"], first: "1234.50")
+        Case(name: "Swiss mark", lines: ["Total 1\u{2019}234.50"], first: "1234.50"),
+        Case(name: "German end sum", lines: ["Summe 47,75", "MwSt 19% 2,39", "Endsumme 50,14"], first: "50.14"),
+        Case(name: "German bill", lines: ["Summe 47,75", "Service 2,39", "Rechnungsbetrag 50,14"], first: "50.14"),
+        Case(name: "weight", lines: ["Total weight 1.25 kg", "Amount 15.00"], first: "15.00"),
+        Case(name: "fuel", lines: ["Total litres 30.50", "Amount EUR 45.00"], first: "45.00"),
+        Case(name: "paid by card", lines: ["TOTAL 13.50", "VISA 13.50", "Cash 20.00", "Change 6.50"], first: "13.50")
     ]) func theTotalIsFoundClearly(test: Case) {
         let totals = read(test.lines).totals
         #expect(totals.first?.value == test.first.flatMap { Decimal(string: $0) }, "\(totals)")
@@ -58,6 +63,19 @@ struct TotalTests {
     @Test(arguments: [
         Case(name: "refund", lines: ["TOTAL -10.66", "VISA ****1234"], first: nil),
         Case(name: "refund with a minus sign", lines: ["TOTAL \u{2212}10.66", "VISA ****1234"], first: nil),
+        Case(name: "refund, currency behind the minus", lines: ["TOTAL -$10.66"], first: nil),
+        Case(name: "refund, euro", lines: ["Total -€10.66"], first: nil),
+        Case(name: "refund, minus behind", lines: ["SUMME EUR 10,66-"], first: nil),
+        Case(name: "refund in brackets", lines: ["TOTAL (10.66)"], first: nil),
+        Case(name: "refund, Arabic", lines: ["الإجمالي ١٠٫٦٦-"], first: nil),
+        Case(name: "a dash or a minus", lines: ["TOTAL - 10.66"], first: "10.66"),
+        Case(name: "voucher", lines: ["Total 100.00", "Voucher -10.00", "To pay 90.00"], first: "90.00",
+             offers: ["100.00"]),
+        Case(name: "amount to pay", lines: ["Total 100.00", "Voucher -10.00", "Amount to pay 90.00"], first: "90.00"),
+        Case(name: "discount, Arabic", lines: ["الإجمالي 100.00", "خصم 10.00", "المطلوب 90.00"], first: "90.00"),
+        Case(name: "a word nobody knows", lines: ["Total 100.00", "Loyalty 10.00", "Remaining 90.00"],
+             first: "100.00", offers: ["90.00"]),
+        Case(name: "voucher and no last line", lines: ["Grand total 100.00", "Voucher -10.00"], first: "100.00"),
         Case(name: "empty tip", lines: ["TOTAL ____", "AUTH CODE 012345"], first: nil),
         Case(name: "word over a code", lines: ["TOTAL", "TRN 100.00 AB"], first: nil),
         Case(name: "discount after it", lines: ["Total 100.00", "Discount 10.00", "Net 90.00"],

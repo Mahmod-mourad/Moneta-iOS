@@ -42,6 +42,17 @@ enum Pictures {
         return data as Data
     }
 
+    /// As the scanner has it, every pixel in memory.
+    @MainActor static func decoded(width: Int, height: Int) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        (format.scale, format.opaque) = (1, true)
+        let size = CGSize(width: width, height: height)
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+        }
+    }
+
     static func properties(_ data: Data) throws -> [CFString: Any] {
         let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
         return try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
@@ -76,14 +87,15 @@ struct ImagePreparerTests {
         func page(_ width: Int, _ height: Int) throws -> UIImage {
             try #require(UIImage(data: Pictures.jpeg(width: width, height: height)))
         }
-        let both = try Pictures.properties(try await ReceiptPages.jpeg([page(1000, 1500), page(500, 1000)]))
+        func pages(_ images: [UIImage]) -> ScannedPages { ScannedPages(count: images.count) { images[$0] } }
+        let both = try Pictures.properties(try await ReceiptPages.jpeg(pages([page(1000, 1500), page(500, 1000)])))
         #expect(both[kCGImagePropertyPixelWidth] as? Int == 1000)
         #expect(both[kCGImagePropertyPixelHeight] as? Int == 3500)
         let six = Array(repeating: try page(1500, 2000), count: 6)
-        let many = try Pictures.properties(try await ReceiptPages.jpeg(six))
+        let many = try Pictures.properties(try await ReceiptPages.jpeg(pages(six)))
         let pixels = (many[kCGImagePropertyPixelWidth] as? Int ?? 0) * (many[kCGImagePropertyPixelHeight] as? Int ?? 0)
         #expect((5_900_000...6_050_000).contains(pixels))
-        await #expect(throws: ReceiptProblem.unreadableImage) { try await ReceiptPages.jpeg([]) }
+        await #expect(throws: ReceiptProblem.unreadableImage) { try await ReceiptPages.jpeg(pages([])) }
     }
 
     @Test func whatIsNotAPictureIsRefused() async throws {

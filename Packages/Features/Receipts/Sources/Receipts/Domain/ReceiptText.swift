@@ -118,6 +118,13 @@ enum DigitText {
         }
     }
 
+    /// An amount below zero with the currency behind the minus, the minus at the end, or in brackets, as in `-$5.00`,
+    /// `5.00-` and `(5.00)`. Text must be normalized first.
+    static func isNegative(_ text: String) -> Bool {
+        text.contains(/(?:^|\s)-(?:\p{Sc}|\p{L}{1,3}\.?\s?)\d/) || text.contains(/\d[.,]\d{1,2}\s?-(?:\s|$)/)
+            || text.contains(/\(\s*\P{N}{0,4}\d[\d.,']*[.,]\d{1,2}\s*\P{N}{0,4}\)/)
+    }
+
     /// Runs of digits with the marks between them, such as an amount, a date or a time.
     static func tokens(in text: String) -> [String] {
         text.matches(of: /[-+]?\d[\d.,'\/:%-]*/).map {

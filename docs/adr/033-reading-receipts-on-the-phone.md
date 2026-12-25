@@ -13,7 +13,8 @@ Arabic or German, so some of what is read will be wrong. A wrong amount that loo
 - **Plain Swift rules find the shop, total, currency and date in the lines.** They return candidates with a certainty (clear, please check,
   only a guess), never one silent answer. The certainty is made of points for how a value was found. It is not a measured probability.
 - **Lines that disagree lower each other.** Two different totals of the same kind, an amount with a loose digit before it ("1 234,50"), or a total
-  that got smaller later are never called clear, and the other values are offered. A larger "grand total" or "total with tax" after a "total" wins and can be clear. A wrong total that is called clear is the worst thing this feature can do.
+  that got smaller later are never called clear, and the other values are offered. The same holds for a total with a voucher or a discount after it, and for a
+  "total" with another amount after it whose word is not known here. The first version knew too few words and called "Total 100" clear although "To pay 90" followed. A larger "grand total" or "total with tax" after a "total" wins and can be clear. A wrong total that is called clear is the worst thing this feature can do.
 - **A tilted photo is turned straight before lines are made**, because at 4 degrees the word "total" stands next to the amount of another line.
 - **The day is kept as a day and not as a moment.** Midnight in Cairo is the day before in London, and the paper says the same in both.
 - **Nothing is kept until the person taps Save.** The review shows where each value was found in the picture, and every field can be changed.
@@ -32,8 +33,9 @@ Arabic or German, so some of what is read will be wrong. A wrong amount that loo
 
 ## Consequences
 
-- How well real receipts are read is **not known**. The rules were written against 12 text fixtures, 24 short cases with difficult totals and 5 drawn pictures that I made myself.
-  The tests for all of them pass. One text in six and one picture are not receipts, and for the blurry picture passing only means that no wrong value is called more than a guess. This says that the rules do what they were written for, and nothing more.
+- How well real receipts are read is **not known**. The rules were written against 12 text fixtures, 40 short cases with difficult totals and 5 drawn pictures that I made myself.
+  The tests for all of them pass. One text in six and one picture are not receipts, and for the blurry picture passing only means that no wrong value is called more than a guess. This says that the rules do what they were written for, and nothing more. In the drawn pictures Vision itself is only half sure of most lines, so not one value of the five is called clear.
 - Pages that were scanned in one go become one picture, one under the other. With many pages each one gets fewer pixels.
-- A refund is not recognised: a negative total is left out and the person has to write it.
+- A refund is not recognised as one. A total that is clearly negative (`-5.00`, `-€5.00`, `5.00-`, `(5.00)`) is left out and the person has to write it. After a
+  dash with a space it is offered, but not as clear. Without any sign it is read as a payment.
 - The list of purchased things is not read.

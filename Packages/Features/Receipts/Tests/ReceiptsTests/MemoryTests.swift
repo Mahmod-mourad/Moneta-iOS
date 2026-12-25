@@ -46,6 +46,15 @@ struct MemoryTests {
         #expect(peak < 200)
     }
 
+    /// The scanner hands over any number of pages. Each is made small before the next one is asked for.
+    @Test(arguments: [1, 10, 24]) func scannedPagesDoNotPileUp(count: Int) async throws {
+        let pages = ScannedPages(count: count) { _ in Pictures.decoded(width: 3000, height: 4000) }
+        let peak = await Self.peak { _ = try? await ReceiptPages.jpeg(pages) }
+        print("RECEIPT-MEMORY|\(count) pages of 3000x4000|\(Int(peak))")
+        // One page is 46 MB. All 24 in full would be more than 1,000.
+        #expect(peak < 250)
+    }
+
     /// Ten photos of 48 megapixels, read and kept one after the other, as a person would add them.
     @Test func tenReceiptsDoNotPileUp() async throws {
         let photo = try Pictures.jpeg(width: 8064, height: 6048)
