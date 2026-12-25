@@ -79,7 +79,8 @@ extension Money {
         return parts.count == 1 || parts[1].count <= decimalPlaces
     }
 
+    /// Asks each character for itself. A range such as "0"..."9" also holds a digit with an accent or a keycap.
     private static func isDigits(_ part: Substring) -> Bool {
-        !part.isEmpty && part.allSatisfy { ("0"..."9").contains($0) }
+        !part.isEmpty && part.allSatisfy { $0.isASCII && $0.isNumber }
     }
 }

@@ -9,7 +9,11 @@ struct MoneyArithmeticTests {
         #expect(money.amount == dec(text))
     }
 
-    @Test(arguments: ["", " 1", "1,50", "1.", ".5", "1.234", "1e3", "abc", "12abc", "١٢", "+1", "--1", "NaN"])
+    /// The last two are digits with another mark on them. The system's parser stops there and would call "5️⃣0" five.
+    @Test(arguments: [
+        "", " 1", "1,50", "1.", ".5", "1.234", "1e3", "abc", "12abc", "١٢", "+1", "--1", "NaN",
+        "1\u{0301}2", "5\u{FE0F}\u{20E3}0"
+    ])
     func refusesAnythingElse(text: String) {
         #expect(Money(decimalString: text, currency: .eur) == nil)
     }
