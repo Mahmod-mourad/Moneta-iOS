@@ -71,6 +71,18 @@ struct LeaveTests {
         #expect(try !isLockOn)
     }
 
+    /// The account may be gone. Without a connection nobody can say, so the saved data is not shown.
+    @Test func afterALostDeletionTheNextStartWaitsForTheServer() async throws {
+        let first = module {}
+        try await signIn(to: first)
+        await loseTheAnswer(in: first)
+        bank.update { $0.networkError = URLError(.notConnectedToInternet) }
+        let second = module {}
+        await second.session.restore()
+        #expect(second.session.state == .restoring)
+        #expect(second.session.restoreFailure == .offline)
+    }
+
     /// The account exists, so a session that ends later is an ordinary one, and the cache stays.
     @Test(arguments: [true, false]) func aDeletionThatDidNotHappenIsForgotten(refused: Bool) async throws {
         var removals = 0

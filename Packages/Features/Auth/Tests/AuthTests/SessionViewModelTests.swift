@@ -5,11 +5,6 @@ import Testing
 
 @MainActor
 struct SessionViewModelTests {
-    private let sam = UserProfile(
-        id: "u_1002", email: "sam@moneta.test", displayName: "Sam Weber",
-        memberSince: Date(timeIntervalSince1970: 1_722_556_800)
-    )
-
     private func make(_ repository: FakeAuthRepository) -> SessionViewModel {
         SessionViewModel(
             restore: RestoreSessionUseCase(repository: repository),
@@ -102,10 +97,10 @@ struct SessionViewModelTests {
     // MARK: Refreshing the profile
 
     @Test func refreshingReplacesTheProfile() async {
-        let model = make(FakeAuthRepository(.init(profile: .success(sam))))
+        let model = make(FakeAuthRepository(.init(profile: .success(Fixtures.sam))))
         model.signedIn(Fixtures.layla)
         await model.refreshProfile()
-        #expect(model.state == .signedIn(sam))
+        #expect(model.state == .signedIn(Fixtures.sam))
     }
 
     @Test func refreshingWithAnEndedSessionSendsTheUserToSignIn() async {

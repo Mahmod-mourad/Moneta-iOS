@@ -9,6 +9,8 @@ final class FakeAuthRepository: AuthRepository {
         var hasSession: Result<Bool, any Error> = .success(true)
         var signIn: Result<UserProfile, any Error> = .success(Fixtures.layla)
         var profile: Result<UserProfile, any Error> = .success(Fixtures.layla)
+        /// What this phone kept from the last time.
+        var saved: UserProfile?
         var revoke: Result<Void, any Error> = .success(())
         var clear: Result<Void, any Error> = .success(())
         var delete: Result<Void, any Error> = .success(())
@@ -64,6 +66,10 @@ final class FakeAuthRepository: AuthRepository {
     func loadProfile() async throws -> UserProfile {
         await profileGate?.wait()
         return try record("loadProfile") { $0.profile }
+    }
+
+    func savedProfile() async -> UserProfile? {
+        state.withLock { $0.script.saved }
     }
 
     func clearSession() async throws -> EndedSession {

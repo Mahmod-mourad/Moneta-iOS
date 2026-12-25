@@ -123,48 +123,50 @@ final class MockAPIFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 10), "Could not sign in again")
     }
 
+    /// The profile was saved the last time, so the app opens while the server cannot say who this is (ADR 035).
     @MainActor
-    func testServerErrorAtLaunchShowsRetryAndRecovers() async throws {
+    func testServerErrorAtLaunchDoesNotKeepThePersonOut() async throws {
         let first = signInToHome()
         first.terminate()
         try await debug("POST", "/debug/faults", json: #"{"kind":"500","count":-1,"path":"/me"}"#)
         let app = launch()
-        XCTAssertTrue(app.staticTexts["The server is having trouble. Try again later."].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Main Account"].waitForExistence(timeout: 10), "The app did not open")
+        XCTAssertTrue(app.staticTexts["Layla Hassan"].exists)
         shot("06-server-error")
-
         try await debug("DELETE", "/debug/faults")
-        app.buttons["Try again"].tap()
-        XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 10), "Retry did not recover")
     }
 
+    /// The server answers after 30 seconds at the earliest. The accounts have to be there long before.
     @MainActor
-    func testTimeoutAtLaunchShowsRetryAndRecovers() async throws {
+    func testASlowServerAtLaunchDoesNotKeepThePersonWaiting() async throws {
         let first = signInToHome()
         first.terminate()
-        try await debug("POST", "/debug/faults", json: #"{"kind":"timeout","count":-1,"path":"/me"}"#)
+        try await debug("POST", "/debug/faults", json: #"{"kind":"timeout","count":-1}"#)
         let app = launch()
-        XCTAssertTrue(app.staticTexts["The server took too long to answer. Try again."].waitForExistence(timeout: 60))
+        XCTAssertTrue(app.staticTexts["Main Account"].waitForExistence(timeout: 10), "Waits for the server")
         shot("07-timeout")
-
         try await debug("DELETE", "/debug/faults")
-        app.buttons["Try again"].tap()
-        XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 15), "Retry did not recover")
     }
 
     /// Only signs in. The shell stops the mock after this, then runs the offline test.
     @MainActor
     func testSignInOnly() {
-        _ = signInToHome()
+        let app = signInToHome()
+        XCTAssertTrue(app.staticTexts["Main Account"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Transactions"].tap()
+        XCTAssertTrue(app.collectionViews.cells.firstMatch.waitForExistence(timeout: 10), "Nothing to save for later")
     }
 
-    /// Needs a saved session and the mock stopped.
+    /// Needs the start above, and the mock stopped.
     @MainActor
-    func testOfflineAtLaunchShowsRetry() {
+    func testOfflineAtLaunchShowsTheSavedData() {
         let app = launch()
-        XCTAssertTrue(app.staticTexts["No connection. Check your internet and try again."]
-            .waitForExistence(timeout: 30))
-        XCTAssertTrue(app.buttons["Try again"].exists)
+        XCTAssertTrue(app.staticTexts["Main Account"].waitForExistence(timeout: 10), "The saved accounts are not shown")
+        XCTAssertTrue(app.staticTexts["You're offline. Showing saved data."].waitForExistence(timeout: 30))
         shot("08-offline")
+        app.tabBars.buttons["Transactions"].tap()
+        XCTAssertTrue(app.collectionViews.cells.firstMatch.waitForExistence(timeout: 10), "No saved transactions")
+        shot("08-offline-transactions")
     }
 
     // MARK: App lock with the simulator's Face ID

@@ -147,6 +147,7 @@ struct AppEnvironmentTests {
     @Test(arguments: [
         (arguments: ["-uiTesting"], scenario: UITestingScenario.standard),
         (arguments: ["-uiTestingScenario", "serverDownAtLaunch"], scenario: .serverDownAtLaunch),
+        (arguments: ["-uiTestingScenario", "offlineAtLaunch"], scenario: .offlineAtLaunch),
         (arguments: ["-uiTestingScenario", "sessionEndsOnRefresh"], scenario: .sessionEndsOnRefresh),
         (arguments: ["-uiTestingScenario", "nonsense"], scenario: .standard),
         (arguments: ["-uiTestingScenario"], scenario: .standard)

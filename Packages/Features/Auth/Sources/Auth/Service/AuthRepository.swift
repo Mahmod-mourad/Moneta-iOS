@@ -11,6 +11,9 @@ protocol AuthRepository: Sendable {
     /// Throws `AppError.sessionExpired` when the session ended and cannot be renewed.
     func loadProfile() async throws -> UserProfile
 
+    /// The profile this phone kept from the last time, without asking the server. Nil when there is none.
+    func savedProfile() async -> UserProfile?
+
     /// Deletes the account on the server. Also throws ``DeletionRefusal``, when the server would not do it.
     func deleteAccount(password: String) async throws
 

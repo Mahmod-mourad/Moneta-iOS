@@ -16,6 +16,12 @@ struct LeaveUseCase {
         attempt("removed") { try notes.remove() }
     }
 
+    /// Whether the person asked to leave and it is not finished. An unreadable note counts, so that nothing is shown by
+    /// mistake.
+    func isUnfinished() -> Bool {
+        do { return try notes.request() != nil } catch { return true }
+    }
+
     /// There is no session any more. True when the person had asked to leave, so their data has to go.
     func isDue() -> Bool {
         guard let request = try? notes.request() else { return false }

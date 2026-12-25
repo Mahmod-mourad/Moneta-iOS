@@ -9,6 +9,7 @@ duties this project does not have.
 | What | Where | Protected how | Removed when |
 |---|---|---|---|
 | Session tokens | Keychain, this device only | Readable after the first unlock since a restart (ADR 006) | Log out, account deleted, session refused by the server |
+| Name, email address and the day the person joined | Keychain, this device only | Same | Together with the tokens ([ADR 035](adr/035-open-before-the-server-answers.md)) |
 | That a log out or a deletion was asked for | Keychain, this device only | Same | As soon as it is finished, refused, or the person is signed in again |
 | App lock on or off | Keychain, this device only | Same | Account deleted or not known to the server any more, or turned off. A log out keeps it |
 | Accounts and balances | SwiftData, one folder per person, named with a hash | iOS default: encrypted until the first unlock. Not in backups | Log out, account deleted, another person signs in |

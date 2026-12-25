@@ -9,6 +9,7 @@
         func hasSession() async throws -> Bool { false }
         func signIn(_: Credentials) async throws -> UserProfile { throw AppError.unauthorized }
         func loadProfile() async throws -> UserProfile { throw AppError.unknown }
+        func savedProfile() async -> UserProfile? { nil }
         func clearSession() async throws -> EndedSession { EndedSession {} }
         func deleteAccount(password _: String) async throws {}
         func sessionExpirations() -> AsyncStream<Void> { AsyncStream { $0.finish() } }

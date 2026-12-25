@@ -91,7 +91,7 @@ struct ScreenAudit {
         "Updated …", "Aktualisiert …", "آخر تحديث …",
         "Die Sprache ändert sich sofort…", "Hilft, Fragen auf Englisch zu lesen…", "Mit Demokursen umgerechnet…",
         "Verdeckt Beträge in der App…", "Referenznummer", "Prüfe Betrag und Empfänger…",
-        "Dieses iPhone speichert deine Konten…", "Die App spricht nur mit dem Server…", "Demobank: Es wird kein…",
+        "Dieses iPhone speichert deinen Namen…", "Die App spricht nur mit dem Server…", "Demobank: Es wird kein…",
         "Die App zählt, welche Bildschirme…", "Deine Fragen zu Ausgaben…", "Du hast mehr ausgegeben als im…",
         "بقالة"
     ].map { Excuse(.textClipped, $0) }

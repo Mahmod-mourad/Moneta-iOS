@@ -97,6 +97,13 @@ final class GatedDeviceOwner: DeviceOwnerAuthenticating {
     }
 }
 
+extension RestoreSessionUseCase {
+    /// For someone who did not ask to leave.
+    init(repository: any AuthRepository) {
+        self.init(repository: repository, leave: .fake())
+    }
+}
+
 extension LeaveUseCase {
     static func fake() -> LeaveUseCase {
         LeaveUseCase(notes: KeychainLeaveNoteRepository(keychain: InMemoryKeychain()), lock: FakeAppLockRepository())

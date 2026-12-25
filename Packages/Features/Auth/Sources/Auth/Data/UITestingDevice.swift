@@ -53,7 +53,7 @@
         }
 
         func remove(_ key: String) throws {
-            try fail(when: scenario == .logoutFails)
+            try fail(when: scenario == .logoutFails && key == KeychainTokenPersistence.defaultKey)
             try storage.remove(key)
         }
 

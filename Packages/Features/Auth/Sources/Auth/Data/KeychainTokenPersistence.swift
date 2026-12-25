@@ -3,7 +3,7 @@ import Foundation
 import MonetaNetworking
 
 /// Keeps the session's tokens in one Keychain item: a versioned JSON blob, so the pair is always
-/// written and read together (ADR 006).
+/// written and read together (ADR 006). When they go, the saved profile goes too (ADR 035).
 struct KeychainTokenPersistence: TokenPersistence {
     static let defaultKey = "session.tokens"
     private static let version = 1
@@ -38,7 +38,7 @@ struct KeychainTokenPersistence: TokenPersistence {
             guard envelope.version == Self.version else { throw CocoaError(.coderInvalidValue) }
             return TokenPair(accessToken: envelope.accessToken, refreshToken: envelope.refreshToken)
         } catch {
-            try keychain.remove(key)
+            try clear()
             return nil
         }
     }
@@ -48,7 +48,9 @@ struct KeychainTokenPersistence: TokenPersistence {
         try keychain.set(JSONEncoder().encode(envelope), for: key)
     }
 
+    /// The profile goes first. If either cannot be removed the session is still here, which is what "Log out failed" says.
     func clear() throws {
+        try KeychainProfileStore(keychain: keychain).clear()
         try keychain.remove(key)
     }
 }

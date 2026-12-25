@@ -87,14 +87,17 @@ public final class AuthModule {
             transport: configuration.transport,
             keychain: configuration.keychain
         )
-        let session = Self.makeSession(repository)
+        let setting = KeychainAppLockRepository(keychain: configuration.keychain)
+        let leave = LeaveUseCase(
+            notes: KeychainLeaveNoteRepository(keychain: configuration.keychain), lock: setting
+        )
+        let session = Self.makeSession(repository, leave: leave)
         let login = LoginViewModel(login: LoginUseCase(repository: repository)) { profile in
             session.signedIn(profile)
         }
         apiClient = repository.sessionClient
         self.session = session
         self.login = login
-        let setting = KeychainAppLockRepository(keychain: configuration.keychain)
         let owner = configuration.deviceOwner
         deviceOwner = owner
         lock = AppLockViewModel(
@@ -102,9 +105,6 @@ public final class AuthModule {
                 repository: setting, authenticator: owner, timeout: configuration.lockTimeout
             ),
             unlock: UnlockAppUseCase(authenticator: owner)
-        )
-        let leave = LeaveUseCase(
-            notes: KeychainLeaveNoteRepository(keychain: configuration.keychain), lock: setting
         )
         let delete = DeleteAccountUseCase(repository: repository, lock: setting, leave: leave)
         deletion = Self.makeDeletion(delete, session: session, login: login, observer: logoutObserver)
@@ -121,9 +121,9 @@ public final class AuthModule {
         }
     }
 
-    private static func makeSession(_ repository: any AuthRepository) -> SessionViewModel {
+    private static func makeSession(_ repository: any AuthRepository, leave: LeaveUseCase) -> SessionViewModel {
         SessionViewModel(
-            restore: RestoreSessionUseCase(repository: repository),
+            restore: RestoreSessionUseCase(repository: repository, leave: leave),
             observeExpiry: ObserveSessionExpiryUseCase(repository: repository),
             loadProfile: LoadProfileUseCase(repository: repository)
         )

@@ -8,6 +8,7 @@ nothing was checked on a real iPhone. File protection is not enforced on the sim
 | Threat | What the app does | What is left |
 |---|---|---|
 | Someone picks up an unlocked phone | Optional app lock after 30 seconds, Face ID for each transfer, password for deleting the account | The lock is off until the person turns it on. Until then, widgets on the Home Screen and the shortcuts also show totals to whoever holds the unlocked phone. "Hide balances" or the app lock stops both ([ADR 031](adr/031-what-widgets-may-show.md)) |
+| Someone uses a phone without a connection after the server has ended the session | The app lock still applies, and nothing can be sent | The saved data opens until the phone is online again ([ADR 035](adr/035-open-before-the-server-answers.md)) |
 | Someone looks at the app switcher | A cover hides the app and its sheets as soon as it is not active | The system's own share sheet, photo picker and prompts are not ours to cover. The cover over the document scanner was written and never seen on a phone |
 | A stolen, locked phone | Keychain items stay on the device. Exports are encrypted while locked | Accounts, transactions, notes, budgets, alert choices, what receipts say, unsent edits, the totals for widgets and event counts can be read by the system after the first unlock since a restart |
 | A backup is read | A person's folder is left out of backups. Keychain items are for this device only | |
