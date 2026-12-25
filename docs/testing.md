@@ -37,7 +37,7 @@ changes with it.
 | Sync | 94.6% | 94.6% | 22 |
 | Auth | 45.1% | 74.6% | 205 |
 | Accounts | 53.7% | 97.2% | 31 |
-| Transactions | 44.0% | 96.9% | 105 |
+| Transactions | 43.9% | 96.9% | 105 |
 | Transfers | 51.1% | 98.4% | 93 |
 | Settings | 16.4% | 100.0% | 9 |
 | Insights | 47.7% | 87.4% | 83 |
@@ -49,7 +49,7 @@ changes with it.
 
 All packages were measured in one run on 2026-12-25. Together 1081. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
-Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`), how long a report takes (`TEST_RUNNER_REPORT_PERF=1`), the widget pictures (`TEST_RUNNER_WIDGET_PICTURES`), two memory measurements in Receipts (`TEST_RUNNER_RECEIPT_MEMORY=1`). The rest passed.
+Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`), how long a report takes (`TEST_RUNNER_REPORT_PERF=1`), the widget pictures (`TEST_RUNNER_WIDGET_PICTURES`), three memory measurements in Receipts (`TEST_RUNNER_RECEIPT_MEMORY=1`). The rest passed.
 
 Not measured: the `Moneta` app target (composition root, 65 unit tests) and the UI test run.
 
@@ -59,7 +59,7 @@ Not measured: the `Moneta` app target (composition root, 65 unit tests) and the 
 - **DesignSystem 49.6%**: tokens and components are mostly views. 7 snapshot tests (7 components x 4 variants = 28 pictures,
   ADR 017) check what the components look like. `DSTextField`, `ProgressView` and loading states are not in the snapshots because
   `ImageRenderer` cannot draw them. The row that stacks at large text sizes and the sheet cover are only seen in UI tests.
-- **Auth logic 74.4%**: the gap is `LocalAuthenticationAuthenticator` (17 lines, the real `LAContext` call), and `UITestingTransport` and `UITestingDevice` (112 lines of debug-only stand-ins). The real Face ID prompt cannot run in a unit test. Its result mapping is tested.
+- **Auth logic 74.6%**: the gap is `LocalAuthenticationAuthenticator` (17 lines, the real `LAContext` call), and `UITestingTransport` and `UITestingDevice` (112 lines of debug-only stand-ins). The real Face ID prompt cannot run in a unit test. Its result mapping is tested.
 - **Auth, Transactions, Transfers "all"**: the views.
 
 ## The tests that guard money
