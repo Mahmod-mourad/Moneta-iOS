@@ -19,4 +19,4 @@ A network drop after "Send" can leave the app not knowing if the transfer exists
 
 ## Consequences
 - Easier: retry is always safe, and the mock's debug list shows `replays` per key, which makes the manual check visible.
-- Harder: the server needs a quote store and a mutable ledger. A key kept only in memory is lost if the app is killed during an unknown outcome (Known Limitations).
+- Harder: the server needs a quote store and a mutable ledger. A key kept only in memory is lost if the app is killed during an unknown outcome (changed later: the key is saved now, [ADR 036](036-a-sent-transfer-outlives-the-app.md)).

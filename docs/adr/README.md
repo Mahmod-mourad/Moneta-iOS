@@ -37,6 +37,7 @@ page says so at its end. Number 021 was kept for sending questions to a server a
 | [014](014-transfer-state-machine.md) | A transfer is a state machine, and the compiler asks for the confirmation |
 | [015](015-idempotency-and-quotes.md) | One key for each confirmed price |
 | [016](016-unknown-outcome.md) | What the app does when the answer to a transfer is lost |
+| [036](036-a-sent-transfer-outlives-the-app.md) | A sent transfer is saved until the bank has answered |
 
 ## Transactions, sync and budgets
 

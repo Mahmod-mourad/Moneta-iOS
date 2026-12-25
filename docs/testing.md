@@ -48,11 +48,11 @@ changes with it.
 | Glance | 61.9% | 94.9% | 35 |
 | Receipts | 48.8% | 97.8% | 97 |
 
-All packages were measured on the same commit, except Transfers, which was measured again after two tests were added. Together 1125 tests. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+All packages were measured on the same commit, except Transfers, which was measured again after two tests were added. Together 1125 tests. That was before the review of the same day, which added about 80; the percentages were not measured again. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
 Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`), how long a report takes (`TEST_RUNNER_REPORT_PERF=1`), the widget pictures (`TEST_RUNNER_WIDGET_PICTURES`), three memory measurements in Receipts (`TEST_RUNNER_RECEIPT_MEMORY=1`). The rest passed.
 
-Not measured: the `Moneta` app target (composition root, 78 unit tests) and the UI test run.
+Not measured: the `Moneta` app target (composition root, about 90 unit tests) and the UI test run.
 
 ### What the low numbers are
 
@@ -126,7 +126,7 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 1125 tests on 2026-12-25. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
+The last full run of every package was on 2026-12-25, about 1,200 tests, all passing. The coverage above was measured before it, with 1125. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
 Insights is at 87.9% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
