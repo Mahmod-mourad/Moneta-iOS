@@ -22,6 +22,8 @@ struct FilterSheet: View {
                 if draft.accountID != nil { amounts }
                 CategorySection(selection: $draft.categories)
             }
+            // The system's blue is under 4.5:1 on white.
+            .tint(DSColor.accent)
             .navigationTitle(Text("transactions.filter.title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -59,7 +61,7 @@ struct FilterSheet: View {
             }
         } footer: {
             if draft.accountID == nil {
-                Text("transactions.filter.amountNeedsAccount", bundle: .module)
+                Text("transactions.filter.amountNeedsAccount", bundle: .module).foregroundStyle(DSColor.textSecondary)
             }
         }
     }
