@@ -10,7 +10,8 @@ import UIKit
 ///
 /// - To record or update references: `TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test ...`. A run that
 ///   records always reports an issue, so recording cannot be left on by accident.
-/// - A mismatch writes the new picture to the temp folder and names the path in the failure.
+/// - A mismatch writes the new picture to the temp folder, or to `SNAPSHOT_FOLDER` if that is set (CI does),
+///   and names the path in the failure.
 @MainActor
 enum Snapshot {
     /// A channel counts as different only when it moves by more than this (out of 255), so
@@ -119,7 +120,8 @@ enum Snapshot {
         why: String,
         sourceLocation: SourceLocation
     ) {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("snapshot-\(label).png")
+        let folder = ProcessInfo.processInfo.environment["SNAPSHOT_FOLDER"].map { URL(fileURLWithPath: $0) }
+        let url = (folder ?? FileManager.default.temporaryDirectory).appendingPathComponent("snapshot-\(label).png")
         try? image.pngData()?.write(to: url)
         Issue.record("\(label): \(why). New picture: \(url.path)", sourceLocation: sourceLocation)
     }

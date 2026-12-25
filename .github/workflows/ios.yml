@@ -57,7 +57,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/ci/')
     needs: checks
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -110,5 +110,5 @@ jobs:
           path: |
             build/fastlane
             build/fastlane-ui
-            ~/Library/Developer/CoreSimulator/Devices/*/data/tmp/snapshot-*.png
+            build/snapshots
           if-no-files-found: ignore

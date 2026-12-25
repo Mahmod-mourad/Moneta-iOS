@@ -58,6 +58,10 @@ platform :ios do
 
   desc "Run the tests of every local package (Swift Testing, on the simulator)"
   lane :packages do
+    # Pictures that do not match are kept here: on GitHub the simulator's temp folder had none left at the end.
+    pictures = "#{ROOT}/build/snapshots"
+    FileUtils.mkdir_p(pictures)
+    ENV["TEST_RUNNER_SNAPSHOT_FOLDER"] = pictures
     # Every package runs, so one failure does not hide the next. The lane fails at the end.
     failed = PACKAGES.reject do |path|
       scheme = File.basename(path)
