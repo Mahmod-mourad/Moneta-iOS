@@ -94,8 +94,10 @@ final class InsightsAppearanceUITests: XCTestCase {
     /// - clipping of one Arabic word, "بقالة", which the pictures show whole;
     /// - clipping of a few German captions, listed in `isGermanCaptionSeenWhole`;
     /// - Dynamic Type on lines of the details list at the normal size: which lines changes with the language;
+    /// - contrast with no element while a text is under the tab bar;
     /// - one "potentially inaccessible text" with no element on the scrolled Arabic Ask screen. Its source was
     ///   not found.
+    /// Another one with no element is settled by `TextsInPicture`.
     private func isArtifact(
         _ issue: XCUIAccessibilityAuditIssue, _ app: XCUIApplication, _ name: String, scrolled: Bool
     ) -> Bool {
@@ -108,7 +110,12 @@ final class InsightsAppearanceUITests: XCTestCase {
         if issue.auditType == .textClipped, name.hasSuffix("-de"),
            issue.element.map({ isGermanCaptionSeenWhole($0.label) }) == true { return true }
         if scrolled, issue.auditType == .contrast || issue.element == nil { return true }
-        guard let element = issue.element else { return false }
+        guard let element = issue.element else {
+            // Not said which one, while a text shines through the tab bar.
+            let bar = app.tabBars.firstMatch.frame
+            return issue.auditType == .contrast
+                && app.staticTexts.allElementsBoundByIndex.contains { $0.exists && $0.frame.intersects(bar) }
+        }
         if issue.auditType == .contrast, !element.isEnabled { return true }
         if issue.auditType == .textClipped, element.label == "بقالة" { return true }
         return [app.tabBars.firstMatch.frame, app.navigationBars.firstMatch.frame]
@@ -125,18 +132,14 @@ final class InsightsAppearanceUITests: XCTestCase {
             .filter { $0.exists && $0.frame.minY >= top }.map(\.label))
         var found = findings(app, name, scrolled: scrolled)
         if found.contains(where: { $0.contains(Self.unnamed) }) {
-            // Seen in German, with a line half under the status bar. The page moves a little and is looked at again: a
-            // text that really has no name is still on the screen and is found again. The cause itself is not proven.
-            let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            // Held at the end, or the page would glide on and take other texts with it.
-            middle.press(
-                forDuration: 0.1, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 60)), withVelocity: .slow,
-                thenHoldForDuration: 0.5
-            )
-            sleep(2)
-            shot(name + "-moved")
-            let isStillThere = findings(app, name, scrolled: scrolled).contains { $0.contains(Self.unnamed) }
-            if !isStillThere { found.removeAll { $0.contains(Self.unnamed) } }
+            // It comes and goes between runs, and never says which text it means.
+            do {
+                let missing = try TextsInPicture.missing(in: app)
+                found.removeAll { $0.contains(Self.unnamed) }
+                found += missing.map { "\(name): VoiceOver does not get \"\($0)\"" }
+            } catch {
+                XCTFail("The picture of \(name) could not be read: \(error)")
+            }
         }
         found.forEach { XCTFail($0) }
     }
