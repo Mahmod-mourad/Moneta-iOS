@@ -106,8 +106,10 @@ enum DigitText {
             default: if !turnsText(scalar) { result.append(scalar) }
             }
         }
+        // "90,-" is a usual way to write 90.00 in German.
+        let text = String(result).replacing(/(\d)[.,][-\u{2013}\u{2014}]{1,2}(?!\d)/) { "\($0.output.1).00" }
         // The Arabic comma is also read in the place of the decimal mark. After a word it stays a comma.
-        return String(result).replacing(/(\d)\u{060C}(\d)/) { "\($0.output.1).\($0.output.2)" }
+        return text.replacing(/(\d)\u{060C}(\d)/) { "\($0.output.1).\($0.output.2)" }
     }
 
     /// Marks that make text read in another direction than it is stored in.

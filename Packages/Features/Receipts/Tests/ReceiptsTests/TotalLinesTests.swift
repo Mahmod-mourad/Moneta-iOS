@@ -40,7 +40,25 @@ struct TotalLinesTests {
         "Summe 47,75 / MwSt 5% 2,39 / Bar 50,14",
         "Summe 100,00 / Punkte -10,00 / Bar 90,00",
         "الإجمالي 100.00 / نقاط 10.00 / نقدا 90.00",
+        // Tax on top, also of a "grand total".
+        "Gesamtbetrag 47,75 / zzgl. MwSt 5% 2,39 / mit MwSt 50,14",
+        "Net total 47.75 / VAT 5% 2.39",
+        "Grand total 47.75 / VAT 5% 2.39 / Including VAT 50.14",
+        "Amount due 47.75 / Tax 5% 2.39 / With tax 50.14",
+        "Gesamtsumme 100,00 / zzgl. 19% MwSt 19,00",
+        "المبلغ المستحق 100.00 / ضريبة 14% 14.00 / شامل الضريبة 114.00",
+        // The total and another amount in one line, and money back below it.
+        "Total 100.00 / Card 90.00 of 100.00",
+        "Total 100.00 / Now only 90.00 instead of 100.00",
+        "Total 100.00 / Cash 100.00 / Change 10.00",
+        "Total 100.00 / Change 10.00",
+        "REFUND / TOTAL 45.00 / VISA -45.00",
+        "TOTAL 45.00 / VISA -45.00",
+        "GUTSCHRIFT / SUMME 45,00",
+        "Summe 100,00 / Rest 90,-",
+        "Total 100.00 / Paid by app $90",
         // Without cents.
+        "Total 100.00 / Service charge 20 / Cash 120",
         "Total 100 / Credit 10 / Remaining 90",
         "Grand total 100.00 / Paid 50 / Rest 50",
         "Summe 100 EUR / Guthaben 10 / Offen 90 EUR",
@@ -50,7 +68,8 @@ struct TotalLinesTests {
         "Total kWh 30.50 / Paid 45.00",
         "Gesamt km 312,50 / Miete 45,00",
         "إجمالي الساعات 3.50 / 45.00",
-        "Total 100.00 (you pay 90.00)"
+        "Total 100.00 (you pay 90.00)",
+        "You pay 90.00 / Total 100.00"
     ]) func aLineAfterTheTotalPutsItInDoubt(lines: String) {
         let totals = totals(lines)
         #expect(!totals.isEmpty)
@@ -72,6 +91,12 @@ struct TotalLinesTests {
         "Total 45.00 / VAT 5% 2.14 / Cash 50.00 / Change 5.00",
         "Total incl. VAT 45.00 / VAT 5% 2.14",
         "Total 45 / VISA 45",
+        "Total 45 / Cash 50 / Change 5",
+        "Summe 45,- / EC-Karte 45,-",
+        "Total 45.00 / Tendered 50.00 / Change 5.00",
+        "Summe 45,00 / MwSt 19% 7,18 / Netto 37,82 / Kartenzahlung 45,00",
+        "Summe 45,00 / 7% MwSt 2,94 Netto 42,06 Brutto 45,00",
+        "Total 45.00 / Tel 0223456789 / Order 1234",
         "Total 45 EUR",
         "TOTAL ------45.00",
         "الإجمالي شامل ضريبة القيمة المضافة 45.00 ج.م"

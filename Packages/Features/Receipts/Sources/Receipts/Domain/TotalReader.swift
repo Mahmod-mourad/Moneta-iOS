@@ -42,7 +42,7 @@ enum TotalReader {
         // The lines name different amounts, or something after the total can still change it.
         let isInDoubt = Set(first.map(\.value)).count > 1 || (first.map(\.value).max() ?? 0) < (highest ?? 0)
             || LaterLines(rows).canChange(first.map {
-                LaterLines.Total(row: $0.row, amount: $0.amount, isDue: $0.kind == .due)
+                LaterLines.Total(row: $0.row, amount: $0.amount)
             })
         return Candidate.best(lines.map { line in
             let isTotal = line.kind == .due || line.kind == .total

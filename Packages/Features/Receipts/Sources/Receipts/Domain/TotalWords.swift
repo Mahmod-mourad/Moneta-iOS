@@ -3,8 +3,8 @@ enum TotalWords {
     /// What has to be paid. It wins over a "total" before service or tax.
     static let dueWords = [
         "grand total", "amount due", "total due", "balance due", "net total", "total net", "net payable", "to pay",
-        "payable", "zu zahlen", "gesamtbetrag", "endbetrag", "endsumme", "gesamtsumme", "rechnungsbetrag", "zahlbetrag",
-        "المبلغ المستحق", "المبلغ المطلوب", "المطلوب", "الإجمالي النهائي", "صافي الإجمالي"
+        "you pay", "payable", "zu zahlen", "gesamtbetrag", "endbetrag", "endsumme", "gesamtsumme", "rechnungsbetrag",
+        "zahlbetrag", "المبلغ المستحق", "المبلغ المطلوب", "المطلوب", "الإجمالي النهائي", "صافي الإجمالي"
     ]
     /// What the whole amount is called. "Net" is after a discount in some shops, and before tax in others.
     static let totalWords = [
@@ -25,7 +25,9 @@ enum TotalWords {
         "الفرعي", "ضريبة", "الضريبة", "الباقي", "نقدا", "نقدي", "خصم", "الخصم", "المدفوع", "الكمية", "نقاط",
         "وزن", "الوزن", "كجم", "قسيمة", "غير شامل", "غير شاملة"
     ]
-    static let cashWords = ["cash", "bar", "نقدا", "نقدي"]
+    static let refundWords = [
+        "refund", "refunded", "returned", "gutschrift", "erstattung", "rückerstattung", "storno", "مرتجع", "استرداد"
+    ]
     static let changeWords = ["change", "rückgeld", "الباقي"]
     static let taxWords = ["tax", "taxes", "vat", "mwst", "ust", "netto", "ضريبة", "الضريبة"]
     /// With tax: then the tax in the line does not make it another amount.
@@ -33,6 +35,7 @@ enum TotalWords {
     static let withoutWords = ["excl", "excluding", "exkl", "غير شامل", "غير شاملة"]
 
     /// Words that may stand in the line of a clear total. Anything else, such as "km", could make it another number.
+    /// "You" stays out for "Total 100.00 (you pay 90.00)".
     static let plain = Set((dueWords + totalWords + weakWords + withWords + taxWords + ["القيمة", "المضافة"])
-        .flatMap { $0.split(separator: " ").map(String.init) })
+        .flatMap { $0.split(separator: " ").map(String.init) }).subtracting(["you"])
 }
