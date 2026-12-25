@@ -45,7 +45,7 @@ extension RulesVocabulary {
         wasser|urlaub|cafe|cafes|hotel|hotels|internet|gas|streaming
         """,
         filler: """
-        wie viel|wieviel|was|ich|mein|meine|meinen|meinem|meiner|der|die|das|den|dem|ein|eine|einen|war|waren|
+        wie viel|wieviel|wie hoch|was|ich|mein|meine|meinen|meinem|meiner|der|die|das|den|dem|ein|eine|einen|war|waren|
         ist|sind|und|für|in|bei|beim|im|am|von|vom|aus|mit|auf|transaktionen|bisher
         """,
         placeWords: "für|in|bei|beim|im|am|von|vom|aus|mit|auf",

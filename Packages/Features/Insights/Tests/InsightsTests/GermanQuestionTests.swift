@@ -30,7 +30,8 @@ struct GermanQuestionTests {
         ("Durchschnitt Restaurants letzten Monat", ["Dining"], .lastMonth, .average),
         ("Was hat die Miete dieses Jahr gekostet", ["Rent"], .thisYear, .total),
         ("Wie viel Gehalt habe ich diesen Monat bekommen?", ["Income"], .thisMonth, .total),
-        ("Was habe ich in den letzten 7 Tagen ausgegeben", [], .lastDays(7), .total)
+        ("Was habe ich in den letzten 7 Tagen ausgegeben", [], .lastDays(7), .total),
+        ("Wie hoch waren meine Ausgaben im November?", [], .month(11), .total)
     ])
     func readsGerman(
         question: String, categories: [String], period: SpendingPeriod, aggregate: SpendingAggregate

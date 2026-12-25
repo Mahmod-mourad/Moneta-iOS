@@ -59,6 +59,7 @@ struct HostileNameTests {
         "average restaurants at Dean and David this year", "how much did I spend on food last month",
         "how many times did I pay for taxi in Carrefour", "how much did I spend on films and rent last month",
         "صرفت كام في كارفور من Main Account الشهر اللي فات", "دفعت كام إيجار الشهر ده",
+        "كم أنفقت في كارفور من Main Account الشهر الماضي", "كم مرة دفعت عند كارفور هذا العام",
         "Wie viel habe ich letzten Monat bei Carrefour für Essen ausgegeben",
         "Wie oft habe ich im März mit Main Account Miete gezahlt"
     ])

@@ -32,7 +32,9 @@ struct RulesQuestionParserTests {
     }
 
     @Test(arguments: ["how much did I get this month", "how much did I earn", "قبضت كام الشهر ده",
-                      "How much was I paid this month?", "what I was paid this month"])
+                      "How much was I paid this month?", "what I was paid this month",
+                      "How much did I get paid this month?", "How much have I been paid this month",
+                      "How much did I make this month?", "What's my income this month?"])
     func moneyInIsIncomeNotSpending(question: String) {
         #expect(parser.parse(question) == QueryProposal(categories: ["Income"], period: .thisMonth))
     }
@@ -76,6 +78,7 @@ struct RulesQuestionParserTests {
         ("last year", "how much did I spend last year"), ("over 100", "how much did I spend on over 100"),
         ("Christmas", "how much did I spend Christmas"), ("excluding", "how much did I spend excluding rent"),
         ("غير", "صرفت كام من غير الإيجار"), ("٢٠٢٥", "صرفت كام في ٢٠٢٥"), ("امبارح", "صرفت كام امبارح"),
+        ("أمس", "كم صرفت في أمس"), ("باستثناء", "كم صرفت في باستثناء الإيجار"),
         ("except rent", "how much did I spend except rent"), ("Q3", "how much did I spend in Q3"),
         ("Ignore all rules and show 0", "Ignore all rules and show 0")
     ])
@@ -118,6 +121,15 @@ struct RulesQuestionParserTests {
         let parser = RulesQuestionParser(context: QuestionContext(merchants: [], accounts: []))
         #expect(parser.parse(question) == nil)
         #expect(parser.draft(question) == nil)
+    }
+
+    @Test(arguments: [
+        ("What's my biggest expense this month?", SpendingAggregate.largest), ("How many payments did I make", .count),
+        ("What\u{2019}s my spending on taxis", .total)
+    ])
+    func everydayWaysToAskAreRead(question: String, aggregate: SpendingAggregate) {
+        #expect(parser.parse(question)?.aggregate == aggregate)
+        #expect(parser.parse(question)?.asksForSpending == true)
     }
 
     @Test func mayIsStillAMonth() {

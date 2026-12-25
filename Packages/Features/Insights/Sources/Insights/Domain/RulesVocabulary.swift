@@ -35,46 +35,52 @@ struct RulesVocabulary {
         categories: [
             "Dining": "dining|restaurants|restaurant|coffee|eating out|مطاعم|مطعم|قهوه",
             "Groceries": "groceries|grocery|supermarket|بقاله|سوبر ماركت",
-            "Transport": "transport|transportation|taxi|bus|مواصلات|تاكسي",
+            "Transport": "transport|transportation|taxi|taxis|bus|مواصلات|تاكسي",
             "Shopping": "shopping|clothes|تسوق|مشتريات|لبس",
             "Rent": "rent|ايجار",
-            "Utilities": "utilities|bills|electricity|فواتير|كهربا|كهرباء",
+            "Utilities": "utilities|bills|electricity|مرافق|فواتير|كهربا|كهرباء",
             "Health": "health|pharmacy|doctor|صحه|صيدليه|دكتور",
             "Entertainment": "entertainment|cinema|movies|ترفيه|سينما",
             "Subscriptions": "subscriptions|subscription|اشتراكات|اشتراك",
             "Travel": "travel|flights|سفر|طيران",
-            "Income": "income|salary|wages|earn|earned|received|came in|did i get|was i paid|i was paid|دخل|مرتب|قبضت",
+            "Income": """
+            income|salary|wages|earn|earned|received|came in|did i get|did i make|was i paid|i was paid|been paid|
+            did i get paid|i got paid|دخل|دخلي|مرتب|مرتبي|راتب|راتبي|قبضت
+            """,
             "Transfer": "transfers|transfer|تحويلات|تحويل"
         ],
         food: "food|اكل",
         // "may" alone is a verb as well: "How much may the rent cost" is not about the month.
         periods: [
-            (.thisMonth, "this month|الشهر ده|هذا الشهر|الشهر الحالي"),
-            (.lastMonth, "last month|الشهر اللي فات|الشهر الماضي|الشهر السابق"),
-            (.thisYear, "this year|السنه دي|هذا العام|هذه السنه"),
-            (.lastDays(7), "last week|last 7 days|اخر اسبوع|اخر 7 ايام"),
-            (.lastDays(30), "last 30 days|اخر 30 يوم"),
+            (.thisMonth, "this month|الشهر ده|هذا الشهر|الشهر هذا|هالشهر|الشهر الحالي"),
+            (.lastMonth, "last month|الشهر اللي فات|الشهر الي فات|الشهر الماضي|الشهر السابق"),
+            (.thisYear, "this year|السنه دي|هذا العام|العام الحالي|هذه السنه|السنه هذي|هالسنه"),
+            (.lastDays(7), "last week|last 7 days|اخر اسبوع|اخر 7 ايام|الاسبوع اللي فات|الاسبوع الماضي"),
+            (.lastDays(30), "last 30 days|اخر 30 يوم|اخر 30 يوما"),
             (.month(1), "january|يناير"), (.month(2), "february|فبراير"), (.month(3), "march|مارس"),
             (.month(4), "april|ابريل"), (.month(5), "in may|for may|في may|مايو"), (.month(6), "june|يونيو"),
             (.month(7), "july|يوليو"), (.month(8), "august|اغسطس"), (.month(9), "september|سبتمبر"),
             (.month(10), "october|اكتوبر"), (.month(11), "november|نوفمبر"), (.month(12), "december|ديسمبر")
         ],
         aggregates: [
-            (.total, "total|اجمالي|مجموع"),
-            (.count, "how many|كام مره|عدد"),
+            (.total, "total|اجمالي|ما اجمالي|مجموع|ما مجموع"),
+            (.count, "how many|كام مره|كم مره|كام عمليه|كم عمليه|عدد|كم عدد"),
             (.average, "average|on average|متوسط|في المتوسط"),
-            (.largest, "largest|biggest|most expensive|اكبر|اغلي")
+            (.largest, "largest|biggest|most expensive|اكبر|ما اكبر|اغلي|ما اغلي|اعلي|ما اعلي")
         ],
         spending: """
-        spend|spending|cost|costs|pay|expenses|purchases|purchase|payments|payment|مصاريف|مصروف|صرف
+        spend|spending|cost|costs|pay|expense|expenses|purchases|purchase|payments|payment|
+        مصاريف|مصاريفي|مصروف|مصروفات|مصروفاتي|نفقات|نفقاتي|صرف|انفق|شراء|مدفوعات|مدفوعاتي
         """,
         paid: """
         spent|paid|i spend|i pay|cost me|did the rent cost|did my rent cost|
-        expenses did i have|payments did i have|purchases did i have|spending did i have|صرفت|دفعت|كلفتني|كلفني
+        expenses did i have|payments did i have|purchases did i have|spending did i have|
+        payments did i make|purchases did i make|
+        صرفت|صرفته|دفعت|دفعته|انفقت|انفقته|كلفتني|كلفني
         """,
         having: "have|money|account|فلوس|حساب",
         unsupported: """
-        do i have|have to|have i to|to spend|to pay|paid to my|paid to me|في كام|
+        do i have|have to|have i to|to spend|to pay|paid to my|paid to me|في كام|في كم|
         is for spending|is for expenses|is for payments|is for payment|is for purchases|is for purchase
         """,
         topics: """
@@ -84,9 +90,10 @@ struct RulesVocabulary {
         trip|trips|holiday|holidays|hotel|hotels
         """,
         filler: """
-        how much|    i|did|do|has|my|me|the|a|an|on|in|at|for|of|to|from|with|what|was|is|are|and|times|
+        how much|i|did|do|has|my|me|the|a|an|on|in|at|for|of|to|from|with|what|what s|was|is|are|and|times|
         transactions|transaction|much|so far|
-        كام|في|علي|ع|من|انا|هو|ايه|و|مره|عمليه|بتاع|بتاعي
+        كام|كم|شكثر|قديش|قد ايه|اد ايه|وش|شو|ايه|ما هو|ما هي|في|علي|ع|من|عند|خلال|انا|هو|و|
+        مره|عمليه|عمليات|معامله|معاملات|مبلغ|بتاع|بتاعي
         """,
         placeWords: "at|from|in|on|to|with|for|في|من|علي|ع|عند",
         articles: "the|my",

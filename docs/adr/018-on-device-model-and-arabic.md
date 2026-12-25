@@ -135,3 +135,21 @@ such as "spent" or "صرفت". "Expenses" is not such a word.
 The cost is that some fair questions are refused, such as "Wie viele Ausgaben habe ich im Mai" or "my payments from my account".
 Refusing is the safe side. The rules are tested on examples and are no proof: another wording may still be misread, which is why
 the answer always shows how the question was read.
+
+## Seventh update, 2026-12-25: Standard and Gulf Arabic
+
+The Arabic words were Egyptian, like the examples on the screen, but the rest of the app speaks Standard Arabic. "كم صرفت هذا الشهر؟"
+was not understood, because "كم" was not on the list, and neither was "مرافق", the name the app itself shows for Utilities. The rules
+now know the Standard words and the first words that people in the Gulf use ("وش", "شكثر", "هالشهر"). Vowel marks and stretched
+letters are dropped before the words are compared, because the keyboard writes "يومًا" by itself.
+
+On 30 everyday Arabic questions that I wrote, 6 were read before and 30 are now. I wrote the words and the questions, so this is no
+blind test, and nobody from the Gulf has checked the words. A test now asks about every category by the name on the screen, in each language.
+
+"ما" stays unknown when it stands alone. It asks "what" in Standard Arabic and says "not" in everyday speech, so "ما صرفت هذا الشهر"
+has two meanings. Only fixed phrases such as "ما هو" and "ما أكبر" are read.
+
+One question had been answered wrongly: "دفعت كام عملية الشهر ده" asks how many payments there were, and got their sum.
+
+**Rejected:** cutting off endings such as "ي" (my) to find the word behind them. It would accept words that nobody has looked at, and
+the promise is that an unknown word gives no figure.
