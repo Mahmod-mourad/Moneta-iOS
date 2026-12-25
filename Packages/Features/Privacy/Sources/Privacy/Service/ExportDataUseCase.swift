@@ -23,6 +23,7 @@ struct ExportDataUseCase: Sendable {
     let drawPDF: @Sendable (PersonalData, Date, Locale) -> Data
     var files = ExportFiles()
     var now: @Sendable () -> Date = { Date() }
+    var timeZone = TimeZone.current
 
     /// Away from the main thread: a long history is a few hundred pages.
     @concurrent
@@ -33,7 +34,8 @@ struct ExportDataUseCase: Sendable {
         return try PreparedExport(
             json: ExportJSON.data(data, exportedAt: date),
             pdf: drawPDF(data, date, locale),
-            day: date.formatted(.iso8601.year().month().day()),
+            // The day at home, as on the calendar of the person.
+            day: date.formatted(Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day()),
             isComplete: data.isComplete, isStale: data.isStale
         )
     }

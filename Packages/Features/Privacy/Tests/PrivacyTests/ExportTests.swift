@@ -235,3 +235,13 @@ struct ExportViewModelTests {
         #expect(PrivacyStrings.announcement(.preparing, locale: english) == nil)
     }
 }
+
+struct ExportDayTests {
+    /// Just after midnight at home it is still yesterday in London.
+    @Test func theNameOfTheFileHasTheDayOfThePerson() async throws {
+        var useCase = ExportDataUseCase(source: { sample([]) }, drawPDF: { _, _, _ in Data() })
+        useCase.now = { moment("2026-12-24T22:30:00Z") }
+        useCase.timeZone = try #require(TimeZone(identifier: "Africa/Cairo"))
+        #expect(try await useCase.prepare(locale: Locale(identifier: "en")).day == "2026-12-25")
+    }
+}
