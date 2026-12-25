@@ -2,6 +2,8 @@
 
 Most pictures come from UI tests against a built-in stand-in server, so rows such as "Shop 1" are generated. Those named `07-live-*` come from the real mock API, and `09-draw-*` are drawn by a unit test. The sample-state buttons at the bottom of Home are leftovers from module 1. The offline shots use a stand-in connectivity signal, so they show how the screens react to it, not the system network monitor.
 
+Some pictures are older than the current screens and may miss newer buttons: all `02-*`, `11-*-de`, `11-app-switcher-sheet`, `12-details-large`, `12-settings-*`, `12-summary-*` and `12-suggestion-{ar,dark,large}`.
+
 File names in `docs/screenshots/` start with the module and the screen. Some also have the language or the scheme.
 
 | Home | Transactions | Details |
