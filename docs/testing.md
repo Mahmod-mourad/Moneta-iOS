@@ -45,9 +45,9 @@ changes with it.
 | Privacy | 55.9% | 97.4% | 20 |
 | Reports | 40.5% | 95.9% | 64 |
 | Glance | 61.9% | 94.9% | 35 |
-| Receipts | 45.1% | 97.4% | 85 |
+| Receipts | 47.2% | 97.7% | 85 |
 
-All packages were measured in one run on 2026-12-25, and Insights again after its last fix (one new test). Together 1092. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
+All packages were measured in one run on 2026-12-25, and Insights and Receipts again after their last fixes (one new test). Together 1092. Four of them are measurements that are skipped unless asked for: three in Insights (`TEST_RUNNER_MODEL_EVAL=1`,
 `TEST_RUNNER_MODEL_PERF=1`) and one in Transactions (`TEST_RUNNER_HISTORY_PERF=1`).
 Also skipped unless asked for: the sample reports (`TEST_RUNNER_REPORT_SAMPLES`), how long a report takes (`TEST_RUNNER_REPORT_PERF=1`), the widget pictures (`TEST_RUNNER_WIDGET_PICTURES`), three memory measurements in Receipts (`TEST_RUNNER_RECEIPT_MEMORY=1`). The rest passed.
 
