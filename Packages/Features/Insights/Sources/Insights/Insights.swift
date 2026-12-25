@@ -106,7 +106,7 @@ public final class InsightsModule {
         #endif
         return SuggestionCard(viewModel: SuggestionViewModel(
             suggest: suggest, merchant: merchant, current: category, accept: save, onEvent: onEvent
-        ))
+        ), category: category)
         .id(transactionID)
     }
 

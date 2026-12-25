@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SuggestionCard: View {
     @State var viewModel: SuggestionViewModel
+    let category: String
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -12,6 +13,7 @@ struct SuggestionCard: View {
         // Without a suggestion the row is empty, and VoiceOver would stop on it and say nothing.
         .accessibilityHidden(viewModel.suggestion == nil)
         .task { await viewModel.load() }
+        .onChange(of: category) { _, category in viewModel.categoryChanged(to: category) }
         // The model can take seconds, so the person may already be past the row when the card appears.
         .onChange(of: viewModel.suggestion?.category) { _, category in
             guard let category else { return }

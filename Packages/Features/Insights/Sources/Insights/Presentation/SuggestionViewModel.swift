@@ -49,6 +49,12 @@ final class SuggestionViewModel {
         }
     }
 
+    /// The person chose a category somewhere else, or it came from another phone. The offer is out of date then.
+    func categoryChanged(to category: String) {
+        guard category != current, !isSaving else { return }
+        close()
+    }
+
     func dismiss() {
         close()
         onEvent(.suggestionDismissed)

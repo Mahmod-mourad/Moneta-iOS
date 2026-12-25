@@ -113,6 +113,20 @@ struct ViewModelTests {
         #expect(viewModel.suggestion == nil)
     }
 
+    @Test func aSuggestionGoesWhenThePersonChoseACategoryThemselves() async {
+        let viewModel = SuggestionViewModel(
+            suggest: SuggestCategoryUseCase(), merchant: "Central Pharmacy", current: "Uncategorized", accept: { _ in }
+        )
+        await viewModel.load()
+        viewModel.categoryChanged(to: "Uncategorized")
+        #expect(viewModel.suggestion != nil)
+        viewModel.categoryChanged(to: "Groceries")
+        #expect(viewModel.suggestion == nil)
+        await viewModel.load()
+        #expect(viewModel.suggestion == nil)
+        #expect(viewModel.accepted == nil)
+    }
+
     @Test func aRejectedSuggestionSavesNothingAndStaysAway() async {
         var saved: [String] = []
         var events: [InsightsEvent] = []
