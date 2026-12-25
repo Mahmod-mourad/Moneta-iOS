@@ -18,6 +18,14 @@ struct UserStorageTests {
         try storage.removeAll()
     }
 
+    /// The server has the data. A backup would only be one more place to read it.
+    @Test func aPersonsFolderIsLeftOutOfBackups() throws {
+        let storage = UserStorage(root: root)
+        let folder = try storage.directory(for: "u_1")
+        #expect(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        try storage.removeAll()
+    }
+
     @Test func removesEveryoneElse() throws {
         let storage = UserStorage(root: root)
         let mine = try storage.directory(for: "u_1")
@@ -31,6 +39,6 @@ struct UserStorageTests {
     }
 
     @Test func removingWhenNothingWasSavedIsFine() throws {
-        try UserStorage(root: root).removeAll()
+        #expect(try UserStorage(root: root).removeAll() == false)
     }
 }

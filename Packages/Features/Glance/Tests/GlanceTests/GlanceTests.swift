@@ -32,6 +32,12 @@ struct GlanceStoreTests {
         #expect(GlanceStore(folder: folder).read() == glance)
     }
 
+    @Test func theNumbersAreLeftOutOfBackups() throws {
+        try GlanceStore(folder: folder).write(Glance(savedAt: Fixtures.now, language: "en", content: .hidden))
+        let values = try folder.appending(path: "Glance").resourceValues(forKeys: [.isExcludedFromBackupKey])
+        #expect(values.isExcludedFromBackup == true)
+    }
+
     @Test func hiddenBalancesAreNotInTheFile() throws {
         let store = GlanceStore(folder: folder)
         try store.write(Glance(savedAt: Fixtures.now, language: "en", content: .shown(Fixtures.numbers())))
