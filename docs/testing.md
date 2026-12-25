@@ -124,7 +124,7 @@ Fastlane needs Ruby 3.4 (`brew install ruby`, then put it first on `PATH`) and `
 Ruby 2.6 is too old. The first version of `check-size.sh` only looked at `.cs` files, so a clean run proved
 nothing about Swift. It now defaults to Swift, and a 300-line file was checked to fail it.
 
-The last full run of every package is the table under "Coverage, measured": 1085 tests in one run on 2026-12-25. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
+The last full run of every package is the table under "Coverage, measured": 1085 tests on 2026-12-25, 1081 of them in one run and 4 new ones in Receipts after it. `scripts/coverage.sh` shows no numbers when the repository is under `/tmp`.
 Insights is at 87.4% because no unit test calls Apple's real model.
 
 `SyncUITests` (eleven tests: waiting, sent, changed in two places, refused, and the conflict screen and a version that changes again in
