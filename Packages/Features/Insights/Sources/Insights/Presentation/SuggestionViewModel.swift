@@ -27,9 +27,11 @@ final class SuggestionViewModel {
         save = accept
     }
 
+    /// Called again when the card comes back into view. What is shown stays, so it cannot change under a finger.
     func load() async {
+        guard suggestion == nil, !dismissed else { return }
         let found = try? await suggest.execute(merchant: merchant, current: current)
-        if !dismissed { suggestion = found }
+        if !dismissed, suggestion == nil { suggestion = found }
     }
 
     /// The only path that changes anything.
