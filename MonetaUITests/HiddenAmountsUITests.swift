@@ -28,7 +28,7 @@ final class HiddenAmountsUITests: XCTestCase {
     }
 
     /// Also as Arabic writes them, with marks for the direction in between.
-    private static let sign = "([€$£\u{20C1}]|EUR|USD|AED|SAR|EGP|د\\.إ|ج\\.م|ر\\.س)"
+    private static let sign = "(US\\$|[€$£\u{20C1}]|EUR|USD|AED|SAR|EGP|د\\.إ|ج\\.م|ر\\.س)"
     private static let digit = "[0-9٠-٩]"
     private static let gap = "[\\s\u{A0}\u{200E}\u{200F}-]*"
     private static let money = "(?s).*(\(sign)\(gap)\(digit)|\(digit)\(gap)\(sign)).*"

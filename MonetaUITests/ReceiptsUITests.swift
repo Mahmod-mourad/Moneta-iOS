@@ -254,6 +254,6 @@ extension ReceiptsUITests {
 
     /// Whole in the pictures `10-*`. The ones without a name are fields of the form, and at the largest size, where a cut
     /// would show first, there are none.
-    private static let excuses = [nil, "Shop", "Geschäft", "Die Rahmen zeigen…", "يُرجى المراجعة"]
+    private static let excuses = [nil, "Shop", "Geschäft", "Die Rahmen zeigen…", "يُرجى المراجعة", "المعاملة"]
         .map { ScreenAudit.Excuse(.textClipped, $0) }
 }

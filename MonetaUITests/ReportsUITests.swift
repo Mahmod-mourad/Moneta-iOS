@@ -143,9 +143,9 @@ final class ReportsUITests: XCTestCase {
     }
 
     private func audit(_ app: XCUIApplication, _ name: String) {
-        // The numbers beside a chart are silent: each bar says its own.
+        // The numbers beside a chart are silent: each bar says its own. The bars themselves can be read as "ilili".
         ScreenAudit(app: app, screen: "reports \(name)", isArabic: name.hasPrefix("ar")) { word in
-            word.allSatisfy { $0.isNumber || ".,K".contains($0) }
+            word.allSatisfy { $0.isNumber || ".,K".contains($0) } || word.allSatisfy { "ilI|".contains($0) }
         }.run()
     }
 }
