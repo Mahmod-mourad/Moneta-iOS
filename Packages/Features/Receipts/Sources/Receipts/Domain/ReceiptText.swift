@@ -1,3 +1,4 @@
+import Core
 import CoreGraphics
 import Foundation
 
@@ -94,30 +95,20 @@ enum DigitText {
     /// Arabic and Persian digits and separators as ASCII, without the invisible marks that turn text around.
     static func normalized(_ text: String) -> String {
         var result = String.UnicodeScalarView()
-        for scalar in text.unicodeScalars {
+        for scalar in TypedText.withASCIIDigits(TypedText.withoutInvisibleMarks(text)).unicodeScalars {
             switch scalar.value {
-            case 0x0660...0x0669: result.append(Unicode.Scalar(UInt8(scalar.value - 0x0660 + 48)))
-            case 0x06F0...0x06F9: result.append(Unicode.Scalar(UInt8(scalar.value - 0x06F0 + 48)))
             case 0x066B: result.append(".")
             case 0x066C: result.append(",")
             case 0x00A0, 0x202F: result.append(" ")
             case 0x2019: result.append("'")
             case 0x2011, 0x2212: result.append("-")
-            default: if !turnsText(scalar) { result.append(scalar) }
+            default: result.append(scalar)
             }
         }
         // "90,-" is a usual way to write 90.00 in German.
         let text = String(result).replacing(/(\d)[.,][-\u{2013}\u{2014}]{1,2}(?!\d)/) { "\($0.output.1).00" }
         // The Arabic comma is also read in the place of the decimal mark. After a word it stays a comma.
         return text.replacing(/(\d)\u{060C}(\d)/) { "\($0.output.1).\($0.output.2)" }
-    }
-
-    /// Marks that make text read in another direction than it is stored in.
-    static func turnsText(_ scalar: Unicode.Scalar) -> Bool {
-        switch scalar.value {
-        case 0x061C, 0x200E, 0x200F, 0x202A...0x202E, 0x2066...0x2069: true
-        default: false
-        }
     }
 
     /// Money back: `-5.00`, `-$ 5.00`, `5.00-`, `5.00 EUR -` or `(5.00)`. Only in a line with one amount: in

@@ -58,7 +58,7 @@ struct SaveReceiptUseCase: Sendable {
     /// Without line breaks, control characters and marks that turn text around, and never longer than the server allows. It counts in UTF-16.
     static func name(_ text: String) -> String {
         // Long before the limit, so that a pasted book is not taken apart letter by letter.
-        let start = String(text.prefix(longestMerchant * 2)).unicodeScalars.filter { !DigitText.turnsText($0) }
+        let start = String(text.prefix(longestMerchant * 2)).unicodeScalars.filter { !TypedText.isInvisibleMark($0) }
         // Not `CharacterSet.controlCharacters`: that has the joiners inside emoji and Persian words too.
         let words = start.split {
             $0.properties.generalCategory == .control || CharacterSet.newlines.contains($0)

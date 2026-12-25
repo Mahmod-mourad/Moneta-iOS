@@ -1,3 +1,4 @@
+import Core
 import Foundation
 
 /// What the person added to a transaction. The bank's own row is never changed.
@@ -66,17 +67,9 @@ enum AnnotationRules {
         let lines = text.replacing("\r\n", with: "\n")
         let scalars = lines.unicodeScalars.filter { scalar in
             if scalar == "\n" { return keepsLines }
-            return scalar.properties.generalCategory != .control && !turnsText(scalar)
+            return scalar.properties.generalCategory != .control && !TypedText.isInvisibleMark(scalar)
         }
         return String(String.UnicodeScalarView(scalars)).trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    /// Marks that make text read in another direction than it is stored in.
-    private static func turnsText(_ scalar: Unicode.Scalar) -> Bool {
-        switch scalar.value {
-        case 0x061C, 0x200E, 0x200F, 0x202A...0x202E, 0x2066...0x2069: true
-        default: false
-        }
     }
 
     /// The server counts code points. Whole characters are dropped, so an emoji is never cut in half.
