@@ -135,6 +135,11 @@ func waitUntil(timeout: Duration = .seconds(10), _ condition: () async -> Bool) 
     }
 }
 
+extension TokenStore {
+    /// The token alone. The app always asks for it together with its session.
+    func accessToken() throws -> String? { try currentAccess()?.token }
+}
+
 /// Waits until `count` callers have joined a refresh that is already running.
 func waitForJoins(_ store: TokenStore, count: Int) async {
     await waitUntil { await store.joinedCount >= count }

@@ -74,11 +74,6 @@ public actor TokenStore {
 
     // MARK: Used by the request chain
 
-    func accessToken() throws -> String? {
-        try loadIfNeeded()
-        return tokens?.accessToken
-    }
-
     /// The access token and the session it belongs to.
     func currentAccess() throws -> (token: String, session: Int)? {
         try loadIfNeeded()

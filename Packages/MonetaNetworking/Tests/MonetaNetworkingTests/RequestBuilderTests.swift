@@ -124,6 +124,14 @@ struct RequestBuilderTests {
         #expect(text == #"{"email":"demo@moneta.test","password":"not-a-real-password"}"#)
     }
 
+    /// No request of the app sends a date yet. The server reads ISO 8601, and the default of `JSONEncoder` is a number.
+    @Test func aDateInABodyIsSentAsText() throws {
+        struct Booking: Encodable, Sendable { let at: Date }
+        let body = Booking(at: Date(timeIntervalSince1970: 1_798_156_800))
+        let request = try makeBuilder().build(Endpoint<EmptyResponse>.post("/t", body: body), requestID: "r")
+        #expect(request.httpBody == Data(#"{"at":"2026-12-25T00:00:00Z"}"#.utf8))
+    }
+
     @Test func aPostWithoutABodyHasNoContentType() throws {
         let request = try makeBuilder().build(Endpoint<EmptyResponse>.post("/debug/ping"), requestID: "r")
         #expect(request.httpBody == nil)
