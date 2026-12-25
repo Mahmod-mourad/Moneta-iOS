@@ -13,12 +13,14 @@ struct GlanceWiringTests {
     private let folder = URL.temporaryDirectory.appending(path: "glance-\(UUID().uuidString)")
     private var saved: Glance? { GlanceStore(folder: folder).read() }
 
-    private func environment(defaults: UserDefaults? = nil) -> AppEnvironment {
+    private func environment(
+        defaults: UserDefaults? = nil, configuration: AuthConfiguration? = nil
+    ) -> AppEnvironment {
         let arguments = ["-uiTesting", "-standInReports", "-standInBudgets"]
         let defaults = defaults ?? AppEnvironment.defaults(for: arguments)
         return AppEnvironment(
             router: AppRouter(), settings: SettingsModule(defaults: defaults),
-            auth: AuthModule(configuration: AppEnvironment.authConfiguration(for: arguments)),
+            auth: AuthModule(configuration: configuration ?? AppEnvironment.authConfiguration(for: arguments)),
             storage: AppEnvironment.storage(for: arguments),
             telemetry: Telemetry(folder: AppEnvironment.diagnosticsFolder(for: arguments)),
             glance: GlanceModule(folder: folder, defaults: defaults, reload: {}), removeAlerts: {}
@@ -30,6 +32,49 @@ struct GlanceWiringTests {
         environment.auth.login.email = "demo@moneta.test"
         environment.auth.login.password = "moneta-demo-pass"
         await environment.auth.login.submit()
+    }
+
+    private func lockedConfiguration() throws -> AuthConfiguration {
+        let configuration = AppEnvironment.authConfiguration(for: ["-uiTesting"])
+        try KeychainAppLockRepository(keychain: configuration.keychain).setEnabled(true)
+        return configuration
+    }
+
+    /// What the app lock protects must not stay on the Home Screen until the next numbers.
+    @Test func turningTheAppLockOnTakesTheNumbersOutAtOnce() async throws {
+        let environment = environment()
+        try GlanceStore(folder: folder).write(shown)
+        environment.auth.account.load()
+        await environment.auth.account.setLock(enabled: true, reason: "")
+        try #require(environment.auth.isAppLockOn)
+        #expect(saved?.content == .hidden)
+    }
+
+    /// The app may have been stopped right after the lock was turned on.
+    @Test func aStartWithTheAppLockOnHidesTheNumbers() throws {
+        try GlanceStore(folder: folder).write(shown)
+        _ = try environment(configuration: lockedConfiguration())
+        #expect(saved?.content == .hidden)
+    }
+
+    @Test func withTheAppLockOnNoNumberIsPublished() async throws {
+        let environment = try environment(configuration: lockedConfiguration())
+        await signIn(to: environment)
+        _ = environment.session(for: SessionUser(id: "a-\(UUID().uuidString)"))
+        await environment.publishGlance()
+        #expect(saved?.content == .hidden)
+    }
+
+    /// The numbers of one person were asked for, and then somebody else signed in.
+    @Test func theNumbersOfTheLastPersonAreNotPublishedForTheNext() async {
+        let environment = environment()
+        await signIn(to: environment)
+        _ = environment.session(for: SessionUser(id: "a-\(UUID().uuidString)"))
+        let publishing = Task { await environment.publishGlance() }
+        let next = Task { _ = environment.session(for: SessionUser(id: "b-\(UUID().uuidString)")) }
+        await next.value
+        await publishing.value
+        #expect(saved == nil)
     }
 
     @Test func withoutASessionNothingIsPublished() async {
