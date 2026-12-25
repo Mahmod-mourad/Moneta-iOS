@@ -243,41 +243,17 @@ extension ReceiptsUITests {
         return element.exists
     }
 
-    /// Contrast first and by itself: the other checks change the text size, the form moves, and the colours would then
-    /// be read next to the words and not in them.
     private func audit(_ app: XCUIApplication, _ name: String) {
-        audit(app, name, for: .contrast)
-        audit(app, name, for: XCUIAccessibilityAuditType.all.subtracting(.contrast))
+        let isLargest = name.hasPrefix("large")
+        ScreenAudit(
+            app: app, screen: "receipts \(name)",
+            excuses: ScreenAudit.barButtons + (isLargest ? [] : Self.excuses),
+            checksTextSize: isLargest, isArabic: name.hasPrefix("ar")
+        ).run()
     }
 
-    /// Text that does not grow is judged by the pictures with the largest text, and what is half under a bar is not
-    /// judged by its contrast, see `BudgetsUITests`.
-    private func audit(_ app: XCUIApplication, _ name: String, for types: XCUIAccessibilityAuditType) {
-        // A sheet has a bar of its own over the one of the page.
-        let bars = (app.tabBars.allElementsBoundByIndex + app.navigationBars.allElementsBoundByIndex)
-            .map { $0.frame.insetBy(dx: 0, dy: -30) }
-        do {
-            try app.performAccessibilityAudit(for: types) { issue in
-                let label = issue.element?.label ?? "?"
-                let frame = issue.element?.frame ?? .zero
-                let covered = bars.contains { $0.intersects(frame) } || issue.element?.isHittable == false
-                let ignored = covered && (issue.auditType == .contrast || issue.auditType == .textClipped)
-                    || issue.auditType == .dynamicType || issue.element == nil
-                    || issue.auditType == .textClipped && Self.isSeenWhole(label)
-                let result = ignored ? "AUDIT-SUPPRESSED" : "AUDIT"
-                print("\(result)|receipts \(name)|\(issue.compactDescription)|\(label)|\(frame)")
-                if !ignored { XCTFail("\(name): \(issue.compactDescription): \(label)") }
-                return true
-            }
-        } catch {
-            XCTFail("The audit could not run: \(error)")
-        }
-    }
-
-    /// Called clipped by the audit and whole in the pictures `10-*`, also with the largest text.
-    private static func isSeenWhole(_ label: String) -> Bool {
-        [
-            "Shop", "Geschäft", "Die Rahmen zeigen", "المعاملة", "Umsatz", "يُرجى المراجعة"
-        ].contains { label.hasPrefix($0) }
-    }
+    /// Whole in the pictures `10-*`. The ones without a name are fields of the form, and at the largest size, where a cut
+    /// would show first, there are none.
+    private static let excuses = [nil, "Shop", "Geschäft", "Die Rahmen zeigen…", "يُرجى المراجعة"]
+        .map { ScreenAudit.Excuse(.textClipped, $0) }
 }

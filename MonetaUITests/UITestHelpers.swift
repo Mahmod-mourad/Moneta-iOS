@@ -56,17 +56,6 @@ extension XCTestCase {
         try? png.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
     }
 
-    /// German captions that the audit calls clipped and that the pictures show whole. Any other clipped German text
-    /// is a failure.
-    func isGermanCaptionSeenWhole(_ label: String) -> Bool {
-        [
-            "Die Sprache ändert sich sofort", "Hilft, Fragen auf Englisch zu lesen", "Mit Demokursen umgerechnet",
-            "Referenznummer", "Prüfe Betrag und Empfänger", "Dieses iPhone speichert deine Konten",
-            "Die App spricht nur mit dem Server", "Demobank: Es wird kein",
-            "Die App zählt, welche Bildschirme", "Deine Fragen zu Ausgaben", "Du hast mehr ausgegeben als im"
-        ].contains { label.hasPrefix($0) }
-    }
-
     /// By name, because Settings has more than one switch. Scrolls until the switch is clear of the tab bar.
     func appLockSwitch(_ app: XCUIApplication) -> XCUIElement {
         let lock = app.switches["account.lock.toggle"].firstMatch

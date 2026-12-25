@@ -165,31 +165,16 @@ final class BudgetsUITests: XCTestCase {
         audit(app, "alerts \(name)")
     }
 
-    /// As in `SyncUITests`: the audit says that text does not grow, and the picture with the largest text shows that it
-    /// does. It calls two German sentences clipped that the pictures show whole.
-    private func isSeenInThePictures(_ issue: XCUIAccessibilityAuditIssue, _ label: String) -> Bool {
-        issue.auditType == .dynamicType || issue.element == nil
-            || (issue.auditType == .textClipped
-                && ["Mitteilungen für Moneta sind aus", "Jeder Hinweis kommt"].contains { label.hasPrefix($0) })
+    private func audit(_ app: XCUIApplication, _ name: String) {
+        ScreenAudit(
+            app: app, screen: "budgets \(name)", excuses: ScreenAudit.barButtons + Self.excuses,
+            checksTextSize: name.hasSuffix("large"), isArabic: name.hasSuffix("ar")
+        ).run()
     }
 
-    /// Contrast and clipping are not counted for what is half under a bar, see `AccessibilityAuditUITests`.
-    private func audit(_ app: XCUIApplication, _ name: String) {
-        let bars = [app.tabBars.firstMatch.frame, app.navigationBars.firstMatch.frame]
-            .map { $0.insetBy(dx: 0, dy: -30) }
-        do {
-            try app.performAccessibilityAudit { issue in
-                let label = issue.element?.label ?? "?"
-                let frame = issue.element?.frame ?? .zero
-                let covered = bars.contains { $0.intersects(frame) } || issue.element?.isHittable == false
-                let ignored = covered && (issue.auditType == .contrast || issue.auditType == .textClipped)
-                    || self.isSeenInThePictures(issue, label)
-                print("AUDIT\(ignored ? "-SUPPRESSED" : "")|budgets \(name)|\(issue.compactDescription)|\(label)")
-                if !ignored { XCTFail("\(name): \(issue.compactDescription): \(label)") }
-                return true
-            }
-        } catch {
-            XCTFail("The audit could not run: \(error)")
-        }
-    }
+    /// Whole in the pictures `07-*-de`.
+    private static let excuses = [
+        ScreenAudit.Excuse(.textClipped, "Mitteilungen für Moneta sind aus…"),
+        ScreenAudit.Excuse(.textClipped, "Jeder Hinweis kommt…")
+    ]
 }

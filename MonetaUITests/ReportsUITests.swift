@@ -142,43 +142,10 @@ final class ReportsUITests: XCTestCase {
         shot("08-preview-\(name)")
     }
 
-    /// Text that does not grow is judged by the pictures with the largest text, and what is half under a bar is not
-    /// judged by its contrast, see `BudgetsUITests`.
-    /// On the small phone the first look calls a few texts at the end of the page too pale, each time the same ones, but
-    /// not the row below in the same colors. A second look finds none. `ContrastTests` measures both colors on the
-    /// card, so only what both looks find fails here. The rest is printed as `AUDIT-NOT-REPEATED`.
     private func audit(_ app: XCUIApplication, _ name: String) {
-        var found = findings(app, name)
-        if found.contains(where: { $0.hasPrefix("Contrast") }) {
-            sleep(2)
-            let again = findings(app, name + " again")
-            let excused = found.filter { $0.hasPrefix("Contrast") && !again.contains($0) }
-            excused.forEach { print("AUDIT-NOT-REPEATED|reports \(name)|\($0)") }
-            found.removeAll(where: excused.contains)
-        }
-        found.forEach { XCTFail("\(name): \($0)") }
-    }
-
-    private func findings(_ app: XCUIApplication, _ name: String) -> [String] {
-        let bars = [app.tabBars.firstMatch.frame, app.navigationBars.firstMatch.frame]
-            .map { $0.insetBy(dx: 0, dy: -30) }
-        var found: [String] = []
-        do {
-            try app.performAccessibilityAudit { issue in
-                let label = issue.element?.label ?? "?"
-                let frame = issue.element?.frame ?? .zero
-                let covered = bars.contains { $0.intersects(frame) } || issue.element?.isHittable == false
-                let ignored = covered && (issue.auditType == .contrast || issue.auditType == .textClipped)
-                    || issue.auditType == .dynamicType || issue.element == nil
-                    // Whole in the pictures, see `08-ar-4`.
-                    || (issue.auditType == .textClipped && label == "بقالة")
-                print("AUDIT\(ignored ? "-SUPPRESSED" : "")|reports \(name)|\(issue.compactDescription)|\(label)")
-                if !ignored { found.append("\(issue.compactDescription): \(label)") }
-                return true
-            }
-        } catch {
-            XCTFail("The audit could not run: \(error)")
-        }
-        return found
+        // The numbers beside a chart are silent: each bar says its own.
+        ScreenAudit(app: app, screen: "reports \(name)", isArabic: name.hasPrefix("ar")) { word in
+            word.allSatisfy { $0.isNumber || ".,K".contains($0) }
+        }.run()
     }
 }

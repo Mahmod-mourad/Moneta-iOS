@@ -130,31 +130,13 @@ final class SyncUITests: XCTestCase {
         }
     }
 
-    /// Contrast and clipping are not counted for what is half under a bar, see `AccessibilityAuditUITests`.
     private func audit(_ app: XCUIApplication, _ name: String) {
-        let bars = [app.tabBars.firstMatch.frame, app.navigationBars.firstMatch.frame]
-            .map { $0.insetBy(dx: 0, dy: -30) }
-        do {
-            try app.performAccessibilityAudit { issue in
-                let label = issue.element?.label ?? "?"
-                let frame = issue.element?.frame ?? .zero
-                let covered = bars.contains { $0.intersects(frame) } || issue.element?.isHittable == false
-                let ignored = covered && (issue.auditType == .contrast || issue.auditType == .textClipped)
-                    || self.isSeenInThePictures(issue, label)
-                print("AUDIT\(ignored ? "-SUPPRESSED" : "")|conflict \(name)|\(issue.compactDescription)|\(label)")
-                if !ignored { XCTFail("\(name): \(issue.compactDescription): \(label)") }
-                return true
-            }
-        } catch {
-            XCTFail("The audit could not run: \(error)")
-        }
+        ScreenAudit(
+            app: app, screen: "conflict \(name)", excuses: Self.excuses,
+            checksTextSize: name == "large", isArabic: name == "ar"
+        ).run()
     }
 
-    /// The audit says that text in this list does not grow, and the picture with the largest text shows that it does.
-    /// It says one German sentence is clipped, and the picture shows it whole. Findings without an element cannot be
-    /// traced to anything; the pictures are what covers them.
-    private func isSeenInThePictures(_ issue: XCUIAccessibilityAuditIssue, _ label: String) -> Bool {
-        issue.auditType == .dynamicType || issue.element == nil
-            || (issue.auditType == .textClipped && label.hasPrefix("Das wurde auch auf einem anderen"))
-    }
+    /// Whole in the picture `06-conflict-de`.
+    private static let excuses = [ScreenAudit.Excuse(.textClipped, "Das wurde auch auf einem anderen…")]
 }
