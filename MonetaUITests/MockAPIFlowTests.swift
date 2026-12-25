@@ -8,7 +8,7 @@ import XCTest
 ///     TEST_RUNNER_MOCK_API=1 TEST_RUNNER_SCREENSHOT_DIR=/some/folder xcodebuild test ... \
 ///         -only-testing:MonetaUITests/MockAPIFlowTests
 ///
-/// Run them one at a time, after `xcrun simctl keychain booted reset`, so the saved session of
+/// Run them one at a time, after `xcrun simctl uninstall booted com.moneta.app`, so the saved session of
 /// one test does not leak into the next.
 final class MockAPIFlowTests: XCTestCase {
     private let server = URL(string: "http://localhost:3000")!

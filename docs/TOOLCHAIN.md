@@ -79,7 +79,7 @@ xcodebuild test -project Moneta.xcodeproj -scheme Moneta -destination "$DEST"
 ### Against the real mock API
 
 Start `Moneta-Mock-API` with `npm start`. Run one scenario at a time, each after
-`xcrun simctl uninstall booted com.moneta.app` and `xcrun simctl keychain booted reset`.
+`xcrun simctl uninstall booted com.moneta.app`. The first start of a new install removes the saved session.
 The offline scenario needs `testSignInOnly` first and then the mock stopped.
 
 ```bash
