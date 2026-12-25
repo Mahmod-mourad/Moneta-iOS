@@ -160,7 +160,7 @@ The `ui` lane runs the journey and the transfer tests (21), all passing. The acc
 
 `AccessibilityAuditUITests` runs Apple's audit on seven screens (Home, Transactions, the transfer form, review, result, Settings
 and Privacy) in five runs: English, Arabic and German, and English and German at the largest text size. Some findings are suppressed
-because they came from the system (the translucent bars, the search bar, one unnamed item on the result screen),
+because they came from the system (the translucent bars, the search bar, one unnamed item on the result screen, unnamed text on Home and Privacy when they are scrolled in Arabic),
 the largest-text runs skip contrast, and the scrolled passes skip contrast and clipping. The rules work on screen name and audit type,
 not on one named element, so a real defect of the same kind on the same screen would be hidden. The
 suppressed findings are printed as `AUDIT-SUPPRESSED|...` in the test log. VoiceOver itself was not run.

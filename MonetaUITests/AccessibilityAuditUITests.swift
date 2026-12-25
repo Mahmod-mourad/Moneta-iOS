@@ -37,10 +37,9 @@ final class AccessibilityAuditUITests: XCTestCase {
     ///   most likely the big status icon (a clock or a tick), which is hidden from VoiceOver on
     ///   purpose because the title next to it says the same thing. Not proven; every visible string
     ///   there is in the accessibility tree.
-    /// - Unnamed "potentially inaccessible text" on scrolled Arabic screens. The same texts pass at rest, and the scrolled
-    ///   English ones pass. What VoiceOver gets is printed as `AUDIT-TREE|...`, and on Home and Privacy every text of the
-    ///   picture was in it. The page had moved by up to 73 points during the audit, which changes the text size, so it
-    ///   probably compares a picture and elements of two moments. That is not proven.
+    /// - Unnamed "potentially inaccessible text" on Home and Privacy, scrolled, in Arabic. It comes and goes: 20 findings in
+    ///   one run and none in the next with the same code. The English ones pass. In the run without findings, the
+    ///   texts were in what VoiceOver gets (printed as `AUDIT-TREE|...`). The cause is not known.
     /// - Clipping of a few German captions at the normal size, listed in `isGermanCaptionSeenWhole`.
     private func isSystemArtifact(
         _ issue: XCUIAccessibilityAuditIssue, _ app: XCUIApplication, _ screen: String
@@ -67,7 +66,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         if screen.hasPrefix("Transactions") {
             return type == .dynamicType || type == .textClipped || type == .contrast
         }
-        if type == .elementDetection, screen.contains("scrolled (Arabic)") { return true }
+        if type == .elementDetection, ["Home", "Privacy"].contains(where: { screen == "\($0) scrolled (Arabic)" }) {
+            return true
+        }
         return type == .elementDetection && screen.hasPrefix("Transfer result")
     }
 
