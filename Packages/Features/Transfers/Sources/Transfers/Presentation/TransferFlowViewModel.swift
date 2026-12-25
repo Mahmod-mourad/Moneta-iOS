@@ -130,6 +130,7 @@ final class TransferFlowViewModel {
         do {
             accounts = try await loadAccountList()
             accountsLoad = .loaded
+            if case .accountsFailed = notice { notice = nil }
             if selectedAccount == nil, let first = accounts.first { select(first) }
         } catch is CancellationError {
             return
@@ -151,13 +152,15 @@ final class TransferFlowViewModel {
         isBusy = true
         defer { isBusy = false }
         notice = nil
-        apply(.edited(draft))
-        switch await quote.execute(draft) {
+        let asked = draft
+        apply(.edited(asked))
+        switch await quote.execute(asked) {
         case let .invalid(found):
             issues = found
         case let .review(reviewed):
             issues = [:]
-            apply(.reviewed(reviewed))
+            // The fields stay open while the price loads. A price for what was typed before is not shown.
+            if draft == asked { apply(.reviewed(reviewed)) }
         case let .failed(error):
             notice = .quoteFailed(Self.appError(from: error))
         }
