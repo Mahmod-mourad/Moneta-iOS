@@ -22,6 +22,9 @@ struct ContrastTests {
         Pair(name: "accent on surface", text: Palette.accent, background: Palette.surface),
         Pair(name: "danger on background", text: Palette.danger, background: Palette.background),
         Pair(name: "danger on surface", text: Palette.danger, background: Palette.surface),
+        Pair(name: "warning on background", text: Palette.warning, background: Palette.background),
+        Pair(name: "warning on surface", text: Palette.warning, background: Palette.surface),
+        Pair(name: "success on background", text: Palette.success, background: Palette.background),
         Pair(name: "success on surface", text: Palette.success, background: Palette.surface)
     ]
 

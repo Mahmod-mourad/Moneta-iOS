@@ -2,48 +2,47 @@ import Core
 import DesignSystem
 import SwiftUI
 
-struct PortfolioTotalCard: View {
+/// What the person has in all accounts together.
+struct PortfolioTotalView: View {
     let total: Money?
 
     var body: some View {
-        DSCard {
-            VStack(alignment: .leading, spacing: DSSpacing.xs) {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            if let total {
+                AmountLabel(total, as: .total)
                 Text("accounts.total.title", bundle: .module)
-                    .font(DSFont.caption)
-                    .foregroundStyle(DSColor.textSecondary)
-                if let total {
-                    AmountLabel(total)
-                } else {
-                    Text("accounts.total.unavailable", bundle: .module)
-                        .font(DSFont.body)
-                }
-                Text("accounts.total.demoRates", bundle: .module)
-                    .font(DSFont.caption)
-                    .foregroundStyle(DSColor.textSecondary)
+                    .font(DSFont.body)
+                    .foregroundStyle(DSColor.textPrimary)
+            } else {
+                Text("accounts.total.unavailable", bundle: .module).font(DSFont.title)
             }
-            .accessibilityElement(children: .combine)
+            Text("accounts.total.demoRates", bundle: .module)
+                .font(DSFont.caption)
+                .foregroundStyle(DSColor.textSecondary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
-struct AccountCard: View {
-    let account: Account
+/// Every account in one card. A tap shows its transactions.
+struct AccountsCard: View {
+    let accounts: [Account]
+    let onSelect: (String) -> Void
 
     var body: some View {
-        DSCard {
-            VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                Label {
-                    Text(verbatim: account.name)
-                } icon: {
-                    Image(systemName: account.kind.systemImage).accessibilityHidden(true)
+        DSCard(ofRows: true) {
+            VStack(spacing: 0) {
+                ForEach(accounts) { account in
+                    DSLinkRow(
+                        Text(verbatim: account.name), detail: Text(account.kind.title, bundle: .module),
+                        systemImage: account.kind.systemImage, action: { onSelect(account.id) },
+                        value: { AmountLabel(account.balance) }
+                    )
+                    .accessibilityIdentifier("account.\(account.id)")
+                    if account.id != accounts.last?.id { Divider() }
                 }
-                .font(DSFont.body)
-                Text(account.kind.title, bundle: .module)
-                    .font(DSFont.caption)
-                    .foregroundStyle(DSColor.textSecondary)
-                AmountLabel(account.balance)
             }
-            .accessibilityElement(children: .combine)
         }
     }
 }

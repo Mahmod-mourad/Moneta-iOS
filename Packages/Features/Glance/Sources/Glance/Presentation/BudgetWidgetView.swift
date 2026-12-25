@@ -163,7 +163,7 @@ private struct RoomyButton: ButtonStyle {
     }
 }
 
-/// Says with a shape and in words what the red bar says, which nobody sees when the Home Screen is tinted.
+/// Says with a shape and in words what the color of the bar says, which nobody sees when the Home Screen is tinted.
 private struct LevelMark: View {
     let level: GlanceBudget.Level
     let text: GlanceText
@@ -171,7 +171,7 @@ private struct LevelMark: View {
     var body: some View {
         if level != .fine {
             Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(DSColor.danger)
+                .foregroundStyle(level.color)
                 .accessibilityLabel(
                     Text(verbatim: text(level == .reached ? "glance.warning.reached" : "glance.warning"))
                 )
@@ -185,9 +185,19 @@ private struct BudgetBar: View {
 
     var body: some View {
         ProgressView(value: Double(min(budget.percent, 100)), total: 100)
-            .tint(budget.level == .fine ? DSColor.accent : DSColor.danger)
+            .tint(budget.level.color)
             .widgetAccentable()
             .accessibilityLabel(Text(verbatim: text("glance.left")))
             .accessibilityValue(Text(verbatim: text.percent(budget.percentLeft)))
+    }
+}
+
+private extension GlanceBudget.Level {
+    var color: Color {
+        switch self {
+        case .fine: DSColor.accent
+        case .near: DSColor.warning
+        case .reached: DSColor.danger
+        }
     }
 }

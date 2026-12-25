@@ -19,7 +19,7 @@ struct AnswerView: View {
                         caption(Text(row.bookedAt, format: .dateTime.day().month().year()))
                     }
                 } value: {
-                    AmountLabel(row.amount)
+                    AmountLabel(row.amount, as: .movement)
                 }
             }
         }

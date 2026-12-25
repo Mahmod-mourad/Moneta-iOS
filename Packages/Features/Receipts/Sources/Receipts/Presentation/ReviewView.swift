@@ -134,7 +134,7 @@ struct MatchRow: View {
                     .font(DSFont.caption).foregroundStyle(DSColor.textSecondary)
             }
         } value: {
-            AmountLabel(transaction.amount)
+            AmountLabel(transaction.amount, as: .movement)
         }
     }
 }

@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Pushed from Home to show the loading and error states full screen.
+/// Pushed from Settings to show the loading and error states full screen.
 struct LoadingSampleScreen: View {
     var body: some View {
         LoadingView()

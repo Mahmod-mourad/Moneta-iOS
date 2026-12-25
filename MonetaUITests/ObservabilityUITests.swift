@@ -7,7 +7,7 @@ final class ObservabilityUITests: XCTestCase {
         let app = launchSignedIn(extra: [
             "-standInUncategorized", "-flagOff", "askMoneta", "-flagOff", "categorySuggestions"
         ])
-        XCTAssertTrue(app.buttons["diagnostics.open"].waitForExistence(timeout: 15), "Home did not load")
+        XCTAssertTrue(app.buttons["budgets.entry"].waitForExistence(timeout: 15), "Home did not load")
         XCTAssertFalse(app.buttons["insights.entry"].exists, "Ask Moneta is still on Home")
         app.tabBars.buttons.element(boundBy: 1).tap()
         let row = app.descendants(matching: .any)
@@ -36,10 +36,10 @@ final class ObservabilityUITests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS 'Transfer completed'")).firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 30), "The transfer never completed")
 
-        app.tabBars.buttons.element(boundBy: 0).tap()
+        app.tabBars.buttons.element(boundBy: 3).tap()
         let open = app.buttons["diagnostics.open"]
         XCTAssertTrue(open.waitForExistence(timeout: 10))
-        for _ in 0..<5 where !open.isHittable { app.swipeUp() }
+        for _ in 0..<8 where !open.isHittable || open.frame.maxY > app.tabBars.firstMatch.frame.minY { app.swipeUp() }
         open.tap()
         let counted = app.descendants(matching: .any)["diagnostics.transfer.completed"].firstMatch
         XCTAssertTrue(counted.waitForExistence(timeout: 10), "The transfer was not counted")

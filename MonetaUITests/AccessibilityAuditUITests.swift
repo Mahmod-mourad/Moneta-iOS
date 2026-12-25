@@ -23,7 +23,9 @@ final class AccessibilityAuditUITests: XCTestCase {
         shot("audit-" + slug.replacingOccurrences(of: " ", with: "-"))
         ScreenAudit(
             app: app, screen: screen, excuses: screen.hasPrefix("Transactions") ? Self.searchBar : [],
-            isArabic: screen.contains("(Arabic)")
+            isArabic: screen.contains("(Arabic)"),
+            // "Updated 33 seconds ago" is a second older when the picture is read.
+            silentWords: { screen.hasPrefix("Home") && Int($0) != nil && $0.count < 3 }
         ).run()
         // Long screens: look at the part below the fold too.
         if app.scrollViews.firstMatch.exists, !screen.contains("scrolled") {
@@ -92,7 +94,7 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     private func auditPrivacy(_ app: XCUIApplication, _ label: String) {
         let privacy = app.buttons["privacy.entry"]
-        for _ in 0..<8 where !privacy.isHittable || privacy.frame.maxY > app.tabBars.firstMatch.frame.minY {
+        for _ in 0..<20 where !privacy.isHittable || privacy.frame.maxY > app.tabBars.firstMatch.frame.minY {
             app.swipeUp()
         }
         privacy.tap()

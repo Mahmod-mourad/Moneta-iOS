@@ -78,10 +78,17 @@ public final class ReportsModule {
     }
 
     /// The row on Home that opens the screen.
-    public func makeEntry(onOpen: @escaping () -> Void) -> some View {
-        Button(action: onOpen) { Text("reports.title", bundle: .module) }
-            .buttonStyle(.ds(.secondary))
-            .accessibilityIdentifier("reports.entry")
+    ///
+    /// - Parameter spent: This month. Nil when it is not known.
+    public func makeEntry(spent: Money?, onOpen: @escaping () -> Void) -> some View {
+        DSLinkRow(
+            Text("reports.title", bundle: .module),
+            detail: spent.map { _ in Text("reports.entry.spent", bundle: .module) },
+            systemImage: "chart.bar", action: onOpen
+        ) {
+            if let spent { AmountLabel(spent) }
+        }
+        .accessibilityIdentifier("reports.entry")
     }
 
     /// It reads the transactions again each time it is opened or the app comes back.

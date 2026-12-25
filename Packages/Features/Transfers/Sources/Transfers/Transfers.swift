@@ -73,6 +73,13 @@ public final class TransfersModule {
     /// Asks the bank about a transfer that had no answer when the app was closed. It sends nothing.
     public func settleUnanswered() async { await flow.settleUnanswered() }
 
+    /// The button on Home that leads to the flow.
+    public func makeEntry(onOpen: @escaping () -> Void) -> some View {
+        Button(action: onOpen) { Text("transfers.result.new", bundle: .module) }
+            .buttonStyle(.ds(.primary))
+            .accessibilityIdentifier("transfers.entry")
+    }
+
     /// The whole transfer flow: form, review, confirmation and result.
     public func makeFlow() -> some View {
         TransferFlowView(viewModel: flow)

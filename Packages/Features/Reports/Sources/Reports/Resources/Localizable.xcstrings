@@ -1334,6 +1334,28 @@
           }
         }
       }
+    },
+    "reports.entry.spent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spent this month"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المصروف هذا الشهر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ausgegeben in diesem Monat"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

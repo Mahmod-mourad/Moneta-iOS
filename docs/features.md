@@ -5,7 +5,7 @@
 - App lock with Face ID, Touch ID or passcode after 30 seconds in the background, and a cover over the app switcher.
 - English, Arabic and German (newer than v1.0.0), switchable inside the app. No native speaker has checked the German yet.
 - Privacy (newer than v1.0.0): a plain summary of what is stored and sent, an export as a PDF and a JSON file of the profile, accounts, transactions with notes and tags, budgets, and what receipts say (what is left out is in the privacy page), and deleting the account after entering the password again. The server deletes first, and only then the phone. [privacy.md](privacy.md), [ADR 025](adr/025-export-and-delete-in-the-app.md).
-- Home: accounts with balances and a total in EUR, converted with fixed demo rates.
+- Home: the total in EUR (converted with fixed demo rates), a button for a new transfer, the accounts, what was spent this month, the budget nearest to its limit, and the five newest transactions.
 - Transactions: grouped by day, paged by cursor, cached, with search, filters, sorting and details.
 - Transfers: send money to an IBAN from any account in EUR, USD, EGP, AED or SAR. The server prices it first (rate, fee, what leaves your account) and the review screen shows that price. Declined, refused, price changed, still processing and "we do not know yet" each have their own screen.
 - Ask Moneta (newer than the v1.0.0 release): type "how much did I spend on food last month" in English, Arabic or German and get the figure, how the question was read, and the rows behind it. Fixed rules read the question. In English, Apple's on-device model can name the category for a few everyday words the rules do not cover ("films", "flat").

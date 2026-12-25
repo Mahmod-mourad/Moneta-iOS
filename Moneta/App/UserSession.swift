@@ -28,6 +28,7 @@ struct UserSession {
     let counts: SessionCounts
     let sync: SyncEngine
     let triggers: SyncTriggers
+    let figures = MonthFigures()
 
     init(
         user: SessionUser, folder: URL?, client: APIClient, connectivity: any ConnectivityMonitoring,

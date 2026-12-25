@@ -146,10 +146,10 @@ public final class BudgetsModule {
     }
 
     /// The row on Home that opens the list.
-    public func makeEntry(onOpen: @escaping () -> Void) -> some View {
-        Button(action: onOpen) { Text("budgets.title", bundle: .module) }
-            .buttonStyle(.ds(.secondary))
-            .accessibilityIdentifier("budgets.entry")
+    ///
+    /// - Parameter fullest: The budget to name in it. Nil when there is none, or when it is not known.
+    public func makeEntry(fullest: BudgetUse?, onOpen: @escaping () -> Void) -> some View {
+        BudgetsEntry(fullest: fullest, onOpen: onOpen).environment(\.budgetWords, words)
     }
 
     /// `onSelect` gets the category of the tapped budget.

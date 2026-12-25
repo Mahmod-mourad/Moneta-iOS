@@ -65,6 +65,11 @@ public final class TransactionsModule {
         })
     }
 
+    /// The newest three with a way to the whole list, or nothing while there are none.
+    public func makeLatest(onSelect: @escaping (String) -> Void, onAll: @escaping () -> Void) -> some View {
+        LatestTransactions(viewModel: list, onSelect: onSelect, onAll: onAll)
+    }
+
     /// The details of a transaction that is in the list or in the search results.
     ///
     /// `accessory` adds something under the details, such as a category suggestion.
@@ -118,6 +123,18 @@ public final class TransactionsModule {
     public func show(category: String, since date: Date) {
         list.query = ""
         list.filter = TransactionFilter(from: date, categories: [category])
+    }
+
+    /// Makes the list show one account, instead of what the person searched or filtered before.
+    public func show(accountID: String) {
+        list.query = ""
+        list.filter = TransactionFilter(accountID: accountID)
+    }
+
+    /// Makes the list show everything.
+    public func showAll() {
+        list.query = ""
+        list.filter = TransactionFilter()
     }
 
     /// Every account's rows back to `date`, loading older pages when needed.

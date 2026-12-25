@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Buttons at the end of Home that open the sample loading and error screens.
+/// Buttons at the end of Settings that open the sample loading and error screens.
 struct SampleStateLinks: View {
     let onShow: (Route) -> Void
 

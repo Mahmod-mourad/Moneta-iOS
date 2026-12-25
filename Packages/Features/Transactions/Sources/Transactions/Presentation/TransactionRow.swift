@@ -28,7 +28,7 @@ struct TransactionRow: View {
                 SyncMarker(state: transaction.syncState)
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: DSSpacing.sm) }
-            AmountLabel(transaction.amount)
+            AmountLabel(transaction.amount, as: .movement)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

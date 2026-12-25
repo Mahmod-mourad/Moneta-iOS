@@ -56,9 +56,17 @@ struct AskView: View {
                     viewModel.question = text
                     ask()
                 } label: {
-                    Text(verbatim: text).font(DSFont.caption).frame(minHeight: DSTarget.minimum)
+                    // Not `.bordered`: its tint on this page leaves the words under 4.5:1.
+                    Text(verbatim: text)
+                        .font(DSFont.caption)
+                        .foregroundStyle(DSColor.accent)
+                        .multilineTextAlignment(.leading)
+                        .padding(.horizontal, DSSpacing.md)
+                        .padding(.vertical, DSSpacing.xs)
+                        .frame(minHeight: DSTarget.minimum)
+                        .background(DSColor.surface, in: .rect(cornerRadius: DSRadius.lg))
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.plain)
             }
         }
     }

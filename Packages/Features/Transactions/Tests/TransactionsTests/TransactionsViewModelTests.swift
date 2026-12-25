@@ -291,3 +291,15 @@ struct TransactionsViewModelTests {
         #expect(viewModel.rows.map(\.id) == ["hit"])
     }
 }
+
+extension TransactionsViewModelTests {
+    @Test func homeShowsTheNewestWhateverTheListIsFilteredFor() async {
+        let viewModel = viewModel()
+        await viewModel.load()
+        await viewModel.loadOlder()
+        viewModel.filter = TransactionFilter(accountID: "another")
+        viewModel.query = "nothing"
+        #expect(viewModel.rows.isEmpty)
+        #expect(viewModel.latest.map(\.id) == ["new", "old"])
+    }
+}

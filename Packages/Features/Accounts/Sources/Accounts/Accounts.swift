@@ -34,6 +34,18 @@ public struct AccountsList: Sendable {
     }
 }
 
+/// What Home asks the app to do.
+public struct AccountsHomeActions {
+    let onSelect: (String) -> Void
+    let onRefresh: () async -> Void
+
+    /// - Parameter onSelect: Gets the id of the account that was tapped.
+    public init(onSelect: @escaping (String) -> Void, onRefresh: @escaping () async -> Void) {
+        self.onSelect = onSelect
+        self.onRefresh = onRefresh
+    }
+}
+
 /// The public entry point of the Accounts feature. One instance serves one signed-in person.
 @MainActor
 public final class AccountsModule {
@@ -52,13 +64,16 @@ public final class AccountsModule {
         )
     }
 
-    /// The Home screen: `header`, the total and one card per account, then `footer`.
+    /// The Home screen: `header`, the total with `action` under it, the accounts, then `footer`.
     public func makeHome(
         header: some View,
+        action: some View,
         footer: some View,
-        onRefresh: @escaping () async -> Void
+        actions: AccountsHomeActions
     ) -> some View {
-        AccountsHomeView(viewModel: home, header: header, footer: footer, onRefresh: onRefresh)
+        AccountsHomeView(
+            viewModel: home, header: header, action: action, footer: footer, actions: actions
+        )
     }
 
     /// The saved accounts, or the server's when nothing is saved yet.

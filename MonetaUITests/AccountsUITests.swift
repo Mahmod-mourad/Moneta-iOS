@@ -19,6 +19,32 @@ final class AccountsUITests: XCTestCase {
         shot("03-home-en-light")
     }
 
+    func testHomeLeadsToAnAccountATransactionAndATransfer() {
+        let app = launchSignedIn()
+        let account = app.buttons["account.acc_travel"]
+        XCTAssertTrue(account.waitForExistence(timeout: 10), "No account to tap")
+        account.tap()
+        XCTAssertTrue(app.navigationBars["Transactions"].waitForExistence(timeout: 5), "The account did not open")
+        XCTAssertTrue(app.buttons["Filter and sort, on"].waitForExistence(timeout: 5), "Not for one account")
+
+        app.tabBars.buttons["Home"].tap()
+        let row = app.buttons["transactions.latest.row"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "No latest transactions")
+        for _ in 0..<5 where !row.isHittable || row.frame.maxY > app.tabBars.firstMatch.frame.minY { app.swipeUp() }
+        row.tap()
+        let reference = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Reference'")).firstMatch
+        XCTAssertTrue(reference.waitForExistence(timeout: 10), "The transaction did not open")
+
+        app.tabBars.buttons["Home"].tap()
+        let transfer = app.buttons["transfers.entry"]
+        // Clear of the bar. A tap on a button that is half under it goes to the bar.
+        let bar = app.navigationBars.firstMatch
+        for _ in 0..<5 where !transfer.isHittable || transfer.frame.minY < bar.frame.maxY { app.swipeDown() }
+        transfer.tap()
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 10), "No transfer form")
+    }
+
     /// The server stops answering after the first load. What was saved stays, with a notice.
     func testSavedDataStaysWhenTheServerCannotBeReached() {
         let app = XCUIApplication()

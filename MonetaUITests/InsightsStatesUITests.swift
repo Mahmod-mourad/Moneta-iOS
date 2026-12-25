@@ -50,14 +50,14 @@ final class InsightsStatesUITests: XCTestCase {
     }
 
     func testAnAnswerFromSavedRowsSaysSo() {
-        let app = open(["-standInDownAfterFirstLoad"])
+        let folder = ["-uiTestingFolder", UUID().uuidString]
+        let online = open(folder)
+        ask(online, "how much did I spend in December")
+        XCTAssertTrue(online.staticTexts["insights.figure"].waitForExistence(timeout: 20), "Nothing was loaded first")
+        online.terminate()
+
+        let app = open(folder + ["-standInDown"])
         ask(app, "how much did I spend in December")
-        XCTAssertTrue(app.staticTexts["insights.figure"].waitForExistence(timeout: 20), "Nothing was loaded first")
-        // The transfer form asks for the balances again, and from then on the bank is down.
-        app.tabBars.buttons.element(boundBy: 2).tap()
-        sleep(3)
-        app.tabBars.buttons.element(boundBy: 0).tap()
-        app.buttons["insights.ask"].tap()
         expect(app, "Based on saved", "12-state-saved")
         XCTAssertTrue(app.staticTexts["insights.figure"].exists, "No figure from the saved rows")
     }

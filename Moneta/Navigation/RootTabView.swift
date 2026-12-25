@@ -41,6 +41,7 @@ struct RootTabView: View {
             guard scenePhase == .active else { return }
             await session.triggers.syncAndWatch {
                 await session.budgets.checkAlerts()
+                await session.refreshFigures()
                 await publish()
             }
         }
@@ -66,7 +67,7 @@ struct RootTabView: View {
     /// The sample loading and error screens are a design-system demo. They stay in debug builds.
     @ViewBuilder private var sampleLinks: some View {
         #if DEBUG
-        SampleStateLinks { router.push($0, on: .home) }
+        SampleStateLinks { router.push($0, on: .settings) }
         #else
         EmptyView()
         #endif
@@ -75,22 +76,7 @@ struct RootTabView: View {
     @ViewBuilder
     private func content(for tab: AppTab) -> some View {
         switch tab {
-        case .home:
-            session.accounts.makeHome(
-                header: auth.makeProfileCard(),
-                footer: VStack(spacing: DSSpacing.md) {
-                    session.budgets.makeEntry { router.push(.budgets, on: .home) }
-                    session.reports.makeEntry { router.push(.reports, on: .home) }
-                    if flags.isOn(.askMoneta) {
-                        session.insights.makeEntry {
-                            session.counts.count(.screen(.ask))
-                            router.push(.ask, on: .home)
-                        }
-                    }
-                    sampleLinks
-                },
-                onRefresh: { await auth.refreshProfile() }
-            )
+        case .home: HomeScreen(router: router, auth: auth, session: session, flags: flags)
         case .transactions:
             session.transactions.makeList { router.push(.transaction($0), on: .transactions) }
                 .toolbar {
@@ -100,11 +86,12 @@ struct RootTabView: View {
                 }
         case .transfer: session.transfers.makeFlow()
         case .settings:
-            settings.makeView {
+            settings.makeView(profile: auth.makeProfileCard()) {
                 if flags.usesModel { session.insights.makeSettingsSection() }
                 glance.makeSettingsSection()
                 session.privacy.makeEntry { router.push(.privacy, on: .settings) }
                 auth.makeAccountSection()
+                sampleLinks
             }
         }
     }

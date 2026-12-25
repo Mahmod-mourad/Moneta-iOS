@@ -1,13 +1,15 @@
 import DesignSystem
 import SwiftUI
 
-struct SettingsView<AccountSection: View>: View {
+struct SettingsView<Profile: View, AccountSection: View>: View {
     let viewModel: SettingsViewModel
+    let profile: Profile
     let accountSection: AccountSection
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
+                profile
                 Text("settings.language.title", bundle: .module)
                     .font(DSFont.headline)
                     .foregroundStyle(DSColor.textPrimary)

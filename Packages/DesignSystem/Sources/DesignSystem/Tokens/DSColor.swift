@@ -9,6 +9,9 @@ public enum DSColor {
     public static let textSecondary = Palette.textSecondary.color
     public static let accent = Palette.accent.color
     public static let onAccent = Palette.onAccent.color
+    /// An error, or something that cannot be undone. Not for an ordinary expense.
     public static let danger = Palette.danger.color
+    /// Something to look at soon.
+    public static let warning = Palette.warning.color
     public static let success = Palette.success.color
 }

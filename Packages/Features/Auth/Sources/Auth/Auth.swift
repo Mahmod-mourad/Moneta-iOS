@@ -167,7 +167,12 @@ public final class AuthModule {
         SessionGateView(session: session, login: login, lock: lock, account: account, content: content)
     }
 
-    /// The signed-in person's name and email. Empty until the profile is known.
+    /// The signed-in person's name, and a message when the last refresh failed.
+    public func makeProfileLine() -> some View {
+        ProfileLine(session: session)
+    }
+
+    /// The signed-in person's name, email and since when. Empty until the profile is known.
     public func makeProfileCard() -> some View {
         ProfileCardHost(session: session)
     }

@@ -53,7 +53,7 @@ struct TransferResultView: View {
                 "questionmark.circle",
                 "transfers.result.unknown",
                 "transfers.result.unknown.detail",
-                DSColor.danger
+                DSColor.warning
             )
         default: EmptyView()
         }

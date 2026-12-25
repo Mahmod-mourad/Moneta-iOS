@@ -42,9 +42,11 @@ struct ScreenAudit {
     var silentWords: (String) -> Bool = { _ in false }
 
     func run() {
-        // A sheet has a bar of its own over the one of the page.
-        let bars = (app.tabBars.allElementsBoundByIndex + app.navigationBars.allElementsBoundByIndex)
-            .map { $0.frame.insetBy(dx: 0, dy: -30) }
+        // A sheet has a bar of its own over the one of the page. Above a bar at the top is the blur of the status bar.
+        let bars = app.tabBars.allElementsBoundByIndex.map { $0.frame.insetBy(dx: 0, dy: -30) }
+            + app.navigationBars.allElementsBoundByIndex.map { bar in
+                CGRect(x: bar.frame.minX, y: 0, width: bar.frame.width, height: bar.frame.maxY + 30)
+            }
         let window = app.windows.firstMatch.frame
         var hasUnnamedText = false
         for types in [XCUIAccessibilityAuditType.contrast, .all.subtracting(.contrast)] {

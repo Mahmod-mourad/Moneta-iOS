@@ -36,14 +36,14 @@ struct BudgetProgressCard: View {
             }
             .foregroundStyle(DSColor.textPrimary)
             ProgressView(value: Double(min(progress.percent, 100)), total: 100)
-                .tint(progress.level == .fine ? DSColor.accent : DSColor.danger)
+                .tint(color)
                 .accessibilityHidden(true)
             // The percentage stays: it says nothing about how much money there is.
             if !hidesAmounts { amounts }
             if progress.level != .fine {
                 marker(
                     progress.level == .reached ? "budgets.level.reached" : "budgets.level.near",
-                    "exclamationmark.triangle.fill", DSColor.danger
+                    "exclamationmark.triangle.fill", color
                 )
             }
             switch state {
@@ -62,6 +62,14 @@ struct BudgetProgressCard: View {
         Text(isOver ? "budgets.over \(rest)" : "budgets.left \(rest)", bundle: .module)
             .font(DSFont.caption)
             .foregroundStyle(DSColor.textPrimary)
+    }
+
+    private var color: Color {
+        switch progress.level {
+        case .fine: DSColor.accent
+        case .near: DSColor.warning
+        case .reached: DSColor.danger
+        }
     }
 
     private var isOver: Bool { progress.isOver }

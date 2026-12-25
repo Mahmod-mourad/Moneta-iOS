@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Home: the total first, then "New transfer", the accounts, this month's figures and the newest transactions. A tap on an account shows its
+  transactions. The name is one line, and the rest of the profile is in Settings.
+- Red is only for danger now. Payments are not red any more, and a budget that is close to its limit is amber, also in the widgets.
 - Widgets: the total balance and the budgets on the Home Screen, what is left of a budget on the Lock Screen.
 - "Hide balances" in Settings covers the amounts in the app and leaves the numbers out of widgets and Siri. The app lock does the last part too.
 - Receipts: scan one or choose a photo. The shop, total, currency and date are read on the phone (English, Arabic, German) and offered

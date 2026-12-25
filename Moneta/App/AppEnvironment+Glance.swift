@@ -1,9 +1,6 @@
-import Accounts
-import Budgets
 import Core
 import Foundation
 import Glance
-import Reports
 import Transactions
 import UIKit
 
@@ -75,34 +72,21 @@ extension UserSession {
     /// Nil when the bank could not be reached, also when there are saved rows: written again with the date of today, old
     /// numbers would look new. What was published before stays, with its own date. A number that would be too small is
     /// left out.
-    ///
-    /// - Parameter timeZone: The month is always a Gregorian one, as for budgets and reports.
     func glanceNumbers(locale: Locale, now: Date = Date(), timeZone: TimeZone = .current) async -> GlanceNumbers? {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        guard let month = calendar.dateInterval(of: .month, for: now),
-              let history = try? await Self.reportHistory(accounts: accounts, transactions: transactions)(month.start),
-              !history.isStale
-        else { return nil }
-        let budgetUses = try? await budgets.use(inMonthOf: now)
-        // A cancelled question is not an answer, and rows that became old in between are none either.
-        guard !Task.isCancelled, budgetUses?.isStale != true else { return nil }
-        let uses = budgetUses?.items
-        let total = await accounts.savedTotal()
-        let spending = ReportsModule.spending(in: month, of: history) { AccountsModule.convert($0, to: .eur) }
+        guard let numbers = await monthNumbers(now: now, timeZone: timeZone) else { return nil }
         var converted: Set<GlanceNumbers.Sum> = []
-        if total?.isConverted == true { converted.insert(.total) }
-        if spending?.isConverted == true { converted.insert(.monthSpending) }
+        if numbers.total?.isConverted == true { converted.insert(.total) }
+        if numbers.spending?.isConverted == true { converted.insert(.monthSpending) }
         return GlanceNumbers(
-            total: total?.amount, monthSpending: spending?.amount,
-            budgets: uses?.map { use in
+            total: numbers.total?.amount, monthSpending: numbers.spending?.amount,
+            budgets: numbers.budgets?.map { use in
                 GlanceBudget(
                     category: use.category, name: TransactionsModule.categoryName(use.category, locale: locale),
                     limit: use.limit, spent: use.spent, percent: use.percent,
                     level: use.isReached ? .reached : use.isNear ? .near : .fine
                 )
             },
-            month: month, converted: converted
+            month: numbers.month, converted: converted
         )
     }
 }

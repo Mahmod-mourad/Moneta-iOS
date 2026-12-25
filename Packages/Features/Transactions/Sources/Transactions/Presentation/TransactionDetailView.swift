@@ -21,7 +21,7 @@ struct TransactionDetailView<Accessory: View>: View {
             Section {
                 VStack(alignment: .leading, spacing: DSSpacing.xs) {
                     Text(verbatim: transaction.merchant).font(DSFont.title)
-                    AmountLabel(transaction.amount)
+                    AmountLabel(transaction.amount, as: .movement)
                 }
                 .accessibilityElement(children: .combine)
             }

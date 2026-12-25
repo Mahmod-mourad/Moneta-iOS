@@ -17,6 +17,7 @@ page says so at its end. Number 021 was kept for sending questions to a server a
 | [003](003-in-app-language-switch.md) | The language can be changed inside the app |
 | [017](017-component-snapshots-with-imagerenderer.md) | Pictures of the components are compared without a library |
 | [024](024-observability-on-the-device.md) | Counts and health reports stay on the phone |
+| [037](037-home-leads-with-the-money.md) | Home leads with the money, and red means danger |
 
 ## Session and privacy
 

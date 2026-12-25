@@ -190,6 +190,9 @@ final class TransactionsViewModel {
         }
     }
 
+    /// For Home, whatever the list shows.
+    var latest: [Transaction] { Array((feed?.rows ?? []).prefix(3)) }
+
     func accountName(_ id: String) -> String? {
         accounts.first { $0.id == id }?.name
     }

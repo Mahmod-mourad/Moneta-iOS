@@ -74,4 +74,4 @@ There are more in [docs/limitations.md](docs/limitations.md).
 
 ## Read more
 
-[What works](docs/features.md) · [What is claimed, and the test for it](docs/claims.md) · [35 decisions](docs/adr/README.md) · [Performance](docs/performance.md) · [Security](docs/security.md) · [Privacy](docs/privacy.md) · [All screens](docs/screenshots.md) · [Changes](CHANGELOG.md)
+[What works](docs/features.md) · [What is claimed, and the test for it](docs/claims.md) · [36 decisions](docs/adr/README.md) · [Performance](docs/performance.md) · [Security](docs/security.md) · [Privacy](docs/privacy.md) · [All screens](docs/screenshots.md) · [Changes](CHANGELOG.md)

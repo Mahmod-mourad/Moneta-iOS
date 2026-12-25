@@ -81,14 +81,9 @@ public final class InsightsModule {
 
     /// The button that leads to the Ask screen.
     public func makeEntry(action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label {
-                Text("insights.ask.title", bundle: .module)
-            } icon: {
-                Image(systemName: "questionmark.bubble")
-            }
-        }
-        .buttonStyle(.ds(.secondary))
+        DSLinkRow(
+            Text("insights.ask.title", bundle: .module), systemImage: "questionmark.bubble", action: action
+        )
         .accessibilityIdentifier("insights.entry")
     }
 
