@@ -92,6 +92,9 @@ jobs:
           bundle config set --local path vendor/bundle
           bundle config set --local frozen true
           bundle install
+      - name: Start the simulator
+        # Its first start can take minutes on a new machine, and once the first tests gave up waiting for it.
+        run: xcrun simctl bootstatus "iPhone 18 Pro" -b
       - name: App unit tests
         if: matrix.part == 'app'
         run: bundle exec fastlane ios test
