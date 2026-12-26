@@ -22,6 +22,24 @@ flowchart TD
     DS --> Core
 ```
 
+Inside a feature package:
+
+```text
+Sources/<Feature>/
+├── <Feature>.swift   the one public entry point
+├── Presentation/     views and view models
+├── Service/          use cases
+├── Domain/           rules, as plain Swift
+└── Data/             repositories, DTOs, SwiftData models
+```
+
+Reports has no `Data/` folder: it keeps nothing and reads through what the app hands it.
+
+The app builds each feature once, in [`AppEnvironment`](../Moneta/App/AppEnvironment.swift) and
+[`UserSession`](../Moneta/App/UserSession.swift), and hands features what they need from each other as closures. There is no
+dependency-injection library ([ADR 002](adr/002-dependency-injection.md)). How data moves at run time is in
+[system-design.md](system-design.md).
+
 | Package | What it holds |
 |---|---|
 | `Packages/Core` | Money, IBAN (with a small Objective-C target), typed errors, Keychain wrapper, logger |

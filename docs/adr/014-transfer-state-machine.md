@@ -21,3 +21,7 @@ A transfer moves money, so the screen must never reach a state the rules forbid:
 ## Consequences
 - Easier: the table of moves is one screen long and tested exhaustively; the dangerous one is a compile error.
 - Harder: most moves are checked at run time, not by the compiler, and the view model must handle an `IllegalTransition` (it treats it as "the screen changed, do nothing").
+
+## Update, 2026-12-25
+`restored` and `forgotten` came with [ADR 036](036-a-sent-transfer-outlives-the-app.md), and a pending transfer can be left
+for a new one. The test now runs 200 state and event pairs against 31 legal moves.
