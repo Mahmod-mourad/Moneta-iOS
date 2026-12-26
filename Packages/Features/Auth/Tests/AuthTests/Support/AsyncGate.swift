@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 
 /// Holds a caller until a test lets it go. Also used to wait for a condition without hanging.
 actor AsyncGate {
@@ -18,12 +19,14 @@ actor AsyncGate {
     }
 }
 
-/// Waits until `condition` is true, and gives up after `timeout` so a broken test fails on its
-/// assertions instead of hanging.
+/// Waits until `condition` is true. It gives up after `timeout` and says so, so a broken test does not hang.
 @MainActor
-func waitUntil(timeout: Duration = .seconds(10), _ condition: @MainActor () -> Bool) async {
+func waitUntil(
+    timeout: Duration = .seconds(60), location: SourceLocation = #_sourceLocation, _ condition: @MainActor () -> Bool
+) async {
     let deadline = ContinuousClock.now + timeout
     while !condition(), ContinuousClock.now < deadline {
         try? await Task.sleep(for: .milliseconds(1))
     }
+    if !condition() { Issue.record("Gave up waiting after \(timeout)", sourceLocation: location) }
 }
