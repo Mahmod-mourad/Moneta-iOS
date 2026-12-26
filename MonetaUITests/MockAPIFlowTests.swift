@@ -180,13 +180,16 @@ final class MockAPIFlowTests: XCTestCase {
         )
     }
 
-    /// Lets the system prompt come up, then shows it a face.
+    /// A face shown before the system asks for one is lost, and a busy simulator asks late. So it is shown again until
+    /// the result is there.
     @MainActor
-    private func answerPrompt(matches: Bool) {
-        Thread.sleep(forTimeInterval: 2)
-        shot("14-prompt-\(matches ? "match" : "nomatch")")
-        face(matches: matches)
-        Thread.sleep(forTimeInterval: 2)
+    private func answerPrompt(matches: Bool, until result: XCUIElement) {
+        for _ in 0 ..< 5 {
+            Thread.sleep(forTimeInterval: 2)
+            shot("14-prompt-\(matches ? "match" : "nomatch")")
+            face(matches: matches)
+            if result.waitForExistence(timeout: 3) { return }
+        }
     }
 
     /// Needs Face ID enrolled first:
@@ -198,27 +201,29 @@ final class MockAPIFlowTests: XCTestCase {
         let lock = appLockSwitch(app)
         XCTAssertTrue(lock.waitForExistence(timeout: 5))
         lock.tap()
-        answerPrompt(matches: true)
+        let isOn = NSPredicate(format: "identifier == 'account.lock.toggle' AND value == '1'")
+        answerPrompt(matches: true, until: app.switches.matching(isOn).firstMatch)
         XCTAssertEqual(lock.value as? String, "1", "Face ID did not turn the lock on")
 
+        // The lock needs 30 seconds, counted from when iOS tells the app that it left. That took 3 seconds once.
         XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 31)
+        Thread.sleep(forTimeInterval: 40)
         app.activate()
-        answerPrompt(matches: false)
-        shot("14-after-nomatch")
         let cancel = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Cancel"].firstMatch
+        answerPrompt(matches: false, until: cancel)
+        shot("14-after-nomatch")
         XCTAssertTrue(cancel.waitForExistence(timeout: 5), "No system dialog after a wrong face")
         cancel.tap()
         XCTAssertTrue(app.staticTexts["Moneta is locked"].waitForExistence(timeout: 10), "A wrong face opened the app")
         shot("14-locked-screen")
 
         app.buttons["Unlock"].tap()
-        answerPrompt(matches: true)
+        answerPrompt(matches: true, until: app.staticTexts["Account"])
         XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: 10), "The right face did not open the app")
 
         app.terminate()
         app.launch()
-        answerPrompt(matches: true)
+        answerPrompt(matches: true, until: app.staticTexts["Layla Hassan"])
         XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 10), "Cold launch did not unlock")
     }
 }

@@ -2,7 +2,7 @@ import XCTest
 
 /// The same person, signed in somewhere else.
 @MainActor
-struct OtherDevice {
+final class OtherDevice {
     struct Row: Decodable { let id, merchant, bookedAt: String }
     struct Written: Decodable { let transactionId, note: String; let tags: [String]; let version: Int }
     private struct Payment: Decodable { let bookedAt, category, amount, currency: String }
@@ -13,9 +13,16 @@ struct OtherDevice {
 
     private let server: URL
     private var token = ""
+    private var signedInAt = ContinuousClock.now
 
     init(server: URL) async throws {
         self.server = server
+        try await signIn()
+    }
+
+    private func signIn() async throws {
+        token = ""
+        signedInAt = .now
         let body = #"{"email":"demo@moneta.test","password":"moneta-demo-pass"}"#
         token = try await decode(Session.self, send("POST", "auth/login", body)).accessToken
     }
@@ -92,6 +99,8 @@ struct OtherDevice {
         _ method: String, _ path: String, _ json: String? = nil, version: Int? = nil,
         query: [URLQueryItem] = []
     ) async throws -> Data {
+        // A session of the mock lasts two minutes, and on a busy computer a test takes longer.
+        if !token.isEmpty, signedInAt.duration(to: .now) > .seconds(60) { try await signIn() }
         var request = URLRequest(url: server.appending(path: path).appending(queryItems: query))
         request.httpMethod = method
         if !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "authorization") }
