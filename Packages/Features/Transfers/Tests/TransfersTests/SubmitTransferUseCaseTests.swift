@@ -4,7 +4,8 @@ import Testing
 
 struct SubmitTransferUseCaseTests {
     let repository = FakeTransfersRepository()
-    var useCase: SubmitTransferUseCase { SubmitTransferUseCase(repository: repository) }
+    let sent = FakeSentTransferStore(SentTransfer(confirmed(), sentAt: moment))
+    var useCase: SubmitTransferUseCase { SubmitTransferUseCase(repository: repository, sent: sent, now: { moment }) }
 
     @Test func anAcceptedTransferIsReturned() async {
         repository.set { $0.submits = [.success(receipt())] }
@@ -90,6 +91,14 @@ struct SubmitTransferUseCaseTests {
             $0.lookups = [.success(nil)]
         }
         #expect(await useCase.execute(confirmed()) == .unknown)
+    }
+
+    @Test func aPriceThatExpiredBeforeTheResendIsAFinalAnswer() async {
+        repository.set {
+            $0.submits = [.failure(.unknownOutcome), .failure(.conflict(quoteExpired: true))]
+            $0.lookups = [.success(nil)]
+        }
+        #expect(await useCase.execute(confirmed()) == .conflict(quoteExpired: true))
     }
 
     @Test func aTransferFoundByKeyThatIsNotTheConfirmedOneIsNotAdopted() async {

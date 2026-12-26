@@ -1,5 +1,4 @@
-# Moneta SwiftLint config. Limits come from ~/.claude/standards/architecture.md.
-# Validated with swiftlint 0.65.1 on the module 0 skeleton: 0 violations, no rejected keys.
+# Moneta SwiftLint config, checked with swiftlint 0.65.1. The size limits are in docs/testing.md.
 # unused_import is an analyzer rule: it only runs with `swiftlint analyze`, not `lint`.
 
 included:
@@ -13,8 +12,8 @@ excluded:
   - "**/DerivedData"
   - "**/*.generated.swift"
 
-# File length is checked by .claude/hooks/check-size.sh (counts non-blank, non-comment lines
-# exactly as the standard defines it; SwiftLint's rule counts blank lines too).
+# File length is checked by scripts/check-size.sh. It counts lines of code only; SwiftLint's own rule
+# counts blank lines too.
 disabled_rules:
   - file_length
 

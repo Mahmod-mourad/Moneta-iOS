@@ -31,6 +31,14 @@ struct PortfolioTotalTests {
         #expect(total([account("a", "1.00"), account("b", "1.00", .aed)]) == nil)
     }
 
+    @Test func convertsBetweenAnyTwoCurrenciesByWayOfTheBase() {
+        #expect(DemoExchangeRates.convert(amount("10.00", .usd), to: .eur) == amount("9.20"))
+        // 100 AED are 25 EUR, and one SAR is 0.245 EUR.
+        #expect(DemoExchangeRates.convert(amount("98.00", .aed), to: .sar) == amount("100.00", .sar))
+        #expect(DemoExchangeRates.convert(amount("-1.85"), to: .egp) == amount("-100.00", .egp))
+        #expect(DemoExchangeRates.convert(amount("7.77", .egp), to: .egp) == amount("7.77", .egp))
+    }
+
     @Test(arguments: Currency.allCases.filter { $0 != DemoExchangeRates.base })
     func everyCurrencyHasADemoRate(currency: Currency) {
         #expect(DemoExchangeRates.toBase.contains { $0.from == currency && $0.rate > 0 })

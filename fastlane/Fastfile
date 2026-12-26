@@ -8,8 +8,9 @@ ROOT = File.expand_path("..", __dir__)
 # Pinned on purpose: the snapshot pictures only match on this simulator and OS (docs/testing.md).
 DESTINATION = "platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2"
 PACKAGES = %w[
-  Core DesignSystem MonetaNetworking NetworkingBridge
-  Features/Auth Features/Accounts Features/Transactions Features/Transfers Features/Settings
+  Core DesignSystem MonetaNetworking NetworkingBridge Observability Sync
+  Features/Auth Features/Accounts Features/Transactions Features/Transfers Features/Settings Features/Insights
+  Features/Privacy Features/Budgets Features/Reports Features/Glance Features/Receipts
 ].freeze
 
 platform :ios do
@@ -46,7 +47,8 @@ platform :ios do
   desc "Build the DocC documentation of MonetaNetworking. Warnings fail the lane"
   lane :documentation do
     Dir.chdir("#{ROOT}/Packages/MonetaNetworking") do
-      sh("xcodebuild docbuild -scheme MonetaNetworking -destination 'generic/platform=macOS' " \
+      # Without pipefail a failed build would count as a good one, because `tee` always works.
+      sh("set -o pipefail && xcodebuild docbuild -scheme MonetaNetworking -destination 'generic/platform=macOS' " \
          "-derivedDataPath #{ROOT}/build/dd-docs 2>&1 | tee #{ROOT}/build/docbuild.log")
     end
     # A line from our own files looks like "<path>.swift:12:3: warning: ..." (or .md).
@@ -56,14 +58,25 @@ platform :ios do
 
   desc "Run the tests of every local package (Swift Testing, on the simulator)"
   lane :packages do
-    PACKAGES.each do |path|
+    # Pictures that do not match are kept here: on GitHub the simulator's temp folder had none left at the end.
+    pictures = "#{ROOT}/build/snapshots"
+    FileUtils.mkdir_p(pictures)
+    ENV["TEST_RUNNER_SNAPSHOT_FOLDER"] = pictures
+    # Every package runs, so one failure does not hide the next. The lane fails at the end.
+    failed = PACKAGES.reject do |path|
       scheme = File.basename(path)
       UI.header("Testing #{scheme}")
+      passed = true
+      # Line heights depend on the languages of the device, and the pictures are for English (ADR 017).
+      language = scheme == "DesignSystem" ? %w[-testLanguage en -testRegion US] : []
       Dir.chdir("#{ROOT}/Packages/#{path}") do
-        sh("xcodebuild", "test", "-scheme", scheme, "-destination", DESTINATION,
-           "-derivedDataPath", "#{ROOT}/build/dd-#{scheme}")
+        # One folder for all of them, so that `Core` and `DesignSystem` are built once.
+        sh("xcodebuild", "test", "-scheme", scheme, "-destination", DESTINATION, *language,
+           "-derivedDataPath", "#{ROOT}/build/dd-packages", error_callback: ->(_) { passed = false })
       end
+      passed
     end
+    UI.user_error!("Failed: #{failed.join(', ')}") unless failed.empty?
   end
 
   desc "Build the Release configuration without signing. It proves the build works. It makes nothing installable"

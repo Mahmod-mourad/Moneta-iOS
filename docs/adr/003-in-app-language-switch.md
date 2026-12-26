@@ -22,6 +22,3 @@ Known limits, shown to the person in Settings: system text (keyboard, alerts, sh
 - Easier: instant switch with form state kept; the same code path runs in tests (a UI test taps Arabic and checks the tab bar without a restart).
 - Harder: every new string must go through `Text`/`bundle:`; a stray `String(localized:)` silently breaks the switch. Any new UIKit-owned text (alerts, toolbar titles) needs the explicit-bundle route.
 - Not verified: behaviour on a real iOS 26 device (only iOS 27 runtimes are installed here), and a device language other than English or Arabic.
-
-## Interview answer (60 seconds)
-I drive the locale and layout direction from the SwiftUI environment, so the whole tree re-renders without a restart. The trade-off is that system-owned text still follows the device language, and I say so in the UI. I rejected swizzling the bundle because it breaks across OS versions.

@@ -7,6 +7,8 @@ struct FeedWindow: Equatable, Sendable {
     let nextCursor: String?
     /// The booking time of the oldest row paged in so far.
     let oldestBookedAt: Date?
+    /// The booking time of the newest row that was skipped because it could not be read exactly.
+    var newestUnreadable: Date?
 
     var reachedEnd: Bool { nextCursor == nil }
 }
@@ -15,6 +17,7 @@ struct FeedWindow: Equatable, Sendable {
 struct TransactionPage: Equatable, Sendable {
     let items: [Transaction]
     let nextCursor: String?
+    var newestUnreadable: Date?
 }
 
 /// What to change in the store to take in a page.
@@ -38,7 +41,8 @@ enum Feed {
         let restart = FeedWindow(
             accountID: accountID,
             nextCursor: page.nextCursor,
-            oldestBookedAt: page.items.last?.bookedAt
+            oldestBookedAt: page.items.last?.bookedAt,
+            newestUnreadable: page.newestUnreadable
         )
         // The page is the whole history, or it does not touch what was saved: more rows than a
         // page arrived since, and keeping the old ones would hide a hole.
@@ -49,7 +53,9 @@ enum Feed {
         }
         // Inside the page's range the server is the truth: a row it lacks is gone.
         let vanished = saved.filter { $0.bookedAt > oldest && !fresh.contains($0.id) }
-        return FeedChange(delete: Set(vanished.map(\.id)), window: window)
+        var kept = window
+        kept.newestUnreadable = newest(window.newestUnreadable, page.newestUnreadable)
+        return FeedChange(delete: Set(vanished.map(\.id)), window: kept)
     }
 
     /// The next older page.
@@ -57,8 +63,13 @@ enum Feed {
         FeedChange(delete: [], window: FeedWindow(
             accountID: window.accountID,
             nextCursor: page.nextCursor,
-            oldestBookedAt: page.items.last?.bookedAt ?? window.oldestBookedAt
+            oldestBookedAt: page.items.last?.bookedAt ?? window.oldestBookedAt,
+            newestUnreadable: newest(window.newestUnreadable, page.newestUnreadable)
         ))
+    }
+
+    private static func newest(_ first: Date?, _ second: Date?) -> Date? {
+        [first, second].compactMap(\.self).max()
     }
 
     /// Older than this, some account may have rows that were not fetched yet, so nothing older

@@ -1,3 +1,4 @@
+import Budgets
 import Foundation
 import Testing
 
@@ -18,6 +19,41 @@ struct AppRouterTests {
         router.push(.errorSample, on: .home)
         #expect(router.path(for: .home).wrappedValue == [.errorSample])
         #expect(router.path(for: .transfer).wrappedValue.isEmpty)
+    }
+
+    /// Whatever was open, a notification shows its budget, with the list to go back to.
+    @Test func aBudgetLinkReplacesWhatIsOpenOnHome() {
+        let router = AppRouter()
+        router.push(.ask, on: .home)
+        router.selectedTab = .settings
+        router.open(.budget("Rent"))
+        #expect(router.selectedTab == .home)
+        #expect(router.path(for: .home).wrappedValue == [.budgets, .budget("Rent")])
+        router.open(.list)
+        #expect(router.path(for: .home).wrappedValue == [.budgets])
+    }
+
+    @Test func aNoteFromAShortcutIsOfferedOnce() {
+        let router = AppRouter()
+        let (first, second) = (UUID(), UUID())
+        router.addNoteToNewest("Lunch", id: first)
+        #expect(!router.wasOffered(first))
+        router.markOffered(first)
+        #expect(router.wasOffered(first))
+        router.addNoteToNewest("Lunch", id: second)
+        #expect(!router.wasOffered(second))
+    }
+
+    /// From a notification or a link. It waits for an open sheet, and then the list is under the budget.
+    @Test func aRequestForABudgetOpensIt() async {
+        let router = AppRouter()
+        router.selectedTab = .settings
+        router.receive(.budget(.budget("Rent")))
+        #expect(router.selectedTab == .settings)
+        await router.applyPending { false }
+        #expect(router.pending == nil)
+        #expect(router.selectedTab == .home)
+        #expect(router.path(for: .home).wrappedValue == [.budgets, .budget("Rent")])
     }
 
     @Test func bindingWritesBackToTheRouter() {

@@ -17,6 +17,16 @@ struct IBANTests {
         #expect(iban.grouped == "DE89 3704 0044 0532 0130 00")
     }
 
+    /// Copied from a message or a PDF file in Arabic.
+    @Test(arguments: [
+        "\u{200F}DE89370400440532013000\u{200F}", "\u{2066}DE89 3704 0044 0532 0130 00\u{2069}",
+        "DE89\u{00A0}3704\u{00A0}0044\u{00A0}0532\u{00A0}0130\u{00A0}00", "\u{FEFF}DE89370400440532013000",
+        "DE٨٩٣٧٠٤٠٠٤٤٠٥٣٢٠١٣٠٠٠", "DE۸۹۳۷۰۴۰۰۴۴۰۵۳۲۰۱۳۰۰۰"
+    ])
+    func readsAPaste(text: String) throws {
+        #expect(try IBAN(text).value == "DE89370400440532013000")
+    }
+
     @Test(arguments: [
         ("DE89370400440532013001", IBANError.invalidChecksum),
         ("DE88370400440532013000", .invalidChecksum),
@@ -27,7 +37,6 @@ struct IBANTests {
         ("DE89-3704-0044-0532-0130-00", .invalidCharacters),
         ("1289370400440532013000", .invalidCharacters),
         ("DEAB370400440532013000", .invalidCharacters),
-        ("DE89370400440532013٠٠٠", .invalidCharacters),
         ("DE89370400440532ß13000", .invalidCharacters)
     ])
     func refusesWithTheReason(text: String, reason: IBANError) {

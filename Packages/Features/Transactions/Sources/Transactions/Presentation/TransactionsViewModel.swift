@@ -1,6 +1,8 @@
+import Combine
 import Core
 import Foundation
 import Observation
+import Sync
 
 @MainActor
 @Observable
@@ -20,16 +22,24 @@ final class TransactionsViewModel {
     private(set) var search: SearchResult? { didSet { rebuild() } }
     private(set) var searchFailure: AppError?
     private(set) var isSearching = false
-    var query = "" { didSet { rebuild() } }
+    var query = "" { didSet { typed(after: oldValue) } }
+    /// The text to search for. Nil while the person is still typing, which also cancels an older search.
+    private(set) var settledQuery: String? = ""
     private(set) var accounts: [FeedAccount] = []
+    private(set) var syncStatus = SyncStatus()
+    /// Goes up when a run ends. A fast run starts and ends between two frames, and then the status looks unchanged.
+    private(set) var endedSyncs = 0
 
     private let loadFeed: LoadTransactionsUseCase
     private let loadMore: LoadMoreTransactionsUseCase
     private let loadHistory: LoadHistoryUseCase
+    private let annotateRows: AnnotateRowsUseCase
+    private let syncStatuses: SyncStatuses
     private let connectivity: any ConnectivityMonitoring
     private let calendar: Calendar
     private let searchRows: SearchTransactionsUseCase
-    private let debounce: @Sendable () async throws -> Void
+    private let typing = PassthroughSubject<String, Never>()
+    private var settling: AnyCancellable?
     private var generation = 0
 
     init(
@@ -37,17 +47,34 @@ final class TransactionsViewModel {
         loadMore: LoadMoreTransactionsUseCase,
         searchRows: SearchTransactionsUseCase,
         loadHistory: LoadHistoryUseCase,
+        annotateRows: AnnotateRowsUseCase,
+        syncStatuses: @escaping SyncStatuses,
         connectivity: any ConnectivityMonitoring,
         calendar: Calendar = .current,
-        debounce: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .milliseconds(300)) }
+        settling: Settling = TransactionsViewModel.pause
     ) {
         self.loadFeed = loadFeed
         self.loadMore = loadMore
         self.searchRows = searchRows
         self.loadHistory = loadHistory
+        self.annotateRows = annotateRows
+        self.syncStatuses = syncStatuses
         self.connectivity = connectivity
         self.calendar = calendar
-        self.debounce = debounce
+        // Delivered on the main queue, by `pause` or by the test.
+        self.settling = settling(typing.eraseToAnyPublisher()).sink { [weak self] text in
+            MainActor.assumeIsolated { self?.settle(on: text) }
+        }
+    }
+
+    typealias SyncStatuses = @Sendable () async -> AsyncStream<SyncStatus>
+
+    /// Decides when typed text is worth searching for (ADR 010).
+    typealias Settling = (AnyPublisher<String, Never>) -> AnyPublisher<String, Never>
+
+    /// 300 ms without a new letter.
+    static let pause: @Sendable (AnyPublisher<String, Never>) -> AnyPublisher<String, Never> = { typing in
+        typing.debounce(for: .milliseconds(300), scheduler: DispatchQueue.main).eraseToAnyPublisher()
     }
 
     var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -55,34 +82,26 @@ final class TransactionsViewModel {
     /// The oldest time the list reaches, while there is more on the server.
     var coveredSince: Date? { feed?.hasMore == true ? feed?.rows.last?.bookedAt : nil }
 
-    var notices: [TransactionNotice] {
-        var notices: [TransactionNotice] = []
-        if !isOnline { notices.append(.offline) }
-        if filter.isActive, let since = coveredSince {
-            if isLoadingHistory {
-                notices.append(.loadingHistory(since: since))
-            } else if historyFailed {
-                notices.append(.historyFailed(since: since))
-            }
-        }
-        if trimmedQuery.isEmpty {
-            if failure != nil, isOnline { notices.append(.savedData) }
-        } else if search?.truncated == true {
-            notices.append(.searchNewest)
-        } else if search?.savedOnly == true {
-            notices.append(.searchSaved)
-        }
-        return notices
-    }
-
-    var footer: TransactionFooter? {
-        if isLoadingMore { return .loading }
-        return moreFailed && trimmedQuery.isEmpty ? .retry : nil
-    }
-
     private func rebuild() {
         let base = (trimmedQuery.isEmpty ? feed?.rows : search?.rows) ?? []
         rows = filter.apply(to: base, calendar: calendar)
+    }
+
+    private func typed(after old: String) {
+        rebuild()
+        guard trimmedQuery != old.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+        searchFailure = nil
+        guard !trimmedQuery.isEmpty else {
+            (search, isSearching, settledQuery) = (nil, false, "")
+            return
+        }
+        (isSearching, settledQuery) = (true, nil)
+        typing.send(trimmedQuery)
+    }
+
+    private func settle(on text: String) {
+        // The text may have been cleared or changed since.
+        if text == trimmedQuery { settledQuery = text }
     }
 
     func load() async {
@@ -153,17 +172,11 @@ final class TransactionsViewModel {
         }
     }
 
-    /// Run in a task keyed by the query, so a newer query cancels this one.
+    /// Run in a task keyed by `settledQuery`, so that more typing cancels this one.
     func runSearch() async {
-        let text = trimmedQuery
-        searchFailure = nil
-        guard !text.isEmpty else {
-            (search, isSearching) = (nil, false)
-            return
-        }
-        isSearching = true
+        guard let text = settledQuery, !text.isEmpty else { return }
+        (searchFailure, isSearching) = (nil, true)
         do {
-            try await debounce()
             let result = try await searchRows.execute(text)
             // A late answer to an older query must not replace a newer one.
             guard !Task.isCancelled, text == trimmedQuery else { return }
@@ -177,7 +190,52 @@ final class TransactionsViewModel {
         }
     }
 
+    /// For Home, whatever the list shows.
+    var latest: [Transaction] { Array((feed?.rows ?? []).prefix(3)) }
+
     func accountName(_ id: String) -> String? {
         accounts.first { $0.id == id }?.name
+    }
+}
+
+/// The details of one row.
+extension TransactionsViewModel {
+    /// Also a row that the filter hides, so that its details stay open when a change filters it out.
+    func transaction(_ id: String) -> Transaction? {
+        let shown = trimmedQuery.isEmpty ? feed?.rows : search?.rows
+        return (shown ?? []).first { $0.id == id } ?? feed?.rows.first { $0.id == id }
+    }
+
+    /// Lays what the person added over the rows on screen again, after an edit or a sync.
+    func annotateAgain() async {
+        // The rows may be replaced while the notes are read. Then this is done again for the new ones.
+        while let before = feed {
+            let rows = await annotateRows.execute(before.rows)
+            guard feed == before else { continue }
+            feed = FeedSnapshot(
+                rows: rows, hasMore: before.hasMore, newestUnreadable: before.newestUnreadable,
+                isReadable: before.isReadable
+            )
+            break
+        }
+        while let before = search {
+            let rows = await annotateRows.execute(before.rows)
+            guard search == before else { continue }
+            search = SearchResult(rows: rows, savedOnly: before.savedOnly, truncated: before.truncated)
+            break
+        }
+    }
+
+    /// Follows the sync while a screen is open. Runs until its task is cancelled.
+    func watchSync() async {
+        for await status in await syncStatuses() {
+            let before = syncStatus
+            syncStatus = status
+            let counts = (status.pending, status.needsAttention) != (before.pending, before.needsAttention)
+            // A finished run may have brought in changes from elsewhere.
+            let hasEnded = before.phase == .syncing && status.phase != .syncing
+            if counts || hasEnded { await annotateAgain() }
+            if hasEnded { endedSyncs += 1 }
+        }
     }
 }

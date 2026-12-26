@@ -9,7 +9,6 @@ enum ResponseValidator {
     ) throws(APIError) -> Response {
         guard (200 ... 299).contains(response.status) else { throw error(for: response) }
         if let empty = EmptyResponse() as? Response { return empty }
-        guard !response.data.isEmpty else { throw .decoding }
         do {
             return try JSONCoding.makeDecoder().decode(Response.self, from: response.data)
         } catch {

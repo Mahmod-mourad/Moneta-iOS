@@ -5,11 +5,6 @@ import Testing
 
 @MainActor
 struct SessionViewModelTests {
-    private let sam = UserProfile(
-        id: "u_1002", email: "sam@moneta.test", displayName: "Sam Weber",
-        memberSince: Date(timeIntervalSince1970: 1_722_556_800)
-    )
-
     private func make(_ repository: FakeAuthRepository) -> SessionViewModel {
         SessionViewModel(
             restore: RestoreSessionUseCase(repository: repository),
@@ -36,9 +31,12 @@ struct SessionViewModelTests {
     @Test(.timeLimit(.minutes(1)))
     func noSavedSessionShowsSignIn() async {
         let model = make(FakeAuthRepository(.init(hasSession: .success(false))))
+        var told = 0
+        model.onNoSession = { told += 1 }
         let running = Task { await model.run() }
         await waitUntil { model.state == .signedOut(.noSession) }
         running.cancel()
+        #expect(told == 1)
         #expect(model.state == .signedOut(.noSession))
     }
 
@@ -99,17 +97,20 @@ struct SessionViewModelTests {
     // MARK: Refreshing the profile
 
     @Test func refreshingReplacesTheProfile() async {
-        let model = make(FakeAuthRepository(.init(profile: .success(sam))))
+        let model = make(FakeAuthRepository(.init(profile: .success(Fixtures.sam))))
         model.signedIn(Fixtures.layla)
         await model.refreshProfile()
-        #expect(model.state == .signedIn(sam))
+        #expect(model.state == .signedIn(Fixtures.sam))
     }
 
     @Test func refreshingWithAnEndedSessionSendsTheUserToSignIn() async {
         let model = make(FakeAuthRepository(.init(profile: .failure(AppError.sessionExpired))))
         model.signedIn(Fixtures.layla)
+        var expiries = 0
+        model.onExpired = { expiries += 1 }
         await model.refreshProfile()
         #expect(model.state == .signedOut(.expired))
+        #expect(expiries == 1, "The app was not told, so it goes on sending")
     }
 
     @Test(arguments: [AppError.offline, .timeout, .serverUnavailable])

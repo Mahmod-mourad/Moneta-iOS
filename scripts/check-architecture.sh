@@ -174,7 +174,7 @@ while IFS= read -r p; do
         violations+=("$p: a feature must not depend on another feature package (rule: features are independent; wire them in the app)")
       fi
       ;;
-    */Core/Package.swift|*/DesignSystem/Package.swift|*/MonetaNetworking/Package.swift|*/NetworkingBridge/Package.swift)
+    */Core/Package.swift|*/DesignSystem/Package.swift|*/MonetaNetworking/Package.swift|*/NetworkingBridge/Package.swift|*/Observability/Package.swift|*/Sync/Package.swift)
       if grep -qE '"Features"|/Features/|\.package\(path:[[:space:]]*"[^"]*Features' "$p" 2>/dev/null; then
         violations+=("$p: shared code must never depend on a feature (rule: shared/ never imports a feature)")
       fi

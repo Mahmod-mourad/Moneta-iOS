@@ -80,6 +80,40 @@ struct TransferFlowOutcomeTests {
         guard case .outcomeUnknown = model.state else { Issue.record("state moved"); return }
     }
 
+    /// The bank may still be working on the first request, so these answers to the second one say nothing about it.
+    @Test(arguments: [TransferError.notSent(.rateLimited), .notSent(.sessionExpired), .conflict(quoteExpired: false)])
+    func anAnswerToTheSecondSendThatProvesNothingKeepsTheQuestionOpen(error: TransferError) async {
+        await harness.reachReview()
+        harness.repository.set {
+            $0.submits = [.failure(.unknownOutcome), .failure(error)]
+            $0.lookups = [.failure(.unknownOutcome), .success(nil), .success(receipt())]
+        }
+        await model.confirm(locale: harness.english)
+        await model.checkStatus()
+        guard case .outcomeUnknown = model.state else { Issue.record("it said the transfer was not sent"); return }
+        #expect(model.notice == .statusUnavailable)
+        #expect(harness.refreshed.times == 0)
+        // The first request got through after all, and it is found by the key it was sent with.
+        await model.checkStatus()
+        #expect(model.state == .pending(receipt()))
+        #expect(harness.keys.count == 1)
+    }
+
+    /// An expired price is refused for good, so the first request can no longer arrive and the person may go on.
+    @Test func anExpiredPriceOnTheSecondSendEndsTheWait() async {
+        await harness.reachReview()
+        harness.repository.set {
+            $0.submits = [.failure(.unknownOutcome), .failure(.conflict(quoteExpired: true))]
+            $0.lookups = [.failure(.unknownOutcome), .success(nil)]
+            $0.quotes = [.success(quote("qt_2"))]
+        }
+        await model.confirm(locale: harness.english)
+        await model.checkStatus()
+        guard case let .awaitingAuth(fresh) = model.state else { Issue.record("no way out"); return }
+        #expect(fresh.quote.id == "qt_2")
+        #expect(model.notice == .quoteExpired)
+    }
+
     // MARK: After the server has it
 
     @Test func followingAPendingTransferUpdatesBalancesWhenItSettles() async {
@@ -110,6 +144,37 @@ struct TransferFlowOutcomeTests {
         for _ in 0 ..< 20 { await Task.yield() }
         #expect(slow.repository.snapshot.statusCalls == seen)
         #expect(slow.model.state == .pending(receipt()))
+    }
+
+    /// The bank can take a day to settle a transfer. Until then the button is on the screen, so it has to work.
+    @Test func aPendingTransferDoesNotStopThePersonFromMakingAnother() async {
+        await harness.reachReview()
+        harness.repository.set { $0.submits = [.success(receipt())] }
+        await model.confirm(locale: harness.english)
+        #expect(model.state == .pending(receipt()))
+        model.startOver()
+        guard case .draft = model.state else { Issue.record("the button did nothing"); return }
+        #expect(model.draft.amountText.isEmpty)
+        #expect(model.draft.fromAccountID == "acc_main")
+        #expect(harness.repository.snapshot.submittedKeys.count == 1)
+    }
+
+    @Test(arguments: [TransferStatus.pending, .completed, .failed])
+    func aLateAnswerAboutTheEarlierTransferLeavesTheNewFormAlone(status: TransferStatus) async {
+        let screen = Screen()
+        // The new transfer is started while the last check of the earlier one is on its way.
+        let slow = Harness(schedule: PollSchedule(delays: [.seconds(1)])) { _ in await screen.model?.startOver() }
+        screen.model = slow.model
+        await slow.reachReview()
+        slow.repository.set {
+            $0.submits = [.success(receipt())]
+            $0.statuses = [.success(receipt("trf_00001", status))]
+        }
+        await slow.model.confirm(locale: slow.english)
+        await slow.model.trackPending()
+        guard case .draft = slow.model.state else { Issue.record("not on the new form"); return }
+        #expect(slow.repository.snapshot.statusCalls == 1)
+        #expect(slow.model.notice == nil)
     }
 
     @Test func aNewTransferStartsEmptyFromTheSameAccount() async {

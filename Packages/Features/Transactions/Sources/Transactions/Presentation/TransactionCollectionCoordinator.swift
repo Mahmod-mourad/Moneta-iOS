@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 import UIKit
 
@@ -9,8 +10,7 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
     var parent: TransactionCollectionView
     private var dataSource: DataSource?
     private var content = CollectionContent.empty
-    private var locale = Locale.current
-    private var direction = LayoutDirection.leftToRight
+    private var style = CellStyle()
 
     init(parent: TransactionCollectionView) {
         self.parent = parent
@@ -27,15 +27,15 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
         dataSource = makeDataSource(for: view)
     }
 
-    func show(_ next: CollectionContent, locale: Locale, direction: LayoutDirection) {
-        let restyled = locale != self.locale || direction != self.direction
+    func show(_ next: CollectionContent, style: CellStyle) {
+        let restyled = style != self.style
         guard next != content || restyled else { return }
         // Rows that changed, and every notice and footer, which are drawn from state outside the row.
         let kept = Set(content.sections.flatMap(\.ids))
         let changed = next.sections.flatMap(\.ids).filter { id in
             kept.contains(id) && (next.rows[id] == nil || content.rows[id] != next.rows[id])
         }
-        (content, self.locale, self.direction) = (next, locale, direction)
+        (content, self.style) = (next, style)
         var snapshot = NSDiffableDataSourceSnapshot<CollectionContent.SectionID, String>()
         for section in next.sections {
             snapshot.appendSections([section.id])
@@ -52,15 +52,15 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
-        guard let id = dataSource?.itemIdentifier(for: indexPath), content.rows[id] != nil else { return }
-        parent.onSelect(id)
+        guard let item = dataSource?.itemIdentifier(for: indexPath) else { return }
+        if let id = content.transactionToOpen(item) { parent.onSelect(id) }
     }
 
     func collectionView(
         _ collectionView: UICollectionView,
         shouldSelectItemAt indexPath: IndexPath
     ) -> Bool {
-        dataSource?.itemIdentifier(for: indexPath).map { content.rows[$0] != nil } ?? false
+        dataSource?.itemIdentifier(for: indexPath).map { content.transactionToOpen($0) != nil } ?? false
     }
 
     func collectionView(
@@ -101,24 +101,22 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
     }
 
     private func configure(_ cell: UICollectionViewListCell, id: String) {
-        // A hosted view does not inherit the SwiftUI environment of the screen.
-        let (locale, direction) = (locale, direction)
+        let style = style
         cell.backgroundConfiguration = .clear()
         if let row = content.rows[id] {
             cell.contentConfiguration = UIHostingConfiguration {
-                TransactionRow(transaction: row).environment(\.locale, locale).environment(\.layoutDirection, direction)
+                TransactionRow(transaction: row).cellStyle(style)
             }
             cell.accessibilityTraits = .button
         } else if let notice = content.notices[id] {
             cell.contentConfiguration = UIHostingConfiguration {
-                NoticeBanner(notice: notice).environment(\.locale, locale).environment(\.layoutDirection, direction)
+                NoticeBanner(notice: notice).cellStyle(style)
             }
+            cell.accessibilityTraits = content.transactionToOpen(id) == nil ? .staticText : .button
         } else if let footer = content.footer {
             let retry = parent.onRetry
             cell.contentConfiguration = UIHostingConfiguration {
-                TransactionFooterView(footer: footer, onRetry: retry)
-                    .environment(\.locale, locale)
-                    .environment(\.layoutDirection, direction)
+                TransactionFooterView(footer: footer, onRetry: retry).cellStyle(style)
             }
         }
     }
@@ -126,7 +124,22 @@ final class TransactionCollectionCoordinator: NSObject, UICollectionViewDelegate
     private func configure(_ header: UICollectionViewListCell, section: Int) {
         guard case let .day(day) = dataSource?.sectionIdentifier(for: section) else { return }
         var configuration = header.defaultContentConfiguration()
-        configuration.text = day.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+        configuration.text = day.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(style.locale))
         header.contentConfiguration = configuration
+    }
+}
+
+/// What a cell needs to know about the screen. A hosted view does not inherit its SwiftUI environment.
+struct CellStyle: Equatable {
+    var locale = Locale.current
+    var direction = LayoutDirection.leftToRight
+    var hidesAmounts = false
+}
+
+private extension View {
+    func cellStyle(_ style: CellStyle) -> some View {
+        environment(\.locale, style.locale)
+            .environment(\.layoutDirection, style.direction)
+            .environment(\.hidesAmounts, style.hidesAmounts)
     }
 }

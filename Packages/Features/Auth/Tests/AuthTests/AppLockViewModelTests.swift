@@ -132,6 +132,13 @@ struct AppLockViewModelTests {
         #expect(!model.isCovered)
     }
 
+    /// A sheet waits a moment before it shows its content again, but only then.
+    @Test(arguments: [true, false]) func saysWhetherItMayLockOnTheWayBack(isLockOn: Bool) {
+        let model = make(lock: FakeAppLockRepository(enabled: isLockOn))
+        model.activityChanged(to: .background, isSignedIn: true)
+        #expect(model.mayLockOnReturn == isLockOn)
+    }
+
     @Test func coversEvenWithTheLockOff() {
         let model = make(lock: FakeAppLockRepository(enabled: false))
         model.activityChanged(to: .inactive, isSignedIn: true)

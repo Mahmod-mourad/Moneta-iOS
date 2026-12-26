@@ -20,14 +20,17 @@ public final class SettingsModule {
     /// The locale the whole app should render with.
     public var locale: Locale { viewModel.language.locale }
 
+    /// `system`, `en`, `ar` or `de`, for the export of a person's data.
+    public var languageCode: String { viewModel.language.rawValue }
+
     /// The layout direction that matches the chosen language.
     public var layoutDirection: LayoutDirection {
         viewModel.language.isRightToLeft ? .rightToLeft : .leftToRight
     }
 
-    /// The Settings screen. `accountSection` is shown under the language choice. Settings does not
-    /// know what is in it: the app passes in the account part from the Auth feature.
-    public func makeView(@ViewBuilder accountSection: () -> some View) -> some View {
-        SettingsView(viewModel: viewModel, accountSection: accountSection())
+    /// The Settings screen: `profile`, the language choice, then `accountSection`. Settings does not know what is in
+    /// them: the app passes in the parts of other features.
+    public func makeView(profile: some View, @ViewBuilder accountSection: () -> some View) -> some View {
+        SettingsView(viewModel: viewModel, profile: profile, accountSection: accountSection())
     }
 }

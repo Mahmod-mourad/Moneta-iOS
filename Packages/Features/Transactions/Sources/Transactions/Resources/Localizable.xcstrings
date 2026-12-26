@@ -15,6 +15,12 @@
             "state": "translated",
             "value": "بقالة"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lebensmittel"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "مطاعم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Restaurants"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state": "translated",
             "value": "مواصلات"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verkehr"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تسوق"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Shopping"
           }
         }
       }
@@ -83,6 +107,12 @@
             "state": "translated",
             "value": "اشتراكات"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abos"
+          }
         }
       }
     },
@@ -99,6 +129,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "صحة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gesundheit"
           }
         }
       }
@@ -117,6 +153,12 @@
             "state": "translated",
             "value": "ترفيه"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Unterhaltung"
+          }
         }
       }
     },
@@ -133,6 +175,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "مرافق"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nebenkosten"
           }
         }
       }
@@ -151,6 +199,12 @@
             "state": "translated",
             "value": "سفر"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reisen"
+          }
         }
       }
     },
@@ -167,6 +221,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "دخل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Einkommen"
           }
         }
       }
@@ -185,6 +245,12 @@
             "state": "translated",
             "value": "إيجار"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Miete"
+          }
         }
       }
     },
@@ -202,6 +268,12 @@
             "state": "translated",
             "value": "تحويل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisung"
+          }
         }
       }
     },
@@ -211,13 +283,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Merchant or description"
+            "value": "Shop or description"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "التاجر أو الوصف"
+            "value": "المتجر أو الوصف"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geschäft oder Beschreibung"
           }
         }
       }
@@ -236,6 +314,12 @@
             "state": "translated",
             "value": "جارٍ البحث"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suche läuft"
+          }
         }
       }
     },
@@ -252,6 +336,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا توجد نتائج"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keine Treffer"
           }
         }
       }
@@ -270,6 +360,12 @@
             "state": "translated",
             "value": "جرّب كلمة أخرى."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Versuche ein anderes Wort."
+          }
         }
       }
     },
@@ -286,6 +382,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّر البحث"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suche fehlgeschlagen"
           }
         }
       }
@@ -304,6 +406,12 @@
             "state": "translated",
             "value": "جارٍ تحميل معاملاتك"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Umsätze werden geladen"
+          }
         }
       }
     },
@@ -320,6 +428,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا توجد معاملات بعد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch keine Umsätze"
           }
         }
       }
@@ -338,6 +452,12 @@
             "state": "translated",
             "value": "ستظهر مدفوعاتك هنا."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Zahlungen erscheinen hier."
+          }
         }
       }
     },
@@ -354,6 +474,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّر تحميل معاملاتك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Umsätze konnten nicht geladen werden"
           }
         }
       }
@@ -372,6 +498,12 @@
             "state": "translated",
             "value": "تحقّق من الاتصال وحاول مرة أخرى."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prüfe deine Verbindung und versuche es noch einmal."
+          }
         }
       }
     },
@@ -388,6 +520,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّر تحميل الأقدم. حاول مرة أخرى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ältere konnten nicht geladen werden. Noch einmal versuchen"
           }
         }
       }
@@ -406,6 +544,12 @@
             "state": "translated",
             "value": "تعذّر التحديث. نعرض البيانات المحفوظة."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualisieren hat nicht geklappt. Du siehst gespeicherte Daten."
+          }
         }
       }
     },
@@ -422,6 +566,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "البحث في المعاملات المحفوظة فقط"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es werden nur gespeicherte Umsätze durchsucht"
           }
         }
       }
@@ -440,6 +590,12 @@
             "state": "translated",
             "value": "التاريخ"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Datum"
+          }
         }
       }
     },
@@ -456,6 +612,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "الفئة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kategorie"
           }
         }
       }
@@ -474,6 +636,12 @@
             "state": "translated",
             "value": "الوصف"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beschreibung"
+          }
         }
       }
     },
@@ -490,6 +658,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "الحساب"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konto"
           }
         }
       }
@@ -508,6 +682,12 @@
             "state": "translated",
             "value": "الرقم المرجعي"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Referenz"
+          }
         }
       }
     },
@@ -524,6 +704,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "المعاملة غير متاحة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Umsatz nicht verfügbar"
           }
         }
       }
@@ -542,6 +728,12 @@
             "state": "translated",
             "value": "ارجع وافتحها مرة أخرى."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geh zurück und öffne ihn noch einmal."
+          }
         }
       }
     },
@@ -559,39 +751,34 @@
             "state": "translated",
             "value": "تصفية وترتيب"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Filtern und sortieren"
+          }
         }
       }
     },
-    "transactions.filter.on": {
+    "transactions.filter.title.on": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On"
+            "value": "Filter and sort, on"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مفعّلة"
-          }
-        }
-      }
-    },
-    "transactions.filter.off": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Off"
+            "value": "تصفية وترتيب، مفعّلة"
           }
         },
-        "ar": {
+        "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "متوقفة"
+            "state": "needs_review",
+            "value": "Filtern und sortieren, ein"
           }
         }
       }
@@ -610,6 +797,12 @@
             "state": "translated",
             "value": "تطبيق"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Anwenden"
+          }
         }
       }
     },
@@ -626,6 +819,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "مسح"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zurücksetzen"
           }
         }
       }
@@ -644,6 +843,12 @@
             "state": "translated",
             "value": "كل الحسابات"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle Konten"
+          }
         }
       }
     },
@@ -660,6 +865,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "اختر حساباً واحداً للتصفية أو الترتيب حسب المبلغ."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle ein Konto, um nach Betrag zu filtern oder zu sortieren."
           }
         }
       }
@@ -678,6 +889,35 @@
             "state": "translated",
             "value": "المبلغ بدون إشارة"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Betrag ohne Vorzeichen"
+          }
+        }
+      }
+    },
+    "transactions.filter.amountInvalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use digits and at most two decimals"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم أرقامًا وبحد أقصى خانتين عشريتين"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nimm Ziffern und höchstens zwei Nachkommastellen"
+          }
         }
       }
     },
@@ -694,6 +934,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "على الأقل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mindestens"
           }
         }
       }
@@ -712,6 +958,12 @@
             "state": "translated",
             "value": "على الأكثر"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Höchstens"
+          }
         }
       }
     },
@@ -728,6 +980,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "التواريخ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zeitraum"
           }
         }
       }
@@ -746,6 +1004,12 @@
             "state": "translated",
             "value": "من"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Von"
+          }
         }
       }
     },
@@ -762,6 +1026,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "حتى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bis"
           }
         }
       }
@@ -780,6 +1050,12 @@
             "state": "translated",
             "value": "لا توجد نتائج لهذه التصفية"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nichts passt zu diesen Filtern"
+          }
         }
       }
     },
@@ -796,6 +1072,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "غيّر التصفية أو امسحها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ändere die Filter oder setze sie zurück."
           }
         }
       }
@@ -814,6 +1096,12 @@
             "state": "translated",
             "value": "الترتيب"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sortierung"
+          }
         }
       }
     },
@@ -830,6 +1118,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "الأحدث أولاً"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Neueste zuerst"
           }
         }
       }
@@ -848,6 +1142,12 @@
             "state": "translated",
             "value": "الأقدم أولاً"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Älteste zuerst"
+          }
         }
       }
     },
@@ -864,6 +1164,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "الأكبر أولاً"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Größte zuerst"
           }
         }
       }
@@ -882,6 +1188,12 @@
             "state": "translated",
             "value": "الأصغر أولاً"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kleinste zuerst"
+          }
         }
       }
     },
@@ -898,6 +1210,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "جارٍ تحميل المعاملات الأقدم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ältere Umsätze werden geladen"
           }
         }
       }
@@ -916,6 +1234,12 @@
             "state": "translated",
             "value": "جارٍ تحميل الأقدم، وصلنا إلى %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ältere Umsätze werden geladen, jetzt bei %@"
+          }
         }
       }
     },
@@ -932,6 +1256,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "هذه النتائج تغطي حتى %@ فقط"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Diese Ergebnisse reichen nur bis %@ zurück"
           }
         }
       }
@@ -950,6 +1280,12 @@
             "state": "translated",
             "value": "تعذّر تحميل المعاملات الأقدم."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ältere Umsätze konnten nicht geladen werden."
+          }
         }
       }
     },
@@ -967,6 +1303,12 @@
             "state": "translated",
             "value": "أنت غير متصل. نعرض البيانات المحفوظة."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du bist offline. Du siehst gespeicherte Daten."
+          }
         }
       }
     },
@@ -983,6 +1325,995 @@
           "stringUnit": {
             "state": "translated",
             "value": "نعرض أحدث النتائج فقط"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du siehst nur die neuesten Treffer"
+          }
+        }
+      }
+    },
+    "transactions.sync.notUpdated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes to your notes from other devices could not be loaded."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذر تحميل تغييرات ملاحظاتك من الأجهزة الأخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Änderungen an deinen Notizen von anderen Geräten konnten nicht geladen werden."
+          }
+        }
+      }
+    },
+    "transactions.sync.synced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved with your bank"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ لدى البنك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bei deiner Bank gespeichert"
+          }
+        }
+      }
+    },
+    "transactions.sync.pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting to be sent"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انتظار الإرسال"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wartet auf das Senden"
+          }
+        }
+      }
+    },
+    "transactions.sync.problem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs your decision"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج إلى قرارك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Braucht deine Entscheidung"
+          }
+        }
+      }
+    },
+    "transactions.note.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notes"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظاتك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Notizen"
+          }
+        }
+      }
+    },
+    "transactions.note.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Notiz"
+          }
+        }
+      }
+    },
+    "transactions.note.tags": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوسوم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Schlagwörter"
+          }
+        }
+      }
+    },
+    "transactions.note.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing added yet"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُضف شيئاً بعد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch nichts hinzugefügt"
+          }
+        }
+      }
+    },
+    "transactions.note.edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit note, tags and category"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعديل الملاحظة والوسوم والفئة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Notiz, Schlagwörter und Kategorie bearbeiten"
+          }
+        }
+      }
+    },
+    "transactions.note.editTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notes"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظاتك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Notizen"
+          }
+        }
+      }
+    },
+    "transactions.note.newTag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New tag"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وسم جديد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Neues Schlagwort"
+          }
+        }
+      }
+    },
+    "transactions.note.addTag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add tag"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة وسم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Schlagwort hinzufügen"
+          }
+        }
+      }
+    },
+    "transactions.note.removeTag %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove tag %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الوسم %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Schlagwort %@ entfernen"
+          }
+        }
+      }
+    },
+    "transactions.note.limits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to 500 characters and 10 tags. Longer text is cut."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حتى 500 حرف و10 وسوم. يُختصر النص الأطول."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bis zu 500 Zeichen und 10 Schlagwörter. Längerer Text wird gekürzt."
+          }
+        }
+      }
+    },
+    "transactions.note.bankCategory %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the bank: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من البنك: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Von der Bank: %@"
+          }
+        }
+      }
+    },
+    "transactions.note.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sichern"
+          }
+        }
+      }
+    },
+    "transactions.note.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "transactions.note.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This could not be saved on your phone. Try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الحفظ على هاتفك. حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das konnte nicht auf deinem iPhone gesichert werden. Versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "transactions.conflict.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed in two places"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التغيير في مكانين"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "An zwei Stellen geändert"
+          }
+        }
+      }
+    },
+    "transactions.conflict.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This was also changed on another device. Choose which version to keep."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تغيير هذا أيضاً على جهاز آخر. اختر النسخة التي تريد الاحتفاظ بها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das wurde auch auf einem anderen Gerät geändert. Wähle, welche Version bleiben soll."
+          }
+        }
+      }
+    },
+    "transactions.conflict.mine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On this phone"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على هذا الهاتف"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Auf diesem iPhone"
+          }
+        }
+      }
+    },
+    "transactions.conflict.theirs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the other device"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على الجهاز الآخر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Auf dem anderen Gerät"
+          }
+        }
+      }
+    },
+    "transactions.conflict.changedAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The other version has just changed again. Look at it before you choose."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّرت النسخة الأخرى للتو مرة أخرى. اطّلع عليها قبل أن تختار."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die andere Version hat sich gerade noch einmal geändert. Sieh sie dir an, bevor du wählst."
+          }
+        }
+      }
+    },
+    "transactions.conflict.keepMine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep this phone's version"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاحتفاظ بنسخة هذا الهاتف"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Version dieses iPhones behalten"
+          }
+        }
+      }
+    },
+    "transactions.conflict.keepTheirs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the other version"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاحتفاظ بالنسخة الأخرى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Andere Version behalten"
+          }
+        }
+      }
+    },
+    "transactions.conflict.noNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No note"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدون ملاحظة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Keine Notiz"
+          }
+        }
+      }
+    },
+    "transactions.refused.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank did not accept this change"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يقبل البنك هذا التغيير"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank hat diese Änderung nicht angenommen"
+          }
+        }
+      }
+    },
+    "transactions.refused.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is only on this phone."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هو محفوظ على هذا الهاتف فقط."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sie ist nur auf diesem iPhone."
+          }
+        }
+      }
+    },
+    "transactions.refused.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاول مرة أخرى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch einmal versuchen"
+          }
+        }
+      }
+    },
+    "transactions.refused.drop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo my change"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التراجع عن تغييري"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Meine Änderung zurücknehmen"
+          }
+        }
+      }
+    },
+    "transactions.sync.waiting %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld change is waiting to be sent"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld changes are waiting to be sent"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد تغييرات في انتظار الإرسال"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تغيير واحد في انتظار الإرسال"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تغييران في انتظار الإرسال"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تغييرات في انتظار الإرسال"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تغييراً في انتظار الإرسال"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تغيير في انتظار الإرسال"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld Änderung wartet auf das Senden"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld Änderungen warten auf das Senden"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "transactions.sync.sending %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sending %lld change"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sending %lld changes"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد تغييرات للإرسال"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "جارٍ إرسال تغيير واحد"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "جارٍ إرسال تغييرين"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "جارٍ إرسال %lld تغييرات"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "جارٍ إرسال %lld تغييراً"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "جارٍ إرسال %lld تغيير"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld Änderung wird gesendet"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld Änderungen werden gesendet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "transactions.sync.attention %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld change needs your decision"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld changes need your decision"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد تغييرات تحتاج إلى قرارك"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تغيير واحد يحتاج إلى قرارك"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تغييران يحتاجان إلى قرارك"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تغييرات تحتاج إلى قرارك"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تغييراً يحتاج إلى قرارك"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تغيير يحتاج إلى قرارك"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld Änderung braucht deine Entscheidung"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld Änderungen brauchen deine Entscheidung"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "transactions.latest": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest transactions"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحدث المعاملات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Letzte Umsätze"
+          }
+        }
+      }
+    },
+    "transactions.latest.all": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See all"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض الكل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle ansehen"
           }
         }
       }

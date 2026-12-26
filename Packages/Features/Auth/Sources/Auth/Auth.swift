@@ -45,6 +45,13 @@ public struct SessionUser: Hashable, Sendable {
     public let id: String
 }
 
+/// What the bank knows about the person, for the export of their data.
+public struct AccountProfile: Equatable, Sendable {
+    public let name: String
+    public let email: String
+    public let memberSince: Date
+}
+
 /// The answer to "is the person holding the device its owner?", for features that move money.
 public enum DeviceOwnerCheck: Equatable, Sendable {
     case passed
@@ -60,12 +67,14 @@ public enum DeviceOwnerCheck: Equatable, Sendable {
 /// Everything else in the package is internal. The app never sees a token or a session state.
 @MainActor
 public final class AuthModule {
-    private let session: SessionViewModel
-    private let login: LoginViewModel
-    private let account: AccountSectionViewModel
+    let session: SessionViewModel
+    let login: LoginViewModel
+    let account: AccountSectionViewModel
     private let lock: AppLockViewModel
+    let deletion: DeleteAccountViewModel
     private let logoutObserver = LogoutObserver()
     private let deviceOwner: any DeviceOwnerAuthenticating
+    private let readLock: LoadAppLockSettingUseCase
 
     /// Sends requests with the signed-in session: it adds the token and refreshes it.
     public let apiClient: APIClient
@@ -78,18 +87,17 @@ public final class AuthModule {
             transport: configuration.transport,
             keychain: configuration.keychain
         )
-        let session = SessionViewModel(
-            restore: RestoreSessionUseCase(repository: repository),
-            observeExpiry: ObserveSessionExpiryUseCase(repository: repository),
-            loadProfile: LoadProfileUseCase(repository: repository)
+        let setting = KeychainAppLockRepository(keychain: configuration.keychain)
+        let leave = LeaveUseCase(
+            notes: KeychainLeaveNoteRepository(keychain: configuration.keychain), lock: setting
         )
+        let session = Self.makeSession(repository, leave: leave)
         let login = LoginViewModel(login: LoginUseCase(repository: repository)) { profile in
             session.signedIn(profile)
         }
         apiClient = repository.sessionClient
         self.session = session
         self.login = login
-        let setting = KeychainAppLockRepository(keychain: configuration.keychain)
         let owner = configuration.deviceOwner
         deviceOwner = owner
         lock = AppLockViewModel(
@@ -98,21 +106,59 @@ public final class AuthModule {
             ),
             unlock: UnlockAppUseCase(authenticator: owner)
         )
+        let delete = DeleteAccountUseCase(repository: repository, lock: setting, leave: leave)
+        deletion = Self.makeDeletion(delete, session: session, login: login, observer: logoutObserver)
+        logoutObserver.watch(session, leave: leave)
+        readLock = LoadAppLockSettingUseCase(repository: setting, authenticator: owner)
         account = AccountSectionViewModel(
-            loadSetting: LoadAppLockSettingUseCase(repository: setting, authenticator: owner),
+            loadSetting: readLock,
             setLock: SetAppLockUseCase(repository: setting, authenticator: owner),
-            logout: LogoutUseCase(repository: repository)
+            logout: LogoutUseCase(repository: repository, leave: leave)
         ) { [logoutObserver] in
             session.loggedOut()
             login.reset()
-            logoutObserver.handler?()
+            logoutObserver.left()
         }
     }
 
-    /// Called after the person chose to log out, so their saved data can be removed. A session the
-    /// server ended does not call it.
+    private static func makeSession(_ repository: any AuthRepository, leave: LeaveUseCase) -> SessionViewModel {
+        SessionViewModel(
+            restore: RestoreSessionUseCase(repository: repository, leave: leave),
+            observeExpiry: ObserveSessionExpiryUseCase(repository: repository),
+            loadProfile: LoadProfileUseCase(repository: repository)
+        )
+    }
+
+    private static func makeDeletion(
+        _ delete: DeleteAccountUseCase, session: SessionViewModel, login: LoginViewModel, observer: LogoutObserver
+    ) -> DeleteAccountViewModel {
+        DeleteAccountViewModel(delete: delete) { confirmed in
+            // Not confirmed means the session had ended, and the sign-in screen says that.
+            if confirmed { session.loggedOut() } else { session.expired() }
+            login.reset()
+            observer.left()
+        }
+    }
+
+    /// Called after the person chose to log out or deleted their account, so their saved data can be removed. Also
+    /// when that only turns out later. An ordinary session the server ended does not call it.
     public func onLogout(_ handler: @escaping @MainActor () -> Void) {
         logoutObserver.handler = handler
+    }
+
+    /// Called when the server ended the session, so that nothing of this person is sent with the next one's session.
+    public func onSessionExpired(_ handler: @escaping @MainActor () -> Void) {
+        session.onExpired = handler
+    }
+
+    /// Called when the app starts and nobody is signed in, for what an app that was killed at log out left behind.
+    public func onNoSession(_ handler: @escaping @MainActor () -> Void) {
+        session.onNoSession = handler
+    }
+
+    /// Called at once when the person turned the app lock on or off.
+    public func onLockChanged(_ handler: @escaping @MainActor () -> Void) {
+        account.onLockChanged = handler
     }
 
     /// Wraps the app. Shows a spinner while the saved session is checked, the sign-in screen
@@ -121,7 +167,12 @@ public final class AuthModule {
         SessionGateView(session: session, login: login, lock: lock, account: account, content: content)
     }
 
-    /// The signed-in person's name and email. Empty until the profile is known.
+    /// The signed-in person's name, and a message when the last refresh failed.
+    public func makeProfileLine() -> some View {
+        ProfileLine(session: session)
+    }
+
+    /// The signed-in person's name, email and since when. Empty until the profile is known.
     public func makeProfileCard() -> some View {
         ProfileCardHost(session: session)
     }
@@ -130,6 +181,25 @@ public final class AuthModule {
     /// person to the sign-in screen through the gate.
     public func makeAccountSection() -> some View {
         AccountSectionView(viewModel: account)
+    }
+
+    /// The part of the Privacy screen that deletes the account. It asks for the password again, and
+    /// ends like a log out.
+    public func makeDeleteAccount() -> some View {
+        DeleteAccountView(viewModel: deletion)
+    }
+
+    /// The signed-in person's profile, for the export of their data. Nil until it is known.
+    public var profile: AccountProfile? {
+        session.state.profile.map {
+            AccountProfile(name: $0.displayName, email: $0.email, memberSince: $0.memberSince)
+        }
+    }
+
+    /// Whether the app lock is on. A setting that cannot be read counts as on, so that nothing is shown by mistake.
+    public var isAppLockOn: Bool {
+        guard case let .success(setting) = readLock.execute() else { return true }
+        return setting.isEnabled
     }
 
     /// A check that the person holding the device is its owner, with the system Face ID, Touch ID
@@ -158,4 +228,17 @@ public final class AuthModule {
 @MainActor
 private final class LogoutObserver {
     var handler: (@MainActor () -> Void)?
+    private var leave: LeaveUseCase?
+
+    func watch(_ session: SessionViewModel, leave: LeaveUseCase) {
+        self.leave = leave
+        session.onPresent = leave.forget
+        session.onGone = { [weak self] in if leave.isDue() { self?.left() } }
+    }
+
+    /// The note goes after the app was told, so that an app that is stopped in between is told again.
+    func left() {
+        handler?()
+        leave?.forget()
+    }
 }

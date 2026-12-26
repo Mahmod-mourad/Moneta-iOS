@@ -24,6 +24,28 @@ public enum OwnerCheckResult: Sendable, Equatable {
     case unavailable
 }
 
+/// What came of a transfer, and nothing else about it, so the app can count results.
+public enum TransferResult: Sendable, Equatable {
+    case completed
+    /// Refused before a transfer existed.
+    case refused
+    /// Accepted first and turned down later.
+    case declined
+    /// Sending got no answer. It can happen again when the same transfer is resent, and another result can follow.
+    case unknown
+
+    init?(entering state: TransferState, from old: TransferState) {
+        guard state.name != old.name else { return nil }
+        switch state {
+        case .completed: self = .completed
+        case .failed(.rejected): self = .refused
+        case .failed(.declined): self = .declined
+        case .outcomeUnknown: self = .unknown
+        case .draft, .awaitingAuth, .submitting, .pending, .cancelled: return nil
+        }
+    }
+}
+
 enum AccountsLoad: Equatable {
     case loading
     case loaded
@@ -48,6 +70,8 @@ final class TransferFlowViewModel {
     /// Bumped each time a transfer becomes `pending` while the result screen is already showing, so
     /// the screen starts following it. Settling does not bump it, or the poll would cancel itself.
     var trackingRound = 0
+    /// One look at the device for a transfer without an answer, however many screens ask for it.
+    @ObservationIgnored var restoring: Task<Void, Never>?
 
     let quote: QuoteTransferUseCase
     let submit: SubmitTransferUseCase
@@ -56,6 +80,7 @@ final class TransferFlowViewModel {
     private let confirmOwner: @Sendable (String) async -> OwnerCheckResult
     let onBalancesChanged: @Sendable () async -> Void
     private let makeKey: @Sendable () -> IdempotencyKey
+    private let onResult: @MainActor (TransferResult) -> Void
 
     init(
         quote: QuoteTransferUseCase,
@@ -64,8 +89,10 @@ final class TransferFlowViewModel {
         accounts: @escaping @Sendable () async throws -> [TransferAccount],
         confirmOwner: @escaping @Sendable (String) async -> OwnerCheckResult,
         onBalancesChanged: @escaping @Sendable () async -> Void,
-        makeKey: @escaping @Sendable () -> IdempotencyKey = { .generate() }
+        makeKey: @escaping @Sendable () -> IdempotencyKey = { .generate() },
+        onResult: @escaping @MainActor (TransferResult) -> Void = { _ in }
     ) {
+        self.onResult = onResult
         self.quote = quote
         self.submit = submit
         self.poll = poll
@@ -89,10 +116,12 @@ final class TransferFlowViewModel {
     @discardableResult
     func apply(_ event: TransferEvent) -> Bool {
         guard let next = try? state.applying(event) else { return false }
+        let result = TransferResult(entering: next, from: state)
         state = next
+        if let result { onResult(result) }
         if case let .draft(restored, reason) = next {
             draft = restored
-            if let reason { notice = reason == .balanceChanged ? .balanceChanged : .quoteExpired }
+            if let reason { notice = FlowNotice(reason) }
         }
         return true
     }
@@ -103,6 +132,7 @@ final class TransferFlowViewModel {
         do {
             accounts = try await loadAccountList()
             accountsLoad = .loaded
+            if case .accountsFailed = notice { notice = nil }
             if selectedAccount == nil, let first = accounts.first { select(first) }
         } catch is CancellationError {
             return
@@ -120,17 +150,21 @@ final class TransferFlowViewModel {
 
     /// Checks the fields, asks the server for a price, and moves to the review.
     func review() async {
+        // A new transfer would take the place of one that has no answer yet.
+        await restore()
         guard !isBusy, case .draft = state else { return }
         isBusy = true
         defer { isBusy = false }
         notice = nil
-        apply(.edited(draft))
-        switch await quote.execute(draft) {
+        let asked = draft
+        apply(.edited(asked))
+        switch await quote.execute(asked) {
         case let .invalid(found):
             issues = found
         case let .review(reviewed):
             issues = [:]
-            apply(.reviewed(reviewed))
+            // The fields stay open while the price loads. A price for what was typed before is not shown.
+            if draft == asked { apply(.reviewed(reviewed)) }
         case let .failed(error):
             notice = .quoteFailed(Self.appError(from: error))
         }
@@ -155,7 +189,7 @@ final class TransferFlowViewModel {
         apply(.backToDraft)
     }
 
-    /// A new transfer from a finished one, from the same account.
+    /// A new transfer from the same account. A pending one goes on at the bank and shows up in the transactions.
     func startOver() {
         notice = nil
         issues = [:]

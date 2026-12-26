@@ -56,6 +56,7 @@ struct AccountSectionView: View {
             }
             .frame(minHeight: DSTarget.minimum)
             .disabled(!viewModel.canChangeLock)
+            .accessibilityIdentifier("account.lock.toggle")
         }
     }
 

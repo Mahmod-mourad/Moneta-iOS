@@ -54,6 +54,16 @@ struct TransactionFilterTests {
         #expect(ids(filter) == ["new", "rent"])
     }
 
+    @Test func aRangeChosenBackwardsIsTurnedAround() {
+        var dates = TransactionFilter(from: date(2 * day), through: date(day + 600))
+        #expect(ids(dates) == ["rent", "pay"])
+        dates.accountID = "a"
+        #expect(ids(dates) == ["rent"])
+        let amounts = TransactionFilter(accountID: "a", minimum: 900, maximum: 5)
+        #expect(ids(amounts) == ["new", "rent"])
+        #expect((amounts.normalized.minimum, amounts.normalized.maximum) == (5, 900))
+    }
+
     @Test func sortsBySizeInsideOneAccount() {
         #expect(ids(TransactionFilter(accountID: "a", sort: .largest)) == ["rent", "new", "old"])
         #expect(ids(TransactionFilter(accountID: "a", sort: .smallest)) == ["old", "new", "rent"])
@@ -74,5 +84,6 @@ struct TransactionFilterTests {
         #expect(needs(TransactionFilter(sort: .oldest)))
         #expect(!needs(TransactionFilter(from: date(3 * day))))
         #expect(needs(TransactionFilter(from: date(day))))
+        #expect(needs(TransactionFilter(from: date(3 * day), through: date(day))))
     }
 }

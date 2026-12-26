@@ -5,7 +5,9 @@ import XCTest
 @MainActor
 extension XCTestCase {
     /// - Parameter scenario: what the stand-in server does, as a `UITestingScenario` raw value.
-    func launchStub(scenario: String? = nil, extra: [String] = []) -> XCUIApplication {
+    func launchStub(
+        scenario: String? = nil, extra: [String] = [], environment: [String: String] = [:]
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + extra
         if let scenario { app.launchArguments += ["-uiTestingScenario", scenario] }
@@ -13,6 +15,7 @@ extension XCTestCase {
         if ProcessInfo.processInfo.environment["LEAKS_STACKS"] != nil {
             app.launchEnvironment["MallocStackLogging"] = "1"
         }
+        app.launchEnvironment.merge(environment) { _, new in new }
         app.launch()
         return app
     }
@@ -32,8 +35,17 @@ extension XCTestCase {
         app.buttons["Sign in"].tap()
     }
 
-    func launchSignedIn(scenario: String? = nil, extra: [String] = []) -> XCUIApplication {
-        let app = launchStub(scenario: scenario, extra: extra)
+    /// The fields of a form, from top to bottom. At the accessibility text sizes some of them grow to more lines, and
+    /// XCUITest calls those text views.
+    func inputs(_ app: XCUIApplication) -> XCUIElementQuery {
+        let types = [XCUIElement.ElementType.textField, .textView].map(\.rawValue)
+        return app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", types))
+    }
+
+    func launchSignedIn(
+        scenario: String? = nil, extra: [String] = [], environment: [String: String] = [:]
+    ) -> XCUIApplication {
+        let app = launchStub(scenario: scenario, extra: extra, environment: environment)
         signIn(app)
         return app
     }
@@ -49,6 +61,15 @@ extension XCTestCase {
         guard let folder = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else { return }
         let png = screenshot.pngRepresentation
         try? png.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
+    }
+
+    /// By name, because Settings has more than one switch. Scrolls until the switch is clear of the tab bar.
+    func appLockSwitch(_ app: XCUIApplication) -> XCUIElement {
+        let lock = app.switches["account.lock.toggle"].firstMatch
+        guard lock.waitForExistence(timeout: 5) else { return lock }
+        let bar = app.tabBars.firstMatch
+        for _ in 0..<6 where bar.exists && lock.frame.maxY > bar.frame.minY { app.swipeUp(velocity: .slow) }
+        return lock
     }
 
     /// Slow and held, so the scroll view counts it as a pull and not a flick.

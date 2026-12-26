@@ -18,6 +18,38 @@ struct RestoreSessionUseCaseTests {
         #expect(repository.calls == ["hasSession", "loadProfile"])
     }
 
+    @Test func aSavedProfileOpensTheAppWithoutAskingTheServer() async throws {
+        let repository = FakeAuthRepository(.init(profile: .failure(AppError.offline), saved: Fixtures.layla))
+        let result = try await RestoreSessionUseCase(repository: repository).execute()
+        #expect(result == .opened(Fixtures.layla))
+        #expect(repository.calls == ["hasSession"])
+    }
+
+    @Test func aSavedProfileOpensNothingWithoutASession() async throws {
+        let repository = FakeAuthRepository(.init(hasSession: .success(false), saved: Fixtures.layla))
+        let result = try await RestoreSessionUseCase(repository: repository).execute()
+        #expect(result == .resolved(.restored(nil)))
+    }
+
+    /// They were promised that nothing of theirs stays here. So the server has to say first that they are still known.
+    @Test(arguments: [LeaveRequest.logOut, .deleteAccount])
+    func someoneWhoAskedToLeaveIsNotLetInWithoutTheServer(request: LeaveRequest) async throws {
+        let notes = KeychainLeaveNoteRepository(keychain: InMemoryKeychain())
+        try notes.save(request)
+        let repository = FakeAuthRepository(.init(profile: .failure(AppError.offline), saved: Fixtures.layla))
+        let leave = LeaveUseCase(notes: notes, lock: FakeAppLockRepository())
+        #expect(try await RestoreSessionUseCase(repository: repository, leave: leave).execute() == .failed(.offline))
+        #expect(try notes.request() == request)
+    }
+
+    @Test func aNoteThatCannotBeReadCountsAsARequestToLeave() async throws {
+        let repository = FakeAuthRepository(.init(profile: .failure(AppError.offline), saved: Fixtures.layla))
+        let leave = LeaveUseCase(
+            notes: KeychainLeaveNoteRepository(keychain: FailingKeychain()), lock: FakeAppLockRepository()
+        )
+        #expect(try await RestoreSessionUseCase(repository: repository, leave: leave).execute() == .failed(.offline))
+    }
+
     @Test func aSessionThatCannotBeRenewedIsExpiredAndNeedsNoExtraCleanup() async throws {
         let repository = FakeAuthRepository(.init(profile: .failure(AppError.sessionExpired)))
         let result = try await RestoreSessionUseCase(repository: repository).execute()

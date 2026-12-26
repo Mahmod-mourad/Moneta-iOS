@@ -3,10 +3,16 @@
     import MonetaNetworking
     import Synchronization
 
+    /// One part of the bank, for the paths it handles.
+    protocol StandInPart: Sendable {
+        func handles(_ path: String) -> Bool
+        func respond(to request: URLRequest) throws -> HTTPResponse
+    }
+
     /// The bank's data in UI tests, so they do not depend on the mock API running.
     final class StandInBank: HTTPTransport {
-        /// With `-standInDownAfterFirstLoad` the bank answers normally until Home asks for the
-        /// accounts a second time. From then on it cannot be reached, like a stopped server.
+        /// With `-standInDownAfterFirstLoad` the bank answers normally until everything was asked for once and the
+        /// accounts are asked for again. From then on it cannot be reached, like a stopped server.
         private let goesDown: Bool
         /// `-standInDelay 3` makes every answer take 3 seconds, so the loading state can be seen.
         private let delay: Duration
@@ -15,7 +21,11 @@
         /// `-standInDown` is a bank that cannot be reached from the first request.
         private let alwaysDown: Bool
         private let transfers: StandInTransfers
-        private let accountRequests = Mutex(0)
+        /// `-standInDemo` has a history that looks like a real one.
+        private let demo: StandInDemo?
+        /// Notes, budgets and receipts answer for themselves.
+        private let parts: [any StandInPart]
+        private let answered = Mutex<Set<String>>([])
         private let isDown = Mutex(false)
 
         init(arguments: [String] = ProcessInfo.processInfo.arguments) {
@@ -23,6 +33,11 @@
             isEmpty = arguments.contains("-standInEmpty")
             alwaysDown = arguments.contains("-standInDown")
             transfers = StandInTransfers(arguments: arguments)
+            demo = StandInDemo(arguments: arguments)
+            parts = [
+                StandInNotes(arguments: arguments), StandInBudgets(arguments: arguments),
+                StandInReceipts(arguments: arguments)
+            ]
             let seconds = arguments.firstIndex(of: "-standInDelay")
                 .flatMap { arguments.indices.contains($0 + 1) ? Double(arguments[$0 + 1]) : nil }
             delay = .seconds(seconds ?? 0)
@@ -44,16 +59,23 @@
             if delay > .zero { try await Task.sleep(for: delay) }
             if alwaysDown { throw URLError(.cannotConnectToHost) }
             if goesDown {
-                if path == "/accounts", accountRequests.withLock({ $0 += 1; return $0 }) == 2 {
+                let once = answered.withLock { answered in
+                    defer { answered.insert(path) }
+                    return answered
+                }
+                // The widgets ask for the accounts too, sometimes before the budgets were loaded.
+                let needed: Set = ["/accounts", "/accounts/acc_main/transactions", "/budgets"]
+                if path == "/accounts", once.isSuperset(of: needed) {
                     isDown.withLock { $0 = true }
                 }
                 if isDown.withLock({ $0 }) { throw URLError(.cannotConnectToHost) }
             }
+            if let part = parts.first(where: { $0.handles(path) }) { return try part.respond(to: request) }
             if transfers.handles(path) { return try transfers.respond(to: request) }
             if path == "/accounts", isEmpty { return HTTPResponse(status: 200, data: Data(#"{"items":[]}"#.utf8)) }
             if path == "/accounts" { return HTTPResponse(status: 200, data: Data(accounts.utf8)) }
             guard path.hasSuffix("/transactions"), let url = request.url else { return HTTPResponse(status: 404) }
-            return StandInFeed.page(for: url)
+            return demo?.page(for: url, sent: transfers.sent) ?? StandInFeed.page(for: url)
         }
     }
 #endif

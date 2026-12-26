@@ -23,6 +23,15 @@ struct NoticeBanner: View {
             banner("ellipsis.circle", Text("transactions.notice.searchNewest", bundle: .module))
         case .searchSaved:
             banner("wifi.slash", Text("transactions.notice.searchSaved", bundle: .module))
+        case let .unsent(count, isSending):
+            banner("arrow.triangle.2.circlepath", Text(
+                isSending ? "transactions.sync.sending \(count)" : "transactions.sync.waiting \(count)",
+                bundle: .module
+            ))
+        case .notesNotUpdated:
+            banner("exclamationmark.icloud", Text("transactions.sync.notUpdated", bundle: .module))
+        case let .needsAttention(count, _):
+            banner("exclamationmark.bubble", Text("transactions.sync.attention \(count)", bundle: .module))
         }
     }
 

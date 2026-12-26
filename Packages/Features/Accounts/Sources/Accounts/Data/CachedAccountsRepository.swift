@@ -2,6 +2,7 @@ import Core
 import Foundation
 import MonetaNetworking
 import NetworkingBridge
+import os
 
 /// The server is the truth; the store keeps the last answer for when it cannot be reached.
 struct CachedAccountsRepository: AccountsRepository {
@@ -27,6 +28,8 @@ struct CachedAccountsRepository: AccountsRepository {
     }
 
     func refresh() async throws -> AccountsSnapshot {
+        let store = await store.value
+        let request = await store?.startRequest() ?? 0
         let list: AccountListDTO
         do {
             list = try await client.send(AccountsEndpoints.list())
@@ -42,7 +45,7 @@ struct CachedAccountsRepository: AccountsRepository {
         )
         // An answer that cannot be saved is still worth showing.
         do {
-            try await store.value?.replace(with: snapshot)
+            try await store?.replace(with: snapshot, request: request)
         } catch {
             logger.error("The accounts could not be saved")
         }

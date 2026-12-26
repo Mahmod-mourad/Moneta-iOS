@@ -28,12 +28,16 @@ struct TransactionFilter: Hashable, Sendable {
 
     var isActive: Bool { isNarrowing || sort != .newest }
 
-    /// Drops the amount rules when no single account is chosen.
+    /// Drops the amount rules when no single account is chosen, and turns around a range that was chosen backwards.
     var normalized: TransactionFilter {
-        guard accountID == nil else { return self }
         var copy = self
-        (copy.minimum, copy.maximum) = (nil, nil)
-        if copy.sort.isByAmount { copy.sort = .newest }
+        if let from, let through, from > through { (copy.from, copy.through) = (through, from) }
+        if accountID == nil {
+            (copy.minimum, copy.maximum) = (nil, nil)
+            if sort.isByAmount { copy.sort = .newest }
+        } else if let minimum, let maximum, minimum > maximum {
+            (copy.minimum, copy.maximum) = (maximum, minimum)
+        }
         return copy
     }
 
@@ -41,7 +45,7 @@ struct TransactionFilter: Hashable, Sendable {
     func needsHistory(before horizon: Date, calendar: Calendar) -> Bool {
         guard isActive else { return false }
         // A date range that starts inside what is loaded is complete already.
-        guard sort == .newest, let from else { return true }
+        guard sort == .newest, let from = normalized.from else { return true }
         return calendar.startOfDay(for: from) < horizon
     }
 

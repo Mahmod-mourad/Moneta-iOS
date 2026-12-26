@@ -16,6 +16,12 @@
             "state": "translated",
             "value": "اللغة"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sprache"
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
             "state": "translated",
             "value": "لغة الجهاز"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wie das Gerät"
+          }
         }
       }
     },
@@ -49,6 +61,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تتغير اللغة فورًا. لوحة المفاتيح وتنبيهات النظام تظل بلغة الجهاز."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Sprache ändert sich sofort. Tastatur und Systemhinweise bleiben in der Sprache des Geräts."
           }
         }
       }

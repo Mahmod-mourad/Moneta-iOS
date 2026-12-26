@@ -15,10 +15,11 @@ struct RepositoryRig {
         get throws { try KeychainTokenPersistence(keychain: keychain).load() }
     }
 
-    init(_ config: FakeBank.Config = .init(), saved: TokenPair? = nil) throws {
+    init(
+        _ config: FakeBank.Config = .init(), saved: TokenPair? = nil, keychain: InMemoryKeychain = InMemoryKeychain()
+    ) throws {
         var configuration = try APIClientConfiguration(baseURL: #require(URL(string: "http://localhost:3000")))
         configuration.retryPolicy = .none
-        let keychain = InMemoryKeychain()
         if let saved { try KeychainTokenPersistence(keychain: keychain).save(saved) }
         let bank = FakeBank(config)
         self.keychain = keychain

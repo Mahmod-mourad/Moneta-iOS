@@ -14,14 +14,14 @@ mkdir -p "$OUT"
 
 path_for() {
   case "$1" in
-    Core|DesignSystem|MonetaNetworking|NetworkingBridge) echo "Packages/$1" ;;
-    Accounts|Auth|Settings|Transactions|Transfers) echo "Packages/Features/$1" ;;
+    Core|DesignSystem|MonetaNetworking|NetworkingBridge|Observability|Sync) echo "Packages/$1" ;;
+    Accounts|Auth|Budgets|Glance|Insights|Privacy|Receipts|Reports|Settings|Transactions|Transfers) echo "Packages/Features/$1" ;;
     *) return 1 ;;
   esac
 }
 
 if [ "$#" -gt 0 ]; then packages=("$@"); else
-  packages=(Core DesignSystem MonetaNetworking NetworkingBridge Auth Accounts Transactions Transfers Settings)
+  packages=(Core DesignSystem MonetaNetworking NetworkingBridge Observability Sync Auth Accounts Transactions Transfers Settings Insights Budgets Privacy Reports Glance Receipts)
 fi
 
 printf '%-18s %10s %10s %8s\n' Package "all" "logic" "tests"
@@ -30,7 +30,9 @@ for name in "${packages[@]}"; do
   bundle="$OUT/$name.xcresult"
   rm -rf "$bundle"
   log="$OUT/$name.log"
-  (cd "$ROOT/$dir" && xcodebuild test -scheme "$name" -destination "$DEST" \
+  # The pictures of the design system are for a device in English (ADR 017).
+  language=(); [ "$name" = DesignSystem ] && language=(-testLanguage en -testRegion US)
+  (cd "$ROOT/$dir" && xcodebuild test -scheme "$name" -destination "$DEST" ${language[@]+"${language[@]}"} \
     -enableCodeCoverage YES -resultBundlePath "$bundle" >"$log" 2>&1)
   status=$?
   if [ ! -d "$bundle" ]; then

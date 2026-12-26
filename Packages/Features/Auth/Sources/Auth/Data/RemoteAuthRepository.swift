@@ -12,6 +12,7 @@ final class RemoteAuthRepository: AuthRepository {
     /// Carries the session: other features send their calls through it.
     let sessionClient: APIClient
     private let store: TokenStore
+    private let profiles: KeychainProfileStore
     private let onPersistenceFailure: @Sendable () -> Void
 
     init(
@@ -21,6 +22,7 @@ final class RemoteAuthRepository: AuthRepository {
         onPersistenceFailure: @escaping @Sendable () -> Void = RemoteAuthRepository.logPersistenceFailure
     ) {
         self.onPersistenceFailure = onPersistenceFailure
+        profiles = KeychainProfileStore(keychain: keychain)
         let plain = APIClient(configuration: configuration, transport: transport)
         let store = TokenStore(persistence: KeychainTokenPersistence(keychain: keychain)) { refreshToken in
             // The raw `APIError` is thrown on purpose: the store reads it to tell "the server
@@ -39,6 +41,8 @@ final class RemoteAuthRepository: AuthRepository {
     func signIn(_ credentials: Credentials) async throws -> UserProfile {
         try await translating {
             let pair = try await plainClient.send(AuthEndpoints.login(credentials))
+            // One can be left if the Keychain failed when the last session ended. It must never open this person's app.
+            try profiles.clear()
             try await store.startSession(with: pair)
             do {
                 return try await fetchProfile()
@@ -55,15 +59,30 @@ final class RemoteAuthRepository: AuthRepository {
         try await translating { try await fetchProfile() }
     }
 
-    func revokeSession() async throws {
-        try await translating {
-            guard let refreshToken = try await store.currentRefreshToken() else { return }
-            _ = try await plainClient.send(AuthEndpoints.logout(refreshToken: refreshToken))
+    func savedProfile() async -> UserProfile? {
+        profiles.load()
+    }
+
+    func deleteAccount(password: String) async throws {
+        do {
+            _ = try await sessionClient.send(AuthEndpoints.deleteAccount(password: password))
+        } catch APIError.forbidden {
+            throw DeletionRefusal.wrongPassword
+        } catch APIError.conflict(code: "transfer_pending") {
+            throw DeletionRefusal.transferPending
+        } catch {
+            throw APIErrorMapping.translate(error)
         }
     }
 
-    func clearSession() async throws {
+    func clearSession() async throws -> EndedSession {
+        // Without it the server is not told, and the session still goes from this device.
+        let refreshToken = try? await store.currentRefreshToken()
         try await translating { try await store.clear() }
+        return EndedSession { [self] in
+            guard let refreshToken else { return }
+            try await translating { _ = try await plainClient.send(AuthEndpoints.logout(refreshToken: refreshToken)) }
+        }
     }
 
     func sessionExpirations() -> AsyncStream<Void> {
@@ -92,11 +111,21 @@ final class RemoteAuthRepository: AuthRepository {
     }
 
     private func fetchProfile() async throws -> UserProfile {
+        let session = try await store.currentSession()
         let dto = try await sessionClient.send(AuthEndpoints.me())
+        let profile: UserProfile
+        do { profile = try UserProfileMapper.profile(from: dto) } catch { throw AppError.unknown }
+        if let session { await keep(profile, for: session) }
+        return profile
+    }
+
+    /// For the next start. Without it that start waits for the server, so a failure is only logged.
+    private func keep(_ profile: UserProfile, for session: SessionMark) async {
         do {
-            return try UserProfileMapper.profile(from: dto)
+            // The answer can arrive after a log out, and even after the next person signed in.
+            try await store.whileCurrent(session) { [profiles] in try profiles.save(profile) }
         } catch {
-            throw AppError.unknown
+            AppLogger.make(category: "auth").error("The profile could not be saved for the next start")
         }
     }
 

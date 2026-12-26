@@ -62,6 +62,24 @@ struct SystemKeychainTests {
         #expect(try second.data(for: "session") == Data("two".utf8))
     }
 
+    /// For the first start after a new install (ADR 006).
+    @Test func removingEverythingLeavesOtherServicesAlone() throws {
+        let leaving = SystemKeychain(service: Self.makeService())
+        let staying = SystemKeychain(service: Self.makeService())
+        defer { try? staying.remove("session") }
+        try leaving.set(Data("one".utf8), for: "session")
+        try leaving.set(Data("two".utf8), for: "lock")
+        try staying.set(Data("three".utf8), for: "session")
+        try leaving.removeAll()
+        #expect(try leaving.data(for: "session") == nil)
+        #expect(try leaving.data(for: "lock") == nil)
+        #expect(try staying.data(for: "session") == Data("three".utf8))
+    }
+
+    @Test func removingEverythingWhenThereIsNothingIsNotAnError() throws {
+        try SystemKeychain(service: Self.makeService()).removeAll()
+    }
+
     /// ADR 006: readable after first unlock, never leaves the device, never synced.
     @Test func storedItemHasTheDocumentedProtection() throws {
         let service = Self.makeService()

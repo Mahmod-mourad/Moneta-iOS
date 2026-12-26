@@ -16,6 +16,12 @@
             "state": "translated",
             "value": "الرئيسية"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Start"
+          }
         }
       }
     },
@@ -32,6 +38,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "المعاملات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Umsätze"
           }
         }
       }
@@ -50,6 +62,12 @@
             "state": "translated",
             "value": "تحويل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisen"
+          }
         }
       }
     },
@@ -67,22 +85,11 @@
             "state": "translated",
             "value": "الإعدادات"
           }
-        }
-      }
-    },
-    "common.sampleData": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sample data, not real"
-          }
         },
-        "ar": {
+        "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "بيانات تجريبية وليست حقيقية"
+            "state": "needs_review",
+            "value": "Einstellungen"
           }
         }
       }
@@ -101,6 +108,12 @@
             "state": "translated",
             "value": "عرض حالة التحميل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ladezustand zeigen"
+          }
         }
       }
     },
@@ -117,6 +130,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "عرض حالة الخطأ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fehlerzustand zeigen"
           }
         }
       }
@@ -135,6 +154,12 @@
             "state": "translated",
             "value": "لا توجد معاملات بعد"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch keine Umsätze"
+          }
         }
       }
     },
@@ -152,22 +177,11 @@
             "state": "translated",
             "value": "ستظهر معاملاتك هنا."
           }
-        }
-      }
-    },
-    "transactions.empty.action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add transaction"
-          }
         },
-        "ar": {
+        "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "إضافة معاملة"
+            "state": "needs_review",
+            "value": "Deine Umsätze erscheinen hier."
           }
         }
       }
@@ -186,6 +200,12 @@
             "state": "translated",
             "value": "مثال للتحميل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Beispiel wird geladen"
+          }
         }
       }
     },
@@ -203,6 +223,12 @@
             "state": "translated",
             "value": "حدث خطأ ما"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Etwas ist schiefgelaufen"
+          }
         }
       }
     },
@@ -219,6 +245,218 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحقق من اتصالك وحاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prüfe deine Verbindung und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "intent.balance.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض رصيدي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kontostand anzeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show my balance"
+          }
+        }
+      }
+    },
+    "intent.balance.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقول إجمالي كل حساباتك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nennt die Summe aller Konten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Says the total of all your accounts."
+          }
+        }
+      }
+    },
+    "intent.spending.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مصروفات هذا الشهر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ausgaben diesen Monat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spending this month"
+          }
+        }
+      }
+    },
+    "intent.spending.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقول كم أنفقت منذ أول الشهر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nennt, wie viel du seit Monatsanfang ausgegeben hast."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Says how much you have spent since the first of the month."
+          }
+        }
+      }
+    },
+    "intent.note.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظة على آخر معاملة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Notiz zum letzten Umsatz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note on my last transaction"
+          }
+        }
+      }
+    },
+    "intent.note.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح أحدث معاملة مع ملاحظتك لتراجعها وتحفظها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Öffnet deinen neuesten Umsatz mit deiner Notiz, damit du sie prüfen und speichern kannst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens your newest transaction with your note, so that you can check and save it."
+          }
+        }
+      }
+    },
+    "intent.note.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملاحظة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Notiz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        }
+      }
+    },
+    "intent.note.ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماذا تكتب في الملاحظة؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Was soll in der Notiz stehen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should the note say?"
+          }
+        }
+      }
+    },
+    "home.month": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الشهر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieser Monat"
           }
         }
       }

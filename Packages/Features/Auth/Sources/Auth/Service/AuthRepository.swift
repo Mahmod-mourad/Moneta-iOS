@@ -11,12 +11,22 @@ protocol AuthRepository: Sendable {
     /// Throws `AppError.sessionExpired` when the session ended and cannot be renewed.
     func loadProfile() async throws -> UserProfile
 
-    /// Tells the server to end the session.
-    func revokeSession() async throws
+    /// The profile this phone kept from the last time, without asking the server. Nil when there is none.
+    func savedProfile() async -> UserProfile?
 
-    /// Removes the session from this device.
-    func clearSession() async throws
+    /// Deletes the account on the server. Also throws ``DeletionRefusal``, when the server would not do it.
+    func deleteAccount(password: String) async throws
+
+    /// Removes the session from this device. The server still knows it until the result is used.
+    @discardableResult
+    func clearSession() async throws -> EndedSession
 
     /// One value each time the server ends the session and it cannot be renewed.
     func sessionExpirations() -> AsyncStream<Void>
+}
+
+/// A session that this device no longer has.
+struct EndedSession: Sendable {
+    /// Tells the server to end it too.
+    let revoke: @Sendable () async throws -> Void
 }

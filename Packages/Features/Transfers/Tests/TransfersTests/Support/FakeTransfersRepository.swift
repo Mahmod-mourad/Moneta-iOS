@@ -13,6 +13,8 @@ final class FakeTransfersRepository: TransfersRepository {
         var lookedUpKeys: [String] = []
         var statusCalls = 0
         var quoteCalls = 0
+        /// What the person does while the price is on its way.
+        var beforeQuote: (@Sendable () async -> Void)?
     }
 
     private let script = Mutex(Script())
@@ -28,10 +30,11 @@ final class FakeTransfersRepository: TransfersRepository {
     }
 
     func quote(for _: ValidatedTransfer) async throws(TransferError) -> Quote {
-        let result = script.withLock { script in
+        let (result, meanwhile) = script.withLock { script in
             script.quoteCalls += 1
-            return next(\.quotes, &script)
+            return (next(\.quotes, &script), script.beforeQuote)
         }
+        await meanwhile?()
         return try (result ?? .failure(.notSent(.unknown))).get()
     }
 

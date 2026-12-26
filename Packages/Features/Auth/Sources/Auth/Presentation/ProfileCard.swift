@@ -10,10 +10,7 @@ struct ProfileCard: View {
         if let profile {
             DSCard {
                 HStack(spacing: DSSpacing.md) {
-                    Image(systemName: "person.crop.circle.fill")
-                        .font(.largeTitle)
-                        .foregroundStyle(DSColor.accent)
-                        .accessibilityHidden(true)
+                    Avatar(font: .largeTitle)
                     VStack(alignment: .leading, spacing: DSSpacing.xs) {
                         Text(profile.displayName)
                             .font(DSFont.headline)
@@ -38,15 +35,37 @@ struct ProfileCard: View {
     }
 }
 
-/// Reads the signed-in profile from the session and hands it to ``ProfileCard``, with a message
-/// under it when the last refresh failed.
+private struct Avatar: View {
+    let font: Font
+
+    var body: some View {
+        Image(systemName: "person.crop.circle.fill")
+            .font(font)
+            .foregroundStyle(DSColor.accent)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The card with the profile that the session knows.
 struct ProfileCardHost: View {
+    let session: SessionViewModel
+
+    var body: some View { ProfileCard(profile: session.state.profile) }
+}
+
+/// Whose accounts these are, in one line, with a message under it when the last refresh failed.
+struct ProfileLine: View {
     let session: SessionViewModel
     @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: DSSpacing.sm) {
-            ProfileCard(profile: session.state.profile)
+            if let profile = session.state.profile {
+                HStack(spacing: DSSpacing.sm) {
+                    Avatar(font: .title2)
+                    Text(profile.displayName).font(DSFont.headline).foregroundStyle(DSColor.textPrimary)
+                }
+            }
             if let failure = session.refreshFailure {
                 Label {
                     AuthMessage(failure).text

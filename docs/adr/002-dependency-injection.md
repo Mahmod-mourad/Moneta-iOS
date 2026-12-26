@@ -20,7 +20,4 @@ View models need use cases, use cases need repositories, and tests need to repla
 ## Consequences
 - Easier: the whole object graph is readable in one file; missing dependencies are compile errors.
 - Harder: `AppEnvironment` grows with every feature and passing values through several initializers is repetitive. Revisit when it passes about 150 lines or when three levels of passing appear.
-- Not resolved: lifetimes of objects that must outlive a screen (network client, database) are decided when they appear in module 2 and 3.
-
-## Interview answer (60 seconds)
-I use plain constructor injection with one composition root. For an app this size a framework adds more magic than it removes. I accepted the repetition of passing arguments, because every dependency is visible in a signature and a missing one fails the build.
+- Not resolved: lifetimes of objects that must outlive a screen (network client, database) are decided when they appear (ADR 004 and ADR 009).

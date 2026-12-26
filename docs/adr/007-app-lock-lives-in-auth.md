@@ -32,12 +32,10 @@ The module needs a lock that appears when the app has been in the background too
 ## Consequences
 - Easier: login, restore, expiry, lock and the privacy cover are one deep module behind one call. The app never sees tokens or session states. The lock rule is a pure function with boundary tests (29 s no lock, 30 s lock).
 - Harder: Auth grows. Keep `SessionGateView` and the lock view model small, and split at a seam before a file passes 250 lines.
-- Manual check in module 2: to see the lock, leave the app in the background for more than 30 seconds.
+- To see the lock by hand, leave the app in the background for more than 30 seconds.
 - Honest limit: this is a privacy gate on the screen, not encryption of data. The tokens stay readable by the app after first unlock (ADR 006).
 - Verified on the iOS 27.2 simulator: Face ID can be enrolled and matched with the `com.apple.BiometricKit` Darwin notifications (`MockAPIFlowTests.testAppLockWithFaceID`). Lock after 31 s in the background, a rejected face staying locked, unlock with a matching face, and a locked cold launch all behaved as described. The app-switcher snapshot showed only the cover. Not tried on a real device or on iOS 26, and the passcode fallback screen itself was not driven.
-- While locked, the gate shows the lock screen instead of the app, not on top of it, so VoiceOver cannot read balances underneath and no sheet can appear above the lock. Navigation state survives because the router owns it; transient view state such as scroll position is lost.
-- The lock screen also offers Log out, so someone whose check cannot run (biometrics unavailable) is not stuck: the lock setting survives a reinstall in the Keychain. Logging out needs no check, because getting back in needs the password.
+- While locked, the gate shows the lock screen instead of the app, not on top of it, so VoiceOver cannot read balances underneath and an open sheet goes away with the app. It still slides out for a moment while the lock screen is there, so with the app lock on a sheet
+  keeps its cover for 0.7 seconds after the app comes back. The UI test only shows that the sheet is gone, not that moment. Navigation state survives because the router owns it; transient view state such as scroll position is lost.
+- The lock screen also offers Log out, so someone whose check cannot run (biometrics unavailable) is not stuck. Logging out needs no check, because getting back in needs the password.
 - Not resolved: the Face ID prompt text follows the device language, not the in-app language (it is system UI; see ADR 003's limits).
-
-## Interview answer (60 seconds)
-I built the app lock inside the Auth feature because the lock only exists for a signed-in session, and the gate that already switches on the session is the natural place for it. I use device-owner authentication so there is always a passcode fallback, I lock only when the app really goes to the background, and I time it with a monotonic clock so changing the phone's clock does not help. Settings stays independent: it exposes a slot and the app puts Auth's toggle in it. I'm explicit that this protects the screen, not the stored tokens.

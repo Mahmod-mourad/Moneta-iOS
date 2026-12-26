@@ -3,7 +3,7 @@ import Testing
 @testable import Transfers
 
 struct TransferStringsTests {
-    @Test(arguments: TransferMessage.allKeys, ["en", "ar"])
+    @Test(arguments: TransferMessage.allKeys, ["en", "ar", "de"])
     func everyMessageHasAnEnglishAndAnArabicString(key: String, language: String) {
         let text = TransferStrings.string(key, locale: Locale(identifier: language))
         #expect(text != key, "\(key) has no \(language) string")
@@ -13,7 +13,7 @@ struct TransferStringsTests {
     @Test(arguments: [
         "transfers.form.amount", "transfers.review.confirm", "transfers.result.completed",
         "transfers.result.unknown.detail", "transfers.confirm.reason", "transfers.sending"
-    ], ["en", "ar"])
+    ], ["en", "ar", "de"])
     func theScreenTextsAreTranslated(key: String, language: String) {
         #expect(TransferStrings.string(key, locale: Locale(identifier: language)) != key)
     }
@@ -25,7 +25,7 @@ struct TransferStringsTests {
     }
 
     @Test func theConfirmationPromptKeepsItsThreePlaceholdersInBothLanguages() {
-        for language in ["en", "ar"] {
+        for language in ["en", "ar", "de"] {
             let text = TransferStrings.string("transfers.confirm.reason", locale: Locale(identifier: language))
             for placeholder in ["%1$@", "%2$@", "%3$@"] { #expect(
                 text.contains(placeholder),

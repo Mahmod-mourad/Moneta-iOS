@@ -54,7 +54,9 @@ enum TransferMapper {
     /// `.some(nil)` for no rate, `nil` for a rate that cannot be read.
     private static func rate(_ raw: String?) -> RateReading? {
         guard let raw else { return RateReading(value: nil) }
-        guard raw.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == ".") }),
+        // The system's parser would read "1.2.3" as 1.2.
+        let parts = raw.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count <= 2, parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber } }),
               let value = Decimal(string: raw, locale: Locale(identifier: "en_US_POSIX")), value > 0
         else { return nil }
         return RateReading(value: value)

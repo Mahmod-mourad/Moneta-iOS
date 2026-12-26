@@ -9,9 +9,9 @@ Moneta will grow to about ten features (accounts, transfers, budgets, reports an
 ## Decision
 - `Packages/Core`: logging, typed errors, `Money`, date formatting. No business meaning, depends on no one.
 - `Packages/DesignSystem`: colour, type, spacing tokens and components. Depends on `Core` only.
-- `Packages/Features/<Feature>`: one package per feature with one `.library` product, one facade file (the only `public` surface) and four folders inside: `Presentation/`, `Service/`, `Domain/`, `Data/`.
+- `Packages/Features/<Feature>`: one package per feature with one `.library` product, one facade (the entry point; apart from it only the plain values that go in and out are `public`) and four folders inside: `Presentation/`, `Service/`, `Domain/`, `Data/`.
 - The app target is the composition root only: it builds the features and wires navigation.
-- Rules enforced, not just written: `check-architecture.sh` fails the build when `Domain/` or `Service/` imports SwiftUI, SwiftData or WidgetKit, when `Core` or `DesignSystem` mention a feature, or when a feature has more than one library product. The package graph itself forbids cycles.
+- Rules enforced, not just written: `check-architecture.sh`, which runs in CI and by hand, fails when `Domain/` or `Service/` imports SwiftUI, SwiftData or WidgetKit, when `Core` or `DesignSystem` mention a feature, or when a feature has more than one library product. The package graph itself forbids cycles.
 - Features talk to each other only through the other feature's facade.
 
 ## Alternatives considered
@@ -23,7 +23,4 @@ Moneta will grow to about ten features (accounts, transfers, budgets, reports an
 - Easier: each feature builds and tests alone; the dependency direction is checked by the compiler and by the script.
 - Harder: more `Package.swift` files, and `public` has to be written deliberately. A new feature costs about ten minutes of wiring.
 - UI-only packages cannot run with `swift test` on the Mac; they are tested with `xcodebuild` on the simulator. `Core` runs on both.
-- Not resolved: where cross-cutting Sync lives. Decided in an ADR in module 6.
-
-## Interview answer (60 seconds)
-I split the app into local Swift Packages by feature, with Core and a Design System underneath. The point is that boundaries are enforced by the compiler and a check script instead of by discipline. The cost is more manifests and some friction around `public`, and I accepted that because a bad dependency becomes a build error on the day it is written.
+- Not resolved: where cross-cutting Sync lives. ADR 026 decided it later: a package of its own that knows no feature.

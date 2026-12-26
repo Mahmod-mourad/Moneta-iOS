@@ -8,11 +8,13 @@ struct AuthHandler: RequestHandler {
 
     func handle(_ request: URLRequest, context: RequestContext) async throws -> HTTPResponse {
         guard context.requiresAuth else { return try await next.handle(request, context: context) }
-        guard let token = try await store.accessToken() else { throw APIError.sessionExpired }
+        guard let (token, session) = try await store.currentAccess(), session == context.session else {
+            throw APIError.sessionExpired
+        }
         let answer = try await next.handle(signed(request, with: token), context: context)
         guard answer.status == 401 else { return answer }
 
-        let fresh = try await store.refreshedAccessToken(replacing: token)
+        let fresh = try await store.refreshedAccessToken(replacing: token, in: session)
         let replay = try await next.handle(signed(request, with: fresh), context: context)
         guard replay.status != 401 else {
             // A brand new token was refused too, so refreshing again would not help. No loop.

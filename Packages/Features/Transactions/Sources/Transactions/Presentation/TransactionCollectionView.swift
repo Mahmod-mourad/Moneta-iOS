@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 import UIKit
 
@@ -30,7 +31,10 @@ struct TransactionCollectionView: UIViewRepresentable {
         view.semanticContentAttribute = isRightToLeft ? .forceRightToLeft : .forceLeftToRight
         context.coordinator.parent = self
         context.coordinator.show(
-            content, locale: context.environment.locale, direction: context.environment.layoutDirection
+            content, style: CellStyle(
+                locale: context.environment.locale, direction: context.environment.layoutDirection,
+                hidesAmounts: context.environment.hidesAmounts
+            )
         )
     }
 }

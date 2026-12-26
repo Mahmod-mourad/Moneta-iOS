@@ -42,4 +42,4 @@ Pass a ``TokenStore`` and requests that need auth carry the access token. See <d
 ## Test without a network
 
 Pass your own ``HTTPTransport``. It receives the finished `URLRequest` and returns an ``HTTPResponse``.
-The `Examples/MonetaNetworkingExample` package in the repository does this and runs a full sign-in and refresh with no server.
+The `Examples/MonetaNetworkingExample` package in the repository does this. It starts with an expired token and shows the refresh, with no server.

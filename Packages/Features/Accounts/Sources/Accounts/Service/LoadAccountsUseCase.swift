@@ -31,7 +31,7 @@ struct LoadAccountsUseCase: Sendable {
         }
     }
 
-    private static func overview(_ snapshot: AccountsSnapshot) -> AccountsOverview {
+    static func overview(_ snapshot: AccountsSnapshot) -> AccountsOverview {
         AccountsOverview(
             accounts: snapshot.accounts,
             total: snapshot.isComplete

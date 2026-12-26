@@ -1,124 +1,77 @@
 # Moneta
 
-A demo iOS app in the style of a digital bank (mock data only), built with Swift 6 and SwiftUI: accounts, transactions, and money transfers with Face ID.
+An iPhone banking app in Swift 6 and SwiftUI: accounts, transactions, transfers with Face ID, budgets, reports, receipts and widgets, in English, Arabic and German. The bank behind it is a mock, so there is no real money and no real data in it. It is a portfolio project, and there is no build to install.
 
-[![iOS CI](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml/badge.svg)](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml) It covers lint, size and architecture only, not the tests.
+[![iOS CI](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml/badge.svg)](https://github.com/Mahmod-mourad/Moneta-iOS/actions/workflows/ios.yml)
 
-**Status:** a portfolio project. All data is mock data. There are no real bank connections or payments, and there is no installable release: v1.0.0 is a source release on GitHub (see [docs/release.md](docs/release.md)).
-
-**Demo (36 seconds):** sign in, search transactions, send a transfer, see the new balance. It was recorded from the English UI journey test running on the simulator, against the built-in stand-in bank. [MP4](docs/demo/moneta-demo.mp4)
-
-![Moneta demo: sign in, search, transfer, new balance](docs/demo/moneta-demo.gif)
-
-| Home | Review a transfer | Completed | Review (Arabic) |
+| Home | Transactions | The bank did not answer | A report in Arabic |
 |---|---|---|---|
-| ![Home](docs/screenshots/03-home-en-light.png) | ![Review](docs/screenshots/04-review-en-light.png) | ![Completed](docs/screenshots/04-completed-en-light.png) | ![Review in Arabic](docs/screenshots/04-review-ar.png) |
+| ![Home](docs/screenshots/readme-home.png) | ![Transactions](docs/screenshots/readme-transactions.png) | ![We do not know yet](docs/screenshots/readme-unknown.png) | ![A report in Arabic](docs/screenshots/readme-report-ar.png) |
 
-More pictures, including every error and empty state: [docs/screenshots.md](docs/screenshots.md).
+## Three problems worth a look
 
-## What it shows
+### The money may be gone, and the answer never came
 
-Each claim names where it is checked.
+A transfer is sent and the connection drops. "It failed" could make someone pay twice. "It was sent" could be a lie. So every confirmed transfer has a key, and the app asks the bank for that key. If the bank has it, that is the answer. If not, the same request goes out once more with the same key. And if nobody answers, the screen says that we do not know yet.
 
-| Claim | Where it is checked |
-|---|---|
-| Many requests failing at once cause **one** token refresh | `TokenStoreConcurrencyTests`: 10 parallel requests, one refresh call. [ADR 005](docs/adr/005-token-refresh-with-an-actor.md) |
-| A transfer cannot be sent without Face ID for exactly that amount and recipient | `ConfirmedTransfer` can only be built after the check, so the compiler stops it. Editing a field cancels the confirmation. [ADR 014](docs/adr/014-transfer-state-machine.md) |
-| A dropped connection never creates a second transfer | The app asks the server by idempotency key before it sends again. 180 state and event pairs tested against a hand-written table of 27 legal moves. Also checked with curl against the real mock, with a lost response. [ADR 015](docs/adr/015-idempotency-and-quotes.md), [ADR 016](docs/adr/016-unknown-outcome.md) |
-| Saved data shows first, then refreshes | SwiftData cache, removed at log out. [ADR 009](docs/adr/009-cache-first-transaction-feed.md) |
-| A 10,000-row list stays light | UIKit list inside SwiftUI: 97 MB against 124 MB for `List` (measured below). [ADR 011](docs/adr/011-uikit-transaction-list.md) |
-| English and Arabic (right to left), light and dark, largest text | 28 component snapshots (7 components, 4 variants each) and a full journey UI test in both languages. [ADR 017](docs/adr/017-component-snapshots-with-imagerenderer.md) |
-| Money is never a `Double` | `Decimal` everywhere, with tests. The IBAN checksum is written in Objective-C. [ADR 012](docs/adr/012-objective-c-iban-validator.md) |
-| The client library stands alone | `MonetaNetworking` has no dependencies, a DocC catalog and a [runnable example](Examples/MonetaNetworkingExample). |
+The key is saved before the request leaves. So the question is still there when iOS has closed the app in between, and the next start asks the bank first.
 
-## Architecture
+Sending without Face ID is not possible even by mistake: the function that sends only takes a `ConfirmedTransfer`, and nothing outside the state machine can make one.
 
-Feature-first: one Swift package per feature, with five layers inside it (view, view model, use case, repository, store). Calls go one way. A feature never imports another feature (a script checks this). The app target only connects the packages.
+[`SubmitTransferUseCase`](Packages/Features/Transfers/Sources/Transfers/Service/SubmitTransferUseCase.swift) · [`TransferMachine`](Packages/Features/Transfers/Sources/Transfers/Domain/TransferMachine.swift) · [its tests](Packages/Features/Transfers/Tests/TransfersTests/TransferMachineTests.swift) · decisions [014](docs/adr/014-transfer-state-machine.md), [016](docs/adr/016-unknown-outcome.md) and [036](docs/adr/036-a-sent-transfer-outlives-the-app.md)
 
-```mermaid
-flowchart TD
-    App["Moneta app (composition root)"] --> Auth & Accounts & Transactions & Transfers & Settings
-    Auth & Accounts & Transactions & Transfers --> NB[NetworkingBridge]
-    Auth & Accounts & Transactions & Transfers --> MN
-    NB --> MN[MonetaNetworking]
-    NB --> Core
-    Auth & Accounts & Transactions & Transfers --> Core
-    Auth & Accounts & Transactions & Transfers & Settings --> DS[DesignSystem]
-    DS --> Core
-```
+### Ten requests learn at once that the token is too old
 
-| Package | What it holds |
-|---|---|
-| `Packages/Core` | Money, IBAN (with a small Objective-C target), typed errors, Keychain wrapper, logger |
-| `Packages/DesignSystem` | Tokens and components |
-| `Packages/MonetaNetworking` | API client, retry, token store actor. No dependencies |
-| `Packages/NetworkingBridge` | Turns networking errors into app errors |
-| `Packages/Features/Accounts` | Accounts and the total |
-| `Packages/Features/Transactions` | Transaction list, search, filters, details |
-| `Packages/Features/Transfers` | Transfer form, review, Face ID confirmation, sending, status |
-| `Packages/Features/Auth` | Sign-in, session, app lock |
-| `Packages/Features/Settings` | Language |
+A refresh token works once, and using it a second time ends the session. If each of the ten refreshed by itself, the person would be signed out. One actor runs the refresh, and the other nine wait for it.
 
-Decisions are written as ADRs, each with a rejected alternative:
+[`TokenStore`](Packages/MonetaNetworking/Sources/MonetaNetworking/TokenStore.swift) · [its tests](Packages/MonetaNetworking/Tests/MonetaNetworkingTests/TokenStoreConcurrencyTests.swift) · decision [005](docs/adr/005-token-refresh-with-an-actor.md)
 
-[001 Feature-first modularization](docs/adr/001-feature-first-modularization.md) · [002 Dependency injection by hand](docs/adr/002-dependency-injection.md) · [003 In-app language switch](docs/adr/003-in-app-language-switch.md) · [004 Networking in its own package](docs/adr/004-networking-as-its-own-package.md) · [005 Token refresh with an actor](docs/adr/005-token-refresh-with-an-actor.md) · [006 Keychain storage choices](docs/adr/006-keychain-storage-choices.md) · [007 App lock lives in Auth](docs/adr/007-app-lock-lives-in-auth.md) · [008 Money conversion and demo rates](docs/adr/008-money-conversion-and-demo-rates.md) · [009 Cache-first transaction feed](docs/adr/009-cache-first-transaction-feed.md) · [010 Search cancellation with tasks](docs/adr/010-search-cancellation-with-tasks.md) · [011 UIKit transaction list](docs/adr/011-uikit-transaction-list.md) · [012 Objective-C IBAN validator](docs/adr/012-objective-c-iban-validator.md) · [013 Error mapping and session client](docs/adr/013-networking-bridge-and-session-client.md) · [014 Transfer state machine](docs/adr/014-transfer-state-machine.md) · [015 Idempotency key per confirmed quote](docs/adr/015-idempotency-and-quotes.md) · [016 Unknown outcome](docs/adr/016-unknown-outcome.md) · [017 Component snapshots with ImageRenderer](docs/adr/017-component-snapshots-with-imagerenderer.md)
+### The same note is changed on two phones, and one is offline
 
-## What works
+An edit is saved on the phone before it is sent, so it is still there after the app was killed. When the connection is back, the app compares three copies, field by field. Tags from both sides stay. If both sides changed the note, the person sees both texts and chooses.
 
-- Sign in against a local mock bank API, restore the session at launch, log out. Tokens live only in the Keychain, and the request log carries no token, body or query value.
-- Offline, timeout, server error and an ended session each have their own message and a way forward.
-- App lock with Face ID, Touch ID or passcode after 30 seconds in the background, and a cover over the app switcher.
-- English and Arabic, switchable inside the app.
-- Home: accounts with balances and a total in EUR, converted with fixed demo rates.
-- Transactions: grouped by day, paged by cursor, cached, with search, filters, sorting and details.
-- Transfers: send money to an IBAN from any account in EUR, USD, EGP, AED or SAR. The server prices it first (rate, fee, what leaves your account) and the review screen shows that price. Declined, refused, price changed, still processing and "we do not know yet" each have their own screen.
+[`SyncEngine`](Packages/Sync/Sources/Sync/SyncEngine.swift) · [`AnnotationEdit`](Packages/Features/Transactions/Sources/Transactions/Domain/AnnotationEdit.swift) · [its tests](Packages/Features/Transactions/Tests/TransactionsTests/AnnotationEditTests.swift) · decision [026](docs/adr/026-offline-edits-and-sync.md)
 
-### Scrolling 10,000 rows
-
-iPhone 18 Pro simulator (iOS 27.2), Debug build, `ScrollPerformanceUITests`: 10,000 generated rows already loaded, four fast swipes, five iterations each. Not measured on a device. Frame hitches were not measured.
-
-| Metric | UIKit list | SwiftUI `List` |
-|---|---|---|
-| Peak memory | 97 MB | 124 MB |
-| CPU time | 3.52 s | 3.61 s |
-
-Memory is the difference, about a fifth less. The CPU time gap is within run-to-run noise.
+And one about AI: Apple's on-device model helps to read a question, but it can only name a category. It has no way to write a number. Decision [018](docs/adr/018-on-device-model-and-arabic.md).
 
 ## Run it
 
-You need Xcode 27.2 or later, XcodeGen and Node 26. Everything was built on 27.2; on 2026-12-22 the packages (564 tests), the app tests, the 21 UI tests and the accessibility audit were run again on Xcode 27.3 and passed.
+You need Xcode 27.2 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen). There is no server to start and no key to get.
 
-1. A normal run needs the mock bank API, a small Node project of mine (`Moneta-Mock-API`) that is not published yet. To try the app without it, add `-uiTesting` to the scheme's launch arguments in a debug build: it uses the built-in stand-in bank.
-2. `xcodegen generate`, open `Moneta.xcodeproj`, run on an iOS 27 simulator.
-3. Sign in with `demo@moneta.test` / `moneta-demo-pass` (mock account).
+```sh
+xcodegen generate
+open Moneta.xcodeproj
+```
 
-The UI tests use a stand-in server built into debug builds, so they do not need the mock API. Test commands are in [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) and [docs/testing.md](docs/testing.md).
+Choose the scheme **Moneta Demo** and an iPhone simulator with iOS 27, and press Run. Sign in with `demo@moneta.test` and `moneta-demo-pass`. The bank is compiled into debug builds: four months of payments in Berlin, and what you send shows up in the list. Face ID is answered by a stand-in that always says yes.
+
+The scheme **Moneta** talks to my mock bank instead, a small Node project that is not published yet.
+
+## How it is built
+
+```mermaid
+flowchart LR
+    View --> VM["View model"] --> UC["Use case"] --> R["Repository"] --> S["SwiftData, Keychain, the bank"]
+```
+
+Eleven features, each a Swift package with these five layers. Calls go one way. A feature never imports another one: the app hands it a closure, and [a script](scripts/check-architecture.sh) fails when somebody breaks the rule. They share little: `Core` for money and the Keychain, `DesignSystem`, `Sync`, and `MonetaNetworking`, which has no dependencies and its own [runnable example](Examples/MonetaNetworkingExample). All packages are in [docs/architecture.md](docs/architecture.md).
 
 ## Tests
 
-564 package tests, 28 app unit tests, UI tests in English and Arabic, and 101 tests in the mock API (not published). Measured coverage of the logic layers (domain, service, data) is 73% to 100% in the feature packages and in the networking packages. `Core` is 66% (the Keychain wrapper is tested in the app target, and the connectivity monitor is untested) and the design system is 7%, because it is mostly views and is covered by the snapshots instead. Every number and gap is in [docs/testing.md](docs/testing.md), which also says how to run everything. `fastlane ios test`, `fastlane ios packages` and `fastlane ios build` wrap the commands. The `build` lane compiles Release without signing.
+About 1,200 tests of the packages, 90 of the app and 140 of the screens, which run against the built-in bank. The rules for sending money are tested as a table: every state of a transfer against every event. The screen tests close the app while the bank is silent, take the connection away, and run Apple's accessibility audit in three languages and at the largest text size.
 
-## Known limitations
+[docs/testing.md](docs/testing.md) has the coverage, the gaps, and the tests to read first: the ones that guard money.
 
-- Tested on iOS 27 simulators only. The deployment target is iOS 26, which has not been run, and nothing has been run on a real device.
-- VoiceOver has not been run. Apple's accessibility audit (`performAccessibilityAudit`) runs on six screens (Home, Transactions, the transfer form, review, result and Settings) in English, in Arabic and at the largest text size, and passes. It does not visit sign-in, the lock screen, transaction details, the filter sheet or the error states. It passes with suppressions, and they are broad: contrast is skipped in the largest-text run and in every scrolled pass, contrast and clipping are skipped for anything under a bar or not tappable, unnamed Transactions findings are skipped, and unnamed findings on the result screen are skipped. Each rule is in `MonetaUITests/AccessibilityAuditUITests.swift` with its reason, and suppressed findings are printed in the test log. A real defect of the same kind in the same place would be hidden.
-- The Keychain survives deleting the app, so a reinstall restores the old session and the app lock setting.
-- The app lock protects the screen, not the stored data. The passcode fallback screen has not been exercised.
-- Logging out while the server is unreachable removes the session from the device only.
-- There is no real server. A release build points at a placeholder HTTPS address. The local-network exception used in development is removed from release builds by a build step (checked in the plist of an unsigned Release simulator build, not in a signed archive).
-- Landscape is enabled but only the lock screen has been checked in it.
-- System prompts, keyboards and alerts keep the device language when the in-app language is changed.
-- If the server sends a transaction whose amount or currency cannot be read, the transaction list skips that row without telling the person. Home shows a warning instead when an account balance is unreadable. This is covered by tests, and the mock server never sends such a row.
-- Search shows the newest matches only (up to 50 per account), and says so.
-- A filter or a sort may first download the whole history.
-- Exchange rates are fixed demo values.
-- Offline banners and new error banners are not announced to VoiceOver.
-- CI: on GitHub, lint, size limits, architecture rules and a secret scan run on pushes to `main` and `ci/**` and on pull requests. They passed on `main` (last completed run 2026-12-22). The build and tests do **not** run there: the hosted macOS runners only have Xcode up to 26.6 and this project needs 27.2, so that job is manual and has never passed. Tests run locally through Fastlane. The mock API's workflow is written but has never run.
-- No TestFlight or App Store build, because there is no paid Apple Developer membership. [docs/release.md](docs/release.md) says what is missing.
-- The component snapshots match only on the iPhone 18 Pro simulator with iOS 27.2. `DSTextField` and the loading spinners are not in them.
-- Transfers: Face ID is checked on the phone only. The mock server accepts any signed-in request, so the app is the only gate. A real bank would bind the confirmation to a key in the Secure Enclave and check it on the server. The link between what you confirm and what is sent is enforced by the app's types and tests, not by a cryptographic signature.
-- Transfers: the idempotency key lives in memory. If the app is killed while the outcome is unknown, the key is lost, and sending again makes a new transfer. The saved key would need the Keychain.
-- Transfers: the transfer routes exist only in the mock API. The mock keeps its data in memory, never prunes old transfers, and has no rate limit on transfers.
-- Transfers: the limit (5,000 EUR equivalent), the fee (0.5%, minimum 1.00, only across currencies) and the rates are made up.
-- Transfers: no device passcode set means no transfers. This is covered by a UI test with a stand-in, not by a unit test of the real device check.
-- Transfers: VoiceOver now hears screen changes and notices (added after review), but it has not been run on a device. The IBAN, amount and email fields are written left to right in Arabic. The accessibility audit covers the transfer screens at the largest text size. Dark mode and landscape were not checked on the transfer screens (the design system components were, in the snapshots).
+## What is missing
+
+- Nothing has run on a real iPhone, and nobody has listened to it with VoiceOver. [The list of checks](docs/manual-checks.md) is written and not done.
+- Face ID is checked on the phone only. A real bank would ask for a signature from the Secure Enclave and check it on the server.
+- Logging out while a transfer has no answer deletes its key, and the app does not warn about it.
+- Receipts were tested with 12 texts and 5 pictures that I made. How well real ones are read is not known.
+- The badge above covers lint, size and architecture. The build and the tests are a job of their own, which only runs by hand or on a `ci/**` branch.
+
+There are more in [docs/limitations.md](docs/limitations.md).
+
+## Read more
+
+[What works](docs/features.md) · [What is claimed, and the test for it](docs/claims.md) · [36 decisions](docs/adr/README.md) · [Performance](docs/performance.md) · [Security](docs/security.md) · [Privacy](docs/privacy.md) · [All screens](docs/screenshots.md) · [Changes](CHANGELOG.md)

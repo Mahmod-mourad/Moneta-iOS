@@ -9,7 +9,9 @@ extension TransferFlowViewModel {
             let last = try await poll.execute(receipt) { [weak self] update in
                 await self?.settled(update)
             }
-            if last.status == .pending { notice = .stillPending }
+            // The person may have started another transfer since. This says nothing about that one.
+            guard last.status == .pending, case let .pending(shown) = state, shown.id == last.id else { return }
+            notice = .stillPending
         } catch {
             // Cancelled: the screen went away. The state stays `pending`, and the next visit starts again.
         }

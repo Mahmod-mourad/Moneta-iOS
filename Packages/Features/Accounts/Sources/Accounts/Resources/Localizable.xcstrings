@@ -14,6 +14,12 @@
             "state": "translated",
             "value": "إجمالي الرصيد"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gesamtguthaben"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "محوّل بأسعار صرف تجريبية وليست حالية"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mit Demokursen umgerechnet, nicht mit echten"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state": "translated",
             "value": "الإجمالي غير متاح"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gesamtguthaben nicht verfügbar"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "حساب جارٍ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Girokonto"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state": "translated",
             "value": "بطاقة سفر"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Reisekarte"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ادخار"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sparkonto"
           }
         }
       }
@@ -110,6 +146,12 @@
             "state": "translated",
             "value": "حساب"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konto"
+          }
         }
       }
     },
@@ -125,6 +167,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "آخر تحديث %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualisiert %@"
           }
         }
       }
@@ -142,6 +190,12 @@
             "state": "translated",
             "value": "جارٍ تحميل حساباتك"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Konten werden geladen"
+          }
         }
       }
     },
@@ -157,6 +211,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا توجد حسابات بعد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch keine Konten"
           }
         }
       }
@@ -174,6 +234,12 @@
             "state": "translated",
             "value": "ستظهر حساباتك هنا."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Konten erscheinen hier."
+          }
         }
       }
     },
@@ -189,6 +255,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّر تحميل حساباتك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Konten konnten nicht geladen werden"
           }
         }
       }
@@ -206,6 +278,12 @@
             "state": "translated",
             "value": "أنت غير متصل. نعرض البيانات المحفوظة."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du bist offline. Du siehst gespeicherte Daten."
+          }
         }
       }
     },
@@ -221,6 +299,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّر الوصول إلى Moneta. نعرض البيانات المحفوظة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Moneta ist nicht erreichbar. Du siehst gespeicherte Daten."
           }
         }
       }
@@ -238,6 +322,12 @@
             "state": "translated",
             "value": "تعذّر تحديث حساباتك."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Konten konnten nicht aktualisiert werden."
+          }
         }
       }
     },
@@ -254,6 +344,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحقّق من الاتصال وحاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prüfe deine Verbindung und versuche es noch einmal."
           }
         }
       }

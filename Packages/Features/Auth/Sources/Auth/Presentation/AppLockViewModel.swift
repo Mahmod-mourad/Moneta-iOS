@@ -31,6 +31,8 @@ final class AppLockViewModel {
     private(set) var isLocked: Bool
     /// Hides the content while the app is not active, so the app switcher shows no balances.
     private(set) var isCovered = false
+    /// The app lock was on when the app was left, so it may be locked on the way back.
+    private(set) var mayLockOnReturn = false
     private(set) var notice: LockNotice?
     private(set) var isUnlocking = false
 
@@ -59,6 +61,7 @@ final class AppLockViewModel {
         case .background:
             // Keep the first time: the app switcher can bounce between inactive and background.
             if backgroundedAt == nil { backgroundedAt = now() }
+            mayLockOnReturn = evaluate.startsLocked(hasSession: isSignedIn)
         case .active:
             lockIfAwayTooLong(isSignedIn: isSignedIn)
         case .inactive:

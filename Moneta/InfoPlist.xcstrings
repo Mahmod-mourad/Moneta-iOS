@@ -16,6 +16,35 @@
             "state": "translated",
             "value": "يستخدم Moneta خاصية Face ID لفتح التطبيق وتأكيد التحويلات."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Moneta nutzt Face ID, um die App zu entsperren und Überweisungen zu bestätigen."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Moneta الكاميرا لمسح الإيصالات ضوئيًا. تبقى الصور على هذا الهاتف."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Moneta nutzt die Kamera, um Belege zu scannen. Die Bilder bleiben auf diesem iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moneta uses the camera to scan receipts. The pictures stay on this phone."
+          }
         }
       }
     }

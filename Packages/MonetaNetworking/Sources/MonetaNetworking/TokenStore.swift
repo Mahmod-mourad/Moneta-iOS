@@ -74,15 +74,19 @@ public actor TokenStore {
 
     // MARK: Used by the request chain
 
-    func accessToken() throws -> String? {
+    /// The access token and the session it belongs to.
+    func currentAccess() throws -> (token: String, session: Int)? {
         try loadIfNeeded()
-        return tokens?.accessToken
+        return tokens.map { ($0.accessToken, generation) }
     }
 
     /// Returns an access token that is not `stale`, refreshing once if that is needed.
-    func refreshedAccessToken(replacing stale: String) async throws -> String {
+    ///
+    /// - Parameter session: The session the request was made in. If someone else signed in since, the request is not
+    ///   theirs and gets no token.
+    func refreshedAccessToken(replacing stale: String, in session: Int? = nil) async throws -> String {
         try loadIfNeeded()
-        guard let current = tokens else { throw APIError.sessionExpired }
+        guard let current = tokens, session == nil || session == generation else { throw APIError.sessionExpired }
         // Someone already refreshed: the token that just got a 401 is not the current one.
         if current.accessToken != stale { return current.accessToken }
         let running: Flight
@@ -170,5 +174,30 @@ public actor TokenStore {
         case .unauthorized, .forbidden, .validation, .sessionExpired: true
         default: false
         }
+    }
+}
+
+/// One session, from a sign-in until it ends. Renewed tokens still belong to the same session.
+public struct SessionMark: Sendable, Equatable {
+    fileprivate let generation: Int
+}
+
+/// For data that is saved next to the tokens and has to go with them, such as the signed-in person's name.
+extension TokenStore {
+    /// The session that is current now. Nil when there is none.
+    public func currentSession() throws -> SessionMark? {
+        try loadIfNeeded()
+        return tokens == nil ? nil : SessionMark(generation: generation)
+    }
+
+    /// Runs `work` if `session` is still the current one. The session cannot end or be replaced meanwhile, so an answer
+    /// that arrives late never saves anything after a sign-out, or for the person before.
+    ///
+    /// - Returns: False when the session is over. `work` did not run then.
+    @discardableResult
+    public func whileCurrent(_ session: SessionMark, _ work: @Sendable () throws -> Void) rethrows -> Bool {
+        guard tokens != nil, session.generation == generation else { return false }
+        try work()
+        return true
     }
 }

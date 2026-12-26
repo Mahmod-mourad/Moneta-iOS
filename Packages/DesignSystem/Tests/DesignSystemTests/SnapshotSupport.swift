@@ -8,9 +8,12 @@ import UIKit
 /// It uses `ImageRenderer`, not a snapshot library (ADR 017). The pictures are only comparable on the
 /// same simulator model and OS, so the check is pinned to iPhone 18 Pro on iOS 27.2 (see docs/testing.md).
 ///
+/// - Run them with `-testLanguage en -testRegion US`. iOS makes lines of text taller when Arabic is among the
+///   languages of the device, so without it the pictures depend on whose simulator it is.
 /// - To record or update references: `TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test ...`. A run that
 ///   records always reports an issue, so recording cannot be left on by accident.
-/// - A mismatch writes the new picture to the temp folder and names the path in the failure.
+/// - A mismatch writes the new picture to the temp folder, or to `SNAPSHOT_FOLDER` if that is set (CI does),
+///   and names the path in the failure.
 @MainActor
 enum Snapshot {
     /// A channel counts as different only when it moves by more than this (out of 255), so
@@ -30,6 +33,11 @@ enum Snapshot {
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
         let label = "\(name)-\(variant)"
+        guard Locale.preferredLanguages.allSatisfy({ $0.hasPrefix("en") }) else {
+            let why = "The pictures are for a device in English. Add -testLanguage en -testRegion US to xcodebuild."
+            Issue.record(Comment(rawValue: why), sourceLocation: sourceLocation)
+            return
+        }
         guard let actual = render(view, variant: variant, height: height) else {
             Issue.record("Could not render \(label)", sourceLocation: sourceLocation)
             return
@@ -119,7 +127,8 @@ enum Snapshot {
         why: String,
         sourceLocation: SourceLocation
     ) {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("snapshot-\(label).png")
+        let folder = ProcessInfo.processInfo.environment["SNAPSHOT_FOLDER"].map { URL(fileURLWithPath: $0) }
+        let url = (folder ?? FileManager.default.temporaryDirectory).appendingPathComponent("snapshot-\(label).png")
         try? image.pngData()?.write(to: url)
         Issue.record("\(label): \(why). New picture: \(url.path)", sourceLocation: sourceLocation)
     }

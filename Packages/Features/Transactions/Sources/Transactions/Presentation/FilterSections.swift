@@ -1,4 +1,5 @@
 import Core
+import DesignSystem
 import SwiftUI
 
 struct DateRangeSection: View {
@@ -10,7 +11,7 @@ struct DateRangeSection: View {
             optionalDate("transactions.filter.from", date: $from)
             optionalDate("transactions.filter.through", date: $through)
         } header: {
-            Text("transactions.filter.dates", bundle: .module)
+            Text("transactions.filter.dates", bundle: .module).foregroundStyle(DSColor.textSecondary)
         }
     }
 
@@ -63,7 +64,7 @@ struct CategorySection: View {
                 .accessibilityAddTraits(chosen ? .isSelected : [])
             }
         } header: {
-            Text("transactions.detail.category", bundle: .module)
+            Text("transactions.detail.category", bundle: .module).foregroundStyle(DSColor.textSecondary)
         }
     }
 }

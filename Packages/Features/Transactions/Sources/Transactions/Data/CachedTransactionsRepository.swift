@@ -2,30 +2,39 @@ import Core
 import Foundation
 import MonetaNetworking
 import NetworkingBridge
+import os
+import Sync
 
 /// The server is the truth; the store keeps what was seen for when it cannot be reached.
 struct CachedTransactionsRepository: TransactionsRepository {
     let client: APIClient
     let store: Task<TransactionStore?, Never>
+    let annotations: SyncedAnnotationsRepository
     let logger = AppLogger.make(category: "transactions")
 
-    init(client: APIClient, storeURL: URL?) {
+    init(client: APIClient, storeURL: URL?, sync: SyncEngine) {
         self.client = client
         // Off the main actor, so the store's work never runs on the main thread.
-        store = Task.detached { try? TransactionStoreFactory.make(url: storeURL) }
+        let store = Task.detached { try? TransactionStoreFactory.make(url: storeURL) }
+        self.store = store
+        annotations = SyncedAnnotationsRepository(store: store, sync: sync, oldCategories: OldCategoryFile(
+            url: storeURL?.deletingLastPathComponent().appending(path: "category-overrides.json")
+        ))
+        sync.register(AnnotationParticipant(client: client, store: store))
     }
 
     func cached() async -> FeedSnapshot {
         do {
-            guard let store = await store.value else { return FeedSnapshot(rows: [], hasMore: false) }
-            let windows = try await store.windows()
+            guard let store = await store.value else { return .unreadable }
+            let (rows, windows) = try await store.contents()
             return FeedSnapshot(
-                rows: Feed.visible(try await store.rows(), windows),
-                hasMore: windows.contains { !$0.reachedEnd }
+                rows: await annotations.annotated(Feed.visible(rows, windows)),
+                hasMore: windows.contains { !$0.reachedEnd },
+                newestUnreadable: windows.compactMap(\.newestUnreadable).max()
             )
         } catch {
             logger.error("The saved transactions could not be read")
-            return FeedSnapshot(rows: [], hasMore: false)
+            return .unreadable
         }
     }
 
@@ -47,12 +56,13 @@ struct CachedTransactionsRepository: TransactionsRepository {
         return await cached()
     }
 
-    func backfill() async throws -> Bool {
+    func backfill() async throws -> FeedReach {
         let store = try await openStore()
         for window in try await store.windows() where !window.reachedEnd {
             try await appendOlderPage(to: window, in: store, limit: TransactionsEndpoints.largestPage)
         }
-        return try await store.windows().contains { !$0.reachedEnd }
+        let windows = try await store.windows()
+        return FeedReach(hasMore: windows.contains { !$0.reachedEnd }, oldest: Feed.horizon(windows))
     }
 
     /// Answers with the first page of each account. Where one account has more, the merged list is
@@ -62,7 +72,7 @@ struct CachedTransactionsRepository: TransactionsRepository {
         let cuts = pages.filter { $0.nextCursor != nil }.compactMap { $0.items.last?.bookedAt }
         let limit = cuts.max() ?? .distantPast
         let found = pages.flatMap(\.items).filter { $0.bookedAt >= limit }.sorted(by: Transaction.newestFirst)
-        return SearchResult(rows: found, savedOnly: false, truncated: !cuts.isEmpty)
+        return SearchResult(rows: await annotations.annotated(found), savedOnly: false, truncated: !cuts.isEmpty)
     }
 
     private func appendOlderPage(to window: FeedWindow, in store: TransactionStore, limit: Int) async throws {
@@ -74,6 +84,7 @@ struct CachedTransactionsRepository: TransactionsRepository {
 
     func erase() async {
         try? await store.value?.erase()
+        await annotations.oldCategories.erase()
     }
 
     private func openStore() async throws -> TransactionStore {
@@ -102,8 +113,17 @@ struct CachedTransactionsRepository: TransactionsRepository {
         } catch {
             throw APIErrorMapping.translate(error)
         }
-        let items = dto.items.compactMap(TransactionMapper.transaction(from:))
-        if items.count < dto.items.count { logger.error("A transaction could not be read and was skipped") }
-        return TransactionPage(items: items, nextCursor: dto.nextCursor)
+        var items: [Transaction] = []
+        var unreadable: [Date] = []
+        for item in dto.items {
+            // Without cents it could not be saved either.
+            if let row = TransactionMapper.transaction(from: item), row.amount.minorUnits != nil {
+                items.append(row)
+            } else {
+                unreadable.append(TransactionMapper.bookedAt(ofUnreadable: item))
+            }
+        }
+        if !unreadable.isEmpty { logger.error("A transaction could not be read and was skipped") }
+        return TransactionPage(items: items, nextCursor: dto.nextCursor, newestUnreadable: unreadable.max())
     }
 }

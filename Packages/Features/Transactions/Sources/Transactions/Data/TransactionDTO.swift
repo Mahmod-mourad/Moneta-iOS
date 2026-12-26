@@ -37,6 +37,11 @@ enum TransactionsEndpoints {
 }
 
 enum TransactionMapper {
+    /// When a row that cannot be read was booked. If that is unreadable too, no period is safe from it.
+    static func bookedAt(ofUnreadable dto: TransactionDTO) -> Date {
+        (try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(dto.bookedAt)) ?? .distantFuture
+    }
+
     /// Nil when the currency, amount or time cannot be read exactly.
     static func transaction(from dto: TransactionDTO) -> Transaction? {
         let format = Date.ISO8601FormatStyle(includingFractionalSeconds: true)

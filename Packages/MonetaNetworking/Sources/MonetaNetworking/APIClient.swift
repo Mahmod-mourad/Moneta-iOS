@@ -12,6 +12,7 @@ import OSLog
 public final class APIClient: Sendable {
     private let builder: RequestBuilder
     private let handler: any RequestHandler
+    private let tokenStore: TokenStore?
 
     /// - Parameters:
     ///   - configuration: The server's address and the timeout, retry and logging settings.
@@ -23,6 +24,7 @@ public final class APIClient: Sendable {
         transport: any HTTPTransport = URLSessionTransport(),
         tokenStore: TokenStore? = nil
     ) {
+        self.tokenStore = tokenStore
         builder = RequestBuilder(baseURL: configuration.baseURL, defaultTimeout: configuration.requestTimeout)
         var chain: any RequestHandler = TransportHandler(transport: transport)
         if let subsystem = configuration.logSubsystem {
@@ -47,9 +49,11 @@ public final class APIClient: Sendable {
     public func send<Response>(_ endpoint: Endpoint<Response>) async throws -> Response {
         try Task.checkCancellation()
         let request = try builder.build(endpoint, requestID: UUID().uuidString)
-        let context = RequestContext(method: endpoint.method, requiresAuth: endpoint.requiresAuth)
+        var context = RequestContext(method: endpoint.method, requiresAuth: endpoint.requiresAuth)
         let answer: HTTPResponse
         do {
+            // Read once, before the first attempt, so that no retry can belong to the next person.
+            if endpoint.requiresAuth { context.session = try await tokenStore?.currentAccess()?.session }
             answer = try await handler.handle(request, context: context)
         } catch {
             throw TransportErrors.normalize(error)

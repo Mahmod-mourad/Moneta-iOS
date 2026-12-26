@@ -3,32 +3,31 @@ import Core
 import Foundation
 import Testing
 
+@MainActor
 struct LogoutUseCaseTests {
-    @Test func tellsTheServerThenClearsThisDevice() async throws {
+    @Test(.timeLimit(.minutes(1))) func clearsThisDeviceAndThenTellsTheServer() async throws {
         let repository = FakeAuthRepository()
-        let result = try await LogoutUseCase(repository: repository).execute()
-        #expect(result == .loggedOut(serverRevoked: true))
-        #expect(repository.calls == ["revokeSession", "clearSession"])
+        #expect(try await LogoutUseCase(repository: repository, leave: .fake()).execute() == .loggedOut)
+        await waitUntil { repository.calls.count == 2 }
+        #expect(repository.calls == ["clearSession", "revoke"])
+    }
+
+    /// The app may be closed while the server takes its time. Then the person is logged out already.
+    @Test func aSlowServerIsNotWaitedFor() async throws {
+        let repository = FakeAuthRepository(revokeGate: AsyncGate())
+        #expect(try await LogoutUseCase(repository: repository, leave: .fake()).execute() == .loggedOut)
+        #expect(repository.calls == ["clearSession"])
     }
 
     @Test(arguments: [AppError.offline, .timeout, .serverUnavailable, .sessionExpired])
     func anUnreachableServerDoesNotStopThePersonFromLoggingOut(error: AppError) async throws {
         let repository = FakeAuthRepository(.init(revoke: .failure(error)))
-        let result = try await LogoutUseCase(repository: repository).execute()
-        #expect(result == .loggedOut(serverRevoked: false))
-        #expect(repository.calls == ["revokeSession", "clearSession"])
+        #expect(try await LogoutUseCase(repository: repository, leave: .fake()).execute() == .loggedOut)
     }
 
-    @Test func aCancelledServerCallStillClearsThisDevice() async throws {
-        let repository = FakeAuthRepository(.init(revoke: .failure(CancellationError())))
-        let result = try await LogoutUseCase(repository: repository).execute()
-        #expect(result == .loggedOut(serverRevoked: false))
-        #expect(repository.calls == ["revokeSession", "clearSession"])
-    }
-
-    @Test func aFailureToClearThisDeviceIsReported() async throws {
+    @Test func aFailureToClearThisDeviceIsReportedAndTheServerIsNotTold() async throws {
         let repository = FakeAuthRepository(.init(clear: .failure(FakeStorageFailure())))
-        let result = try await LogoutUseCase(repository: repository).execute()
-        #expect(result == .failed(.unknown))
+        #expect(try await LogoutUseCase(repository: repository, leave: .fake()).execute() == .failed(.unknown))
+        #expect(repository.calls == ["clearSession"])
     }
 }

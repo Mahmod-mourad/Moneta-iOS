@@ -12,8 +12,10 @@ public struct IBAN: Hashable, Sendable {
     /// Upper case, no spaces.
     public let value: String
 
+    /// Reads it as it is typed or pasted: with spaces, small letters, Arabic digits and marks that nobody can see.
     public init(_ text: String) throws(IBANError) {
-        let compact = text.filter { !$0.isWhitespace }
+        let plain = TypedText.withASCIIDigits(TypedText.withoutInvisibleMarks(text))
+        let compact = plain.filter { !$0.isWhitespace }
         switch IBANValidator.validate(compact) {
         case .valid: value = compact.uppercased()
         case .invalidLength: throw .invalidLength

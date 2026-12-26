@@ -22,14 +22,16 @@ public struct UserStorage: Sendable {
     }
 
     /// Removes every person's data, except the folder of `userID` when one is given.
-    public func removeAll(except userID: String? = nil) throws {
+    /// - Returns: Whether there was anything to remove.
+    @discardableResult
+    public func removeAll(except userID: String? = nil) throws -> Bool {
         let keep = userID.map(Self.name(for:))
         let manager = FileManager.default
-        guard manager.fileExists(atPath: root.path) else { return }
-        for folder in try manager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
-        where folder.lastPathComponent != keep {
-            try manager.removeItem(at: folder)
-        }
+        guard manager.fileExists(atPath: root.path) else { return false }
+        let others = try manager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent != keep }
+        for folder in others { try manager.removeItem(at: folder) }
+        return !others.isEmpty
     }
 
     private static func name(for userID: String) -> String {

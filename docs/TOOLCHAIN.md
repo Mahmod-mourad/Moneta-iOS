@@ -79,7 +79,7 @@ xcodebuild test -project Moneta.xcodeproj -scheme Moneta -destination "$DEST"
 ### Against the real mock API
 
 Start `Moneta-Mock-API` with `npm start`. Run one scenario at a time, each after
-`xcrun simctl uninstall booted com.moneta.app` and `xcrun simctl keychain booted reset`.
+`xcrun simctl uninstall booted com.moneta.app`. The first start of a new install removes the saved session.
 The offline scenario needs `testSignInOnly` first and then the mock stopped.
 
 ```bash
@@ -98,7 +98,7 @@ xcrun simctl spawn booted notifyutil -p com.apple.BiometricKit.enrollmentChanged
 
 A face is shown with `notifyutil -p com.apple.BiometricKit_Sim.pearl.match` (or `nomatch`).
 
-## Findings from module 2
+## Findings about the Keychain and dates
 
 - A hostless package test cannot use the real Keychain (`errSecMissingEntitlement`, -34018). Those tests live in `MonetaTests`.
 - On iOS 27.2 every ISO 8601 parser accepts fractional seconds, and `Date.ISO8601FormatStyle` accepts impossible dates such as 2023-02-30.

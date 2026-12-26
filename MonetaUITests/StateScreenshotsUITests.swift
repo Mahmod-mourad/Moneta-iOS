@@ -34,7 +34,8 @@ final class StateScreenshotsUITests: XCTestCase {
         XCTAssertTrue(text(app, "No accounts").waitForExistence(timeout: 10), "No empty state on Home")
         shot("03-home-empty-en-light")
         app.tabBars.buttons["Transactions"].tap()
-        XCTAssertFalse(text(app, "Blue Bottle").waitForExistence(timeout: 3))
+        XCTAssertTrue(text(app, "No transactions yet").waitForExistence(timeout: 10), "No empty state in the list")
+        XCTAssertFalse(text(app, "Blue Bottle").exists)
         shot("03-transactions-empty-en-light")
     }
 

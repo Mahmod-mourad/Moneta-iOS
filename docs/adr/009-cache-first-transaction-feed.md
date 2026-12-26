@@ -19,5 +19,7 @@ The list must open with saved data, page through several accounts, and never sho
 
 ## Consequences
 - Easier: the merge and filter rules are pure functions with tests.
-- Harder: a narrowing filter may download the whole history (about 100 calls for 10,000 rows). Module 6 (sync) should replace that.
-- All saved rows are read to rebuild the list after each page.
+- Harder: a narrowing filter may download the whole history (about 100 calls for 10,000 rows). Reading only the changes, as sync does for notes, would replace that.
+- All saved rows are read to rebuild the list after each page that a person scrolls to. While a whole history loads, they are
+  read after 5, 10, 20, 40... pages, and twice for a question, before and after paging (2026-12-24, `docs/performance.md`). Rejected: reading only the new
+  page and joining it to the list in memory. It would be faster still, but the rule for what may be shown would exist twice.

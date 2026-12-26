@@ -1,5 +1,8 @@
-# Private planning notes: never published
+# Local notes and tools
 Moneta-Plan/
+CLAUDE.md
+.claude/
+.mcp.json
 
 # macOS
 .DS_Store
@@ -28,11 +31,6 @@ Packages/*/.build/
 *.p12
 *.mobileprovision
 Secrets.xcconfig
-
-# Private Claude workflow: never published
-CLAUDE.md
-.claude/
-.mcp.json
 
 # Fastlane and Bundler
 vendor/bundle/

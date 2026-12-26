@@ -25,8 +25,24 @@ packages:
     path: Packages/Features/Transactions
   Transfers:
     path: Packages/Features/Transfers
+  Insights:
+    path: Packages/Features/Insights
+  Budgets:
+    path: Packages/Features/Budgets
+  Reports:
+    path: Packages/Features/Reports
+  Glance:
+    path: Packages/Features/Glance
+  Receipts:
+    path: Packages/Features/Receipts
+  Privacy:
+    path: Packages/Features/Privacy
   MonetaNetworking:
     path: Packages/MonetaNetworking
+  Observability:
+    path: Packages/Observability
+  Sync:
+    path: Packages/Sync
 targets:
   Moneta:
     type: application
@@ -54,6 +70,15 @@ targets:
       - package: MonetaNetworking
       - package: Transactions
       - package: Transfers
+      - package: Insights
+      - package: Privacy
+      - package: Budgets
+      - package: Reports
+      - package: Glance
+      - package: Receipts
+      - target: MonetaWidgets
+      - package: Observability
+      - package: Sync
     info:
       path: Moneta/Info.plist
       properties:
@@ -61,11 +86,20 @@ targets:
         # Bound to the build settings so one number (MARKETING_VERSION) drives what the app reports.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The short sync in the background (BackgroundSync.swift).
+        UIBackgroundModes: [fetch, remote-notification]
+        BGTaskSchedulerPermittedIdentifiers: [com.moneta.app.sync]
+        # Links such as moneta://budgets/Groceries (BudgetLink.swift).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.moneta.app
+            CFBundleURLSchemes: [moneta]
         UILaunchScreen:
           UIColorName: LaunchBackground
-        CFBundleLocalizations: [en, ar]
+        CFBundleLocalizations: [en, ar, de]
         # Asked for by the app lock. The Arabic text is in Moneta/InfoPlist.xcstrings.
         NSFaceIDUsageDescription: Moneta uses Face ID to unlock the app and to confirm transfers.
+        # Scanning receipts.
+        NSCameraUsageDescription: Moneta uses the camera to scan receipts. The pictures stay on this phone.
         # The bank's server, set per configuration below.
         MonetaAPIBaseURL: $(MONETA_API_BASE_URL)
         # Lets the app reach a server on this Mac over plain HTTP. Every other address still needs HTTPS.
@@ -76,6 +110,11 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+    # Shared with the widgets. Nothing but totals goes there (ADR 031).
+    entitlements:
+      path: Moneta/Moneta.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.moneta.app]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app
@@ -89,6 +128,31 @@ targets:
           MONETA_API_BASE_URL: "http://localhost:3000"
         Release:
           MONETA_API_BASE_URL: "https://api.moneta.invalid"
+  MonetaWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [MonetaWidgets]
+    dependencies:
+      - package: Glance
+    info:
+      path: MonetaWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Moneta
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, ar, de]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: MonetaWidgets/MonetaWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.moneta.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
   MonetaTests:
     type: bundle.unit-test
     platform: iOS
@@ -99,6 +163,14 @@ targets:
     dependencies:
       - target: Moneta
       - package: Core
+      - package: Observability
+      - package: Accounts
+      - package: Budgets
+      - package: Glance
+      - package: Insights
+      - package: MonetaNetworking
+      - package: Sync
+      - package: Transactions
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.moneta.app.tests
@@ -120,3 +192,14 @@ schemes:
         Moneta: all
     test:
       targets: [MonetaTests, MonetaUITests]
+  # The app with the bank that is built in: there is no server to install or start.
+  Moneta Demo:
+    build:
+      targets:
+        Moneta: all
+    run:
+      config: Debug
+      commandLineArguments:
+        "-uiTesting": true
+        "-standInDemo": true
+        "-uiTestingScenario ownerAlwaysPasses": true

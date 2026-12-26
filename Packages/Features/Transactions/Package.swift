@@ -12,14 +12,15 @@ let package = Package(
         .package(path: "../../Core"),
         .package(path: "../../DesignSystem"),
         .package(path: "../../MonetaNetworking"),
-        .package(path: "../../NetworkingBridge")
+        .package(path: "../../NetworkingBridge"),
+        .package(path: "../../Sync")
     ],
     targets: [
         .target(
             name: "Transactions",
-            dependencies: ["Core", "DesignSystem", "MonetaNetworking", "NetworkingBridge"],
+            dependencies: ["Core", "DesignSystem", "MonetaNetworking", "NetworkingBridge", "Sync"],
             resources: [.process("Resources")]
         ),
-        .testTarget(name: "TransactionsTests", dependencies: ["Transactions", "Core", "MonetaNetworking"])
+        .testTarget(name: "TransactionsTests", dependencies: ["Transactions", "Core", "MonetaNetworking", "Sync"])
     ]
 )

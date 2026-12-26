@@ -5,11 +5,12 @@ import SwiftUI
 struct TransferFlowView: View {
     @Bindable var viewModel: TransferFlowViewModel
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     var body: some View {
         content
             .background(DSColor.background)
-            .animation(.default, value: viewModel.state.name)
+            .animation(reducesMotion ? nil : .default, value: viewModel.state.name)
             // VoiceOver must hear that the screen changed, and what a new notice says.
             .onChange(of: viewModel.state.name) { AccessibilityNotification.ScreenChanged().post() }
             .onChange(of: viewModel.notice) { _, notice in
@@ -17,7 +18,10 @@ struct TransferFlowView: View {
                 let text = TransferStrings.string(TransferMessage(notice).key, locale: locale)
                 AccessibilityNotification.Announcement(text).post()
             }
-            .task { await viewModel.loadAccounts() }
+            .task {
+                await viewModel.restore()
+                await viewModel.loadAccounts()
+            }
     }
 
     @ViewBuilder private var content: some View {
@@ -25,7 +29,8 @@ struct TransferFlowView: View {
         case .draft:
             TransferFormView(viewModel: viewModel)
         case let .awaitingAuth(review):
-            TransferReviewView(viewModel: viewModel, review: review)
+            // Nobody may approve an amount that they cannot see, so this shows it even while balances are hidden.
+            TransferReviewView(viewModel: viewModel, review: review).environment(\.hidesAmounts, false)
         case .submitting:
             LoadingView(message: Text("transfers.sending", bundle: .module))
         case .outcomeUnknown, .pending, .completed, .failed, .cancelled:

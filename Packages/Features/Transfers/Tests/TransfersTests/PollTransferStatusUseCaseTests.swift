@@ -56,12 +56,15 @@ final class PollTransferStatusUseCaseTests: Sendable {
     }
 
     @Test func cancellingWhileWaitingStopsBeforeAnotherRequest() async {
-        let sleeper = PollTransferStatusUseCase(
-            repository: repository, schedule: .standard
-        ) { delay in try await Task.sleep(for: delay) }
+        let (started, signal) = AsyncStream<Void>.makeStream()
+        let sleeper = PollTransferStatusUseCase(repository: repository, schedule: .standard) { _ in
+            signal.yield()
+            // Only the cancellation can end this wait, however slow the machine is.
+            try await Task.sleep(for: .seconds(600))
+        }
         let task = Task { try await sleeper.execute(receipt()) { _ in } }
-        // Let it reach its first wait, then leave the screen.
-        for _ in 0 ..< 5 { await Task.yield() }
+        // It has reached its first wait. Now leave the screen.
+        for await _ in started { break }
         task.cancel()
         await #expect(throws: CancellationError.self) { try await task.value }
         #expect(repository.snapshot.statusCalls == 0)

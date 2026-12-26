@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 @testable import MonetaNetworking
 import Synchronization
 
@@ -126,13 +127,21 @@ final class RefreshScript: Sendable {
     }
 }
 
-/// Waits until `condition` is true. It gives up after `timeout`, so a broken test fails
-/// on its assertions instead of hanging.
-func waitUntil(timeout: Duration = .seconds(10), _ condition: () async -> Bool) async {
+/// Waits until `condition` is true. It gives up after `timeout` and says so, so a broken test does not hang.
+/// The time is long because a busy machine on GitHub once needed more than ten seconds.
+func waitUntil(
+    timeout: Duration = .seconds(60), location: SourceLocation = #_sourceLocation, _ condition: () async -> Bool
+) async {
     let deadline = ContinuousClock.now + timeout
     while await !condition(), ContinuousClock.now < deadline {
         try? await Task.sleep(for: .milliseconds(1))
     }
+    if await !condition() { Issue.record("Gave up waiting after \(timeout)", sourceLocation: location) }
+}
+
+extension TokenStore {
+    /// The token alone. The app always asks for it together with its session.
+    func accessToken() throws -> String? { try currentAccess()?.token }
 }
 
 /// Waits until `count` callers have joined a refresh that is already running.

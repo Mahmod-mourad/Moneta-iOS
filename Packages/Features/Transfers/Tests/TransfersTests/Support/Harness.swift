@@ -42,6 +42,42 @@ final class Counter: Sendable {
     var times: Int { value.withLock { $0 } }
 }
 
+/// Stands in for the rest of the app loading again. It counts the calls and can keep them all waiting.
+final class SlowApp: Sendable {
+    private struct State {
+        var isHeld = false
+        var waiting: [CheckedContinuation<Void, Never>] = []
+    }
+
+    private let state = Mutex(State())
+    private let calls = Counter()
+
+    var times: Int { calls.times }
+
+    func hold() {
+        state.withLock { $0.isHeld = true }
+    }
+
+    func release() {
+        let waiting = state.withLock { state in
+            defer { state = State() }
+            return state.waiting
+        }
+        waiting.forEach { $0.resume() }
+    }
+
+    func reload() async {
+        calls.bump()
+        await withCheckedContinuation { continuation in
+            let waits = state.withLock { state in
+                if state.isHeld { state.waiting.append(continuation) }
+                return state.isHeld
+            }
+            if !waits { continuation.resume() }
+        }
+    }
+}
+
 final class KeyMaker: Sendable {
     private let made = Mutex(0)
     func next() -> IdempotencyKey {
@@ -59,26 +95,47 @@ let mainAccount = TransferAccount(id: "acc_main", name: "Main Account", balance:
 let travelAccount = TransferAccount(id: "acc_travel", name: "Travel Card", balance: amount("50.00", .usd))
 
 @MainActor
+final class ResultLog {
+    var results: [TransferResult] = []
+}
+
+/// Lets a scripted wait or answer act on the screen that is waiting for it.
+@MainActor
+final class Screen {
+    var model: TransferFlowViewModel?
+}
+
+@MainActor
 struct Harness {
+    let log = ResultLog()
     let model: TransferFlowViewModel
     let repository = FakeTransfersRepository()
     let owner = FakeOwner()
-    let refreshed = Counter()
+    let refreshed = SlowApp()
     let keys = KeyMaker()
+    let sent: FakeSentTransferStore
 
-    init(accounts: [TransferAccount] = [mainAccount, travelAccount], schedule: PollSchedule = .standard) {
+    init(
+        accounts: [TransferAccount] = [mainAccount, travelAccount], schedule: PollSchedule = .standard,
+        leftBehind: SentTransfer? = nil,
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { _ in await Task.yield() }
+    ) {
         let repository = repository
         let owner = owner
         let refreshed = refreshed
         let keys = keys
+        let log = log
+        let sent = FakeSentTransferStore(leftBehind)
+        self.sent = sent
         model = TransferFlowViewModel(
             quote: QuoteTransferUseCase(validate: ValidateTransferUseCase(), repository: repository),
-            submit: SubmitTransferUseCase(repository: repository),
-            poll: PollTransferStatusUseCase(repository: repository, schedule: schedule) { _ in await Task.yield() },
+            submit: SubmitTransferUseCase(repository: repository, sent: sent, now: { moment }),
+            poll: PollTransferStatusUseCase(repository: repository, schedule: schedule, sleep: sleep),
             accounts: { accounts },
             confirmOwner: { await owner.check($0) },
-            onBalancesChanged: { refreshed.bump() },
-            makeKey: { keys.next() }
+            onBalancesChanged: { await refreshed.reload() },
+            makeKey: { keys.next() },
+            onResult: { log.results.append($0) }
         )
     }
 

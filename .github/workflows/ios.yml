@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The Xcode the project is written for (see CONTEXT.md). If the runner image does not have it,
+  # The Xcode the project is written for (see docs/TOOLCHAIN.md). If the runner image does not have it,
   # the "Select Xcode" step fails with a clear message. Change this and DESTINATION in the Fastfile together.
   XCODE_VERSION: "27.2"
   FASTLANE_SKIP_UPDATE_CHECK: "1"
@@ -48,12 +48,21 @@ jobs:
         run: bash scripts/check-architecture.sh --all
 
   test:
-    name: Build and test
-    # Hosted macos-26 runners only have Xcode up to 26.6 (checked in the first run, 2026-12-22). The
-    # project needs Xcode 27.2, so this job runs by hand, on a runner that has it.
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-26
-    timeout-minutes: 60
+    name: Build and test (${{ matrix.part }})
+    # `xcode-27` is GitHub's hosted image with Xcode 27.0 to 27.3 and the iOS 27.2 iPhone 18 Pro simulator that the
+    # tests are pinned to (runner-images, read 2026-12-24).
+    #
+    # Only on `ci/**` branches or by hand: the image is often busy or slow, and a red badge would then say nothing
+    # about the code.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/ci/')
+    needs: checks
+    runs-on: xcode-27
+    timeout-minutes: 120
+    # Three machines at the same time. One part that fails does not stop the others: each says something of its own.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [app, packages, ui]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -83,22 +92,31 @@ jobs:
           bundle config set --local path vendor/bundle
           bundle config set --local frozen true
           bundle install
+      - name: Start the simulator
+        # Its first start can take minutes on a new machine, and once the first tests gave up waiting for it.
+        run: xcrun simctl bootstatus "iPhone 18 Pro" -b
       - name: App unit tests
+        if: matrix.part == 'app'
         run: bundle exec fastlane ios test
       - name: Package tests
+        if: matrix.part == 'packages'
         run: bundle exec fastlane ios packages
       - name: UI tests (journey and transfers, English and Arabic)
+        if: matrix.part == 'ui'
         run: bundle exec fastlane ios ui
       - name: Documentation build
+        if: ${{ !cancelled() && matrix.part == 'app' }}
         run: bundle exec fastlane ios documentation
       - name: Release build (unsigned)
+        if: ${{ !cancelled() && matrix.part == 'app' }}
         run: bundle exec fastlane ios build
       - name: Keep the test results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: test-results
+          name: test-results-${{ matrix.part }}
           path: |
             build/fastlane
             build/fastlane-ui
+            build/snapshots
           if-no-files-found: ignore

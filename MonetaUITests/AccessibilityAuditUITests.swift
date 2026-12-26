@@ -1,12 +1,8 @@
 import XCTest
 
-/// Runs Apple's accessibility audit on every main screen, in English, in Arabic and with the
-/// largest text size. The audit checks contrast, hit areas, clipped text, missing labels and
-/// Dynamic Type. A failure lists the element. A few findings are suppressed because they come from
-/// the system and not from our views; each rule is listed in `isSystemArtifact` with its reason,
-/// and every suppressed finding is still printed as `AUDIT-SUPPRESSED|...` so it can be reviewed.
-/// The rules are broad on purpose (they work on screen name and audit type), which means a real
-/// defect of the same kind in the same place would be hidden. See docs/testing.md.
+/// Runs Apple's accessibility audit on the main screens, in English, Arabic and German, and in English and German with
+/// the largest text size: contrast, hit areas, clipped text, missing labels and Dynamic Type. `ScreenAudit` has the
+/// rules. Each screen is looked at as it opens and once more after one swipe.
 @MainActor
 final class AccessibilityAuditUITests: XCTestCase {
     private enum Tab: Int { case home, transactions, transfer, settings }
@@ -15,70 +11,27 @@ final class AccessibilityAuditUITests: XCTestCase {
         continueAfterFailure = true
     }
 
-    /// Findings that come from the system and not from our views. Each one was checked by hand:
-    /// - Contrast or clipping for something under the tab bar or navigation bar: content scrolls
-    ///   under the translucent bars by design, and the audit reads the blur as the background. With one row
-    ///   in the list, so nothing was under the bar, the contrast finding went away.
-    /// - The search field's placeholder "may be clipped": it is the system's search bar and the
-    ///   screenshots at the largest size show the text fitting.
-    /// - "Updated 7 seconds ago" on Home "may be clipped": it is a self-updating relative date, the
-    ///   finding comes and goes with the number of seconds, and the screenshot shows it whole.
-    /// - Unnamed Dynamic Type and clipping findings on Transactions: they stay with a one-row list
-    ///   and come from the system search bar and the filter button, not from our rows.
-    /// - Contrast and clipping in the scrolled passes: content is half under the translucent bars there, and which
-    ///   rows are covered changes from run to run. Every row is checked at rest in the first pass.
-    /// - Contrast in the largest-text run: at that size most of a screen sits under the tab bar or
-    ///   the navigation bar and the frames the audit reports are not reliable, so its contrast
-    ///   findings were all the blur or cards half under a bar. The colours are the same ones the
-    ///   English and Arabic runs check at the normal size, and ContrastTests checks every pair.
-    ///   The largest-text run still checks clipping, Dynamic Type, hit areas and labels.
-    /// - One unnamed "potentially inaccessible text" on the result screen, in every language and size:
-    ///   most likely the big status icon (a clock or a tick), which is hidden from VoiceOver on
-    ///   purpose because the title next to it says the same thing. Not proven; every visible string
-    ///   there is in the accessibility tree.
-    private func isSystemArtifact(
-        _ issue: XCUIAccessibilityAuditIssue, _ app: XCUIApplication, _ screen: String
-    ) -> Bool {
-        let type = issue.auditType
-        if screen.contains("scrolled"), type == .contrast || type == .textClipped { return true }
-        if type == .contrast, screen.contains("largest text") { return true }
-        if let element = issue.element {
-            let bars = [app.tabBars.firstMatch.frame, app.navigationBars.firstMatch.frame]
-                .map { $0.insetBy(dx: 0, dy: -30) }
-            if type == .contrast || type == .textClipped {
-                // Partly or fully under a bar, or covered so a finger could not reach it.
-                let underABar = bars.contains { element.frame.intersects($0) }
-                if underABar || !element.isHittable { return true }
-            }
-            if type == .textClipped, element.label.hasPrefix("Updated") { return true }
-            return type == .textClipped && element.elementType == .searchField
-        }
-        if screen.hasPrefix("Transactions") {
-            return type == .dynamicType || type == .textClipped || type == .contrast
-        }
-        return type == .elementDetection && screen.hasPrefix("Transfer result")
-    }
+    /// The system's search bar and the button in it: they stay with one row in the list, and have no name.
+    private static let searchBar = [
+        ScreenAudit.Excuse(.dynamicType, nil), ScreenAudit.Excuse(.textClipped, nil),
+        // Apple's button in the search field, too small on the iPhone 17e.
+        ScreenAudit.Excuse(.hitRegion, "Clear text")
+    ]
 
     private func audit(_ app: XCUIApplication, _ screen: String) {
         let slug = screen.lowercased().filter { $0.isLetter || $0.isNumber || $0 == " " }
         shot("audit-" + slug.replacingOccurrences(of: " ", with: "-"))
-        do {
-            try app.performAccessibilityAudit { issue in
-                let name = issue.element?.label ?? "?"
-                if self.isSystemArtifact(issue, app, screen) {
-                    print("AUDIT-SUPPRESSED|\(screen)|\(issue.auditType.rawValue)|\(issue.compactDescription)|\(name)")
-                    return true
-                }
-                print("AUDIT|\(screen)|\(issue.auditType.rawValue)|\(issue.compactDescription)|\(name)")
-                XCTFail("\(screen): \(issue.compactDescription): \(name)")
-                return true
-            }
-        } catch {
-            XCTFail("Accessibility audit could not run on \(screen): \(error)")
-        }
+        ScreenAudit(
+            app: app, screen: screen, excuses: screen.hasPrefix("Transactions") ? Self.searchBar : [],
+            isArabic: screen.contains("(Arabic)"),
+            // "Updated 33 seconds ago" is a second older when the picture is read.
+            silentWords: { screen.hasPrefix("Home") && Int($0) != nil && $0.count < 3 }
+        ).run()
         // Long screens: look at the part below the fold too.
         if app.scrollViews.firstMatch.exists, !screen.contains("scrolled") {
             app.swipeUp()
+            // While the page still moves, the picture and the elements do not fit together.
+            sleep(2)
             let range = screen.range(of: "(")
             audit(app, screen.replacingOccurrences(of: "(", with: "scrolled (", range: range))
             app.swipeDown()
@@ -98,6 +51,8 @@ final class AccessibilityAuditUITests: XCTestCase {
     /// Visits Home, Transactions, the transfer form, its review and its result, then Settings.
     private func auditEveryScreen(_ app: XCUIApplication, _ label: String) {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "No tab bar")
+        // The language is chosen in Settings, so the app may be there.
+        open(.home, in: app)
         sleep(2)
         audit(app, "Home (\(label))")
         open(.transactions, in: app)
@@ -110,10 +65,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         sleep(2)
         audit(app, "Transactions one row (\(label))")
         open(.transfer, in: app)
-        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 10), "No transfer form")
+        XCTAssertTrue(inputs(app).firstMatch.waitForExistence(timeout: 10), "No transfer form")
         audit(app, "Transfer form (\(label))")
         for (index, value) in ["100.00", "Alex Example", "DE89370400440532013000", "Rent"].enumerated() {
-            let field = app.textFields.element(boundBy: index)
+            let field = inputs(app).element(boundBy: index)
             field.tap()
             field.typeText(value)
         }
@@ -125,7 +80,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         // The result moves from "being processed" to "completed" on its own. Audit it after that
         // change and its animation, because contrast measured mid-transition is noise.
         let completed = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Transfer completed' OR label CONTAINS 'تم التحويل'"))
+            .matching(NSPredicate(format: "label CONTAINS 'Transfer completed' OR label CONTAINS 'تم التحويل' "
+                + "OR label CONTAINS 'Überweisung abgeschlossen'"))
             .firstMatch
         XCTAssertTrue(completed.waitForExistence(timeout: 25), "The transfer never completed")
         sleep(2)
@@ -133,6 +89,17 @@ final class AccessibilityAuditUITests: XCTestCase {
         open(.settings, in: app)
         sleep(1)
         audit(app, "Settings (\(label))")
+        auditPrivacy(app, label)
+    }
+
+    private func auditPrivacy(_ app: XCUIApplication, _ label: String) {
+        let privacy = app.buttons["privacy.entry"]
+        for _ in 0..<20 where !privacy.isHittable || privacy.frame.maxY > app.tabBars.firstMatch.frame.minY {
+            app.swipeUp()
+        }
+        privacy.tap()
+        XCTAssertTrue(app.buttons["privacy.export"].waitForExistence(timeout: 10), "No Privacy screen")
+        audit(app, "Privacy (\(label))")
     }
 
     func testEveryScreenInEnglish() {
@@ -149,5 +116,22 @@ final class AccessibilityAuditUITests: XCTestCase {
         open(.settings, in: app)
         app.buttons["العربية"].tap()
         auditEveryScreen(app, "Arabic")
+    }
+
+    func testEveryScreenInGerman() {
+        let app = launch(largestText: false)
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "No tab bar")
+        open(.settings, in: app)
+        app.buttons["Deutsch"].tap()
+        auditEveryScreen(app, "German")
+    }
+
+    /// The hardest case for the layout: the longest words at the largest size.
+    func testEveryScreenInGermanWithTheLargestText() {
+        let app = launch(largestText: true)
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "No tab bar")
+        open(.settings, in: app)
+        app.buttons["Deutsch"].tap()
+        auditEveryScreen(app, "German, largest text")
     }
 }

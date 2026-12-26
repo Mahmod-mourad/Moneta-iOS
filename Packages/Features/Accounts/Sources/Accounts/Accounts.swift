@@ -7,12 +7,42 @@ import SwiftUI
 public struct AccountSummary: Sendable {
     public let id: String
     public let name: String
+    /// "current", "travel", "savings" or "other".
+    public let kind: String
     public let balance: Money
 
-    public init(id: String, name: String, balance: Money) {
-        self.id = id
-        self.name = name
-        self.balance = balance
+    init(_ account: Account) {
+        id = account.id
+        name = account.name
+        kind = account.kind.rawValue
+        balance = account.balance
+    }
+}
+
+/// Every account, with what is known about the list itself.
+public struct AccountsList: Sendable {
+    public let accounts: [AccountSummary]
+    /// False when the server sent an account this app cannot read or save. Its transactions are missing too.
+    public let isComplete: Bool
+    /// True when the server could not be asked and these are the saved ones.
+    public let isStale: Bool
+
+    init(_ snapshot: AccountsSnapshot, isStale: Bool) {
+        accounts = snapshot.accounts.map(AccountSummary.init)
+        isComplete = snapshot.isComplete
+        self.isStale = isStale
+    }
+}
+
+/// What Home asks the app to do.
+public struct AccountsHomeActions {
+    let onSelect: (String) -> Void
+    let onRefresh: () async -> Void
+
+    /// - Parameter onSelect: Gets the id of the account that was tapped.
+    public init(onSelect: @escaping (String) -> Void, onRefresh: @escaping () async -> Void) {
+        self.onSelect = onSelect
+        self.onRefresh = onRefresh
     }
 }
 
@@ -34,13 +64,16 @@ public final class AccountsModule {
         )
     }
 
-    /// The Home screen: `header`, the total and one card per account, then `footer`.
+    /// The Home screen: `header`, the total with `action` under it, the accounts, then `footer`.
     public func makeHome(
         header: some View,
+        action: some View,
         footer: some View,
-        onRefresh: @escaping () async -> Void
+        actions: AccountsHomeActions
     ) -> some View {
-        AccountsHomeView(viewModel: home, header: header, footer: footer, onRefresh: onRefresh)
+        AccountsHomeView(
+            viewModel: home, header: header, action: action, footer: footer, actions: actions
+        )
     }
 
     /// The saved accounts, or the server's when nothing is saved yet.
@@ -52,7 +85,7 @@ public final class AccountsModule {
             } else {
                 try await repository.refresh().accounts
             }
-            return accounts.map { AccountSummary(id: $0.id, name: $0.name, balance: $0.balance) }
+            return accounts.map(AccountSummary.init)
         }
     }
 
@@ -61,10 +94,39 @@ public final class AccountsModule {
     public func makeBalances() -> @Sendable () async throws -> [AccountSummary] {
         let repository = repository
         return {
-            try await repository.refresh().accounts.map {
-                AccountSummary(id: $0.id, name: $0.name, balance: $0.balance)
-            }
+            try await repository.refresh().accounts.map(AccountSummary.init)
         }
+    }
+
+    /// The server's accounts, or the saved ones when it cannot be reached. For the export of a person's data.
+    public func list() async throws -> AccountsList {
+        do {
+            var snapshot = try await repository.refresh()
+            // The history covers the saved accounts, so one that could not be saved has no transactions there.
+            if let saved = await repository.cached() {
+                let missing = Set(snapshot.accounts.map(\.id)).subtracting(saved.accounts.map(\.id))
+                snapshot.isComplete = snapshot.isComplete && missing.isEmpty
+            }
+            return AccountsList(snapshot, isStale: false)
+        } catch {
+            try Task.checkCancellation()
+            guard let saved = await repository.cached() else { throw error }
+            return AccountsList(saved, isStale: true)
+        }
+    }
+
+    /// Converts with the same fixed demo rates as the total on Home. Not rounded.
+    public nonisolated static func convert(_ money: Money, to currency: Currency) -> Money? {
+        DemoExchangeRates.convert(money, to: currency)
+    }
+
+    /// The total that Home shows, from the saved accounts. Nil when one of them is missing.
+    ///
+    /// - Returns: The total, and whether an account in another currency was converted for it.
+    public func savedTotal() async -> (amount: Money, isConverted: Bool)? {
+        guard let saved = await repository.cached() else { return nil }
+        guard let total = LoadAccountsUseCase.overview(saved).total else { return nil }
+        return (total, saved.accounts.contains { $0.balance.currency != total.currency })
     }
 
     /// Loads the accounts again, for after money moved.

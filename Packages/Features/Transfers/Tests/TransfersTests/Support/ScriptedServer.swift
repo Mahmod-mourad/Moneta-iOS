@@ -11,15 +11,20 @@ final class ScriptedServer: HTTPTransport {
 
     private let steps = Mutex<[Step]>([])
     private let received = Mutex<[URLRequest]>([])
+    private let action = Mutex<(@Sendable () -> Void)?>(nil)
 
     func queue(_ step: Step...) {
         steps.withLock { $0.append(contentsOf: step) }
     }
 
+    /// Something that happens while a request is on its way.
+    func onRequest(_ action: @escaping @Sendable () -> Void) { self.action.withLock { $0 = action } }
+
     var requests: [URLRequest] { received.withLock { $0 } }
 
     func send(_ request: URLRequest) async throws -> HTTPResponse {
         received.withLock { $0.append(request) }
+        action.withLock { $0 }?()
         let step = steps.withLock { $0.isEmpty ? nil : $0.removeFirst() }
         switch step {
         case let .answer(status, json): return HTTPResponse(status: status, data: Data(json.utf8))

@@ -37,6 +37,20 @@ final class FailureStateUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 10), "Could not sign in again")
     }
 
+    /// The session and the profile were saved the last time, so nobody has to wait for the server (ADR 035).
+    @MainActor
+    func testWithoutAConnectionTheAppStillOpens() {
+        let app = launchStub(scenario: "offlineAtLaunch")
+
+        XCTAssertTrue(app.staticTexts["Layla Hassan"].waitForExistence(timeout: 10), "The app did not open")
+        XCTAssertTrue(app.staticTexts["Couldn't load your accounts"].waitForExistence(timeout: 20))
+        shot("15-offline-at-launch")
+
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["Log out"].waitForExistence(timeout: 5))
+    }
+
+    /// The app was updated from a version that did not save the profile, so it has to ask first.
     @MainActor
     func testAServerThatIsDownAtLaunchOffersRetryAndRecovers() {
         let app = launchStub(scenario: "serverDownAtLaunch")

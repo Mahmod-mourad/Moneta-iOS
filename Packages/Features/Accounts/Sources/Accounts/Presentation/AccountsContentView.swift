@@ -3,8 +3,10 @@ import DesignSystem
 import SwiftUI
 
 /// Loading, empty, error and the list of cards.
-struct AccountsContentView: View {
+struct AccountsContentView<Action: View>: View {
     let viewModel: AccountsHomeViewModel
+    let action: Action
+    let onSelect: (String) -> Void
 
     var body: some View {
         if let overview = viewModel.overview {
@@ -17,8 +19,9 @@ struct AccountsContentView: View {
                 )
                 .frame(minHeight: 280)
             } else {
-                PortfolioTotalCard(total: overview.total)
-                ForEach(overview.accounts) { AccountCard(account: $0) }
+                PortfolioTotalView(total: overview.total)
+                action
+                AccountsCard(accounts: overview.accounts, onSelect: onSelect)
                 Text("accounts.updated \(overview.updatedAt, format: .relative(presentation: .named))", bundle: .module)
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.textSecondary)

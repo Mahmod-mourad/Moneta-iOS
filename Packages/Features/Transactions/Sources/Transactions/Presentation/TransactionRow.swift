@@ -25,9 +25,10 @@ struct TransactionRow: View {
                 style.title
                     .font(DSFont.caption)
                     .foregroundStyle(DSColor.textSecondary)
+                SyncMarker(state: transaction.syncState)
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: DSSpacing.sm) }
-            AmountLabel(transaction.amount)
+            AmountLabel(transaction.amount, as: .movement)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

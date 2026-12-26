@@ -1,0 +1,99 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "Show my balance in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Show my balance in ${applicationName}",
+              "What is my ${applicationName} balance"
+            ]
+          }
+        },
+        "ar": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "اعرض رصيدي في ${applicationName}",
+              "كم رصيدي في ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "needs_review",
+            "values": [
+              "Zeig meinen Kontostand in ${applicationName}",
+              "Wie ist mein Kontostand in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "How much have I spent this month in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "How much have I spent this month in ${applicationName}",
+              "Show my spending in ${applicationName}"
+            ]
+          }
+        },
+        "ar": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "كم أنفقت هذا الشهر في ${applicationName}",
+              "اعرض مصروفاتي في ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "needs_review",
+            "values": [
+              "Wie viel habe ich diesen Monat in ${applicationName} ausgegeben",
+              "Zeig meine Ausgaben in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Add a note to my last transaction in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add a note to my last transaction in ${applicationName}"
+            ]
+          }
+        },
+        "ar": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "أضف ملاحظة إلى آخر معاملة في ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "needs_review",
+            "values": [
+              "Füge meinem letzten Umsatz in ${applicationName} eine Notiz hinzu"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

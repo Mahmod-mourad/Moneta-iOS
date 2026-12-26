@@ -23,7 +23,7 @@ final class TransactionRecord {
         bookedAt = transaction.bookedAt
         summary = transaction.summary
         merchant = transaction.merchant
-        category = transaction.category
+        category = transaction.bankCategory
         self.amountMinor = amountMinor
         currencyCode = transaction.amount.currency.rawValue
     }
@@ -49,15 +49,20 @@ final class FeedWindowRecord {
     var accountID: String
     var nextCursor: String?
     var oldestBookedAt: Date?
+    var newestUnreadable: Date?
 
     init(_ window: FeedWindow) {
         accountID = window.accountID
         nextCursor = window.nextCursor
         oldestBookedAt = window.oldestBookedAt
+        newestUnreadable = window.newestUnreadable
     }
 
     var window: FeedWindow {
-        FeedWindow(accountID: accountID, nextCursor: nextCursor, oldestBookedAt: oldestBookedAt)
+        FeedWindow(
+            accountID: accountID, nextCursor: nextCursor, oldestBookedAt: oldestBookedAt,
+            newestUnreadable: newestUnreadable
+        )
     }
 }
 
@@ -67,6 +72,9 @@ enum TransactionsSchemaV1: VersionedSchema {
 }
 
 enum TransactionsMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [TransactionsSchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
+    static var schemas: [any VersionedSchema.Type] { [TransactionsSchemaV1.self, TransactionsSchemaV2.self] }
+    /// Two new tables, nothing to convert.
+    static var stages: [MigrationStage] {
+        [.lightweight(fromVersion: TransactionsSchemaV1.self, toVersion: TransactionsSchemaV2.self)]
+    }
 }

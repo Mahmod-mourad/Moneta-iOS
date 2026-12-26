@@ -1,26 +1,30 @@
+import DesignSystem
 import SwiftUI
 
-/// A decimal field that hands over its value on every keystroke. A decimal pad has no return key,
-/// so waiting for one would lose what was typed.
+/// A decimal field for a limit. It keeps the text, so that a limit nobody can read is said and not left out in silence.
 struct AmountField: View {
     let label: LocalizedStringKey
-    @Binding var value: Decimal?
-    @State private var text = ""
-    @Environment(\.locale) private var locale
+    @Binding var text: String
 
     var body: some View {
-        LabeledContent {
-            TextField(text: $text, prompt: Text(verbatim: "0")) { Text(label, bundle: .module) }
-                .keyboardType(.decimalPad)
-                .multilineTextAlignment(.trailing)
-        } label: {
-            Text(label, bundle: .module)
-        }
-        .onAppear { text = value.map { $0.formatted(.number.locale(locale).grouping(.never)) } ?? "" }
-        .onChange(of: text) { value = try? Decimal(text, format: .number.locale(locale)) }
-        // "Clear" empties the value from outside.
-        .onChange(of: value) {
-            if value == nil, (try? Decimal(text, format: .number.locale(locale))) != nil { text = "" }
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            LabeledContent {
+                TextField(text: $text, prompt: Text(verbatim: "0")) { Text(label, bundle: .module) }
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .accessibilityHint(isUnreadable ? problem : Text(verbatim: ""))
+            } label: {
+                Text(label, bundle: .module)
+            }
+            if isUnreadable {
+                Label { problem } icon: { Image(systemName: "exclamationmark.circle.fill") }
+                    .font(DSFont.caption)
+                    .foregroundStyle(DSColor.danger)
+            }
         }
     }
+
+    private var isUnreadable: Bool { TypedLimit(text) == .unreadable }
+
+    private var problem: Text { Text("transactions.filter.amountInvalid", bundle: .module) }
 }

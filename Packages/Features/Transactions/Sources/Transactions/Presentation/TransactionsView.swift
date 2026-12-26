@@ -5,6 +5,8 @@ import SwiftUI
 struct TransactionsView: View {
     @Bindable var viewModel: TransactionsViewModel
     let onSelect: (String) -> Void
+    /// The pull to refresh, which also sends what is waiting.
+    let onRefresh: () async -> Void
     @State private var isFiltering = false
 
     var body: some View {
@@ -14,29 +16,30 @@ struct TransactionsView: View {
             .toolbar {
                 Button { isFiltering = true } label: {
                     Label {
-                        Text("transactions.filter.title", bundle: .module)
+                        // Not an accessibility value: a button in a toolbar loses it, and VoiceOver never says it.
+                        Text(
+                            viewModel.filter.isActive ? "transactions.filter.title.on" : "transactions.filter.title",
+                            bundle: .module
+                        )
                     } icon: {
                         Image(systemName: viewModel.filter.isActive
                             ? "line.3.horizontal.decrease.circle.fill"
                             : "line.3.horizontal.decrease.circle")
                     }
                 }
-                .accessibilityValue(Text(
-                    viewModel.filter.isActive ? "transactions.filter.on" : "transactions.filter.off",
-                    bundle: .module
-                ))
             }
-            .sheet(isPresented: $isFiltering) {
+            .dsSheet(isPresented: $isFiltering) {
                 FilterSheet(accounts: viewModel.accounts, filter: viewModel.filter) { viewModel.filter = $0 }
             }
             .task { await viewModel.load() }
             .task { await viewModel.watchConnectivity() }
+            .task { await viewModel.watchSync() }
             .task(id: HistoryRequest(
                 filter: viewModel.filter, hasMore: viewModel.feed?.hasMore == true, isOnline: viewModel.isOnline
             )) {
                 await viewModel.completeHistory()
             }
-            .task(id: viewModel.trimmedQuery) { await viewModel.runSearch() }
+            .task(id: viewModel.settledQuery) { await viewModel.runSearch() }
     }
 
     /// The baseline the UIKit list is measured against (ADR 011). Debug builds only.
@@ -51,9 +54,9 @@ struct TransactionsView: View {
     @ViewBuilder private var content: some View {
         if !viewModel.rows.isEmpty {
             if Self.usesSwiftUIList {
-                TransactionList(viewModel: viewModel, onSelect: onSelect)
+                TransactionList(viewModel: viewModel, onSelect: onSelect, onRefresh: onRefresh)
             } else {
-                CollectionTransactionList(viewModel: viewModel, onSelect: onSelect)
+                CollectionTransactionList(viewModel: viewModel, onSelect: onSelect, onRefresh: onRefresh)
             }
         } else if viewModel.filter.isActive, viewModel.feed != nil, viewModel.trimmedQuery.isEmpty {
             noFilterMatches

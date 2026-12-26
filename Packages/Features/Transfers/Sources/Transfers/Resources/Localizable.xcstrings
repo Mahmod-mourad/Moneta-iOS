@@ -14,6 +14,12 @@
             "state": "translated",
             "value": "من حساب"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vom Konto"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "المبلغ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Betrag"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state": "translated",
             "value": "العملة"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Währung"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "اسم المستلم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Name des Empfängers"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state": "translated",
             "value": "رقم IBAN للمستلم"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "IBAN des Empfängers"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "المرجع (اختياري)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verwendungszweck (optional)"
           }
         }
       }
@@ -110,6 +146,12 @@
             "state": "translated",
             "value": "مراجعة التحويل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisung prüfen"
+          }
         }
       }
     },
@@ -125,6 +167,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "أعد تحميل حساباتك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Konten noch einmal laden"
           }
         }
       }
@@ -142,6 +190,12 @@
             "state": "translated",
             "value": "بنك تجريبي: لا تنتقل أموال حقيقية، وأسعار الصرف والرسوم وهمية."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Demobank: Es wird kein echtes Geld bewegt. Kurse und Gebühren sind erfunden."
+          }
         }
       }
     },
@@ -157,6 +211,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "راجع تحويلك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prüfe deine Überweisung"
           }
         }
       }
@@ -174,37 +234,11 @@
             "state": "translated",
             "value": "المبلغ المُرسَل"
           }
-        }
-      }
-    },
-    "transfers.review.rate": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 %1$@ = %2$@ %3$@"
-          }
         },
-        "ar": {
+        "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "1 %1$@ = %2$@ %3$@"
-          }
-        }
-      }
-    },
-    "transfers.review.theyGet": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "They receive"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يستلم المستلم"
+            "state": "needs_review",
+            "value": "Du sendest"
           }
         }
       }
@@ -222,6 +256,34 @@
             "state": "translated",
             "value": "سعر الصرف (تجريبي)"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wechselkurs (Demo)"
+          }
+        }
+      }
+    },
+    "transfers.review.theyGet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They receive"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستلم المستلم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Empfänger erhält"
+          }
         }
       }
     },
@@ -237,6 +299,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "الرسوم (تجريبية)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gebühr (Demo)"
           }
         }
       }
@@ -254,6 +322,12 @@
             "state": "translated",
             "value": "إلى"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "An"
+          }
         }
       }
     },
@@ -268,6 +342,12 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
+            "value": "IBAN"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "IBAN"
           }
         }
@@ -286,6 +366,12 @@
             "state": "translated",
             "value": "المرجع"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verwendungszweck"
+          }
         }
       }
     },
@@ -301,6 +387,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحقق من المبلغ والمستلم. يؤكد Face ID ما هو معروض هنا بالضبط."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prüfe Betrag und Empfänger. Face ID bestätigt genau das, was hier steht."
           }
         }
       }
@@ -318,6 +410,12 @@
             "state": "translated",
             "value": "تأكيد باستخدام Face ID"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mit Face ID bestätigen"
+          }
         }
       }
     },
@@ -333,6 +431,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعديل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bearbeiten"
           }
         }
       }
@@ -350,6 +454,12 @@
             "state": "translated",
             "value": "إلغاء التحويل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisung abbrechen"
+          }
         }
       }
     },
@@ -365,6 +475,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "إرسال %1$@ إلى %2$@ (الحساب المنتهي بـ %3$@)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ an %2$@ senden (Konto endet auf %3$@)"
           }
         }
       }
@@ -382,6 +498,12 @@
             "state": "translated",
             "value": "جارٍ إرسال التحويل…"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Überweisung wird gesendet …"
+          }
         }
       }
     },
@@ -397,6 +519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "رقم العملية"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Referenznummer"
           }
         }
       }
@@ -414,6 +542,12 @@
             "state": "translated",
             "value": "التاريخ"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Datum"
+          }
         }
       }
     },
@@ -429,6 +563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "التحويل قيد المعالجة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisung wird bearbeitet"
           }
         }
       }
@@ -446,6 +586,12 @@
             "state": "translated",
             "value": "خرجت الأموال من حسابك. سنحدّث هذه الشاشة عندما ينتهي البنك."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Geld ist von deinem Konto abgegangen. Diese Ansicht wird aktualisiert, sobald die Bank fertig ist."
+          }
         }
       }
     },
@@ -461,6 +607,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تم التحويل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisung abgeschlossen"
           }
         }
       }
@@ -478,6 +630,12 @@
             "state": "translated",
             "value": "رفض البنك هذا التحويل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank hat diese Überweisung abgelehnt"
+          }
         }
       }
     },
@@ -493,6 +651,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "أُعيدت الأموال إلى حسابك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Geld ist wieder auf deinem Konto."
           }
         }
       }
@@ -510,6 +674,12 @@
             "state": "translated",
             "value": "لم يُرسل التحويل"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisung nicht gesendet"
+          }
         }
       }
     },
@@ -525,6 +695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "أُلغي التحويل. لم يُرسل شيء."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisung abgebrochen. Es wurde nichts gesendet."
           }
         }
       }
@@ -542,6 +718,12 @@
             "state": "translated",
             "value": "لا يمكننا تأكيد هذا التحويل بعد"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wir können diese Überweisung noch nicht bestätigen"
+          }
         }
       }
     },
@@ -550,13 +732,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connection dropped while sending. It may or may not have gone through. Check the status before you try again. The app will not send it twice."
+            "value": "The bank has not answered. The transfer may or may not have gone through. Check the status before you try again. The app will not send it twice."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انقطع الاتصال أثناء الإرسال. قد يكون التحويل تم وقد لا يكون. تحقق من الحالة قبل المحاولة مرة أخرى. التطبيق لن يرسله مرتين."
+            "value": "لم يرد البنك بعد. قد يكون التحويل تم وقد لا يكون. تحقق من الحالة قبل المحاولة مرة أخرى. التطبيق لن يرسله مرتين."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Bank hat nicht geantwortet. Vielleicht wurde die Überweisung ausgeführt, vielleicht nicht. Prüfe den Status, bevor du es noch einmal versuchst. Die App sendet sie nicht doppelt."
           }
         }
       }
@@ -574,6 +762,12 @@
             "state": "translated",
             "value": "تحقق من الحالة"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Status prüfen"
+          }
         }
       }
     },
@@ -589,6 +783,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "العودة إلى النموذج"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zurück zum Formular"
           }
         }
       }
@@ -606,6 +806,12 @@
             "state": "translated",
             "value": "تحويل جديد"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Neue Überweisung"
+          }
         }
       }
     },
@@ -621,6 +827,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "اختر حسابًا للإرسال منه"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wähle ein Konto, von dem du senden willst"
           }
         }
       }
@@ -638,6 +850,12 @@
             "state": "translated",
             "value": "أدخل مبلغًا"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gib einen Betrag ein"
+          }
         }
       }
     },
@@ -653,6 +871,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "استخدم أرقامًا وبحد أقصى خانتين عشريتين"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nimm Ziffern und höchstens zwei Nachkommastellen"
           }
         }
       }
@@ -670,6 +894,12 @@
             "state": "translated",
             "value": "يجب أن يكون المبلغ أكبر من صفر"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Betrag muss größer als null sein"
+          }
         }
       }
     },
@@ -685,6 +915,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "هذا المبلغ كبير جدًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieser Betrag ist zu groß"
           }
         }
       }
@@ -702,6 +938,12 @@
             "state": "translated",
             "value": "أدخل اسم المستلم"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gib den Namen des Empfängers ein"
+          }
         }
       }
     },
@@ -717,6 +959,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "الاسم طويل جدًا أو يحتوي على رموز غير مقبولة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Name ist zu lang oder enthält ungültige Zeichen"
           }
         }
       }
@@ -734,6 +982,12 @@
             "state": "translated",
             "value": "أدخل رقم IBAN للمستلم"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gib die IBAN des Empfängers ein"
+          }
         }
       }
     },
@@ -749,6 +1003,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "رقم IBAN هذا غير صالح. تحقق من الأرقام والأحرف."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Diese IBAN ist ungültig. Prüfe sie auf Tippfehler."
           }
         }
       }
@@ -766,6 +1026,12 @@
             "state": "translated",
             "value": "المرجع طويل جدًا"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Verwendungszweck ist zu lang"
+          }
         }
       }
     },
@@ -781,6 +1047,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "رصيدك لا يكفي لهذا التحويل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dein Guthaben reicht für diese Überweisung nicht."
           }
         }
       }
@@ -798,6 +1070,12 @@
             "state": "translated",
             "value": "يقول البنك إن رقم IBAN هذا غير صالح."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Laut Bank ist diese IBAN ungültig."
+          }
         }
       }
     },
@@ -813,6 +1091,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "هذا المبلغ يتجاوز حد التحويل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieser Betrag liegt über dem Überweisungslimit."
           }
         }
       }
@@ -830,6 +1114,12 @@
             "state": "translated",
             "value": "لا يمكنك التحويل إلى الحساب نفسه."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du kannst kein Geld an das Konto senden, von dem es kommt."
+          }
         }
       }
     },
@@ -845,6 +1135,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "السعر لم يعد صالحًا. راجع التحويل مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Preis gilt nicht mehr. Prüfe die Überweisung noch einmal."
           }
         }
       }
@@ -862,6 +1158,12 @@
             "state": "translated",
             "value": "تعذّر على البنك قبول هذا التحويل. لم يُرسل شيء."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank konnte diese Überweisung nicht annehmen. Es wurde nichts gesendet."
+          }
         }
       }
     },
@@ -877,6 +1179,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "لم يتعرّف Face ID عليك. حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Face ID hat dich nicht erkannt. Versuche es noch einmal."
           }
         }
       }
@@ -894,6 +1202,12 @@
             "state": "translated",
             "value": "تحتاج التحويلات إلى رمز مرور للجهاز مع Face ID أو Touch ID. فعّلها من الإعدادات."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Für Überweisungen brauchst du einen Gerätecode und Face ID oder Touch ID. Richte das in den Einstellungen ein."
+          }
         }
       }
     },
@@ -909,6 +1223,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "تغيّر التحويل أثناء التأكيد. راجعه وأكّد مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Überweisung hat sich während der Bestätigung geändert. Prüfe sie und bestätige noch einmal."
+          }
+        }
+      }
+    },
+    "transfers.notice.checkTransactions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We could not find out what happened to your last transfer. Look for it in your transactions before you send it again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر علينا معرفة ما حدث لتحويلك الأخير. ابحث عنه في معاملاتك قبل أن ترسله مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir konnten nicht klären, was mit deiner letzten Überweisung passiert ist. Suche sie in deinen Umsätzen, bevor du sie noch einmal sendest."
           }
         }
       }
@@ -926,6 +1268,12 @@
             "state": "translated",
             "value": "تغيّر رصيدك، لذلك حُدّث السعر. راجعه وأكّد مرة أخرى."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dein Guthaben hat sich geändert, deshalb wurde der Preis aktualisiert. Prüfe ihn und bestätige noch einmal."
+          }
         }
       }
     },
@@ -941,6 +1289,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "انتهت صلاحية السعر وتم تحديثه. راجعه وأكّد مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Preis war abgelaufen und wurde aktualisiert. Prüfe ihn und bestätige noch einmal."
           }
         }
       }
@@ -958,6 +1312,12 @@
             "state": "translated",
             "value": "تعذّر الوصول إلى البنك للتحقق. حاول بعد قليل."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank war für die Prüfung nicht erreichbar. Versuche es gleich noch einmal."
+          }
         }
       }
     },
@@ -973,6 +1333,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا يزال قيد المعالجة. يمكنك مغادرة هذه الشاشة وسيتحدّث الرصيد."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wird noch bearbeitet. Du kannst diese Ansicht verlassen: Das Guthaben wird aktualisiert."
           }
         }
       }
@@ -990,6 +1356,12 @@
             "state": "translated",
             "value": "أنت غير متصل، لذلك تعذّر تحميل حساباتك."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du bist offline, deshalb konnten deine Konten nicht geladen werden."
+          }
         }
       }
     },
@@ -1005,6 +1377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تأخّر البنك في الرد. تعذّر تحميل حساباتك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank hat zu lange gebraucht. Deine Konten konnten nicht geladen werden."
           }
         }
       }
@@ -1022,6 +1400,12 @@
             "state": "translated",
             "value": "انتهت جلستك. سجّل الدخول مرة أخرى."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Sitzung ist beendet. Melde dich wieder an."
+          }
         }
       }
     },
@@ -1037,6 +1421,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "طلبات كثيرة. حاول بعد قليل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zu viele Anfragen. Versuche es gleich noch einmal."
           }
         }
       }
@@ -1054,6 +1444,12 @@
             "state": "translated",
             "value": "تعذّر تحميل حساباتك."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Konten konnten nicht geladen werden."
+          }
         }
       }
     },
@@ -1069,6 +1465,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "أنت غير متصل، لذلك تعذّر التحقق من السعر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du bist offline, deshalb konnte der Preis nicht geprüft werden."
           }
         }
       }
@@ -1086,6 +1488,12 @@
             "state": "translated",
             "value": "تأخّر البنك في الرد. حاول مرة أخرى."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank hat zu lange gebraucht. Versuche es noch einmal."
+          }
         }
       }
     },
@@ -1101,6 +1509,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "انتهت جلستك. سجّل الدخول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Sitzung ist beendet. Melde dich wieder an."
           }
         }
       }
@@ -1118,6 +1532,12 @@
             "state": "translated",
             "value": "طلبات كثيرة. حاول بعد قليل."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zu viele Anfragen. Versuche es gleich noch einmal."
+          }
         }
       }
     },
@@ -1133,6 +1553,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّر التحقق من السعر. حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Preis konnte nicht geprüft werden. Versuche es noch einmal."
           }
         }
       }
@@ -1150,6 +1576,12 @@
             "state": "translated",
             "value": "أنت غير متصل. لم يُرسل شيء. أكّد مرة أخرى عند عودة الاتصال."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du bist offline. Es wurde nichts gesendet. Bestätige noch einmal, wenn du wieder online bist."
+          }
         }
       }
     },
@@ -1165,6 +1597,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "لم يُرسل شيء. أكّد مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es wurde nichts gesendet. Bestätige noch einmal."
           }
         }
       }
@@ -1182,6 +1620,12 @@
             "state": "translated",
             "value": "انتهت جلستك، لذلك لم يُرسل شيء. سجّل الدخول مرة أخرى."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Sitzung ist beendet, deshalb wurde nichts gesendet. Melde dich wieder an."
+          }
         }
       }
     },
@@ -1198,6 +1642,12 @@
             "state": "translated",
             "value": "طلبات كثيرة. لم يُرسل شيء. حاول بعد قليل."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zu viele Anfragen. Es wurde nichts gesendet. Versuche es gleich noch einmal."
+          }
         }
       }
     },
@@ -1213,6 +1663,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "لم يُرسل شيء. أكّد مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es wurde nichts gesendet. Bestätige noch einmal."
           }
         }
       }

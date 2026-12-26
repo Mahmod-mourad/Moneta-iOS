@@ -16,6 +16,12 @@
             "state": "translated",
             "value": "جارٍ التحميل…"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wird geladen …"
+          }
         }
       }
     },
@@ -32,6 +38,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "حاول مرة أخرى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch einmal versuchen"
           }
         }
       }
@@ -50,6 +62,12 @@
             "state": "translated",
             "value": "إرسال أموال"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geld senden"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "إلغاء"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abbrechen"
           }
         }
       }
@@ -84,6 +108,12 @@
             "state": "translated",
             "value": "اسم المستلم"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Name des Empfängers"
+          }
         }
       }
     },
@@ -100,6 +130,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "أدخل حرفين على الأقل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gib mindestens zwei Buchstaben ein"
           }
         }
       }
@@ -118,6 +154,12 @@
             "state": "translated",
             "value": "الحساب الرئيسي"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hauptkonto"
+          }
         }
       }
     },
@@ -134,6 +176,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا توجد معاملات بعد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch keine Umsätze"
           }
         }
       }
@@ -152,6 +200,12 @@
             "state": "translated",
             "value": "ستظهر معاملاتك هنا."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Umsätze erscheinen hier."
+          }
         }
       }
     },
@@ -168,6 +222,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "إضافة معاملة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Umsatz hinzufügen"
           }
         }
       }
@@ -186,6 +246,12 @@
             "state": "translated",
             "value": "حدث خطأ ما"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Etwas ist schiefgelaufen"
+          }
         }
       }
     },
@@ -202,6 +268,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحقق من اتصالك وحاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prüfe deine Verbindung und versuche es noch einmal."
           }
         }
       }
@@ -220,6 +292,12 @@
             "state": "translated",
             "value": "إظهار كلمة المرور"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Passwort anzeigen"
+          }
         }
       }
     },
@@ -236,6 +314,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "إخفاء كلمة المرور"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Passwort verbergen"
           }
         }
       }
@@ -254,6 +338,12 @@
             "state": "translated",
             "value": "البريد الإلكتروني"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "E-Mail"
+          }
         }
       }
     },
@@ -270,6 +360,81 @@
           "stringUnit": {
             "state": "translated",
             "value": "كلمة المرور"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Passwort"
+          }
+        }
+      }
+    },
+    "amount.hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المبلغ مخفي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Betrag ausgeblendet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount hidden"
+          }
+        }
+      }
+    },
+    "amounts.hidden.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأرصدة مخفية"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kontostände sind ausgeblendet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balances are hidden"
+          }
+        }
+      }
+    },
+    "amounts.hidden.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف «إخفاء الأرصدة» في الإعدادات لترى هذا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Schalte „Kontostände ausblenden“ in den Einstellungen aus, um das zu sehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off “Hide balances” in Settings to see this."
           }
         }
       }

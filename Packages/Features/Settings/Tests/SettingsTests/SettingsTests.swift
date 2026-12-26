@@ -11,7 +11,9 @@ private final class FakeRepository: LanguagePreferenceRepository {
 struct AppLanguageTests {
     @Test func arabicIsRightToLeft() { #expect(AppLanguage.arabic.isRightToLeft) }
     @Test func englishIsLeftToRight() { #expect(!AppLanguage.english.isRightToLeft) }
+    @Test func germanIsLeftToRight() { #expect(!AppLanguage.german.isRightToLeft) }
     @Test func explicitLanguagesUseTheirOwnLocale() {
+        #expect(AppLanguage.german.locale.identifier == "de")
         #expect(AppLanguage.arabic.locale.identifier == "ar")
         #expect(AppLanguage.english.locale.identifier == "en")
     }
