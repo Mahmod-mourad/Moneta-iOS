@@ -76,6 +76,8 @@ extension AnalyticsEvent {
         case .questionUnclear: self = .question(.unclear)
         case .questionIncomplete: self = .question(.incomplete)
         case .questionFailed: self = .question(.failed)
+        case .bankAnswered: self = .question(.answeredByBank)
+        case .bankFailed: self = .question(.bankFailed)
         case .suggestionAccepted: self = .suggestion(.accepted)
         case .suggestionDismissed: self = .suggestion(.dismissed)
         }

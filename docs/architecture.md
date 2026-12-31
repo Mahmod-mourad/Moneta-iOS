@@ -9,6 +9,7 @@ flowchart TD
     App --> Sync --> Core
     Transactions & Budgets --> Sync
     Budgets --> NB & MN & Core & DS
+    Insights --> NB & MN
     Receipts --> Sync & NB & MN & Core & DS
     Widgets["Widgets extension"] --> Glance --> Core & DS
     App --> Auth & Accounts & Transactions & Transfers & Settings & Insights & Budgets & Reports & Glance & Receipts & Privacy
@@ -53,7 +54,7 @@ dependency-injection library ([ADR 002](adr/002-dependency-injection.md)). How d
 | `Packages/Features/Transfers` | Transfer form, review, Face ID confirmation, sending, status |
 | `Packages/Features/Auth` | Sign-in, session, app lock, deleting the account |
 | `Packages/Features/Settings` | Language |
-| `Packages/Features/Insights` | Spending questions, category suggestions, last month's figures, the AI switch |
+| `Packages/Features/Insights` | Spending questions, category suggestions, last month's figures, the AI switch, the bank's assistant |
 | `Packages/Features/Budgets` | Budgets per category, alerts, quiet hours, links to a budget |
 | `Packages/Features/Reports` | Reports for a week, month, quarter or year, their charts, and sharing them as PDF and CSV |
 | `Packages/Features/Glance` | What widgets and Siri may show, the widget views, hiding balances |

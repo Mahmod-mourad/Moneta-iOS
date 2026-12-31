@@ -4,6 +4,8 @@ public enum InsightsEvent: Sendable, Equatable {
     case questionUnclear
     case questionIncomplete
     case questionFailed
+    case bankAnswered
+    case bankFailed
     case suggestionAccepted
     case suggestionDismissed
 

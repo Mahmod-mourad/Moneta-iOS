@@ -45,6 +45,8 @@ struct TelemetryTests {
         let events: [(InsightsEvent, String)] = [
             (.questionAnswered(usedModel: true), "question.answeredWithModel"),
             (.questionAnswered(usedModel: false), "question.answeredByRules"),
+            (.bankAnswered, "question.answeredByBank"),
+            (.bankFailed, "question.bankFailed"),
             (.questionUnclear, "question.unclear"), (.questionIncomplete, "question.incomplete"),
             (.questionFailed, "question.failed"), (.suggestionAccepted, "suggestion.accepted"),
             (.suggestionDismissed, "suggestion.dismissed")

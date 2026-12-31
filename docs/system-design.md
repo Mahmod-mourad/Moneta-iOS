@@ -17,7 +17,7 @@ promises, how it keeps each promise, and what it expects from a server. None of 
 | An edit made offline is not lost | It is saved as an operation before anything is sent. Notes, tags, categories and budgets carry a version and an id, so they are not applied twice. For receipts the last change wins ([ADR 026](adr/026-offline-edits-and-sync.md)) |
 | A total with rows missing is not shown | Money is `Decimal`. A report or an answer with a row it could not read has no total. The on-device model never writes a number. A question can still be read wrongly, so the answer shows how it was read ([ADR 029](adr/029-what-a-report-counts.md), [020](adr/020-model-never-computes-money.md)) |
 | One person never sees another's data | A folder per person, and the other folders are removed at sign-in |
-| Little leaves the phone | Receipt pictures are read on the phone and stay there; the shop, total and day are synced. Questions are not sent. There is no analytics or crash service ([privacy](privacy.md)) |
+| Little leaves the phone | Receipt pictures are read on the phone and stay there; the shop, total and day are synced. A question goes to the bank only when the person sends it ([ADR 039](adr/039-the-bank-assistant-is-asked-by-hand.md)). There is no analytics or crash service ([privacy](privacy.md)) |
 
 ## The big picture
 

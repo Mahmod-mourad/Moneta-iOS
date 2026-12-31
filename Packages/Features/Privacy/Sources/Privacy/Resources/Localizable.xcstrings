@@ -123,19 +123,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your questions about spending are read on this phone. They are not saved and not sent."
+            "value": "Your questions about spending are read on this phone and not saved. One goes to the bank only when you send it to the bank's assistant."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تُقرأ أسئلتك عن الإنفاق على هذا الهاتف، ولا تُحفظ ولا تُرسل."
+            "value": "تُقرأ أسئلتك عن المصروفات على هذا الهاتف ولا تُحفظ. ولا يذهب سؤال إلى البنك إلا إذا أرسلته إلى مساعد البنك بنفسك."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Deine Fragen zu Ausgaben werden auf diesem iPhone gelesen. Sie werden weder gespeichert noch gesendet."
+            "value": "Deine Fragen zu Ausgaben werden auf diesem Telefon gelesen und nicht gespeichert. Eine Frage geht nur an die Bank, wenn du sie an den Assistenten der Bank schickst."
           }
         }
       }

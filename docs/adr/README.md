@@ -62,6 +62,7 @@ page says so at its end. Number 021 was kept for sending questions to a server a
 | [020](020-model-never-computes-money.md) | The model never computes or moves money |
 | [022](022-category-suggestion.md) | A suggested category changes nothing until it is accepted |
 | [023](023-monthly-summary-without-a-model.md) | Last month's figures are written by code |
+| [039](039-the-bank-assistant-is-asked-by-hand.md) | The bank's assistant gets a question only when the person sends it |
 
 ## Outside the app, and receipts
 
