@@ -18,7 +18,7 @@ final class TransferLinkUITests: XCTestCase {
         XCTAssertTrue(element(app, "Transfer completed").waitForExistence(timeout: 20))
         app.tabBars.buttons["Home"].tap()
 
-        app.open(try XCTUnwrap(URL(string: "moneta://transfers/trf_00001")))
+        try openFromOutside("moneta://transfers/trf_00001", app)
         // Behind the first screen of the tab, so there is a way back to the form.
         XCTAssertTrue(app.navigationBars.buttons["Transfer"].waitForExistence(timeout: 10), "The link opened nothing")
         XCTAssertTrue(element(app, "Transfer completed").waitForExistence(timeout: 10))
@@ -30,7 +30,7 @@ final class TransferLinkUITests: XCTestCase {
     func testALinkToAnUnknownTransferSaysSo() throws {
         let app = launchSignedIn(extra: ["-standInTransfer", "ok"])
         XCTAssertTrue(element(app, "Main Account").waitForExistence(timeout: 10))
-        app.open(try XCTUnwrap(URL(string: "moneta://transfers/trf_99999")))
+        try openFromOutside("moneta://transfers/trf_99999", app)
         XCTAssertTrue(element(app, "Transfer not found").waitForExistence(timeout: 10))
         shot("19-unknown-transfer")
         ScreenAudit(app: app, screen: "unknown transfer", excuses: ScreenAudit.barButtons).run()
