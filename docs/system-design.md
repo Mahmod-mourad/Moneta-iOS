@@ -12,7 +12,7 @@ promises, how it keeps each promise, and what it expects from a server. None of 
 | Promise | How it is kept |
 |---|---|
 | A lost answer does not become a second payment | One key per confirmed transfer, saved before the request leaves. The app asks the bank by that key before it sends again. It relies on the server keeping the key, and does not cover a second phone or a log out while a transfer waits ([ADR 016](adr/016-unknown-outcome.md), [036](adr/036-a-sent-transfer-outlives-the-app.md)) |
-| A transfer is not sent without the person | The sending code only takes a `ConfirmedTransfer`, which only the state machine can make, and the app raises the confirmation only after Face ID passes ([ADR 014](adr/014-transfer-state-machine.md)) |
+| A transfer is not sent without the person | The sending code only takes a `ConfirmedTransfer`, which only the state machine can make, and only with a signature that Face ID has opened the key for ([ADR 014](adr/014-transfer-state-machine.md), [038](adr/038-the-phone-signs-the-exact-transfer.md)) |
 | A signed-in person can look without a connection | Saved data shows first, and the server is asked after ([ADR 009](adr/009-cache-first-transaction-feed.md), [035](adr/035-open-before-the-server-answers.md)) |
 | An edit made offline is not lost | It is saved as an operation before anything is sent. Notes, tags, categories and budgets carry a version and an id, so they are not applied twice. For receipts the last change wins ([ADR 026](adr/026-offline-edits-and-sync.md)) |
 | A total with rows missing is not shown | Money is `Decimal`. A report or an answer with a row it could not read has no total. The on-device model never writes a number. A question can still be read wrongly, so the answer shows how it was read ([ADR 029](adr/029-what-a-report-counts.md), [020](adr/020-model-never-computes-money.md)) |
@@ -269,7 +269,7 @@ How each was measured is in [performance.md](performance.md).
 
 None of this is built.
 
-- A transfer signed by a key in the Secure Enclave and checked by the server. Today Face ID is checked on the phone only.
+- A server that refuses a transfer without a signature. The app signs every one ([ADR 038](adr/038-the-phone-signs-the-exact-transfer.md)), the backend checks a signature when it is there, and the mock ignores it.
 - Certificate pinning.
 - Alerts pushed by the server. Today the phone works them out, and remote push needs a paid Apple account.
 - Reading only what changed in the history. Today `/changes` covers notes, tags and categories, and a narrow filter can

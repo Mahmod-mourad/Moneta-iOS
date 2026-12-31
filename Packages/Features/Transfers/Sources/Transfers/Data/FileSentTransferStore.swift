@@ -34,7 +34,7 @@ struct FileSentTransferStore: SentTransferStore {
 
 /// What is in the file. Amounts are text, as everywhere outside the app: a JSON number may pass through a Double.
 private struct SentTransferDTO: Codable {
-    private static let currentVersion = 1
+    private static let currentVersion = 2
 
     let version: Int
     let key: String
@@ -46,6 +46,7 @@ private struct SentTransferDTO: Codable {
     let ibanText: String
     let reference: String
     let quote: QuoteDTO
+    let approval: ApprovalDTO
 
     init(_ sent: SentTransfer) {
         version = Self.currentVersion
@@ -59,11 +60,12 @@ private struct SentTransferDTO: Codable {
         reference = sent.draft.reference
         quote = QuoteDTO(
             id: sent.quote.id, fromAccountId: sent.quote.fromAccountID,
-            amount: TransferMapper.serverAmount(sent.quote.amount), currency: sent.quote.amount.currency.rawValue,
-            rate: sent.quote.rate.map { "\($0)" }, fee: TransferMapper.serverAmount(sent.quote.fee),
-            debitAmount: TransferMapper.serverAmount(sent.quote.debit),
+            amount: sent.quote.amount.twoDecimals, currency: sent.quote.amount.currency.rawValue,
+            rate: sent.quote.rate.map { "\($0)" }, fee: sent.quote.fee.twoDecimals,
+            debitAmount: sent.quote.debit.twoDecimals,
             debitCurrency: sent.quote.debit.currency.rawValue, expiresAt: sent.quote.expiresAt
         )
+        approval = ApprovalDTO(keyId: sent.approval.keyID, signature: sent.approval.signature)
     }
 
     /// Nil for a file of another version or with a value that makes no sense.
@@ -75,6 +77,9 @@ private struct SentTransferDTO: Codable {
             fromAccountID: fromAccountID, amountText: amountText, currency: currency,
             recipientName: recipientName, ibanText: ibanText, reference: reference
         )
-        return SentTransfer(draft: draft, quote: price, key: IdempotencyKey(key), sentAt: sentAt)
+        return SentTransfer(
+            draft: draft, quote: price, key: IdempotencyKey(key),
+            approval: TransferApproval(keyID: approval.keyId, signature: approval.signature), sentAt: sentAt
+        )
     }
 }

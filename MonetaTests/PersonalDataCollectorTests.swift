@@ -1,10 +1,11 @@
+@testable import Auth
 import Core
 import Foundation
-@testable import Auth
 @testable import Moneta
 import MonetaNetworking
 @testable import Privacy
 import Testing
+import Transfers
 
 /// A bank where one kind of request can be broken.
 private struct Bank: HTTPTransport {
@@ -42,7 +43,7 @@ struct PersonalDataCollectorTests {
             user: SessionUser(id: "a"), folder: nil,
             client: APIClient(configuration: configuration, transport: Bank(broken: broken)), connectivity: Offline(),
             defaults: UserDefaults(suiteName: "Collector-\(UUID().uuidString)") ?? .standard, about: about,
-            deviceOwner: { _ in .unavailable }
+            signer: PhoneTransferSigner(tag: "com.moneta.tests.collector")
         )
         return try await PersonalDataCollector(
             about: about, accounts: session.accounts, transactions: session.transactions, insights: session.insights,

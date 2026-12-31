@@ -56,14 +56,15 @@ The key is saved before the request leaves. So the question is still there when 
 next start asks the bank first and sends nothing by itself.
 
 The function that sends only takes a `ConfirmedTransfer`. The state machine makes one when the person confirms, or from the
-saved copy of one that was confirmed before. The app confirms only after Face ID passes, and tests check that. "Check status"
-may send that same confirmed transfer once more, with the same key.
+saved copy of one that was confirmed before. Face ID opens a key in the Secure Enclave, and that key signs the amount, the
+IBAN and the idempotency key, so the server can check what was approved. "Check status" may send that same signed transfer
+once more, with the same key.
 
 [`SubmitTransferUseCase`](Packages/Features/Transfers/Sources/Transfers/Service/SubmitTransferUseCase.swift) ·
 [`TransferMachine`](Packages/Features/Transfers/Sources/Transfers/Domain/TransferMachine.swift) ·
 [its tests](Packages/Features/Transfers/Tests/TransfersTests/TransferMachineTests.swift) · decisions
-[014](docs/adr/014-transfer-state-machine.md), [016](docs/adr/016-unknown-outcome.md) and
-[036](docs/adr/036-a-sent-transfer-outlives-the-app.md)
+[014](docs/adr/014-transfer-state-machine.md), [016](docs/adr/016-unknown-outcome.md),
+[036](docs/adr/036-a-sent-transfer-outlives-the-app.md) and [038](docs/adr/038-the-phone-signs-the-exact-transfer.md)
 
 ### Ten requests learn at once that the token is too old
 
@@ -184,8 +185,8 @@ read first: the ones that guard money.
 
 - Nothing has run on a real iPhone, and nobody has listened to it with VoiceOver. [The list of checks](docs/manual-checks.md)
   is written and not done.
-- Face ID is checked on the phone only. A real bank would ask for a signature from the Secure Enclave and check it on the
-  server.
+- The key that signs transfers was tested on the simulator, which has no Secure Enclave. The mock API ignores the signature. Only
+  the backend checks it.
 - Logging out while a transfer has no answer deletes its key, and the app does not warn about it.
 - Receipts were tested with 12 texts and 5 pictures that I made. How well real ones are read is not known.
 - The badge above covers secrets, lint, size and architecture. The build and the tests are a job of their own, which only runs

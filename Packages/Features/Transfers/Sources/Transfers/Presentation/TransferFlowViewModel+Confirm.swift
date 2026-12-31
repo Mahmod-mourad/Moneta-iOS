@@ -2,7 +2,7 @@ import Core
 import Foundation
 
 extension TransferFlowViewModel {
-    /// Asks the device owner, and only if they pass, sends exactly the review they saw.
+    /// Has the device owner sign the review they see, and sends exactly that.
     ///
     /// `isBusy` is set before the first `await`, so a second tap while the prompt is open, or while
     /// the transfer is on its way, does nothing. If the person edited a field while the prompt was
@@ -25,18 +25,9 @@ extension TransferFlowViewModel {
         isBusy = true
         defer { isBusy = false }
         notice = nil
-        let reason = TransferStrings.confirmationReason(for: shown, locale: locale)
-        switch await askOwner(reason) {
-        case .passed: break
-        case .cancelled: return false
-        case .failed:
-            notice = .ownerFailed
-            return false
-        case .unavailable:
-            notice = .ownerUnavailable
-            return false
-        }
-        guard apply(.ownerConfirmed(quoteID: shown.quote.id, key: nextKey())),
+        let key = nextKey()
+        guard let approval = await signature(for: shown, key: key, locale: locale) else { return false }
+        guard apply(.ownerConfirmed(quoteID: shown.quote.id, key: key, approval: approval)),
               case let .submitting(confirmed) = state
         else {
             notice = .changedWhileConfirming
@@ -71,7 +62,10 @@ extension TransferFlowViewModel {
         var balancesChanged = false
         switch outcome {
         case let .accepted(receipt): balancesChanged = await accepted(receipt)
-        case let .rejected(reason): apply(.rejected(reason))
+        case let .rejected(reason):
+            // The bank may not know the key of this phone any more, so the next review asks again.
+            if reason == .approvalInvalid { approval = .checking }
+            apply(.rejected(reason))
         case let .conflict(expired):
             await priceChanged(confirmed, expired: expired)
             balancesChanged = true

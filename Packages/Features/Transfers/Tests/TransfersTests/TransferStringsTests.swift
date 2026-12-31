@@ -18,6 +18,11 @@ struct TransferStringsTests {
         #expect(TransferStrings.string(key, locale: Locale(identifier: language)) != key)
     }
 
+    @Test(arguments: ApprovalView.keys, ["en", "ar", "de"])
+    func theApprovalStepIsTranslated(key: String, language: String) {
+        #expect(TransferStrings.string(key, locale: Locale(identifier: language)) != key)
+    }
+
     @Test func theArabicTextDiffersFromTheEnglish() {
         let english = TransferStrings.string("transfers.review.confirm", locale: Locale(identifier: "en"))
         let arabic = TransferStrings.string("transfers.review.confirm", locale: Locale(identifier: "ar"))

@@ -48,6 +48,7 @@ enum TransferErrorClassifier {
         case "limit_exceeded": .limitExceeded
         case "same_account": .sameAccount
         case "quote_mismatch", "quote_not_found", "idempotency_key_reused": .quoteUnusable
+        case "signature_invalid": .approvalInvalid
         case "invalid_request", "idempotency_key_required": .invalidRequest
         default: .other
         }

@@ -35,13 +35,6 @@ enum TransferMapper {
         )
     }
 
-    /// Two decimals, ASCII, no sign: what the server accepts.
-    static func serverAmount(_ money: Money) -> String {
-        money.amount.formatted(
-            .number.locale(Locale(identifier: "en_US_POSIX")).precision(.fractionLength(2)).grouping(.never)
-        )
-    }
-
     private static func status(_ raw: String) -> TransferStatus? {
         switch raw {
         case "pending": .pending

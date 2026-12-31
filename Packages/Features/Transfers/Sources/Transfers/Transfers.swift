@@ -14,8 +14,7 @@ public final class TransfersModule {
     ///   - folder: The person's folder. A transfer is saved there until the bank has answered. Without a folder nothing
     ///     is sent.
     ///   - accounts: The accounts to send from, with balances as the server has them now.
-    ///   - confirmOwner: Shows the device check (Face ID, Touch ID or passcode) with the given text under
-    ///     it. A transfer is only sent after `.passed`.
+    ///   - signer: The key of this phone. A transfer is only sent with its signature.
     ///   - onBalancesChanged: Called when a transfer is accepted, when it settles, and when the server says that a
     ///     balance has moved, so Home and the transaction list can load again. The transfer screen does not wait for
     /// it.
@@ -23,16 +22,16 @@ public final class TransfersModule {
     public convenience init(
         client: APIClient,
         folder: URL?,
+        signer: any TransferSigner,
         accounts: @escaping @Sendable () async throws -> [TransferAccount],
-        confirmOwner: @escaping @Sendable (String) async -> OwnerCheckResult,
         onBalancesChanged: @escaping @Sendable () async -> Void,
         onResult: @escaping @MainActor (TransferResult) -> Void = { _ in }
     ) {
         let door = SessionDoor()
         self.init(
             repository: RemoteTransfersRepository(client: client, door: door),
-            sent: FileSentTransferStore(folder: folder), door: door, accounts: accounts,
-            confirmOwner: confirmOwner, onBalancesChanged: onBalancesChanged,
+            sent: FileSentTransferStore(folder: folder), signer: signer, door: door, accounts: accounts,
+            onBalancesChanged: onBalancesChanged,
             schedule: .standard, sleep: { try await Task.sleep(for: $0) }, makeKey: { .generate() },
             onResult: onResult
         )
@@ -41,9 +40,9 @@ public final class TransfersModule {
     init(
         repository: any TransfersRepository,
         sent: any SentTransferStore,
+        signer: any TransferSigner,
         door: SessionDoor = SessionDoor(),
         accounts: @escaping @Sendable () async throws -> [TransferAccount],
-        confirmOwner: @escaping @Sendable (String) async -> OwnerCheckResult,
         onBalancesChanged: @escaping @Sendable () async -> Void,
         schedule: PollSchedule,
         sleep: @escaping @Sendable (Duration) async throws -> Void,
@@ -54,8 +53,9 @@ public final class TransfersModule {
         flow = TransferFlowViewModel(
             quote: QuoteTransferUseCase(validate: ValidateTransferUseCase(), repository: repository),
             submit: SubmitTransferUseCase(repository: repository, sent: sent),
+            approve: ApproveTransferUseCase(signer: signer, repository: repository),
             poll: PollTransferStatusUseCase(repository: repository, schedule: schedule, sleep: sleep),
-            accounts: accounts, confirmOwner: confirmOwner, onBalancesChanged: onBalancesChanged,
+            accounts: accounts, onBalancesChanged: onBalancesChanged,
             makeKey: makeKey, onResult: onResult
         )
     }

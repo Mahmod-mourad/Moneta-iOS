@@ -12,6 +12,14 @@ because a person has not done them, or because they need a phone.
 4. Repeat with a face that does not match. Nothing is sent, and the screen says the check failed.
 5. Cancel the prompt. Go back, change the amount, review again. Face ID must be asked again.
 6. Tap Confirm twice quickly. Only one transfer may appear in Transactions.
+7. On a new install, the first review asks for the password. After that, only for a face.
+
+On a real iPhone only, because the simulator has no Secure Enclave:
+
+8. The review must not say "Development build". Send a transfer to the backend: it is accepted.
+9. Add a second face in Settings (Set Up an Alternate Appearance). The next confirmation sends nothing and asks for the password.
+10. Show a wrong face until the sensor locks. The app says how to go on, and after unlocking the phone with the passcode it works again.
+11. Turn Face ID off for Moneta in Settings. The review says that transfers need it.
 
 ## Lost answer
 

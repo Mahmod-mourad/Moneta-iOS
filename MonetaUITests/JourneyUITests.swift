@@ -49,7 +49,7 @@ final class JourneyUITests: XCTestCase {
         }
         app.buttons["transfer.review"].tap()
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10), "No review screen")
-        app.buttons["transfer.confirm"].tap()
+        confirmTransfer(app)
         XCTAssertTrue(app.buttons["transfer.new"].waitForExistence(timeout: 25), "No result screen")
     }
 

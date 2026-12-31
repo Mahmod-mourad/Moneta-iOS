@@ -12,6 +12,10 @@ enum TransferEndpoints {
         .post("/transfers", body: body, headers: ["Idempotency-Key": key.value], timeout: .seconds(15))
     }
 
+    static func registerKey(_ body: SigningKeyRequestDTO) -> Endpoint<SigningKeyDTO> {
+        .post("/signing-keys", body: body)
+    }
+
     static func status(id: String) -> Endpoint<TransferDTO> {
         .get("/transfers/\(id)")
     }

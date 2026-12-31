@@ -31,6 +31,22 @@ struct TransferRequestDTO: Encodable, Sendable {
     let currency: String
     let recipient: RecipientDTO
     let reference: String
+    let approval: ApprovalDTO
+}
+
+/// Also written to disk, because a transfer that is sent again needs the same signature.
+struct ApprovalDTO: Codable, Sendable {
+    let keyId: String
+    let signature: String
+}
+
+struct SigningKeyRequestDTO: Encodable, Sendable {
+    let publicKey: String
+    let password: String?
+}
+
+struct SigningKeyDTO: Decodable, Sendable {
+    let id: String
 }
 
 struct TransferDTO: Decodable, Sendable {

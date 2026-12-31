@@ -49,9 +49,7 @@ final class TransfersUITests: XCTestCase {
     }
 
     private func confirm(_ app: XCUIApplication) {
-        let button = app.buttons["transfer.confirm"]
-        XCTAssertTrue(button.waitForExistence(timeout: 10), "No review screen")
-        button.tap()
+        confirmTransfer(app)
     }
 
     private func homeBalance(_ app: XCUIApplication, contains amount: String, timeout: TimeInterval = 15) -> Bool {
@@ -94,6 +92,32 @@ final class TransfersUITests: XCTestCase {
         XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 25))
         XCTAssertTrue(homeBalance(app, contains: "4,720.35"), "The money left more than once")
         XCTAssertFalse(text(app, "4,620.35").exists)
+    }
+
+    // MARK: A phone that the bank does not know
+
+    func testANewPhoneAsksForThePasswordOnce() {
+        let app = launch(extra: ["-standInNewPhone"])
+        openTransfer(app)
+        fillAndReview(app)
+        XCTAssertTrue(text(app, "Approve transfers on this iPhone").waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["transfer.confirm"].exists, "It could be confirmed without the password")
+        let password = app.secureTextFields["Password"]
+        password.tap()
+        password.typeText("wrong")
+        app.buttons["transfer.approval.submit"].tap()
+        XCTAssertTrue(text(app, "The password is wrong").waitForExistence(timeout: 10))
+        settledShot("16-new-phone-wrong-password-en-light")
+        password.tap()
+        password.press(forDuration: 1.2)
+        if app.menuItems["Select All"].waitForExistence(timeout: 2) { app.menuItems["Select All"].tap() }
+        password.typeText("moneta-demo-pass")
+        app.buttons["transfer.approval.submit"].tap()
+        confirm(app)
+        XCTAssertTrue(text(app, "Transfer completed").waitForExistence(timeout: 25))
+        app.buttons["transfer.new"].tap()
+        fillAndReview(app)
+        XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10), "It asked for the password twice")
     }
 
     // MARK: The form
@@ -184,9 +208,9 @@ final class TransfersUITests: XCTestCase {
         let app = launch(scenario: "noPasscode")
         openTransfer(app)
         fillAndReview(app)
-        confirm(app)
-        XCTAssertTrue(text(app, "need a device passcode").waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["transfer.confirm"].exists, "It left the review without a passcode")
+        XCTAssertTrue(text(app, "Set up Face ID or Touch ID").waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["transfer.confirm"].exists, "It offers to confirm on a phone that cannot")
+        XCTAssertTrue(app.buttons["transfer.approval.retry"].exists)
     }
 
     func testFaceIDThatFailsSendsNothing() {
@@ -235,14 +259,13 @@ extension TransfersUITests {
 
     // MARK: Arabic
 
-    /// Switches to Arabic like a person would, fills the form, confirms, and waits for `element`.
-    private func arabicRun(
-        mode: String, waitFor element: String, name: String, label: String? = nil, settle: TimeInterval = 0
-    ) {
-        let app = launch(mode: mode)
+    private func openArabicTransfer(_ app: XCUIApplication) {
         app.tabBars.buttons["Settings"].tap()
         app.buttons["العربية"].tap()
         app.tabBars.buttons.element(boundBy: 2).tap()
+    }
+
+    private func fillArabicForm(_ app: XCUIApplication) {
         let fields = app.textFields
         XCTAssertTrue(fields.element(boundBy: 0).waitForExistence(timeout: 10))
         for (index, value) in ["100.00", "Alex Example", "DE89370400440532013000", "Rent"].enumerated() {
@@ -250,9 +273,18 @@ extension TransfersUITests {
             field.tap()
             field.typeText(value)
         }
+    }
+
+    /// Switches to Arabic like a person would, fills the form, confirms, and waits for `element`.
+    private func arabicRun(
+        mode: String, waitFor element: String, name: String, label: String? = nil, settle: TimeInterval = 0
+    ) {
+        let app = launch(mode: mode)
+        openArabicTransfer(app)
+        fillArabicForm(app)
         app.buttons["transfer.review"].tap()
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10))
-        app.buttons["transfer.confirm"].tap()
+        confirmTransfer(app)
         XCTAssertTrue(app.descendants(matching: .any)[element].waitForExistence(timeout: 30), "No \(name)")
         // Several result screens share an identifier, so a state that matters also waits for its own words.
         if let label { XCTAssertTrue(text(app, label).waitForExistence(timeout: 30), "No words for \(name)") }
@@ -289,24 +321,27 @@ extension TransfersUITests {
         arabicRun(mode: "conflictOnce", waitFor: "transfer.confirm", name: "04-conflict-ar", settle: 3)
     }
 
+    func testANewPhoneInArabic() {
+        let app = launch(extra: ["-standInNewPhone"])
+        openArabicTransfer(app)
+        fillArabicForm(app)
+        app.buttons["transfer.review"].tap()
+        XCTAssertTrue(app.buttons["transfer.approval.submit"].waitForExistence(timeout: 10), "No password step")
+        settledShot("16-new-phone-ar")
+        XCTAssertFalse(app.buttons["transfer.confirm"].exists)
+    }
+
     func testTheFlowInArabic() {
         // Signs in with the English keyboard, then switches the language as a person would.
         let app = launch()
-        app.tabBars.buttons["Settings"].tap()
-        app.buttons["العربية"].tap()
-        app.tabBars.buttons.element(boundBy: 2).tap()
-        let fields = app.textFields
-        XCTAssertTrue(fields.element(boundBy: 0).waitForExistence(timeout: 10))
+        openArabicTransfer(app)
+        XCTAssertTrue(app.textFields.element(boundBy: 0).waitForExistence(timeout: 10))
         shot("04-form-ar")
-        for (index, value) in ["100.00", "Alex Example", "DE89370400440532013000", "Rent"].enumerated() {
-            let field = fields.element(boundBy: index)
-            field.tap()
-            field.typeText(value)
-        }
+        fillArabicForm(app)
         app.buttons["transfer.review"].tap()
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10))
         shot("04-review-ar")
-        app.buttons["transfer.confirm"].tap()
+        confirmTransfer(app)
         XCTAssertTrue(text(app, "تم التحويل").waitForExistence(timeout: 25), "Not completed in Arabic")
         settledShot("04-result-ar")
     }

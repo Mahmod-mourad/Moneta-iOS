@@ -97,6 +97,10 @@ private final class Watcher: TransfersRepository {
         return answer
     }
 
+    func registerKey(_ publicKey: Data, password: String?) async throws(KeyRegistrationError) -> String {
+        try await inner.registerKey(publicKey, password: password)
+    }
+
     func receipt(id: String) async throws(TransferError) -> TransferReceipt { try await inner.receipt(id: id) }
 
     func receipt(forKey key: IdempotencyKey) async throws(TransferError) -> TransferReceipt? {
@@ -122,7 +126,7 @@ struct FileSentTransferStoreTests {
             rate: Decimal(string: "1.0837465019", locale: Locale(identifier: "en_US_POSIX")),
             fee: amount("0.10", .usd), debit: amount("1338.05", .usd), expiresAt: moment
         )
-        let sent = SentTransfer(draft: typed, quote: price, key: key, sentAt: moment)
+        let sent = SentTransfer(draft: typed, quote: price, key: key, approval: approval, sentAt: moment)
         try store().save(sent)
         #expect(try store().load() == sent)
         #expect(throws: Never.self) { try TransferState.draft(draft(), notice: nil).applying(.restored(sent)) }
@@ -138,7 +142,7 @@ struct FileSentTransferStoreTests {
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
 
-    @Test(arguments: [("\"version\":1", "\"version\":2"), ("100.00", "1e2x"), ("EUR", "XXX"), ("{", "[")])
+    @Test(arguments: [("\"version\":2", "\"version\":1"), ("100.00", "1e2x"), ("EUR", "XXX"), ("{", "[")])
     func aFileThatMakesNoSenseIsNotTakenForNone(part: String, damage: String) throws {
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = try store()

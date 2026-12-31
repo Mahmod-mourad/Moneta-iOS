@@ -60,7 +60,7 @@ final class MockAPITransferTests: XCTestCase {
         }
         app.buttons["transfer.review"].tap()
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10), "No review screen")
-        app.buttons["transfer.confirm"].tap()
+        confirmTransfer(app)
         showMatchingFace()
         XCTAssertTrue(text(app, "Sending your transfer").waitForExistence(timeout: 10), "Nothing was sent")
         app.terminate()

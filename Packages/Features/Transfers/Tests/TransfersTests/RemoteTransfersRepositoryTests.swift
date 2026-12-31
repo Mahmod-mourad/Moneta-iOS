@@ -69,6 +69,7 @@ struct RemoteTransfersRepositoryTests {
         #expect(fields["quoteId"] as? String == "qt_1")
         #expect(fields["amount"] as? String == "100.00")
         #expect(!fields.keys.contains("idempotencyKey"))
+        #expect(fields["approval"] as? [String: String] == ["keyId": "key_1", "signature": approval.signature])
         #expect((fields["recipient"] as? [String: Any])?["iban"] as? String == validIBAN)
     }
 
@@ -80,6 +81,7 @@ struct RemoteTransfersRepositoryTests {
         (422, "quote_mismatch", .rejected(.quoteUnusable)),
         (404, "quote_not_found", .rejected(.quoteUnusable)),
         (400, "invalid_request", .rejected(.invalidRequest)),
+        (422, "signature_invalid", .rejected(.approvalInvalid)),
         (422, "something_new", .rejected(.other)),
         (409, "balance_changed", .conflict(quoteExpired: false)),
         (409, "quote_expired", .conflict(quoteExpired: true))
@@ -113,6 +115,27 @@ struct RemoteTransfersRepositoryTests {
         server.queue(.answer(status, errorBody(code)))
         let thrown = await #expect(throws: TransferError.self) { try await repository.submit(confirmed()) }
         #expect(thrown == .notSent(error))
+    }
+
+    // MARK: The key of this phone
+
+    @Test func theKeyIsSentWithThePasswordOnlyWhenThereIsOne() async throws {
+        server.queue(.answer(200, #"{"id":"key_1"}"#), .answer(201, #"{"id":"key_1"}"#))
+        let publicKey = Data([1, 2, 3])
+        #expect(try await repository.registerKey(publicKey, password: nil) == "key_1")
+        #expect(try await repository.registerKey(publicKey, password: "secret") == "key_1")
+        #expect(server.requests.map { $0.url?.path } == ["/signing-keys", "/signing-keys"])
+        #expect(body(of: server.requests[0]) as? [String: String] == ["publicKey": "AQID"])
+        #expect(body(of: server.requests[1]) as? [String: String] == ["publicKey": "AQID", "password": "secret"])
+    }
+
+    @Test(arguments: [
+        (403, String?.none, KeyRegistrationError.passwordRequired), (403, "typo", .wrongPassword),
+        (429, "typo", .notRegistered(.rateLimited)), (503, nil, .notRegistered(.serverUnavailable))
+    ])
+    func whyAKeyWasNotTaken(status: Int, password: String?, expected: KeyRegistrationError) async {
+        server.queue(.answer(status, errorBody("any_code")))
+        await #expect(throws: expected) { try await repository.registerKey(Data([1]), password: password) }
     }
 
     // MARK: Status and lookup

@@ -23,11 +23,12 @@ What the app does not do, and what nobody has checked. The five that matter most
 
 ## Transfers
 
-- Face ID is checked on the phone only. The mock server accepts any signed-in request, so the app is the only gate. A real bank would bind the confirmation to a key in the Secure Enclave and check it on the server. The link between what you confirm and what is sent is enforced by the app's types and tests, not by a cryptographic signature.
+- Every transfer is signed with a key that only Face ID or Touch ID opens ([ADR 038](adr/038-the-phone-signs-the-exact-transfer.md)). It has never run on a real iPhone: the simulator has no Secure Enclave, so there the key is a plain one. The mock API on `main` ignores the signature, and the backend checks it when it is there.
+- Without Face ID or Touch ID there are no transfers. The passcode is not enough.
 - A transfer without an answer is saved and comes back after a restart ([ADR 036](adr/036-a-sent-transfer-outlives-the-app.md)), but logging out deletes it, and the app does not warn about that. Another phone of the same person does not know about it.
 - The transfer routes exist only in the mock API. The mock keeps its data in memory, never prunes old transfers, and has no rate limit on transfers.
 - The limit (5,000 EUR equivalent), the fee (0.5%, minimum 1.00, only across currencies) and the rates are made up.
-- No device passcode set means no transfers. This is covered by a UI test with a stand-in, not by a unit test of the real device check.
+- What the phone says when it has no face, no passcode or a locked sensor is covered with stand-ins, not with the real sensor.
 - VoiceOver now hears screen changes and notices (added after review), but it has not been run on a device. The IBAN, amount and email fields are written left to right in Arabic. The accessibility audit covers the transfer screens at the largest text size. Dark mode and landscape were not checked on the transfer screens (the design system components were, in the snapshots).
 
 ## Accounts, transactions and sync

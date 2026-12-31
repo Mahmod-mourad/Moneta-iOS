@@ -13,8 +13,8 @@ struct TransferFormTests {
     @Test func theMessageGoesAwayWhenTheRetryWorks() async {
         let answers = Mutex<[Result<[TransferAccount], AppError>]>([.failure(.offline), .success([mainAccount])])
         let retried = TransferFlowViewModel(
-            quote: model.quote, submit: model.submit, poll: model.poll,
-            accounts: { try answers.withLock { $0.removeFirst() }.get() }, confirmOwner: { _ in .passed },
+            quote: model.quote, submit: model.submit, approve: model.approve, poll: model.poll,
+            accounts: { try answers.withLock { $0.removeFirst() }.get() },
             onBalancesChanged: {}
         )
         await retried.loadAccounts()

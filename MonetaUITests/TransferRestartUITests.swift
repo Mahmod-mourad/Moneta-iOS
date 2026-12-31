@@ -35,7 +35,7 @@ final class TransferRestartUITests: XCTestCase {
         }
         app.buttons["transfer.review"].tap()
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10), "No review screen")
-        app.buttons["transfer.confirm"].tap()
+        confirmTransfer(app)
     }
 
     /// The bank of the second launch is a new one that never saw the key, so nothing may leave before the tap.

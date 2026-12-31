@@ -39,6 +39,7 @@ page says so at its end. Number 021 was kept for sending questions to a server a
 | [015](015-idempotency-and-quotes.md) | One key for each confirmed price |
 | [016](016-unknown-outcome.md) | What the app does when the answer to a transfer is lost |
 | [036](036-a-sent-transfer-outlives-the-app.md) | A sent transfer is saved until the bank has answered |
+| [038](038-the-phone-signs-the-exact-transfer.md) | A key in the Secure Enclave signs the exact transfer |
 
 ## Transactions, sync and budgets
 

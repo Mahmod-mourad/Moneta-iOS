@@ -1194,19 +1194,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transfers need a device passcode and Face ID or Touch ID. Set one up in Settings."
+            "value": "Set up Face ID or Touch ID in Settings. Moneta needs it to approve a transfer."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحتاج التحويلات إلى رمز مرور للجهاز مع Face ID أو Touch ID. فعّلها من الإعدادات."
+            "value": "فعّل Face ID أو Touch ID من الإعدادات. يحتاج Moneta إليه للموافقة على التحويل."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Für Überweisungen brauchst du einen Gerätecode und Face ID oder Touch ID. Richte das in den Einstellungen ein."
+            "value": "Richte Face ID oder Touch ID in den Einstellungen ein. Moneta braucht es, um eine Überweisung freizugeben."
           }
         }
       }
@@ -1669,6 +1669,402 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Es wurde nichts gesendet. Bestätige noch einmal."
+          }
+        }
+      }
+    },
+    "transfers.review.developmentKey": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Development build: this simulator keeps the signing key in software. A release build refuses that."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخة تطوير: يحفظ هذا المحاكي مفتاح التوقيع برمجيًا فقط. النسخة النهائية ترفض ذلك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Entwicklungsversion: Dieser Simulator bewahrt den Schlüssel nur in Software auf. Eine Release-Version lehnt das ab."
+          }
+        }
+      }
+    },
+    "transfers.approval.retry": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاول مرة أخرى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch einmal versuchen"
+          }
+        }
+      }
+    },
+    "transfers.approval.newKey.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve transfers on this iPhone"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموافقة على التحويلات من هذا الـ iPhone"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Überweisungen auf diesem iPhone freigeben"
+          }
+        }
+      }
+    },
+    "transfers.approval.newKey.note": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your password once. After that, Face ID or Touch ID approves each transfer."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل كلمة المرور مرة واحدة. بعدها توافق على كل تحويل باستخدام Face ID أو Touch ID."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gib einmal dein Passwort ein. Danach gibst du jede Überweisung mit Face ID oder Touch ID frei."
+          }
+        }
+      }
+    },
+    "transfers.approval.newKey.submit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on approval"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفعيل الموافقة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Freigabe einschalten"
+          }
+        }
+      }
+    },
+    "transfers.approval.invalidated.title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve transfers again"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفعيل الموافقة من جديد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Freigabe neu einschalten"
+          }
+        }
+      }
+    },
+    "transfers.approval.invalidated.note": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID or Touch ID was changed on this iPhone, so the old key stopped working. Enter your password to make a new one."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر إعداد Face ID أو Touch ID على هذا الـ iPhone، فتوقف المفتاح القديم عن العمل. أدخل كلمة المرور لإنشاء مفتاح جديد."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Face ID oder Touch ID wurde auf diesem iPhone geändert, deshalb gilt der alte Schlüssel nicht mehr. Gib dein Passwort ein, um einen neuen zu erstellen."
+          }
+        }
+      }
+    },
+    "transfers.approval.password": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلمة المرور"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Passwort"
+          }
+        }
+      }
+    },
+    "transfers.approval.wrongPassword": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The password is wrong."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلمة المرور غير صحيحة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das Passwort ist falsch."
+          }
+        }
+      }
+    },
+    "transfers.approval.failed.offline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are offline, so the bank could not check this iPhone. Nothing was sent."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد اتصال بالإنترنت، فلم يتمكن البنك من التحقق من هذا الـ iPhone. لم يُرسل شيء."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du bist offline, deshalb konnte die Bank dieses iPhone nicht prüfen. Es wurde nichts gesendet."
+          }
+        }
+      }
+    },
+    "transfers.approval.failed.timeout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank took too long to check this iPhone. Nothing was sent."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأخر البنك في التحقق من هذا الـ iPhone. لم يُرسل شيء."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank hat zu lange gebraucht, um dieses iPhone zu prüfen. Es wurde nichts gesendet."
+          }
+        }
+      }
+    },
+    "transfers.approval.failed.session": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session has ended. Sign in again to approve transfers."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت جلستك. سجّل الدخول من جديد للموافقة على التحويلات."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Sitzung ist abgelaufen. Melde dich neu an, um Überweisungen freizugeben."
+          }
+        }
+      }
+    },
+    "transfers.approval.failed.rateLimited": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many tries. Wait a minute, then try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zu viele Versuche. Warte eine Minute und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "transfers.approval.failed.unknown": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank could not check this iPhone. Nothing was sent. Try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتمكن البنك من التحقق من هذا الـ iPhone. لم يُرسل شيء. حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank konnte dieses iPhone nicht prüfen. Es wurde nichts gesendet. Versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "transfers.signer.lockedOut": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many tries. Lock the iPhone, unlock it with its passcode, then try again. Nothing was sent."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محاولات كثيرة. اقفل الـ iPhone وافتحه برمز المرور ثم حاول مرة أخرى. لم يُرسل شيء."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zu viele Versuche. Sperre das iPhone, entsperre es mit dem Code und versuche es noch einmal. Es wurde nichts gesendet."
+          }
+        }
+      }
+    },
+    "transfers.signer.noHardware": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moneta cannot use Face ID or Touch ID on this iPhone. Allow it in Settings to send transfers."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يستطيع Moneta استخدام Face ID أو Touch ID على هذا الـ iPhone. اسمح بذلك من الإعدادات لإرسال التحويلات."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Moneta kann Face ID oder Touch ID auf diesem iPhone nicht verwenden. Erlaube es in den Einstellungen, um Geld zu senden."
+          }
+        }
+      }
+    },
+    "transfers.signer.failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone could not approve the transfer. Nothing was sent. Try again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت الموافقة على التحويل من هذا الـ iPhone. لم يُرسل شيء. حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieses iPhone konnte die Überweisung nicht freigeben. Es wurde nichts gesendet. Versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "transfers.rejection.approvalInvalid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your approval did not fit this transfer. Nothing was sent. Review it again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موافقتك لا تطابق هذا التحويل. لم يُرسل شيء. راجعه مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Freigabe passt nicht zu dieser Überweisung. Es wurde nichts gesendet. Prüfe sie noch einmal."
           }
         }
       }

@@ -3,39 +3,6 @@ import Foundation
 import Synchronization
 @testable import Transfers
 
-/// A scripted device check that remembers what it was asked and can be held open.
-final class FakeOwner: Sendable {
-    private let results = Mutex<[OwnerCheckResult]>([])
-    private let asked = Mutex<[String]>([])
-    private let gate = Mutex<CheckedContinuation<Void, Never>?>(nil)
-    private let holdNext = Mutex(false)
-
-    func script(_ values: OwnerCheckResult...) {
-        results.withLock { $0 = values }
-    }
-
-    /// The next check waits until `release()`.
-    func hold() {
-        holdNext.withLock { $0 = true }
-    }
-
-    func release() {
-        gate.withLock { $0 }?.resume()
-        gate.withLock { $0 = nil }
-    }
-
-    var reasons: [String] { asked.withLock { $0 } }
-    var isWaiting: Bool { gate.withLock { $0 != nil } }
-
-    func check(_ reason: String) async -> OwnerCheckResult {
-        asked.withLock { $0.append(reason) }
-        if holdNext.withLock({ let was = $0; $0 = false; return was }) {
-            await withCheckedContinuation { continuation in gate.withLock { $0 = continuation } }
-        }
-        return results.withLock { $0.isEmpty ? .passed : $0.removeFirst() }
-    }
-}
-
 final class Counter: Sendable {
     private let value = Mutex(0)
     func bump() { value.withLock { $0 += 1 } }
@@ -110,7 +77,7 @@ struct Harness {
     let log = ResultLog()
     let model: TransferFlowViewModel
     let repository = FakeTransfersRepository()
-    let owner = FakeOwner()
+    let signer = FakeSigner()
     let refreshed = SlowApp()
     let keys = KeyMaker()
     let sent: FakeSentTransferStore
@@ -121,7 +88,7 @@ struct Harness {
         sleep: @escaping @Sendable (Duration) async throws -> Void = { _ in await Task.yield() }
     ) {
         let repository = repository
-        let owner = owner
+        let signer = signer
         let refreshed = refreshed
         let keys = keys
         let log = log
@@ -130,9 +97,9 @@ struct Harness {
         model = TransferFlowViewModel(
             quote: QuoteTransferUseCase(validate: ValidateTransferUseCase(), repository: repository),
             submit: SubmitTransferUseCase(repository: repository, sent: sent, now: { moment }),
+            approve: ApproveTransferUseCase(signer: signer, repository: repository),
             poll: PollTransferStatusUseCase(repository: repository, schedule: schedule, sleep: sleep),
             accounts: { accounts },
-            confirmOwner: { await owner.check($0) },
             onBalancesChanged: { await refreshed.reload() },
             makeKey: { keys.next() },
             onResult: { log.results.append($0) }
@@ -148,6 +115,7 @@ struct Harness {
         model.draft.ibanText = validIBAN
         model.draft.reference = "Rent"
         await model.review()
+        await model.prepareApproval()
     }
 
     var english: Locale { Locale(identifier: "en") }

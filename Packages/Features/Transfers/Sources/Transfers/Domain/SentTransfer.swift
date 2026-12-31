@@ -6,17 +6,23 @@ struct SentTransfer: Equatable, Sendable {
     let draft: TransferDraft
     let quote: Quote
     let key: IdempotencyKey
+    /// The bank checks it again when the transfer is sent again.
+    let approval: TransferApproval
     let sentAt: Date
 
-    init(draft: TransferDraft, quote: Quote, key: IdempotencyKey, sentAt: Date) {
+    init(draft: TransferDraft, quote: Quote, key: IdempotencyKey, approval: TransferApproval, sentAt: Date) {
         self.draft = draft
         self.quote = quote
         self.key = key
+        self.approval = approval
         self.sentAt = sentAt
     }
 
     init(_ confirmed: ConfirmedTransfer, sentAt: Date) {
-        self.init(draft: confirmed.review.draft, quote: confirmed.review.quote, key: confirmed.key, sentAt: sentAt)
+        self.init(
+            draft: confirmed.review.draft, quote: confirmed.review.quote, key: confirmed.key,
+            approval: confirmed.approval, sentAt: sentAt
+        )
     }
 
     /// How long "never seen" proves that a transfer was not made. Servers forget old keys, most of them after 24 hours,
