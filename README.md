@@ -159,7 +159,9 @@ Choose the scheme **Moneta Demo** and an iPhone simulator with iOS 27, and press
 `moneta-demo-pass`. The bank is compiled into debug builds: four months of payments in Berlin, and what you send shows up in
 the list. Face ID is answered by a stand-in that always says yes.
 
-The scheme **Moneta** talks to my mock bank instead, a small Node project that is not published yet.
+The scheme **Moneta** talks to a server on this Mac instead: my mock bank, or the backend that I wrote for it (NestJS, PostgreSQL,
+Redis). Neither is published yet. The backend answers the same requests, and
+[seven screen tests](docs/testing.md#against-a-real-server) ran against it.
 
 ## Tests and checks
 

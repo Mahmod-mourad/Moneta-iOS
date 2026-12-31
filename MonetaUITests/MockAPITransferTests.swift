@@ -4,10 +4,10 @@ import XCTest
 /// `MockAPIFlowTests`. Needs Face ID enrolled in the simulator, because the check is the real one here.
 @MainActor
 final class MockAPITransferTests: XCTestCase {
-    private let server = URL(string: "http://localhost:3000")!
+    private let server = LiveServer.url
 
     override func setUp() async throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["MOCK_API"] == "1", "Needs the mock API: set MOCK_API=1")
+        try LiveServer.skipUnlessRunning()
         continueAfterFailure = false
     }
 
@@ -28,6 +28,18 @@ final class MockAPITransferTests: XCTestCase {
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         let (_, response) = try await URLSession.shared.data(for: request)
         XCTAssertTrue((200 ... 299).contains((response as? HTTPURLResponse)?.statusCode ?? 0))
+    }
+
+    /// The bank asks for the password once for each new installation.
+    private func allowThisPhoneIfAsked(_ app: XCUIApplication) {
+        let (submit, confirm) = (app.buttons["transfer.approval.submit"], app.buttons["transfer.confirm"])
+        let isReady = NSPredicate { _, _ in submit.exists || (confirm.exists && confirm.isEnabled) }
+        let review = XCTNSPredicateExpectation(predicate: isReady, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [review], timeout: 20), .completed, "No review screen")
+        guard submit.exists else { return }
+        app.secureTextFields["Password"].tap()
+        app.secureTextFields["Password"].typeText("moneta-demo-pass")
+        submit.tap()
     }
 
     private func showMatchingFace() {
@@ -59,7 +71,7 @@ final class MockAPITransferTests: XCTestCase {
             field.typeText(value)
         }
         app.buttons["transfer.review"].tap()
-        XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10), "No review screen")
+        allowThisPhoneIfAsked(app)
         confirmTransfer(app)
         showMatchingFace()
         XCTAssertTrue(text(app, "Sending your transfer").waitForExistence(timeout: 10), "Nothing was sent")

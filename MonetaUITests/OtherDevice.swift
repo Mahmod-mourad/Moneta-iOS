@@ -80,7 +80,14 @@ final class OtherDevice {
 
     /// A payment from the main account, as if a card was used now.
     func pay(_ amount: String, category: String) async throws {
-        let body = #"{"accountId":"acc_main","category":"\#(category)","amount":"-\#(amount)"}"#
+        try await book("-\(amount)", category: category)
+    }
+
+    /// Money that arrives on the main account. The backend books nothing that the account cannot pay.
+    func receive(_ amount: String) async throws { try await book(amount, category: "Income") }
+
+    private func book(_ amount: String, category: String) async throws {
+        let body = #"{"accountId":"acc_main","category":"\#(category)","amount":"\#(amount)"}"#
         _ = try await send("POST", "debug/transactions", body)
     }
 

@@ -185,3 +185,21 @@ Suppressed findings are printed as `AUDIT-SUPPRESSED|...` in the test log.
 Never audited: sign-in, the launch error, the lock screen, the filter sheet, the sheet that deletes the account, the note editor, an answer of
 Ask Moneta, the other results of a transfer, the PDF preview, the sheets of a receipt, empty and offline states, the diagnostics screen and
 the widgets. Arabic at the largest size is not audited on the main screens. VoiceOver itself was not run.
+
+## Against a real server
+
+The `MockAPI…` tests use the real network, Keychain and Face ID check of the simulator. They run against the mock bank on port 3000, or
+against the backend. For the backend, start `Moneta-Backend` with `GATEWAY_PORT=3100` and fresh data, and run one test at a time after
+`xcrun simctl uninstall booted com.moneta.app`:
+
+```sh
+TEST_RUNNER_MOCK_API=1 TEST_RUNNER_SERVER_URL=http://localhost:3100 xcodebuild test -project Moneta.xcodeproj -scheme Moneta \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' MONETA_API_BASE_URL=http://localhost:3100 \
+  -only-testing:MonetaUITests/MockAPITransferTests
+```
+
+On 2026-12-31 these passed against the backend: sign in and open again, a token that ran out, a session that ended, a signed transfer
+with the app closed before the answer, a receipt, a budget alert from a real payment, and last month's report next to a sum made by hand.
+
+Three tests are skipped there, because only the mock can be told to fail. The backend has its own tests for that, which kill its services.
+Face ID needs a quiet Mac: under a heavy load the simulator gives up after five seconds, and the app says that nothing was sent.

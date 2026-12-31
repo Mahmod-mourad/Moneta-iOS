@@ -4,16 +4,17 @@ import XCTest
 /// `MockAPIFlowTests`. Needs a mock that was just started, because it expects a transaction nobody wrote on.
 @MainActor
 final class MockAPISyncTests: XCTestCase {
-    private let server = URL(string: "http://localhost:3000")!
+    private let server = LiveServer.url
 
     override func setUp() async throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["MOCK_API"] == "1", "Needs the mock API: set MOCK_API=1")
+        try LiveServer.skipUnlessRunning()
         continueAfterFailure = false
     }
 
     /// The bank cannot save, the app is closed and opened again, the bank comes back. Then the same note is changed on
     /// another device while the app is closed with an edit it has not sent.
     func testANoteSurvivesARelaunchAndAConflictAsksThePerson() async throws {
+        try await LiveServer.skipWithoutFaults()
         let device = try await OtherDevice(server: server)
         let newest = try await device.newestTransaction()
         try await device.stopSaving()

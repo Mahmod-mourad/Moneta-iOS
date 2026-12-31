@@ -4,12 +4,12 @@ import XCTest
 /// just started.
 @MainActor
 final class MockAPIReceiptTests: XCTestCase {
-    private let server = URL(string: "http://localhost:3000")!
+    private let server = LiveServer.url
     private static let sample = URL(filePath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().appending(path: "docs/samples/receipt-cafe-usd.jpg")
 
     override func setUp() async throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["MOCK_API"] == "1", "Needs the mock API: set MOCK_API=1")
+        try LiveServer.skipUnlessRunning()
         continueAfterFailure = false
     }
 

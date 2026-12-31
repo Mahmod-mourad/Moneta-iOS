@@ -5,11 +5,11 @@ import XCTest
 /// the permission only once.
 @MainActor
 final class MockAPIBudgetTests: XCTestCase {
-    private let server = URL(string: "http://localhost:3000")!
+    private let server = LiveServer.url
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     override func setUp() async throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["MOCK_API"] == "1", "Needs the mock API: set MOCK_API=1")
+        try LiveServer.skipUnlessRunning()
         continueAfterFailure = false
     }
 
@@ -28,6 +28,7 @@ final class MockAPIBudgetTests: XCTestCase {
         allow.tap()
         XCTAssertTrue(turnOn.waitForNonExistence(timeout: 10), "Still offered")
 
+        try await device.receive("9000.00")
         try await device.pay("8100.00", category: "Travel")
         pullToRefresh(app)
         let alert = springboard.descendants(matching: .any)
