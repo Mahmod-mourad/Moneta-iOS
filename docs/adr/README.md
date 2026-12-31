@@ -72,3 +72,4 @@ page says so at its end. Number 021 was kept for sending questions to a server a
 | [032](032-app-intents.md) | Siri, Spotlight and Shortcuts |
 | [033](033-reading-receipts-on-the-phone.md) | Receipts are read on the phone, and the person decides |
 | [034](034-receipt-sync-without-pictures.md) | What a receipt says is synced, its picture is not |
+| [040](040-the-phone-begins-the-trace.md) | One id from a tap to the servers |
