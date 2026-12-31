@@ -9,7 +9,8 @@ struct TransferFlowView: View {
 
     var body: some View {
         content
-            .background(DSColor.background)
+            // Also behind the keyboard, or there is a white gap under the content when it goes away.
+            .background { DSColor.background.ignoresSafeArea() }
             .animation(reducesMotion ? nil : .default, value: viewModel.state.name)
             // VoiceOver must hear that the screen changed, and what a new notice says.
             .onChange(of: viewModel.state.name) { AccessibilityNotification.ScreenChanged().post() }
