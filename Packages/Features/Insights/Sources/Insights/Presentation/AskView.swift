@@ -19,7 +19,9 @@ struct AskView: View {
                 Text("insights.ask.title", bundle: .module)
                     .font(DSFont.title)
                     .accessibilityAddTraits(.isHeader)
-                DSTextField(title: Text("insights.ask.field", bundle: .module), text: $viewModel.question)
+                DSTextField(
+                    title: Text("insights.ask.field", bundle: .module), text: $viewModel.question, onReturn: ask
+                )
                     .focused($isTyping)
                     .onSubmit { ask() }
                     .submitLabel(.search)
