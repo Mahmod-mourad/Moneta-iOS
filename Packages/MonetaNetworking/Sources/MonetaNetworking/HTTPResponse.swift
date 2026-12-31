@@ -18,6 +18,8 @@ public struct HTTPResponse: Sendable, Equatable {
         self.data = data
     }
 
+    var isSuccess: Bool { (200 ... 299).contains(status) }
+
     /// The value of a header. The name is not case sensitive.
     public func header(_ name: String) -> String? {
         headers[name.lowercased()]

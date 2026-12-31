@@ -11,6 +11,8 @@ final class AskViewModel {
 
     var question = ""
     private(set) var state = State.idle
+    /// The question that `state` belongs to. The field may say something else by now.
+    private(set) var asked = ""
     private let answer: AnswerSpendingQuestionUseCase
     private var running: Task<Void, Never>?
     private let onEvent: @MainActor (InsightsEvent) -> Void
@@ -34,6 +36,7 @@ final class AskViewModel {
         let text = trimmed
         guard !text.isEmpty else { return nil }
         running?.cancel()
+        asked = text
         state = .loading
         let task = Task {
             do {

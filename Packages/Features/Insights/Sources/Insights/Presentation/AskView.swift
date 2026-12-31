@@ -4,6 +4,7 @@ import SwiftUI
 struct AskView: View {
     @Bindable var viewModel: AskViewModel
     let summary: SummaryViewModel
+    let bank: BankAssistantViewModel
 
     private static let examples = [
         "insights.example.food", "insights.example.rent", "insights.example.largest"
@@ -45,6 +46,7 @@ struct AskView: View {
     /// Closes the keyboard, which would cover the answer.
     private func ask() {
         isTyping = false
+        bank.stop()
         viewModel.ask()
     }
 
@@ -77,12 +79,19 @@ struct AskView: View {
         case .loading: LoadingView(message: Text("insights.loading", bundle: .module))
         case .failed: notice("insights.failed")
         case let .done(.unclear(status)):
-            // After a time-out nobody knows whether the question was clear.
-            if status != .tookTooLong { notice("insights.unclear") }
-            if let reason = InsightsStrings.statusKey(status) { notice(reason) }
+            // Above an answer of the bank, "I did not understand" would be about nothing.
+            if !bank.hasAnswer { unclear(status) }
+            BankAssistantSection(viewModel: bank, question: viewModel.asked)
         case .done(.incomplete): notice("insights.incomplete")
         case let .done(.answer(answer)): AnswerView(answer: answer)
         }
+    }
+
+    @ViewBuilder
+    private func unclear(_ status: ModelStatus) -> some View {
+        // After a time-out nobody knows whether the question was clear.
+        if status != .tookTooLong { notice("insights.unclear") }
+        if let reason = InsightsStrings.statusKey(status) { notice(reason) }
     }
 
     private func notice(_ key: String) -> some View {

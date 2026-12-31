@@ -10,10 +10,16 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../Core"),
-        .package(path: "../../DesignSystem")
+        .package(path: "../../DesignSystem"),
+        .package(path: "../../MonetaNetworking"),
+        .package(path: "../../NetworkingBridge")
     ],
     targets: [
-        .target(name: "Insights", dependencies: ["Core", "DesignSystem"], resources: [.process("Resources")]),
-        .testTarget(name: "InsightsTests", dependencies: ["Insights", "Core"])
+        .target(
+            name: "Insights",
+            dependencies: ["Core", "DesignSystem", "MonetaNetworking", "NetworkingBridge"],
+            resources: [.process("Resources")]
+        ),
+        .testTarget(name: "InsightsTests", dependencies: ["Insights", "Core", "MonetaNetworking"])
     ]
 )

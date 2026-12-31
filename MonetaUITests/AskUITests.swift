@@ -23,6 +23,43 @@ final class AskUITests: XCTestCase {
         shot("12-ask-ar")
     }
 
+    /// The phone cannot read these questions, so the bank's assistant is offered, and nothing is sent before the tap.
+    @MainActor
+    func testTheBankAnswersWhatThePhoneCannotRead() {
+        let app = launchSignedIn()
+        openAsk(app)
+        for (index, question) in ["Compare restaurants", "Am I over a budget?", "Why?", "Which shops?"].enumerated() {
+            type(app, question)
+            let send = app.buttons["insights.bank.ask"]
+            XCTAssertTrue(send.waitForExistence(timeout: 15), "Not offered: \(question)")
+            if index == 0 { shot("39-bank-offer-en") }
+            XCTAssertFalse(app.staticTexts["insights.bank.words"].exists, "An answer without a question")
+            send.tap()
+            XCTAssertTrue(app.staticTexts["insights.bank.words"].waitForExistence(timeout: 15), "No answer")
+            let notices = app.descendants(matching: .any).matching(identifier: "insights.notice")
+            XCTAssertEqual(notices.count, 0, "It says that it did not understand, above an answer")
+            shot("39-bank-answer-\(index)-en")
+        }
+        type(app, "Are you busy?")
+        app.buttons["insights.bank.ask"].tap()
+        XCTAssertTrue(app.staticTexts["insights.bank.problem"].waitForExistence(timeout: 15), "No reason")
+        XCTAssertTrue(app.buttons["insights.bank.ask"].exists, "No way to ask again")
+    }
+
+    @MainActor
+    func testTheBankAnswersInArabic() {
+        let app = launchSignedIn()
+        app.tabBars.buttons.element(boundBy: 3).tap()
+        app.buttons["العربية"].tap()
+        app.tabBars.buttons.element(boundBy: 0).tap()
+        openAsk(app)
+        type(app, "ما رأيك في مصروفاتي؟")
+        shot("39-bank-offer-ar")
+        app.buttons["insights.bank.ask"].tap()
+        XCTAssertTrue(app.staticTexts["insights.bank.words"].waitForExistence(timeout: 15), "No answer")
+        shot("39-bank-answer-ar")
+    }
+
     @MainActor
     private func openAsk(_ app: XCUIApplication) {
         let entry = app.buttons["insights.entry"]
@@ -33,6 +70,17 @@ final class AskUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 1)
         }
         entry.tap()
+    }
+
+    /// Replaces what the field says, and closes the keyboard.
+    @MainActor
+    private func type(_ app: XCUIApplication, _ question: String) {
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        while !field.isHittable { app.swipeDown() }
+        field.tap()
+        let old = (field.value as? String)?.count ?? 0
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old) + question + "\n")
     }
 
     @MainActor

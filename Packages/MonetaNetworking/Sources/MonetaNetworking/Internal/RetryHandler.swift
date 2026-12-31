@@ -19,7 +19,8 @@ struct RetryHandler: RequestHandler {
     }
 
     func handle(_ request: URLRequest, context: RequestContext) async throws -> HTTPResponse {
-        guard context.method.isIdempotent, policy.maxAttempts > 1 else {
+        // Pieces that were handed out cannot be taken back, so such an answer is not started again.
+        guard context.method.isIdempotent, context.onPiece == nil, policy.maxAttempts > 1 else {
             return try await next.handle(request, context: context)
         }
         var number = 1

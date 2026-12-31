@@ -1,5 +1,6 @@
 import Foundation
 import OSLog
+import Synchronization
 
 /// Sends ``Endpoint``s to the server and returns the decoded answer.
 ///
@@ -47,17 +48,47 @@ public final class APIClient: Sendable {
     /// Sends the request and decodes the body as `Response`.
     /// - Throws: ``APIError``, or `CancellationError` when the calling task is cancelled.
     public func send<Response>(_ endpoint: Endpoint<Response>) async throws -> Response {
+        let answer = try await answer(to: endpoint)
+        return try ResponseValidator.decode(answer, as: Response.self)
+    }
+
+    /// Sends the request and hands out the events of the answer (`text/event-stream`) as they arrive.
+    ///
+    /// The stream ends when the server closes the connection, and throws what ``send(_:)`` would throw. When nobody
+    /// reads it any more the request is cancelled. It is never sent again by itself. `timeout` of the endpoint is how
+    /// long the server may be silent.
+    public func events(_ endpoint: Endpoint<EmptyResponse>) -> AsyncThrowingStream<ServerEvent, any Error> {
+        AsyncThrowingStream { continuation in
+            let reader = Mutex(EventReader())
+            let task = Task {
+                do {
+                    let answer = try await answer(to: endpoint) { piece in
+                        for event in reader.withLock({ $0.read(piece) }) { continuation.yield(event) }
+                    }
+                    _ = try ResponseValidator.decode(answer, as: EmptyResponse.self)
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    private func answer(
+        to endpoint: Endpoint<some Any>, onPiece: (@Sendable (Data) -> Void)? = nil
+    ) async throws -> HTTPResponse {
         try Task.checkCancellation()
-        let request = try builder.build(endpoint, requestID: UUID().uuidString)
+        let accept = onPiece == nil ? "application/json" : "text/event-stream"
+        let request = try builder.build(endpoint, requestID: UUID().uuidString, accept: accept)
         var context = RequestContext(method: endpoint.method, requiresAuth: endpoint.requiresAuth)
-        let answer: HTTPResponse
+        context.onPiece = onPiece
         do {
             // Read once, before the first attempt, so that no retry can belong to the next person.
             if endpoint.requiresAuth { context.session = try await tokenStore?.currentAccess()?.session }
-            answer = try await handler.handle(request, context: context)
+            return try await handler.handle(request, context: context)
         } catch {
             throw TransportErrors.normalize(error)
         }
-        return try ResponseValidator.decode(answer, as: Response.self)
     }
 }

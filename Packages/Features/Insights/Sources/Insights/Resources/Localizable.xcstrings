@@ -1226,19 +1226,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Helps read questions in English and suggest categories. It runs on this device, and your questions are not sent anywhere. When it is off, fixed rules are used."
+            "value": "Helps read questions in English and suggest categories. It runs on this device and sends nothing. When it is off, fixed rules are used. A question goes to the bank only when you send it there yourself."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يساعد في فهم الأسئلة بالإنجليزية واقتراح الفئات. يعمل على هذا الجهاز، ولا تُرسل أسئلتك إلى أي مكان. عند إيقافه تُستخدم قواعد ثابتة."
+            "value": "يساعد في فهم الأسئلة بالإنجليزية واقتراح الفئات. يعمل على هذا الجهاز ولا يرسل شيئًا. عند إيقافه تُستخدم قواعد ثابتة. لا يذهب سؤال إلى البنك إلا إذا أرسلته بنفسك."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hilft, Fragen auf Englisch zu lesen, und schlägt Kategorien vor. Es läuft auf diesem Gerät, und deine Fragen werden nirgendwohin gesendet. Wenn es aus ist, gelten feste Regeln."
+            "value": "Hilft, Fragen auf Englisch zu lesen, und schlägt Kategorien vor. Es läuft auf diesem Gerät und sendet nichts. Wenn es aus ist, gelten feste Regeln. Eine Frage geht nur an die Bank, wenn du sie selbst dorthin schickst."
           }
         }
       }
@@ -1308,6 +1308,1032 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Vorschlag verworfen"
+          }
+        }
+      }
+    },
+    "insights.bank.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask the bank's assistant"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل مساعد البنك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Den Assistenten der Bank fragen"
+          }
+        }
+      }
+    },
+    "insights.bank.offer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your question leaves this phone and goes to the bank. A language model there writes the answer, and the bank looks up the amounts."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يغادر سؤالك هذا الهاتف ويذهب إلى البنك. يكتب الإجابةَ هناك نموذج لغوي، ويجلب البنك المبالغ."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Frage verlässt dieses Telefon und geht an die Bank. Dort schreibt ein Sprachmodell die Antwort, und die Bank schlägt die Beträge nach."
+          }
+        }
+      }
+    },
+    "insights.bank.ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the question"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرسل السؤال"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Frage senden"
+          }
+        }
+      }
+    },
+    "insights.bank.again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask again"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل مجددًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch einmal fragen"
+          }
+        }
+      }
+    },
+    "insights.bank.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "insights.bank.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A language model wrote these words, so they can be wrong. The amounts below come from the bank."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كتب هذا الكلامَ نموذج لغوي، وقد يخطئ. المبالغ أدناه من البنك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Diese Worte hat ein Sprachmodell geschrieben, sie können also falsch sein. Die Beträge darunter kommen von der Bank."
+          }
+        }
+      }
+    },
+    "insights.bank.noWords": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The written answer had an amount that did not come from the bank, so it is not shown. These are the bank's figures."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان في الإجابة المكتوبة مبلغ لم يأتِ من البنك، لذلك لا تظهر. هذه أرقام البنك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In der geschriebenen Antwort stand ein Betrag, der nicht von der Bank kam. Deshalb wird sie nicht gezeigt. Das sind die Zahlen der Bank."
+          }
+        }
+      }
+    },
+    "insights.bank.noAnswer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The written answer had an amount that did not come from the bank, so it is not shown. Try to ask in another way."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان في الإجابة المكتوبة مبلغ لم يأتِ من البنك، لذلك لا تظهر. جرّب صياغة أخرى للسؤال."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In der geschriebenen Antwort stand ein Betrag, der nicht von der Bank kam. Deshalb wird sie nicht gezeigt. Frage einmal anders."
+          }
+        }
+      }
+    },
+    "insights.bank.unreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank sent more figures that this version of the app cannot show."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرسل البنك أرقامًا أخرى لا تستطيع هذه النسخة من التطبيق عرضها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank hat weitere Zahlen geschickt, die diese Version der App nicht zeigen kann."
+          }
+        }
+      }
+    },
+    "insights.bank.lookUp.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading your question"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ قراءة سؤالك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Frage wird gelesen"
+          }
+        }
+      }
+    },
+    "insights.bank.lookUp.balances": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at your accounts"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ الاطلاع على حساباتك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Konten werden angesehen"
+          }
+        }
+      }
+    },
+    "insights.bank.lookUp.spending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adding up what you spent"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ جمع ما أنفقته"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Ausgaben werden zusammengezählt"
+          }
+        }
+      }
+    },
+    "insights.bank.lookUp.comparison": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparing the two periods"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ مقارنة الفترتين"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die beiden Zeiträume werden verglichen"
+          }
+        }
+      }
+    },
+    "insights.bank.lookUp.budgets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking at your budgets"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ الاطلاع على ميزانياتك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Budgets werden angesehen"
+          }
+        }
+      }
+    },
+    "insights.bank.lookUp.payments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for the payments"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ البحث عن المدفوعات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Zahlungen werden gesucht"
+          }
+        }
+      }
+    },
+    "insights.bank.lookUp.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the help pages"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ قراءة صفحات المساعدة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Hilfeseiten werden gelesen"
+          }
+        }
+      }
+    },
+    "insights.bank.lookUp.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking it up"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ البحث"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es wird nachgesehen"
+          }
+        }
+      }
+    },
+    "insights.bank.problem.notOffered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This bank has no assistant. Everything else in the app works without it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد مساعد في هذا البنك. كل ما عداه في التطبيق يعمل من دونه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Diese Bank hat keinen Assistenten. Alles andere in der App geht auch ohne ihn."
+          }
+        }
+      }
+    },
+    "insights.bank.problem.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant is answering others right now. Ask again in a minute."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المساعد يجيب آخرين الآن. اسأل مجددًا بعد دقيقة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Assistent antwortet gerade anderen. Frage in einer Minute noch einmal."
+          }
+        }
+      }
+    },
+    "insights.bank.problem.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant does not answer right now. Everything else in the app works without it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المساعد لا يجيب الآن. كل ما عداه في التطبيق يعمل من دونه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Assistent antwortet gerade nicht. Alles andere in der App geht auch ohne ihn."
+          }
+        }
+      }
+    },
+    "insights.bank.problem.enoughAsked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have asked a lot for now. Ask again later."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سألت كثيرًا في الوقت الحالي. اسأل مجددًا لاحقًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du hast vorerst genug gefragt. Frage später noch einmal."
+          }
+        }
+      }
+    },
+    "insights.bank.problem.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bank could not be reached. Check your connection, then ask again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى البنك. تحقق من اتصالك ثم اسأل مجددًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bank war nicht erreichbar. Prüfe deine Verbindung und frage noch einmal."
+          }
+        }
+      }
+    },
+    "insights.bank.problem.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant took too long to answer. Ask again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأخر المساعد في الإجابة. اسأل مجددًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Assistent hat zu lange gebraucht. Frage noch einmal."
+          }
+        }
+      }
+    },
+    "insights.bank.problem.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Ask again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدث خطأ ما. اسأل مجددًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Etwas ist schiefgegangen. Frage noch einmal."
+          }
+        }
+      }
+    },
+    "insights.bank.balances": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your accounts"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حساباتك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Konten"
+          }
+        }
+      }
+    },
+    "insights.bank.spent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spent"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما أنفقته"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ausgegeben"
+          }
+        }
+      }
+    },
+    "insights.bank.compared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compared"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المقارنة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vergleich"
+          }
+        }
+      }
+    },
+    "insights.bank.total": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجمالي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Summe"
+          }
+        }
+      }
+    },
+    "insights.bank.nothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was spent."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تنفق شيئًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es wurde nichts ausgegeben."
+          }
+        }
+      }
+    },
+    "insights.bank.payments %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld payment"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld payments"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا مدفوعات"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "عملية دفع واحدة"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "عمليتا دفع"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld عمليات دفع"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld عملية دفع"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld عملية دفع"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld Zahlung"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "needs_review",
+                  "value": "%lld Zahlungen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "insights.bank.difference": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difference"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفرق"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Unterschied"
+          }
+        }
+      }
+    },
+    "insights.bank.budgets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budgets this month"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ميزانيات هذا الشهر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Budgets in diesem Monat"
+          }
+        }
+      }
+    },
+    "insights.bank.noBudgets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have no budgets."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليست لديك ميزانيات."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du hast keine Budgets."
+          }
+        }
+      }
+    },
+    "insights.bank.used %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ of %2$@ spent"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنفقت %1$@ من %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ von %2$@ ausgegeben"
+          }
+        }
+      }
+    },
+    "insights.bank.left %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ left"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتبقي %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ übrig"
+          }
+        }
+      }
+    },
+    "insights.bank.over %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ over"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاوز بمقدار %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ zu viel"
+          }
+        }
+      }
+    },
+    "insights.bank.found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payments"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المدفوعات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zahlungen"
+          }
+        }
+      }
+    },
+    "insights.bank.noPayments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payment was found."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُعثر على أي عملية دفع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es wurde keine Zahlung gefunden."
+          }
+        }
+      }
+    },
+    "insights.bank.sum": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spent in all of them"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموع ما أنفقته فيها"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zusammen ausgegeben"
+          }
+        }
+      }
+    },
+    "insights.bank.newest %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The newest %1$lld of %2$lld."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحدث %1$lld من أصل %2$lld."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die neuesten %1$lld von %2$lld."
+          }
+        }
+      }
+    },
+    "insights.bank.incomplete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are more payments than the bank read, so there is no sum."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المدفوعات أكثر مما قرأه البنك، لذلك لا يظهر مجموع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es gibt mehr Zahlungen, als die Bank gelesen hat. Deshalb gibt es keine Summe."
+          }
+        }
+      }
+    },
+    "insights.bank.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the help pages"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من صفحات المساعدة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aus den Hilfeseiten"
           }
         }
       }

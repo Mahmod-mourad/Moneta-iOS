@@ -40,7 +40,9 @@ signed in ([ADR 006](adr/006-keychain-storage-choices.md)).
 - The privacy manifest lists no collected data, because the only server is the mock on the same computer. A real bank would have to
   declare the email address, the payments, the notes and the receipts, which say what was bought where.
 - Nothing else. There is no analytics service, no crash service, no ads and no tracking.
-- The AI features run on the device. Questions and answers are not saved and not sent. There is no server provider.
+- A question on the Ask screen is read on the device first. When the phone cannot read it, the person can send it to the bank's assistant with a button.
+  Then the question and the time zone leave the phone ([ADR 039](adr/039-the-bank-assistant-is-asked-by-hand.md)). Questions and answers are not saved on the phone.
+- Everything else with a model runs on the device.
 - When the person shares an export or a report, it goes where they send it. The app cannot take it back or protect it there.
 
 A widget on the Lock Screen and a budget notification on a locked screen show the category and the percentage, and never an amount.

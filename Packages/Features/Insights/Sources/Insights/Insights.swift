@@ -1,6 +1,7 @@
 import Core
 import DesignSystem
 import Foundation
+import MonetaNetworking
 import SwiftUI
 
 public struct InsightsTransaction: Sendable {
@@ -50,11 +51,13 @@ public struct InsightsAccount: Sendable {
 public final class InsightsModule {
     private let ask: AskViewModel
     private let summary: SummaryViewModel
+    private let bank: BankAssistantViewModel
     private let suggest: SuggestCategoryUseCase
     private let aiSetting: AISettingViewModel
     private let onEvent: @MainActor (InsightsEvent) -> Void
 
     public init(
+        client: APIClient,
         history: @escaping @Sendable (Date) async throws -> InsightsHistory,
         accounts: @escaping @Sendable () async throws -> [InsightsAccount],
         defaults: UserDefaults = .standard,
@@ -77,6 +80,9 @@ public final class InsightsModule {
             model: model,
             setting: setting
         ), onEvent: onEvent)
+        bank = BankAssistantViewModel(
+            ask: AskBankUseCase(assistant: RemoteBankAssistant(client: client)), onEvent: onEvent
+        )
     }
 
     /// The button that leads to the Ask screen.
@@ -114,6 +120,6 @@ public final class InsightsModule {
     }
 
     public func makeAskScreen() -> some View {
-        AskView(viewModel: ask, summary: summary)
+        AskView(viewModel: ask, summary: summary, bank: bank)
     }
 }

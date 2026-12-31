@@ -54,7 +54,9 @@ struct UserSession {
             try await directory().map { TransactionsAccount(id: $0.id, name: $0.name) }
         }
         self.transactions = transactions
-        insights = Self.makeInsights(accounts: accounts, transactions: transactions, defaults: defaults, counts: counts)
+        insights = Self.makeInsights(
+            client: client, sources: (accounts, transactions), defaults: defaults, counts: counts
+        )
         let sources = Self.budgetSources(accounts: accounts, transactions: transactions, locale: about.locale)
         let budgets = BudgetsModule(client: client, folder: folder, sync: sync, sources: sources)
         self.budgets = budgets
@@ -80,11 +82,13 @@ struct UserSession {
 
     /// Insights asks the app, so it depends on neither Accounts nor Transactions.
     private static func makeInsights(
-        accounts: AccountsModule, transactions: TransactionsModule, defaults: UserDefaults, counts: SessionCounts
+        client: APIClient, sources: (accounts: AccountsModule, transactions: TransactionsModule),
+        defaults: UserDefaults, counts: SessionCounts
     ) -> InsightsModule {
-        let directory = accounts.makeDirectory()
+        let directory = sources.accounts.makeDirectory()
         return InsightsModule(
-            history: insightsHistory(accounts: accounts, transactions: transactions),
+            client: client,
+            history: insightsHistory(accounts: sources.accounts, transactions: sources.transactions),
             accounts: { try await directory().map { InsightsAccount(id: $0.id, name: $0.name) } },
             defaults: defaults,
             onEvent: { counts.count(AnalyticsEvent($0)) }

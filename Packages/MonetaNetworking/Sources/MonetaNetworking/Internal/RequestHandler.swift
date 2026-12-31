@@ -8,6 +8,8 @@ struct RequestContext: Sendable {
     var attempt = 1
     /// The session the call was made in. A later attempt must not go out in the session of someone else.
     var session: Int?
+    /// Takes a good answer piece by piece. Nil for an answer that is read as a whole.
+    var onPiece: (@Sendable (Data) -> Void)?
 }
 
 /// One link in the chain a request travels through. Each link wraps the next, and the last one
@@ -20,7 +22,8 @@ protocol RequestHandler: Sendable {
 struct TransportHandler: RequestHandler {
     let transport: any HTTPTransport
 
-    func handle(_ request: URLRequest, context _: RequestContext) async throws -> HTTPResponse {
-        try await transport.send(request)
+    func handle(_ request: URLRequest, context: RequestContext) async throws -> HTTPResponse {
+        guard let onPiece = context.onPiece else { return try await transport.send(request) }
+        return try await transport.send(request, onPiece: onPiece)
     }
 }

@@ -12,7 +12,7 @@ public enum AnalyticsEvent: Hashable, Sendable, CaseIterable {
     }
 
     public enum QuestionOutcome: String, Sendable, CaseIterable {
-        case answeredByRules, answeredWithModel, unclear, incomplete, failed
+        case answeredByRules, answeredWithModel, unclear, incomplete, failed, answeredByBank, bankFailed
     }
 
     public enum SuggestionChoice: String, Sendable, CaseIterable {

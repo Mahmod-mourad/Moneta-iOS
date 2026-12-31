@@ -5,11 +5,13 @@ struct RequestBuilder: Sendable {
     let baseURL: URL
     let defaultTimeout: Duration
 
-    func build(_ endpoint: Endpoint<some Any>, requestID: String) throws(APIError) -> URLRequest {
+    func build(
+        _ endpoint: Endpoint<some Any>, requestID: String, accept: String = "application/json"
+    ) throws(APIError) -> URLRequest {
         let url = try makeURL(path: endpoint.path, query: endpoint.query)
         var request = URLRequest(url: url, timeoutInterval: (endpoint.timeout ?? defaultTimeout).timeInterval)
         request.httpMethod = endpoint.method.rawValue
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(accept, forHTTPHeaderField: "Accept")
         request.setValue(requestID, forHTTPHeaderField: "X-Request-ID")
         try apply(endpoint.headers, to: &request)
 
