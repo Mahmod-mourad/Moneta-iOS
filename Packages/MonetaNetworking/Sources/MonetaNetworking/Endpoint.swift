@@ -23,7 +23,7 @@ public struct Endpoint<Response: Decodable & Sendable>: Sendable {
     public var body: (any Encodable & Sendable)?
 
     /// Extra headers, for example `Idempotency-Key`. The client owns `Authorization`, `Accept`,
-    /// `Content-Type`, `X-Request-ID`, `Host` and `Content-Length`: naming one of them makes the
+    /// `Content-Type`, `X-Request-ID`, `traceparent`, `Host` and `Content-Length`: naming one makes the
     /// call fail with ``APIError/invalidRequest`` instead of being silently ignored.
     public var headers: [String: String] = [:]
 

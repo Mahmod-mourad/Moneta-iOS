@@ -27,6 +27,20 @@ struct RequestBuilderTests {
         #expect(request.value(forHTTPHeaderField: "X-Request-ID") == "req-1")
     }
 
+    @Test func beginsATraceWithTheDigitsOfTheRequestID() throws {
+        let id = "0B2F6C1E-1111-4222-8333-444455556666"
+        let request = try makeBuilder().build(Endpoint<EmptyResponse>.get("/me"), requestID: id)
+        #expect(
+            request.value(forHTTPHeaderField: "traceparent")
+                == "00-0b2f6c1e111142228333444455556666-8333444455556666-01"
+        )
+    }
+
+    @Test func sendsNoTraceForAnIDThatIsNotAUUID() throws {
+        let request = try makeBuilder().build(Endpoint<EmptyResponse>.get("/me"), requestID: "req-1")
+        #expect(request.value(forHTTPHeaderField: "traceparent") == nil)
+    }
+
     @Test func sendsCustomHeaders() throws {
         let key = "0b2f6c1e-1111-4222-8333-444455556666"
         let endpoint = Endpoint<EmptyResponse>.post("/transfers", headers: ["Idempotency-Key": key])
@@ -36,7 +50,8 @@ struct RequestBuilderTests {
     }
 
     @Test(arguments: [
-        "Authorization", "authorization", "Accept", "Content-Type", "X-Request-ID", "Host", "Content-Length"
+        "Authorization", "authorization", "Accept", "Content-Type", "X-Request-ID", "Host", "Content-Length",
+        "traceparent"
     ])
     func refusesToReplaceAHeaderTheClientOwns(name: String) {
         let endpoint = Endpoint<EmptyResponse>.post("/x", headers: [name: "bad"])
