@@ -21,7 +21,7 @@ final class ReadmePicturesUITests: XCTestCase {
         let entry = app.buttons[identifier]
         XCTAssertTrue(entry.waitForExistence(timeout: 15), "No \(identifier) on Home")
         let bar = app.tabBars.firstMatch
-        for _ in 0 ..< 6 where !entry.isHittable || entry.frame.maxY > bar.frame.minY {
+        for _ in 0..<6 where !entry.isHittable || entry.frame.maxY > bar.frame.minY {
             app.swipeUp()
         }
         // A tap on a list that is still moving only stops it.
@@ -53,7 +53,7 @@ final class ReadmePicturesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10), "No review")
         sleep(1)
         shot("readme-review")
-        app.buttons["transfer.confirm"].tap()
+        confirmTransfer(app)
         XCTAssertTrue(text(app, "Check status").waitForExistence(timeout: 40), "The outcome is known")
         shot("readme-unknown")
     }

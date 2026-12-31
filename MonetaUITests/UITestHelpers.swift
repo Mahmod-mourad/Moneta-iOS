@@ -35,6 +35,15 @@ extension XCTestCase {
         app.buttons["Sign in"].tap()
     }
 
+    /// "Confirm" is busy until the bank has said that it knows this phone.
+    func confirmTransfer(_ app: XCUIApplication) {
+        let button = app.buttons["transfer.confirm"]
+        XCTAssertTrue(button.waitForExistence(timeout: 15), "No review screen")
+        let isReady = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: button)
+        XCTAssertEqual(XCTWaiter().wait(for: [isReady], timeout: 15), .completed, "Confirm never became ready")
+        button.tap()
+    }
+
     /// The fields of a form, from top to bottom. At the accessibility text sizes some of them grow to more lines, and
     /// XCUITest calls those text views.
     func inputs(_ app: XCUIApplication) -> XCUIElementQuery {

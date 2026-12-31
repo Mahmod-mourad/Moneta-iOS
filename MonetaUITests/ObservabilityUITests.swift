@@ -31,7 +31,7 @@ final class ObservabilityUITests: XCTestCase {
         }
         app.buttons["transfer.review"].tap()
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10), "No review")
-        app.buttons["transfer.confirm"].tap()
+        confirmTransfer(app)
         let done = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Transfer completed'")).firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 30), "The transfer never completed")

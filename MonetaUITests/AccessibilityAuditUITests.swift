@@ -75,7 +75,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.buttons["transfer.review"].tap()
         XCTAssertTrue(app.buttons["transfer.confirm"].waitForExistence(timeout: 10), "No review screen")
         audit(app, "Transfer review (\(label))")
-        app.buttons["transfer.confirm"].tap()
+        confirmTransfer(app)
         XCTAssertTrue(app.buttons["transfer.new"].waitForExistence(timeout: 25), "No result screen")
         // The result moves from "being processed" to "completed" on its own. Audit it after that
         // change and its animation, because contrast measured mid-transition is noise.
