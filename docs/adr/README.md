@@ -63,6 +63,7 @@ page says so at its end. Number 021 was kept for sending questions to a server a
 | [022](022-category-suggestion.md) | A suggested category changes nothing until it is accepted |
 | [023](023-monthly-summary-without-a-model.md) | Last month's figures are written by code |
 | [039](039-the-bank-assistant-is-asked-by-hand.md) | The bank's assistant gets a question only when the person sends it |
+| [040](040-the-phone-begins-the-trace.md) | One id from a tap to the servers |
 
 ## Outside the app, and receipts
 
@@ -72,4 +73,3 @@ page says so at its end. Number 021 was kept for sending questions to a server a
 | [032](032-app-intents.md) | Siri, Spotlight and Shortcuts |
 | [033](033-reading-receipts-on-the-phone.md) | Receipts are read on the phone, and the person decides |
 | [034](034-receipt-sync-without-pictures.md) | What a receipt says is synced, its picture is not |
-| [040](040-the-phone-begins-the-trace.md) | One id from a tap to the servers |
