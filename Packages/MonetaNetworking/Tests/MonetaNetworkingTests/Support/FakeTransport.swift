@@ -47,3 +47,10 @@ final class FakeTransport: HTTPTransport {
 
     struct ScriptExhausted: Error {}
 }
+
+/// Remembers the pieces of an answer.
+final class Pieces: Sendable {
+    private let pieces = Mutex<[Data]>([])
+    var all: [Data] { pieces.withLock { $0 } }
+    func add(_ piece: Data) { pieces.withLock { $0.append(piece) } }
+}
