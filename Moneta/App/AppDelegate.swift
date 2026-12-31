@@ -1,6 +1,7 @@
 import AppIntents
 import Budgets
 import Core
+import Transfers
 import UIKit
 import UserNotifications
 
@@ -36,10 +37,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        let link = BudgetLink(userInfo: response.notification.request.content.userInfo)
+        let userInfo = response.notification.request.content.userInfo
+        let budget = BudgetLink(userInfo: userInfo)
+        let transfer = TransferLink(userInfo: userInfo)
         // The system calls this on the main thread.
         MainActor.assumeIsolated {
-            if let link { environment.router.receive(.budget(link)) }
+            if let budget { environment.router.receive(.budget(budget)) }
+            if let transfer { environment.router.receive(.transfer(transfer)) }
         }
         completionHandler()
     }

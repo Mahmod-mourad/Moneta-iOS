@@ -2,6 +2,7 @@ import Budgets
 import DesignSystem
 import Glance
 import SwiftUI
+import Transfers
 
 @main
 struct MonetaApp: App {
@@ -21,6 +22,7 @@ struct MonetaApp: App {
             // Opens behind the sign-in or the lock, and is there after it.
             .onOpenURL { url in
                 if let link = BudgetLink(url) { environment.router.receive(.budget(link)) }
+                if let link = TransferLink(url) { environment.router.receive(.transfer(link)) }
                 if GlanceLink(url) == .home { environment.router.receive(.home) }
             }
             .environment(\.locale, environment.settings.locale)

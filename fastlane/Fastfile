@@ -29,14 +29,15 @@ platform :ios do
     )
   end
 
-  desc "Run the full-journey and transfer UI tests (English and Arabic). They use the built-in stand-in server"
+  desc "Run the UI tests of the journey, transfers and the assistant (English and Arabic). They use the built-in stand-in server"
   lane :ui do
     Dir.chdir(ROOT) { sh("xcodegen generate") }
     run_tests(
       project: "#{ROOT}/Moneta.xcodeproj",
       scheme: "Moneta",
       destination: DESTINATION,
-      only_testing: ["MonetaUITests/JourneyUITests", "MonetaUITests/TransfersUITests"],
+      only_testing: ["MonetaUITests/JourneyUITests", "MonetaUITests/TransfersUITests",
+                     "MonetaUITests/TransferLinkUITests", "MonetaUITests/AskUITests"],
       derived_data_path: "#{ROOT}/build/dd",
       output_directory: "#{ROOT}/build/fastlane-ui",
       result_bundle: true,

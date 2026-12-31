@@ -1,0 +1,5 @@
+{
+  "Simulator Target Bundle": "com.moneta.app",
+  "aps": { "alert": { "title": "Moneta", "body": "Your transfer is complete." }, "sound": "default" },
+  "link": "moneta://transfers/trf_00001"
+}

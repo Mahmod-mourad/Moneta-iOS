@@ -18,6 +18,10 @@ before the person knows what for.
   categories, nothing else in the address, and a link only opens a screen. Behind the sign-in or the lock it waits.
 - **Push from a server is ready on the client only.** The app registers, and a push with a `link` opens it. That
   was tried with `docs/push/budget.apns` and `xcrun simctl push`. The device token goes nowhere, because the mock sends no pushes.
+- **A push of the bank about a transfer opens that transfer** (added 2026-12-31): `moneta://transfers/<id>`, the link that the
+  backend sends when a transfer ends. The app takes nothing from the push but the id, and asks the bank with the person's own
+  session. A transfer of somebody else is "not found". The screen can only look, and it sits above the form, so nothing that
+  was typed is lost.
 - **A silent push should start a sync. That is written, not proven.** `simctl` refuses a payload that has only `content-available`
   (UNErrorDomain 1401). With a visible text added, the push arrived but no request reached the mock. The sync that it calls is the same
   one as in the background refresh.

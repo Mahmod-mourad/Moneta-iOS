@@ -2,8 +2,6 @@ import DesignSystem
 import SwiftUI
 
 /// Everything after Face ID: processing, done, declined, refused, cancelled, or not known yet.
-private typealias Key = LocalizedStringKey
-
 struct TransferResultView: View {
     @Bindable var viewModel: TransferFlowViewModel
 
@@ -30,30 +28,18 @@ struct TransferResultView: View {
 
     @ViewBuilder private var headline: some View {
         switch viewModel.state {
-        case .pending: banner(
-                "clock",
-                "transfers.result.pending",
-                "transfers.result.pending.detail",
-                DSColor.textPrimary
-            )
-        case .completed: banner("checkmark.circle.fill", "transfers.result.completed", nil, DSColor.success)
-        case .failed(.declined): banner(
-                "xmark.octagon.fill",
-                "transfers.result.declined",
-                "transfers.result.declined.detail",
-                DSColor.danger
-            )
+        case let .pending(receipt), let .completed(receipt), let .failed(.declined(receipt)):
+            TransferHeadline(receipt.status)
         case let .failed(.rejected(reason, _)):
             VStack(spacing: DSSpacing.sm) {
-                banner("xmark.octagon.fill", "transfers.result.rejected", nil, DSColor.danger)
+                TransferHeadline("xmark.octagon.fill", "transfers.result.rejected", nil, DSColor.danger)
                 TransferMessage(reason).text.multilineTextAlignment(.center)
             }
-        case .cancelled: banner("minus.circle", "transfers.result.cancelled", nil, DSColor.textSecondary)
-        case .outcomeUnknown: banner(
-                "questionmark.circle",
-                "transfers.result.unknown",
-                "transfers.result.unknown.detail",
-                DSColor.warning
+        case .cancelled:
+            TransferHeadline("minus.circle", "transfers.result.cancelled", nil, DSColor.textSecondary)
+        case .outcomeUnknown:
+            TransferHeadline(
+                "questionmark.circle", "transfers.result.unknown", "transfers.result.unknown.detail", DSColor.warning
             )
         default: EmptyView()
         }
@@ -79,22 +65,6 @@ struct TransferResultView: View {
                 .accessibilityIdentifier("transfer.new")
         }
     }
-
-    private func banner(_ icon: String, _ title: Key, _ detail: Key?, _ color: Color) -> some View {
-        VStack(spacing: DSSpacing.sm) {
-            Image(systemName: icon).font(.largeTitle).foregroundStyle(color).accessibilityHidden(true)
-            Text(title, bundle: .module).font(DSFont.title).multilineTextAlignment(.center)
-            if let detail {
-                Text(detail, bundle: .module)
-                    .font(DSFont.body)
-                    .foregroundStyle(DSColor.textSecondary)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("transfer.result")
-        .accessibilityAddTraits(.isHeader)
-    }
 }
 
 /// Which transfer the question is about. After a restart nobody remembers what they typed.
@@ -115,14 +85,13 @@ struct UnansweredCard: View {
 
 struct TransferReceiptCard: View {
     let receipt: TransferReceipt
+    var hidesAmounts = false
     @Environment(\.locale) private var locale
 
     var body: some View {
         DSCard {
             VStack(alignment: .leading, spacing: DSSpacing.sm) {
-                ReceiptLine("transfers.review.theyGet", Text(receipt.amount.formatted(locale: locale)))
-                ReceiptLine("transfers.review.fee", Text(receipt.fee.formatted(locale: locale)))
-                ReceiptLine("transfers.review.youSend", Text(receipt.debit.formatted(locale: locale)))
+                if !hidesAmounts { amounts }
                 ReceiptLine("transfers.review.to", Text(verbatim: receipt.recipientName))
                 ReceiptLine("transfers.receipt.id", Text(verbatim: receipt.id).monospaced().speechSpellsOutCharacters())
                 ReceiptLine("transfers.receipt.date", Text(receipt.createdAt.formatted(
@@ -130,6 +99,12 @@ struct TransferReceiptCard: View {
                 )))
             }
         }
+    }
+
+    @ViewBuilder private var amounts: some View {
+        ReceiptLine("transfers.review.theyGet", Text(receipt.amount.formatted(locale: locale)))
+        ReceiptLine("transfers.review.fee", Text(receipt.fee.formatted(locale: locale)))
+        ReceiptLine("transfers.review.youSend", Text(receipt.debit.formatted(locale: locale)))
     }
 }
 

@@ -70,8 +70,10 @@ On a real iPhone only, because the simulator has no Secure Enclave:
 2. With the mock running: `POST /debug/transactions` with a payment that passes 80% (see the mock's README), then pull to refresh.
 3. `xcrun simctl push booted docs/push/budget.apns`, once with the app open and once closed. The tap opens the budget, also
    a tap in the list of notifications (the UI test opens it there with a swipe).
-4. Turn on quiet hours that include now and cross a limit. Nothing comes until they end.
-5. On a phone: leave the app closed after a payment and see if a background refresh ever gives the alert.
+4. Send a transfer, close the app, `xcrun simctl push booted docs/push/transfer.apns`, with the id of that transfer in the file. The
+   tap opens the transfer, and the form is under it.
+5. Turn on quiet hours that include now and cross a limit. Nothing comes until they end.
+6. On a phone: leave the app closed after a payment and see if a background refresh ever gives the alert.
 
 ## Reports
 
