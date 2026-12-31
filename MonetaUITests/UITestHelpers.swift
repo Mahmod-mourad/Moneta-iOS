@@ -20,6 +20,15 @@ extension XCTestCase {
         return app
     }
 
+    /// The way a tap on a push does it: the system hands the link to the app that is open. `XCUIApplication.open` starts
+    /// the app again on some versions, and the stand-in bank forgets what was sent.
+    func openFromOutside(_ link: String, _ app: XCUIApplication) throws {
+        XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: link)))
+        let question = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"]
+        if question.waitForExistence(timeout: 3) { question.tap() }
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), "The app is not in front")
+    }
+
     /// Types the demo account into the sign-in screen and taps the button.
     func signIn(_ app: XCUIApplication, password: String = "moneta-demo-pass") {
         let emailField = app.textFields["Email"]

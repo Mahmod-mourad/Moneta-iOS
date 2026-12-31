@@ -1,6 +1,7 @@
 import Budgets
 import Observation
 import SwiftUI
+import Transfers
 
 /// Owns which tab is selected and each tab's navigation stack.
 @MainActor
@@ -32,6 +33,7 @@ final class AppRouter {
         enum Target: Equatable {
             case home
             case budget(BudgetLink)
+            case transfer(TransferLink)
             case note(String)
         }
 
@@ -53,6 +55,7 @@ final class AppRouter {
         switch request.target {
         case .home: showRoot(of: .home)
         case let .budget(link): open(link)
+        case let .transfer(link): open(link)
         case let .note(text): addNoteToNewest(text, id: request.id)
         }
     }
@@ -64,6 +67,12 @@ final class AppRouter {
         case .list: paths[.home] = [.budgets]
         case let .budget(category): paths[.home] = [.budgets, .budget(category)]
         }
+    }
+
+    /// Shows a transfer that a push is about. A transfer that the person is writing stays under it.
+    func open(_ link: TransferLink) {
+        paths[.transfer] = [.sentTransfer(link)]
+        selectedTab = .transfer
     }
 
     /// Asks the person to check and save a note that they gave to a shortcut.

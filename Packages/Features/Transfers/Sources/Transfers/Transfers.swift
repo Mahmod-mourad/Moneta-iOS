@@ -7,6 +7,7 @@ import SwiftUI
 @MainActor
 public final class TransfersModule {
     private let flow: TransferFlowViewModel
+    private let makeSent: (String) -> SentTransferViewModel
     let door: SessionDoor
 
     /// - Parameters:
@@ -50,12 +51,15 @@ public final class TransfersModule {
         onResult: @escaping @MainActor (TransferResult) -> Void
     ) {
         self.door = door
+        let poll = PollTransferStatusUseCase(repository: repository, schedule: schedule, sleep: sleep)
+        makeSent = {
+            SentTransferViewModel(id: $0, repository: repository, poll: poll, onBalancesChanged: onBalancesChanged)
+        }
         flow = TransferFlowViewModel(
             quote: QuoteTransferUseCase(validate: ValidateTransferUseCase(), repository: repository),
             submit: SubmitTransferUseCase(repository: repository, sent: sent),
             approve: ApproveTransferUseCase(signer: signer, repository: repository),
-            poll: PollTransferStatusUseCase(repository: repository, schedule: schedule, sleep: sleep),
-            accounts: accounts, onBalancesChanged: onBalancesChanged,
+            poll: poll, accounts: accounts, onBalancesChanged: onBalancesChanged,
             makeKey: makeKey, onResult: onResult
         )
     }
@@ -83,5 +87,10 @@ public final class TransfersModule {
     /// The whole transfer flow: form, review, confirmation and result.
     public func makeFlow() -> some View {
         TransferFlowView(viewModel: flow)
+    }
+
+    /// One transfer that was sent earlier, for a push that says it has ended.
+    public func makeSentTransfer(_ link: TransferLink) -> some View {
+        SentTransferView(viewModel: makeSent(link.id)).id(link.id)
     }
 }

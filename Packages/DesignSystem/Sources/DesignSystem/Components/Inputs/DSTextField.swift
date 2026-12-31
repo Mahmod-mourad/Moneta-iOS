@@ -12,11 +12,13 @@ import SwiftUI
 /// whenever the app leaves the foreground, so it is not left visible in the app switcher.
 ///
 /// A `.plain` field grows to more lines at the accessibility text sizes. One line has room for about eight letters
-/// there, and the rest of a name would be cut off.
+/// there, and the rest of a name would be cut off. The Return key of such a field does not call `onSubmit`, so a form that
+/// acts on that key also gives `onReturn`.
 public struct DSTextField: View {
     private let title: Text
     private let error: Text?
     private let kind: DSTextFieldKind
+    private let onReturn: (() -> Void)?
     @Binding private var text: String
     @State private var isRevealed = false
     @FocusState private var isFocused: Bool
@@ -24,11 +26,15 @@ public struct DSTextField: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    public init(title: Text, text: Binding<String>, kind: DSTextFieldKind = .plain, error: Text? = nil) {
+    public init(
+        title: Text, text: Binding<String>, kind: DSTextFieldKind = .plain, error: Text? = nil,
+        onReturn: (() -> Void)? = nil
+    ) {
         self.title = title
         _text = text
         self.kind = kind
         self.error = error
+        self.onReturn = onReturn
     }
 
     public var body: some View {
@@ -69,6 +75,7 @@ public struct DSTextField: View {
             if OneLine.isReturn(from: old, to: new) {
                 isFocused = false
                 text = old
+                onReturn?()
             } else {
                 text = OneLine.joined(new)
             }

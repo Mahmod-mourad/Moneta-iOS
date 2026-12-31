@@ -172,6 +172,7 @@ struct RootTabView: View {
                 router.markOffered(id)
             }
             .id(id)
+        case let .sentTransfer(link): session.transfers.makeSentTransfer(link)
         case .privacy: session.privacy.makeScreen { auth.makeDeleteAccount() }
         }
     }

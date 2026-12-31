@@ -1,6 +1,7 @@
 import Budgets
 import Foundation
 import Testing
+import Transfers
 
 @testable import Moneta
 
@@ -54,6 +55,17 @@ struct AppRouterTests {
         #expect(router.pending == nil)
         #expect(router.selectedTab == .home)
         #expect(router.path(for: .home).wrappedValue == [.budgets, .budget("Rent")])
+    }
+
+    /// From a push of the bank. Whatever was open on the tab, there is one screen above the form.
+    @Test func aRequestForATransferOpensItAboveTheForm() async throws {
+        let router = AppRouter()
+        let link = try #require(URL(string: "moneta://transfers/trf_00001").flatMap { TransferLink($0) })
+        router.open(link)
+        router.receive(.transfer(link))
+        await router.applyPending { false }
+        #expect(router.selectedTab == .transfer)
+        #expect(router.path(for: .transfer).wrappedValue == [.sentTransfer(link)])
     }
 
     @Test func bindingWritesBackToTheRouter() {

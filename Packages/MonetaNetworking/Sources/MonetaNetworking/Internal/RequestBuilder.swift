@@ -13,6 +13,7 @@ struct RequestBuilder: Sendable {
         request.httpMethod = endpoint.method.rawValue
         request.setValue(accept, forHTTPHeaderField: "Accept")
         request.setValue(requestID, forHTTPHeaderField: "X-Request-ID")
+        request.setValue(TraceParent.header(requestID: requestID), forHTTPHeaderField: TraceParent.name)
         try apply(endpoint.headers, to: &request)
 
         if let body = endpoint.body {
@@ -28,7 +29,7 @@ struct RequestBuilder: Sendable {
     }
 
     private static let reservedHeaders: Set<String> = [
-        "authorization", "accept", "content-type", "x-request-id", "host", "content-length"
+        "authorization", "accept", "content-type", "x-request-id", "host", "content-length", TraceParent.name
     ]
 
     private static func isHeaderNameByte(_ byte: UInt8) -> Bool {
