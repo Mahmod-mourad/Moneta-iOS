@@ -6,6 +6,7 @@ import Foundation
 import MonetaNetworking
 import Synchronization
 import Testing
+import Transfers
 
 /// One account with two payments this month and a budget, and a switch that turns the bank off.
 private final class Bank: HTTPTransport {
@@ -58,7 +59,7 @@ struct GlanceNumbersTests {
             client: APIClient(configuration: configuration, transport: bank), connectivity: Offline(),
             defaults: UserDefaults(suiteName: "GlanceNumbers-\(UUID().uuidString)") ?? .standard,
             about: PersonDetails(profile: { nil }, language: { "en" }, locale: { Locale(identifier: "en") }),
-            deviceOwner: { _ in .unavailable }
+            signer: PhoneTransferSigner(tag: "com.moneta.tests.glance")
         )
     }
 

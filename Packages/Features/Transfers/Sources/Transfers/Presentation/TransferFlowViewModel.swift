@@ -15,15 +15,6 @@ public struct TransferAccount: Sendable, Equatable, Identifiable {
     }
 }
 
-/// The answer to the device check (Face ID, Touch ID or passcode).
-public enum OwnerCheckResult: Sendable, Equatable {
-    case passed
-    case cancelled
-    case failed
-    /// No passcode, or the device cannot check. A transfer does not go ahead.
-    case unavailable
-}
-
 /// What came of a transfer, and nothing else about it, so the app can count results.
 public enum TransferResult: Sendable, Equatable {
     case completed
@@ -65,6 +56,8 @@ final class TransferFlowViewModel {
     private(set) var accountsLoad = AccountsLoad.loading
     /// Set by the flow's own extensions, so it is not `private(set)`. The screens only read it.
     var notice: FlowNotice?
+    /// Whether this phone can approve a transfer. Set by the extension for it.
+    var approval = ApprovalReadiness.checking
     /// True from the first tap until the work behind it is finished. A second tap does nothing.
     var isBusy = false
     /// Bumped each time a transfer becomes `pending` while the result screen is already showing, so
@@ -72,12 +65,13 @@ final class TransferFlowViewModel {
     var trackingRound = 0
     /// One look at the device for a transfer without an answer, however many screens ask for it.
     @ObservationIgnored var restoring: Task<Void, Never>?
+    @ObservationIgnored var preparing: Task<Void, Never>?
 
     let quote: QuoteTransferUseCase
     let submit: SubmitTransferUseCase
+    let approve: ApproveTransferUseCase
     let poll: PollTransferStatusUseCase
     private let loadAccountList: @Sendable () async throws -> [TransferAccount]
-    private let confirmOwner: @Sendable (String) async -> OwnerCheckResult
     let onBalancesChanged: @Sendable () async -> Void
     private let makeKey: @Sendable () -> IdempotencyKey
     private let onResult: @MainActor (TransferResult) -> Void
@@ -85,9 +79,9 @@ final class TransferFlowViewModel {
     init(
         quote: QuoteTransferUseCase,
         submit: SubmitTransferUseCase,
+        approve: ApproveTransferUseCase,
         poll: PollTransferStatusUseCase,
         accounts: @escaping @Sendable () async throws -> [TransferAccount],
-        confirmOwner: @escaping @Sendable (String) async -> OwnerCheckResult,
         onBalancesChanged: @escaping @Sendable () async -> Void,
         makeKey: @escaping @Sendable () -> IdempotencyKey = { .generate() },
         onResult: @escaping @MainActor (TransferResult) -> Void = { _ in }
@@ -95,9 +89,9 @@ final class TransferFlowViewModel {
         self.onResult = onResult
         self.quote = quote
         self.submit = submit
+        self.approve = approve
         self.poll = poll
         loadAccountList = accounts
-        self.confirmOwner = confirmOwner
         self.onBalancesChanged = onBalancesChanged
         self.makeKey = makeKey
         let empty = TransferDraft(fromAccountID: "", currency: .eur)
@@ -197,10 +191,6 @@ final class TransferFlowViewModel {
         apply(.startedOver(fresh))
         draft = fresh
         if let account = selectedAccount { select(account) }
-    }
-
-    func askOwner(_ reason: String) async -> OwnerCheckResult {
-        await confirmOwner(reason)
     }
 
     func nextKey() -> IdempotencyKey {

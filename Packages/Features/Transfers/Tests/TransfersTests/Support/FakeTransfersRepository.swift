@@ -10,6 +10,9 @@ final class FakeTransfersRepository: TransfersRepository {
         var lookups: [Result<TransferReceipt?, TransferError>] = []
         var statuses: [Result<TransferReceipt, TransferError>] = []
         var submittedKeys: [String] = []
+        var submitted: [ConfirmedTransfer] = []
+        var registrations: [Result<String, KeyRegistrationError>] = []
+        var registered: [(publicKey: Data, password: String?)] = []
         var lookedUpKeys: [String] = []
         var statusCalls = 0
         var quoteCalls = 0
@@ -41,9 +44,19 @@ final class FakeTransfersRepository: TransfersRepository {
     func submit(_ confirmed: ConfirmedTransfer) async throws(TransferError) -> TransferReceipt {
         let result = script.withLock { script in
             script.submittedKeys.append(confirmed.key.value)
+            script.submitted.append(confirmed)
             return next(\.submits, &script)
         }
         return try (result ?? .failure(.unknownOutcome)).get()
+    }
+
+    /// A bank that knows every key, unless the test says something else.
+    func registerKey(_ publicKey: Data, password: String?) async throws(KeyRegistrationError) -> String {
+        let result = script.withLock { script in
+            script.registered.append((publicKey, password))
+            return next(\.registrations, &script)
+        }
+        return try (result ?? .success("key_1")).get()
     }
 
     func receipt(id _: String) async throws(TransferError) -> TransferReceipt {

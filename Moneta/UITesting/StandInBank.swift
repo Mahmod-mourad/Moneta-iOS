@@ -36,7 +36,7 @@
             demo = StandInDemo(arguments: arguments)
             parts = [
                 StandInNotes(arguments: arguments), StandInBudgets(arguments: arguments),
-                StandInReceipts(arguments: arguments)
+                StandInReceipts(arguments: arguments), StandInSigningKeys(arguments: arguments)
             ]
             let seconds = arguments.firstIndex(of: "-standInDelay")
                 .flatMap { arguments.indices.contains($0 + 1) ? Double(arguments[$0 + 1]) : nil }

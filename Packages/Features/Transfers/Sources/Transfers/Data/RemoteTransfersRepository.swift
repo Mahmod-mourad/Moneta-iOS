@@ -1,6 +1,7 @@
 import Core
 import Foundation
 import MonetaNetworking
+import NetworkingBridge
 
 /// Talks to the bank's server. It sends nothing the Domain did not validate and confirm.
 struct RemoteTransfersRepository: TransfersRepository {
@@ -10,7 +11,7 @@ struct RemoteTransfersRepository: TransfersRepository {
     func quote(for transfer: ValidatedTransfer) async throws(TransferError) -> Quote {
         let body = QuoteRequestDTO(
             fromAccountId: transfer.fromAccountID,
-            amount: TransferMapper.serverAmount(transfer.amount),
+            amount: transfer.amount.twoDecimals,
             currency: transfer.amount.currency.rawValue
         )
         let dto: QuoteDTO
@@ -32,10 +33,11 @@ struct RemoteTransfersRepository: TransfersRepository {
         let body = TransferRequestDTO(
             quoteId: confirmed.review.quote.id,
             fromAccountId: transfer.fromAccountID,
-            amount: TransferMapper.serverAmount(transfer.amount),
+            amount: transfer.amount.twoDecimals,
             currency: transfer.amount.currency.rawValue,
             recipient: RecipientDTO(name: transfer.recipientName, iban: transfer.iban.value),
-            reference: transfer.reference
+            reference: transfer.reference,
+            approval: ApprovalDTO(keyId: confirmed.approval.keyID, signature: confirmed.approval.signature)
         )
         let dto: TransferDTO
         do {
@@ -47,6 +49,17 @@ struct RemoteTransfersRepository: TransfersRepository {
         // about that, which is why it is an unknown outcome and not a failure.
         guard let receipt = TransferMapper.receipt(from: dto) else { throw .unknownOutcome }
         return receipt
+    }
+
+    func registerKey(_ publicKey: Data, password: String?) async throws(KeyRegistrationError) -> String {
+        let body = SigningKeyRequestDTO(publicKey: publicKey.base64EncodedString(), password: password)
+        do {
+            return try await send(TransferEndpoints.registerKey(body)).id
+        } catch APIError.forbidden {
+            throw password == nil ? .passwordRequired : .wrongPassword
+        } catch {
+            throw .notRegistered(APIErrorMapping.translate(error) as? AppError ?? .unknown)
+        }
     }
 
     func receipt(id: String) async throws(TransferError) -> TransferReceipt {

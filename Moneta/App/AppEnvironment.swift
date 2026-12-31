@@ -9,6 +9,7 @@ import Privacy
 import Reports
 import Settings
 import Transactions
+import Transfers
 
 /// The composition root: the one place that builds the app's objects and hands them
 /// down. Plain constructor injection, no framework (see ADR 002).
@@ -23,6 +24,7 @@ final class AppEnvironment {
     private let storage: UserStorage
     private let connectivity: any ConnectivityMonitoring
     private let defaults: UserDefaults
+    private let signer: any TransferSigner
     let removeAlerts: () -> Void
     /// The server ended the session. It is kept for the case that the same person comes back, and does nothing meanwhile.
     private(set) var isSessionClosed = false
@@ -34,6 +36,7 @@ final class AppEnvironment {
         router: AppRouter, settings: SettingsModule, auth: AuthModule, storage: UserStorage,
         telemetry: Telemetry, glance: GlanceModule = GlanceModule(folder: nil), flags: FeatureFlags = FeatureFlags(),
         connectivity: any ConnectivityMonitoring = NetworkPathConnectivity(), defaults: UserDefaults = .standard,
+        signer: any TransferSigner = PhoneTransferSigner(),
         removeAlerts: @escaping () -> Void = BudgetsModule.removeAllAlerts
     ) {
         self.removeAlerts = removeAlerts
@@ -41,6 +44,7 @@ final class AppEnvironment {
         self.glance = glance
         self.flags = flags
         self.defaults = defaults
+        self.signer = signer
         self.connectivity = connectivity
         self.router = router
         self.settings = settings
@@ -89,7 +93,7 @@ final class AppEnvironment {
         )
         let session = UserSession(
             user: user, folder: folder, client: auth.apiClient, connectivity: connectivity,
-            defaults: defaults, about: details, deviceOwner: auth.makeDeviceOwnerCheck()
+            defaults: defaults, about: details, signer: signer
         )
         self.session = session
         session.counts.count(.sessionOpened)
@@ -106,9 +110,15 @@ final class AppEnvironment {
         glance.remove()
     }
 
-    /// Their notifications and the screen they were on.
+    /// Their notifications, the screen they were on, and the key that approves their transfers.
     private func forgetPerson() {
         removeAlerts()
+        do {
+            try signer.deleteKey()
+        } catch {
+            // It is worth nothing to the next person: the bank takes it for them only with their own password.
+            AppLogger.make(category: "app").error("The signing key of the last person could not be removed")
+        }
         glance.remove()
         router.reset()
     }

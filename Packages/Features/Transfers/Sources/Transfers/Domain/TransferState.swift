@@ -57,8 +57,8 @@ enum TransferEvent: Equatable, Sendable {
     case reviewed(TransferReview)
     /// The person changed a field, or went back from the review. Drops any confirmation.
     case edited(TransferDraft)
-    /// The person passed the device check for this quote.
-    case ownerConfirmed(quoteID: String, key: IdempotencyKey)
+    /// The person passed the device check for this quote, and the key of the phone signed it.
+    case ownerConfirmed(quoteID: String, key: IdempotencyKey, approval: TransferApproval)
     case accepted(TransferReceipt)
     case rejected(TransferRejection)
     /// 409: the balance changed. Carries the new review when a new price could be fetched.

@@ -10,12 +10,12 @@ struct TransferMapperTests {
     ])
     func writesTwoDecimalsWithoutGrouping(text: String, expected: String) {
         let money = amount(text)
-        #expect(TransferMapper.serverAmount(money) == expected)
+        #expect(money.twoDecimals == expected)
     }
 
     @Test func writesAmountsTheSameInAnArabicLocale() {
         let money = Money(amount: Decimal(string: "12.5") ?? 0, currency: .egp)
-        #expect(TransferMapper.serverAmount(money) == "12.50")
+        #expect(money.twoDecimals == "12.50")
     }
 
     @Test(arguments: ["0.920000", "1.087000"])

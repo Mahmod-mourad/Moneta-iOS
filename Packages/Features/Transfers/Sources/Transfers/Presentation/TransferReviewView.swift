@@ -34,16 +34,13 @@ struct TransferReviewView: View {
             }
             .padding(DSSpacing.md)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .task { await viewModel.prepareApproval() }
     }
 
     private var actions: some View {
         VStack(spacing: DSSpacing.sm) {
-            Button { Task { await viewModel.confirm(locale: locale) } } label: {
-                Label { Text("transfers.review.confirm", bundle: .module) } icon: { Image(systemName: "faceid") }
-            }
-            .buttonStyle(.ds(.primary, isLoading: viewModel.isBusy))
-            .disabled(viewModel.isBusy)
-            .accessibilityIdentifier("transfer.confirm")
+            ApprovalView(viewModel: viewModel)
             Button { viewModel.backToEdit() } label: { Text("transfers.review.edit", bundle: .module) }
                 .buttonStyle(.ds(.secondary))
                 .disabled(viewModel.isBusy)

@@ -5,8 +5,8 @@ import SwiftUI
 enum FlowNotice: Equatable {
     case accountsFailed(AppError)
     case quoteFailed(AppError)
-    case ownerFailed
-    case ownerUnavailable
+    /// The phone gave no signature, so nothing was sent.
+    case notApproved(SignerProblem)
     case changedWhileConfirming
     case balanceChanged
     case quoteExpired
@@ -34,6 +34,7 @@ struct TransferMessage: Equatable {
         case let .accountsFailed(error): key = Self.networkKey(error, base: "transfers.notice.accounts")
         case let .quoteFailed(error): key = Self.networkKey(error, base: "transfers.notice.quote")
         case let .notSent(error): key = Self.networkKey(error, base: "transfers.notice.notSent")
+        case let .notApproved(problem): key = TransferMessage(problem).key
         default: key = Self.plainKey(notice)
         }
     }
@@ -41,9 +42,7 @@ struct TransferMessage: Equatable {
     private static func plainKey(_ notice: FlowNotice) -> String {
         switch notice {
         // These have a word for each error, above.
-        case .accountsFailed, .quoteFailed, .notSent: "transfers.notice.notSent.unknown"
-        case .ownerFailed: "transfers.notice.ownerFailed"
-        case .ownerUnavailable: "transfers.notice.ownerUnavailable"
+        case .accountsFailed, .quoteFailed, .notSent, .notApproved: "transfers.notice.notSent.unknown"
         case .changedWhileConfirming: "transfers.notice.changed"
         case .balanceChanged: "transfers.notice.balanceChanged"
         case .quoteExpired: "transfers.notice.quoteExpired"
@@ -53,6 +52,21 @@ struct TransferMessage: Equatable {
         }
     }
 
+    init(_ problem: SignerProblem) {
+        switch problem {
+        case .notRecognised: key = "transfers.notice.ownerFailed"
+        case .notEnrolled: key = "transfers.notice.ownerUnavailable"
+        case .lockedOut: key = "transfers.signer.lockedOut"
+        case .noHardware: key = "transfers.signer.noHardware"
+        case .cancelled, .keyInvalidated, .failed: key = "transfers.signer.failed"
+        }
+    }
+
+    /// The bank could not be asked about the key of this phone, or about the password for it.
+    init(approvalFailed error: AppError) {
+        key = Self.networkKey(error, base: "transfers.approval.failed")
+    }
+
     init(_ rejection: TransferRejection) {
         switch rejection {
         case .insufficientFunds: key = "transfers.rejection.insufficientFunds"
@@ -60,6 +74,7 @@ struct TransferMessage: Equatable {
         case .limitExceeded: key = "transfers.rejection.limitExceeded"
         case .sameAccount: key = "transfers.rejection.sameAccount"
         case .quoteUnusable: key = "transfers.rejection.quoteUnusable"
+        case .approvalInvalid: key = "transfers.rejection.approvalInvalid"
         case .invalidRequest, .other: key = "transfers.rejection.other"
         }
     }
@@ -97,17 +112,18 @@ struct TransferMessage: Equatable {
     static let allKeys: [String] = {
         let errors: [AppError] = [.offline, .timeout, .sessionExpired, .rateLimited, .unknown]
         let notices: [FlowNotice] = errors.flatMap { [.accountsFailed($0), .quoteFailed($0), .notSent($0)] }
-            + [.ownerFailed, .ownerUnavailable, .changedWhileConfirming, .balanceChanged, .quoteExpired,
+            + SignerProblem.allCases.map { .notApproved($0) }
+            + [.changedWhileConfirming, .balanceChanged, .quoteExpired,
                .checkTransactions, .statusUnavailable, .stillPending]
         let rejections: [TransferRejection] = [
-            .insufficientFunds, .invalidIBAN, .limitExceeded, .sameAccount, .quoteUnusable, .other
+            .insufficientFunds, .invalidIBAN, .limitExceeded, .sameAccount, .quoteUnusable, .approvalInvalid, .other
         ]
         let issues: [FieldIssue] = [
             .accountMissing, .amountMissing, .amountInvalid, .amountNotPositive, .amountTooLarge, .nameMissing,
             .nameTooLong, .ibanMissing, .ibanInvalid(.invalidChecksum), .referenceTooLong
         ]
         let all = notices.map { TransferMessage($0).key } + rejections.map { TransferMessage($0).key }
-            + issues.map { TransferMessage($0).key }
+            + issues.map { TransferMessage($0).key } + errors.map { TransferMessage(approvalFailed: $0).key }
         return Array(Set(all)).sorted()
     }()
 }

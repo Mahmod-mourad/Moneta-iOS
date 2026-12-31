@@ -46,12 +46,13 @@ func receipt(_ id: String = "trf_00001", _ status: TransferStatus = .pending) ->
     )
 }
 
+let approval = TransferApproval(keyID: "key_1", signature: "c2lnbmF0dXJl")
 let key = IdempotencyKey("11111111-2222-4333-8444-555555555555")
 
 /// A confirmed transfer, made the only way it can be made: through the machine.
 func confirmed(_ review: TransferReview = review(), key: IdempotencyKey = key) -> ConfirmedTransfer {
     guard case let .submitting(confirmed) = try? TransferState.awaitingAuth(review)
-        .applying(.ownerConfirmed(quoteID: review.quote.id, key: key))
+        .applying(.ownerConfirmed(quoteID: review.quote.id, key: key, approval: approval))
     else { preconditionFailure("The fixture must confirm") }
     return confirmed
 }

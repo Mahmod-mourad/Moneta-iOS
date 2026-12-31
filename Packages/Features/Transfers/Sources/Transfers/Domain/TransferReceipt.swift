@@ -30,6 +30,8 @@ enum TransferRejection: Equatable, Sendable {
     case sameAccount
     /// The quote is gone, used or does not match. Starting again fixes it.
     case quoteUnusable
+    /// The signature does not fit the request, or the bank does not know the key.
+    case approvalInvalid
     case invalidRequest
     case other
 }

@@ -39,8 +39,8 @@ struct TransferMachineTests {
         Move(label: "forgotten", event: .forgotten),
         Move(label: "reviewed", event: .reviewed(review())),
         Move(label: "edited", event: .edited(editedDraft)),
-        Move(label: "ownerConfirmed", event: .ownerConfirmed(quoteID: "qt_1", key: key)),
-        Move(label: "ownerConfirmedForAnotherQuote", event: .ownerConfirmed(quoteID: "qt_OTHER", key: key)),
+        Move(label: "ownerConfirmed", event: confirmation(of: "qt_1")),
+        Move(label: "ownerConfirmedForAnotherQuote", event: confirmation(of: "qt_OTHER")),
         Move(label: "acceptedPending", event: .accepted(receipt())),
         Move(label: "acceptedCompleted", event: .accepted(receipt("trf_00001", .completed))),
         Move(label: "acceptedFailed", event: .accepted(receipt("trf_00001", .failed))),
@@ -108,10 +108,11 @@ struct TransferMachineTests {
 
     @Test func confirmingKeepsTheExactReviewAndTheKey() throws {
         let reviewed = review(draft(amount: "42.00"))
-        let next = try TransferState.awaitingAuth(reviewed).applying(.ownerConfirmed(quoteID: "qt_1", key: key))
+        let next = try TransferState.awaitingAuth(reviewed).applying(confirmation(of: "qt_1"))
         guard case let .submitting(confirmed) = next else { Issue.record("not submitting"); return }
         #expect(confirmed.review == reviewed)
         #expect(confirmed.key == key)
+        #expect(confirmed.approval == approval)
     }
 
     @Test func aRejectionKeepsTheDraftSoItCanBeFixed() throws {
@@ -132,13 +133,13 @@ struct TransferMachineTests {
         let state = try TransferState.submitting(confirmed()).applying(.conflicted(fresh))
         #expect(state == .awaitingAuth(fresh))
         // The old quote id no longer confirms anything.
-        #expect(throws: IllegalTransition.self) { try state.applying(.ownerConfirmed(quoteID: "qt_1", key: key)) }
+        #expect(throws: IllegalTransition.self) { try state.applying(confirmation(of: "qt_1")) }
     }
 
     @Test func aLateConfirmationAfterAnEditIsRefused() throws {
         let editing = try TransferState.awaitingAuth(review()).applying(.edited(draft(amount: "1.00")))
         #expect(throws: IllegalTransition(state: "draft", event: "ownerConfirmed")) {
-            try editing.applying(.ownerConfirmed(quoteID: "qt_1", key: key))
+            try editing.applying(confirmation(of: "qt_1"))
         }
     }
 
@@ -153,4 +154,8 @@ struct TransferMachineTests {
         #expect(throws: IllegalTransition.self) { try done.applying(.settled(receipt("trf_00001", .failed))) }
         #expect(done.isFinished)
     }
+}
+
+private func confirmation(of quoteID: String) -> TransferEvent {
+    .ownerConfirmed(quoteID: quoteID, key: key, approval: approval)
 }

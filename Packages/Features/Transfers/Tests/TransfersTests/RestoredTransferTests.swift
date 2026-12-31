@@ -66,7 +66,9 @@ struct RestoredTransferTests {
             id: "qt_1", fromAccountID: "acc_main", amount: amount("999.00"), rate: nil,
             fee: amount("0.00"), debit: amount("999.00"), expiresAt: moment
         )
-        let harness = Harness(leftBehind: SentTransfer(draft: draft(), quote: quote, key: key, sentAt: moment))
+        let harness = Harness(
+            leftBehind: SentTransfer(draft: draft(), quote: quote, key: key, approval: approval, sentAt: moment)
+        )
         await harness.model.settleUnanswered()
         #expect(!harness.model.hasUnanswered)
         #expect(harness.model.notice == .checkTransactions)

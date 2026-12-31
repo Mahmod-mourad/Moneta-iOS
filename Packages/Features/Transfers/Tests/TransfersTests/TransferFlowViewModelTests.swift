@@ -21,8 +21,8 @@ struct TransferFlowViewModelTests {
 
     @Test func accountsThatCannotBeLoadedAreReported() async {
         let failing = TransferFlowViewModel(
-            quote: model.quote, submit: model.submit, poll: model.poll,
-            accounts: { throw AppError.offline }, confirmOwner: { _ in .passed }, onBalancesChanged: {}
+            quote: model.quote, submit: model.submit, approve: model.approve, poll: model.poll,
+            accounts: { throw AppError.offline }, onBalancesChanged: {}
         )
         await failing.loadAccounts()
         #expect(failing.accountsLoad == .failed)
@@ -68,9 +68,9 @@ struct TransferFlowViewModelTests {
 
     @Test func theDevicePromptNamesTheExactAmountAndRecipient() async {
         await harness.reachReview()
-        harness.owner.script(.cancelled)
+        harness.signer.script(.cancelled)
         await model.confirm(locale: harness.english)
-        let reason = harness.owner.reasons.first ?? ""
+        let reason = harness.signer.reasons.first ?? ""
         #expect(reason.contains("€100.00"))
         #expect(reason.contains("Alex Example"))
         #expect(reason.contains("3000"))
@@ -79,17 +79,19 @@ struct TransferFlowViewModelTests {
 
     @Test func theDevicePromptFollowsTheArabicLanguage() async {
         await harness.reachReview()
-        harness.owner.script(.cancelled)
+        harness.signer.script(.cancelled)
         await model.confirm(locale: Locale(identifier: "ar"))
-        #expect((harness.owner.reasons.first ?? "").contains("إرسال"))
+        #expect((harness.signer.reasons.first ?? "").contains("إرسال"))
     }
 
     @Test(arguments: [
-        (OwnerCheckResult.cancelled, FlowNotice?.none), (.failed, .ownerFailed), (.unavailable, .ownerUnavailable)
+        (SignerProblem.cancelled, FlowNotice?.none), (.notRecognised, .notApproved(.notRecognised)),
+        (.lockedOut, .notApproved(.lockedOut)), (.notEnrolled, .notApproved(.notEnrolled)),
+        (.noHardware, .notApproved(.noHardware)), (.failed, .notApproved(.failed))
     ])
-    func aRefusedDeviceCheckSendsNothing(result: OwnerCheckResult, notice: FlowNotice?) async {
+    func aRefusedDeviceCheckSendsNothing(problem: SignerProblem, notice: FlowNotice?) async {
         await harness.reachReview()
-        harness.owner.script(result)
+        harness.signer.script(problem)
         await model.confirm(locale: harness.english)
         #expect(harness.repository.snapshot.submittedKeys.isEmpty)
         #expect(model.notice == notice)
@@ -100,24 +102,24 @@ struct TransferFlowViewModelTests {
     @Test func tappingConfirmTwiceAsksOnceAndSendsOnce() async {
         await harness.reachReview()
         harness.repository.set { $0.submits = [.success(receipt())] }
-        harness.owner.hold()
+        harness.signer.hold()
         let first = Task { await model.confirm(locale: harness.english) }
-        while !harness.owner.isWaiting { await Task.yield() }
+        while !harness.signer.isWaiting { await Task.yield() }
         await model.confirm(locale: harness.english)
         await model.confirm(locale: harness.english)
-        #expect(harness.owner.reasons.count == 1)
-        harness.owner.release()
+        #expect(harness.signer.reasons.count == 1)
+        harness.signer.release()
         await first.value
         #expect(harness.repository.snapshot.submittedKeys.count == 1)
     }
 
     @Test func aFieldChangedWhileThePromptIsOpenSendsNothing() async {
         await harness.reachReview()
-        harness.owner.hold()
+        harness.signer.hold()
         let confirming = Task { await model.confirm(locale: harness.english) }
-        while !harness.owner.isWaiting { await Task.yield() }
+        while !harness.signer.isWaiting { await Task.yield() }
         model.apply(.edited(draft(amount: "999.00")))
-        harness.owner.release()
+        harness.signer.release()
         await confirming.value
         #expect(harness.repository.snapshot.submittedKeys.isEmpty)
         #expect(model.notice == .changedWhileConfirming)
@@ -126,16 +128,16 @@ struct TransferFlowViewModelTests {
 
     @Test func changingTheAmountAfterwardsAsksForFaceIDAgainWithTheNewAmount() async {
         await harness.reachReview()
-        harness.owner.script(.cancelled, .cancelled)
+        harness.signer.script(.cancelled, .cancelled)
         await model.confirm(locale: harness.english)
         model.backToEdit()
         model.draft.amountText = "55.00"
         harness.repository.set { $0.quotes = [.success(quote("qt_2", debit: "55.00"))] }
         await model.review()
         await model.confirm(locale: harness.english)
-        #expect(harness.owner.reasons.count == 2)
-        #expect(harness.owner.reasons[0].contains("€100.00"))
-        #expect(harness.owner.reasons[1].contains("€55.00"))
+        #expect(harness.signer.reasons.count == 2)
+        #expect(harness.signer.reasons[0].contains("€100.00"))
+        #expect(harness.signer.reasons[1].contains("€55.00"))
     }
 
     // MARK: Failures

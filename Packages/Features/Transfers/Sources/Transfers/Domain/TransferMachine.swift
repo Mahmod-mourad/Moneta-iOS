@@ -1,17 +1,20 @@
 import Foundation
 
-/// A transfer the person confirmed with Face ID, bound to the exact review they saw.
+/// A transfer the person confirmed with Face ID, bound to the exact review they saw and signed for it.
 ///
 /// The initializers are `fileprivate`, so only two transitions below can make one: `ownerConfirmed`, and `restored` for
-/// one that was confirmed before the app was closed. The sending code accepts nothing else, so a transfer cannot be sent
+/// one that was confirmed before the app was closed. The sending code accepts nothing else, so a transfer cannot be
+/// sent
 /// without a confirmation, and the compiler enforces it.
 struct ConfirmedTransfer: Equatable, Sendable {
     let review: TransferReview
     let key: IdempotencyKey
+    let approval: TransferApproval
 
-    fileprivate init(review: TransferReview, key: IdempotencyKey) {
+    fileprivate init(review: TransferReview, key: IdempotencyKey, approval: TransferApproval) {
         self.review = review
         self.key = key
+        self.approval = approval
     }
 
     /// Nil when what was saved does not pass the rules any more, or the price is not for this transfer.
@@ -19,7 +22,10 @@ struct ConfirmedTransfer: Equatable, Sendable {
         guard case let .valid(transfer) = TransferRules.validate(sent.draft),
               sent.quote.amount == transfer.amount, sent.quote.fromAccountID == transfer.fromAccountID
         else { return nil }
-        self.init(review: TransferReview(draft: sent.draft, transfer: transfer, quote: sent.quote), key: sent.key)
+        self.init(
+            review: TransferReview(draft: sent.draft, transfer: transfer, quote: sent.quote), key: sent.key,
+            approval: sent.approval
+        )
     }
 }
 
@@ -53,8 +59,8 @@ extension TransferState {
 
     private func fromAwaitingAuth(_ review: TransferReview, _ event: TransferEvent) -> TransferState? {
         switch event {
-        case let .ownerConfirmed(quoteID, key) where quoteID == review.quote.id:
-            .submitting(ConfirmedTransfer(review: review, key: key))
+        case let .ownerConfirmed(quoteID, key, approval) where quoteID == review.quote.id:
+            .submitting(ConfirmedTransfer(review: review, key: key, approval: approval))
         case let .edited(edited): .draft(edited, notice: nil)
         case .cancelled: .cancelled
         default: nil

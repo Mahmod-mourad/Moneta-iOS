@@ -4,6 +4,7 @@ import Foundation
 import Glance
 import Observability
 import Settings
+import Transfers
 
 /// How the app is put together when it starts: the real parts, or the stand-ins of a UI test.
 extension AppEnvironment {
@@ -12,7 +13,13 @@ extension AppEnvironment {
     /// The real environment. UI tests pass `-uiTesting` and get an isolated store, so
     /// they never read or change the language the person saved on the device.
     static func make(arguments: [String] = ProcessInfo.processInfo.arguments) -> AppEnvironment {
-        if !isUITesting(arguments) { FreshInstall.prepare(forget: keychain.removeAll) }
+        let signer = signer(for: arguments)
+        if !isUITesting(arguments) {
+            FreshInstall.prepare {
+                try keychain.removeAll()
+                try signer.deleteKey()
+            }
+        }
         let defaults = defaults(for: arguments)
         return AppEnvironment(
             router: AppRouter(),
@@ -23,8 +30,16 @@ extension AppEnvironment {
             glance: GlanceModule(folder: glanceFolder(for: arguments), defaults: defaults),
             flags: flags(for: arguments),
             connectivity: connectivity(for: arguments),
-            defaults: defaults
+            defaults: defaults,
+            signer: signer
         )
+    }
+
+    private static func signer(for arguments: [String]) -> any TransferSigner {
+        #if DEBUG
+            if isUITesting(arguments) { return StandInSigner(arguments: arguments) }
+        #endif
+        return PhoneTransferSigner()
     }
 
     private static func connectivity(for arguments: [String]) -> any ConnectivityMonitoring {
