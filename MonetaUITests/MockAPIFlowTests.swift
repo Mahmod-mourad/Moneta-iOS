@@ -11,10 +11,10 @@ import XCTest
 /// Run them one at a time, after `xcrun simctl uninstall booted com.moneta.app`, so the saved session of
 /// one test does not leak into the next.
 final class MockAPIFlowTests: XCTestCase {
-    private let server = URL(string: "http://localhost:3000")!
+    private let server = LiveServer.url
 
     override func setUpWithError() throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["MOCK_API"] == "1", "Needs the mock API: set MOCK_API=1")
+        try LiveServer.skipUnlessRunning()
         continueAfterFailure = false
     }
 
@@ -126,6 +126,7 @@ final class MockAPIFlowTests: XCTestCase {
     /// The profile was saved the last time, so the app opens while the server cannot say who this is (ADR 035).
     @MainActor
     func testServerErrorAtLaunchDoesNotKeepThePersonOut() async throws {
+        try await LiveServer.skipWithoutFaults()
         let first = signInToHome()
         first.terminate()
         try await debug("POST", "/debug/faults", json: #"{"kind":"500","count":-1,"path":"/me"}"#)
@@ -139,6 +140,7 @@ final class MockAPIFlowTests: XCTestCase {
     /// The server answers after 30 seconds at the earliest. The accounts have to be there long before.
     @MainActor
     func testASlowServerAtLaunchDoesNotKeepThePersonWaiting() async throws {
+        try await LiveServer.skipWithoutFaults()
         let first = signInToHome()
         first.terminate()
         try await debug("POST", "/debug/faults", json: #"{"kind":"timeout","count":-1}"#)

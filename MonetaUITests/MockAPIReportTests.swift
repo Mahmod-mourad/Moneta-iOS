@@ -4,11 +4,11 @@ import XCTest
 @MainActor
 final class MockAPIReportTests: XCTestCase {
     override func setUp() async throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["MOCK_API"] == "1", "Needs the mock API: set MOCK_API=1")
+        try LiveServer.skipUnlessRunning()
     }
 
     func testLastMonthMatchesTheBank() async throws {
-        let device = try await OtherDevice(server: try XCTUnwrap(URL(string: "http://localhost:3000")))
+        let device = try await OtherDevice(server: LiveServer.url)
         var expected: [String: Decimal] = [:]
         for currency in ["EUR", "USD", "AED"] {
             expected[currency] = try await device.spendingLastMonth(currency: currency)
